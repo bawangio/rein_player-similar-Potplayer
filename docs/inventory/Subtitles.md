@@ -218,20 +218,28 @@ ada subtitle; keadaan checkbox lain tidak diperlakukan sebagai default.
 condition **Not used / Always use / Use if there are no subtitles / Use only
 when generating subtitles from sound is not possible (not a file)**; delay;
 engine Update, model Download, language, voice emphasis, dan paragraph
-alignment. Screenshot memperlihatkan `whisper.cpp Vulkan (Recommended)`, model
-tiny, Auto, dan condition Not used.
+alignment. Dropdown real-time menampilkan whisper.cpp CPU, BLAS, Vulkan
+(Recommended), dan CUDA. Screenshot memperlihatkan Vulkan, model tiny, bahasa
+Auto, serta condition Not used; itu keadaan screenshot, bukan bukti default
+pabrik.
 
-Mode/engine yang bergantung pada Windows atau akselerator khusus pada screenshot
-tidak otomatis tersedia di Debian/Ubuntu. Fitur transkripsi Linux harus memilih
-engine, model, distribusi/unduh model, dan batas resource secara terpisah.
+PDF menampilkan CPU/BLAS/Vulkan/CUDA sebagai pilihan build/runtime whisper.cpp,
+bukan daftar model atau jaminan semua akselerator tersedia di setiap OS.
+Dukungan Linux bergantung pada binary whisper.cpp, pustaka, dan perangkat yang
+dipakai; nama engine Windows lain pada menu PotPlayer tidak otomatis punya
+padanan identik di Linux.
 
 **Status Linux saat ini:** dialog **Create subtitles from audio** mengekstrak
-audio dengan ffmpeg dan membuat file SRT menggunakan executable/model
+audio dari file dengan ffmpeg lalu membuat SRT menggunakan executable/model
 whisper.cpp yang dipilih pengguna, CLI lokal kustom (argumen tanpa shell), atau
 OpenAI Whisper. Pengiriman ke OpenAI wajib dikonfirmasi setiap kali dan audio
-dibatasi 24 MiB. Runtime/model whisper.cpp tidak dibundel; dukungan CPU, Vulkan,
-CUDA, atau BLAS bergantung pada binary whisper.cpp yang disediakan pengguna.
-Transkripsi real-time, unduhan model, dan auto-start belum tersedia.
+dibatasi 24 MiB. Model dan bahasa pada dialog Rein Player saat ini berupa path
+file dan kode teks, bukan dropdown seperti di PDF; runtime/model whisper.cpp
+tidak dibundel. Transkripsi real-time belum diimplementasikan: kode hanya
+mengekstrak audio dari file lalu menjalankan proses transkripsi sampai selesai,
+tanpa menangkap audio playback yang sedang berjalan atau menyelaraskan cue
+langsung. Ini gap implementasi, bukan batasan Linux yang melekat. Unduhan model
+dan auto-start juga belum tersedia.
 
 ## Subtitle Processing Settings (pp. 84–96)
 
