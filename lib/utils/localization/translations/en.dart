@@ -153,6 +153,78 @@ class EnTranslations {
     LocaleKeys.subtitleTrackChanged: 'Selected subtitle: @track',
     LocaleKeys.subtitleTrackFallback: 'Subtitle track %s',
     LocaleKeys.subtitleSyncUpdated: 'Subtitle delay: @delay s',
+    LocaleKeys.subtitleEditorTitle: 'Subtitle Editor',
+    LocaleKeys.subtitleEditorOpen: 'Open subtitle',
+    LocaleKeys.subtitleEditorAddCue: 'Add cue',
+    LocaleKeys.subtitleEditorDeleteCue: 'Delete cue',
+    LocaleKeys.subtitleEditorStart: 'Start time',
+    LocaleKeys.subtitleEditorEnd: 'End time',
+    LocaleKeys.subtitleEditorText: 'Subtitle text',
+    LocaleKeys.subtitleEditorNoCues: 'No subtitle cues. Open a file to begin.',
+    LocaleKeys.subtitleEditorDiscardChanges:
+        'Discard unsaved subtitle changes?',
+    LocaleKeys.subtitleEditorOpenFailed: 'Could not open subtitle: @error',
+    LocaleKeys.subtitleEditorSaveFailed: 'Could not save subtitle: @error',
+    LocaleKeys.subtitleEditorInvalidTime:
+        'Enter valid start and end times; the end must not precede the start.',
+    LocaleKeys.subtitleEditorCueNumber: 'Cue @number',
+    LocaleKeys.subtitleEditorSaveAs: 'Save as',
+    LocaleKeys.subtitleEditorSaved: 'Subtitle saved.',
+    LocaleKeys.subtitleOnlineSearchTitle: 'Search OpenSubtitles',
+    LocaleKeys.subtitleOnlineQuery: 'Title or release name',
+    LocaleKeys.subtitleOnlineLanguage: 'Language code',
+    LocaleKeys.subtitleOnlineLanguageHint: 'Three-letter code, e.g. eng',
+    LocaleKeys.subtitleOnlineSearch: 'Search',
+    LocaleKeys.subtitleOnlineNoResults: 'No subtitles found.',
+    LocaleKeys.subtitleOnlineDownload: 'Download and load',
+    LocaleKeys.subtitleOnlineSettings: 'API settings',
+    LocaleKeys.subtitleOnlineApiKey: 'OpenSubtitles API key',
+    LocaleKeys.subtitleOnlineUsername: 'OpenSubtitles username',
+    LocaleKeys.subtitleOnlinePassword: 'OpenSubtitles password',
+    LocaleKeys.subtitleOnlineSettingsSaved:
+        'OpenSubtitles credentials saved to the Linux keyring.',
+    LocaleKeys.subtitleOnlineFailed: 'OpenSubtitles request failed: @error',
+    LocaleKeys.subtitleTranslationTitle: 'Translate subtitle file',
+    LocaleKeys.subtitleTranslationProvider: 'Translation provider',
+    LocaleKeys.subtitleTranslationSource: 'Source language',
+    LocaleKeys.subtitleTranslationTarget: 'Target language',
+    LocaleKeys.subtitleTranslationApiKey: 'Provider API key / token',
+    LocaleKeys.subtitleTranslationEndpoint: 'Provider endpoint',
+    LocaleKeys.subtitleTranslationModel: 'LM Studio model ID',
+    LocaleKeys.subtitleTranslationRegion: 'Microsoft Translator region',
+    LocaleKeys.subtitleTranslationFolderId: 'Yandex Cloud folder ID',
+    LocaleKeys.subtitleTranslationTranslate: 'Translate SRT/VTT file',
+    LocaleKeys.subtitleTranslationManualHelp:
+        'Use a LibreTranslate-compatible JSON /translate endpoint. External '
+            'endpoints must use HTTPS; HTTP is allowed for localhost only.',
+    LocaleKeys.subtitleTranslationDeepLHelp:
+        'Leave endpoint blank to select the Free or Pro API from the key.',
+    LocaleKeys.subtitleTranslationNaverUnavailable:
+        'Naver Papago Translation API was discontinued on 29 February 2024 '
+            'and is not offered.',
+    LocaleKeys.subtitleTranslationFailed: 'Subtitle translation failed: @error',
+    LocaleKeys.subtitleTranscriptionTitle: 'Create subtitles from audio',
+    LocaleKeys.subtitleTranscriptionEngine: 'Transcription engine',
+    LocaleKeys.subtitleTranscriptionMedia: 'Audio or video file',
+    LocaleKeys.subtitleTranscriptionWhisper: 'whisper.cpp',
+    LocaleKeys.subtitleTranscriptionCustom: 'Custom local CLI',
+    LocaleKeys.subtitleTranscriptionOpenAi: 'OpenAI (remote)',
+    LocaleKeys.subtitleTranscriptionExecutable: 'Executable or command name',
+    LocaleKeys.subtitleTranscriptionModel: 'Model file path',
+    LocaleKeys.subtitleTranscriptionArguments: 'Arguments (one per line)',
+    LocaleKeys.subtitleTranscriptionArgumentsHelp:
+        'Use {input}, {output} (output prefix; write {output}.srt), and '
+            '{model}; no shell is used.',
+    LocaleKeys.subtitleTranscriptionLanguage:
+        'Language code (auto or ISO-639-1)',
+    LocaleKeys.subtitleTranscriptionApiKey: 'OpenAI API key',
+    LocaleKeys.subtitleTranscriptionRemoteConsent:
+        'I agree to send the extracted audio to OpenAI for transcription.',
+    LocaleKeys.subtitleTranscriptionGenerate: 'Generate SRT',
+    LocaleKeys.subtitleTranscriptionSaved:
+        'Generated subtitle saved as an SRT file.',
+    LocaleKeys.subtitleTranscriptionFailed:
+        'Subtitle transcription failed: @error',
     LocaleKeys.snackSubtitleCombined: 'Subtitle files combined and loaded.',
     LocaleKeys.snackNoSupportedFilesToOpen:
         'No supported media or playlist files were selected.',

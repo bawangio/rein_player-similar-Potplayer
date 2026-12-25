@@ -151,6 +151,14 @@ Subtitle Search Settings...**.
 - Pages 39 dan 54 memperlihatkan folder skrip provider; screenshot tidak
   menetapkan ketersediaan layanan atau kredensial yang berfungsi.
 
+**Status Linux saat ini:** pencarian OpenSubtitles berdasarkan judul/bahasa,
+autentikasi download dengan API key dan akun milik pengguna, simpan hasil, dan
+muat subtitle hasilnya tersedia melalui **Subtitles > Search OpenSubtitles**.
+Kredensial disimpan di keyring Linux. Hash-based search, upload, provider lain,
+dan keseluruhan Browser/settings pada screenshot belum tersedia. Pemutaran file
+subtitle eksternal hasil unduhan tetap dibatasi kemampuan backend; pemuatan
+langsung hanya tersedia di mpv.
+
 ## Terjemahan subtitle online (pp. 46–59)
 
 Menu dan dialog **Online Subtitle Translation** menyediakan:
@@ -170,6 +178,15 @@ Menu dan dialog **Online Subtitle Translation** menyediakan:
   screen placement **Show translation only**, engine **Google translate**,
   source **Auto detect**, target **English**. Ini keadaan screenshot, bukan
   default yang diverifikasi.
+
+**Status Linux saat ini:** menu menyediakan terjemahan file SRT/VTT dengan
+Microsoft Translator, DeepL, Google Translate, LibreTranslate, LM Studio
+(OpenAI-compatible), Yandex Cloud Translate, atau endpoint manual yang
+kompatibel dengan LibreTranslate. Pilihan pengguna/API credentials disimpan
+secara lokal atau di keyring Linux; terjemahan bersifat opt-in dan disimpan
+sebagai file baru tanpa mengubah timing/metadata. Terjemahan otomatis/real-time
+dan ASS/SSA belum didukung. Papago tidak ditawarkan karena layanan Translation
+API resminya dihentikan pada 29 Februari 2024.
 
 ## Membuat subtitle dari audio (pp. 60–83)
 
@@ -195,6 +212,14 @@ tiny, Auto, dan condition Not used.
 Mode/engine yang bergantung pada Windows atau akselerator khusus pada screenshot
 tidak otomatis tersedia di Debian/Ubuntu. Fitur transkripsi Linux harus memilih
 engine, model, distribusi/unduh model, dan batas resource secara terpisah.
+
+**Status Linux saat ini:** dialog **Create subtitles from audio** mengekstrak
+audio dengan ffmpeg dan membuat file SRT menggunakan executable/model
+whisper.cpp yang dipilih pengguna, CLI lokal kustom (argumen tanpa shell), atau
+OpenAI Whisper. Pengiriman ke OpenAI wajib dikonfirmasi setiap kali dan audio
+dibatasi 24 MiB. Runtime/model whisper.cpp tidak dibundel; dukungan CPU, Vulkan,
+CUDA, atau BLAS bergantung pada binary whisper.cpp yang disediakan pengguna.
+Transkripsi real-time, unduhan model, dan auto-start belum tersedia.
 
 ## Subtitle Processing Settings (pp. 84–96)
 
@@ -282,9 +307,21 @@ dan toolbar. Tooltip toolbar (pp. 97–104, 108–113) menunjukkan:
 
 **Belum ada atau hanya sebagian:**
 
-- Belum ada editor/browser cue, penyelarasan per-cue, save subtitle dari
-  browser, pilihan encoding, pencarian/provider/upload/download online,
-  terjemahan, atau transkripsi audio otomatis/real-time.
+- Menu **Subtitle Editor** kini mengedit dan menyimpan cue SRT, WebVTT, ASS,
+  dan SSA: buka, ubah waktu/teks, tambah/hapus cue, Save, serta Save As.
+  Serializer mempertahankan metadata dan field format yang tidak diedit.
+  Ini belum menyediakan browser cue yang tersinkron dengan playback, sync
+  per-cue, preview, pilihan encoding, atau save subtitle terjemahan.
+- Pencarian OpenSubtitles by title/language dan download dengan API key/akun
+  pengguna sudah tersedia, tetapi uploader, hash matching, provider lain,
+  dan UI Browser lengkap belum ada.
+- Terjemahan subtitle file SRT/VTT sudah mendukung Microsoft Translator,
+  DeepL, Google Translate, LibreTranslate, LM Studio, Yandex Cloud, dan endpoint
+  LibreTranslate-compatible manual. Papago tidak tersedia karena API-nya
+  dihentikan. Terjemahan ASS/SSA dan otomatis/real-time belum ada.
+- Transkripsi file sudah mendukung whisper.cpp, CLI lokal kustom, dan OpenAI
+  Whisper dengan ekstraksi ffmpeg. Model/binary lokal harus disediakan sendiri;
+  real-time, auto-start, dan model manager belum ada.
 - Auto-load filename mode dan preferensi bahasa kini ada untuk mpv; pencarian
   di folder tambahan dan auto-reload file yang berubah belum tersedia.
 - Style aplikasi memiliki font size default 20, posisi 0/0, putih, latar hitam
@@ -305,13 +342,14 @@ tersendiri.
 
 ## Paket dan dependensi
 
-Fase track selection/sync dan preferensi loading tidak menambah dependensi runtime apt
-atau paket Dart baru.
+OpenSubtitles dan terjemahan tidak menambah dependensi apt: `.deb` sudah
+mencakup `libsecret-tools` (paket apt `libsecret-tools`) untuk integrasi keyring.
+Dart package `http` versi 1.2.2 dipromosikan dari dependensi transitif yang
+sudah terkunci menjadi dependensi langsung; tidak ada paket apt yang sesuai.
 Paket `.deb` sudah mencantumkan `libmpv2`, `libgstreamer1.0-0`, paket plugin
 GStreamer, `libvlc5`, dan `vlc` di
 [`dist/deb/DEBIAN/control`](../../dist/deb/DEBIAN/control). Implementasi
 subtitle yang memakai backend yang ada harus tetap menggunakan batas capability
-masing-masing. Pencarian/terjemahan online dan transkripsi lokal memerlukan
-keputusan provider/engine, kredensial atau model, dan dampak privasi/resource
-sebelum menentukan kebutuhan apt; tidak ada nama paket baru yang aman untuk
-ditetapkan sebelum pilihan tersebut disetujui.
+masing-masing. Transkripsi menambahkan `ffmpeg` sebagai dependensi wajib `.deb`
+(paket apt `ffmpeg`) untuk ekstraksi audio. whisper.cpp tidak dipaketkan; tidak
+ada paket apt whisper.cpp yang dipasang otomatis.

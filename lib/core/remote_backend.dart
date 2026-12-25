@@ -4,70 +4,29 @@ import 'dart:typed_data';
 
 import 'package:xml/xml.dart';
 
+import 'linux_secret_store.dart';
 import '../features/playlist/models/album.dart';
 import '../features/playlist/models/playlist_item.dart';
 import '../features/playlist/models/playlist_item_type.dart';
 import '../utils/helpers/media_helper.dart';
 
 class RemoteBackend {
-  static const _keyringService = 'rein-player-remote';
   static const _maxListingBytes = 8 * 1024 * 1024;
+  static const _keyring = LinuxSecretStore(
+    service: 'rein-player-remote',
+    label: 'Rein Player remote album',
+  );
 
   Future<void> storePassword(String account, String password) async {
-    final process = await _startSecretTool([
-      'store',
-      '--label=Rein Player remote album',
-      'service',
-      _keyringService,
-      'account',
-      account,
-    ]);
-    final stderrFuture = process.stderr.transform(utf8.decoder).join();
-    final stdoutFuture = process.stdout.transform(utf8.decoder).join();
-    process.stdin.writeln(password);
-    await process.stdin.close();
-    final exitCode = await process.exitCode;
-    final stderr = await stderrFuture;
-    await stdoutFuture;
-    if (exitCode != 0) {
-      throw StateError('Could not store remote password in the system keyring: '
-          '${stderr.trim()}');
-    }
+    await _keyring.store(account, password);
   }
 
   Future<String?> readPassword(String account) async {
-    final result = await Process.run(
-      'secret-tool',
-      ['lookup', 'service', _keyringService, 'account', account],
-      runInShell: false,
-    );
-    if (result.exitCode != 0) {
-      throw StateError('Could not read the remote password from the system '
-          'keyring: ${(result.stderr as String).trim()}');
-    }
-    final value = result.stdout as String;
-    return value.endsWith('\n') ? value.substring(0, value.length - 1) : value;
+    return _keyring.read(account);
   }
 
   Future<void> deletePassword(String account) async {
-    final result = await Process.run(
-      'secret-tool',
-      ['clear', 'service', _keyringService, 'account', account],
-      runInShell: false,
-    );
-    if (result.exitCode != 0) {
-      throw StateError('Could not remove the remote password from the system '
-          'keyring: ${(result.stderr as String).trim()}');
-    }
-  }
-
-  Future<Process> _startSecretTool(List<String> arguments) async {
-    try {
-      return await Process.start('secret-tool', arguments, runInShell: false);
-    } on ProcessException catch (error) {
-      throw StateError('The system keyring tool secret-tool is unavailable. '
-          'Install the libsecret-tools package. $error');
-    }
+    await _keyring.delete(account);
   }
 
   static Uri buildRootUri(Album album) {

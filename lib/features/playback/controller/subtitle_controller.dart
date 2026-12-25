@@ -212,8 +212,7 @@ class SubtitleController extends GetxController {
           updatedDelay.toString(),
         );
       } else {
-        await NativePlaybackBackendController.to
-            .setSubtitleDelay(updatedDelay);
+        await NativePlaybackBackendController.to.setSubtitleDelay(updatedDelay);
       }
       RpSnackbar.info(
         message: LocaleKeys.subtitleSyncUpdated.trParams({
@@ -265,6 +264,11 @@ class SubtitleController extends GetxController {
 
     final filePath = result?.files.single.path;
     if (filePath == null) return;
+    await loadSubtitleFromPath(filePath);
+  }
+
+  Future<void> loadSubtitleFromPath(String filePath) async {
+    if (!_requireMpvBackend()) return;
     await _loadSubtitleFile(filePath);
   }
 

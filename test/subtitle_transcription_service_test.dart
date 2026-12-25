@@ -1,0 +1,84 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:rein_player/utils/helpers/subtitle_transcription_service.dart';
+
+void main() {
+  test('custom CLI arguments substitute paths without shell parsing', () {
+    final args = SubtitleTranscriptionService.parseArgumentTemplate(
+      '--input\n{input}\n--output\n{output}\n--model\n{model}',
+      inputPath: '/tmp/video with spaces.mp3',
+      outputBase: '/tmp/generated',
+      modelPath: '/models/whisper.bin',
+    );
+
+    expect(args, [
+      '--input',
+      '/tmp/video with spaces.mp3',
+      '--output',
+      '/tmp/generated',
+      '--model',
+      '/models/whisper.bin',
+    ]);
+  });
+
+  test('OpenAI transcription uploads audio and requests SRT output', () async {
+    final tempDirectory = await Directory.systemTemp.createTemp(
+      'subtitle-transcription-test-',
+    );
+    addTearDown(() => tempDirectory.delete(recursive: true));
+    final audioFile = File('${tempDirectory.path}/sample.mp3');
+    await audioFile.writeAsBytes([1, 2, 3, 4]);
+    var sawMultipart = false;
+    final api = OpenAiTranscriptionApi(
+      apiKey: 'user-token',
+      client: MockClient((request) async {
+        expect(request.url.path, '/v1/audio/transcriptions');
+        expect(request.headers['authorization'], 'Bearer user-token');
+        expect(
+            request.headers['content-type'], startsWith('multipart/form-data'));
+        sawMultipart = true;
+        return http.Response(
+          '1\n00:00:00,000 --> 00:00:01,000\nHello\n',
+          200,
+        );
+      }),
+    );
+    addTearDown(api.close);
+
+    final result = await api.transcribe(audioPath: audioFile.path);
+    expect(sawMultipart, isTrue);
+    expect(result, contains('Hello'));
+  });
+
+  test('OpenAI transcription rejects oversized audio before upload', () async {
+    final tempDirectory = await Directory.systemTemp.createTemp(
+      'subtitle-transcription-test-',
+    );
+    addTearDown(() => tempDirectory.delete(recursive: true));
+    final audioFile = File('${tempDirectory.path}/large.mp3');
+    await audioFile.writeAsBytes(
+      List<int>.filled(
+        SubtitleTranscriptionService.maximumRemoteAudioBytes + 1,
+        0,
+      ),
+    );
+    var requested = false;
+    final api = OpenAiTranscriptionApi(
+      apiKey: 'user-token',
+      client: MockClient((_) async {
+        requested = true;
+        return http.Response('', 200);
+      }),
+    );
+    addTearDown(api.close);
+
+    await expectLater(
+      api.transcribe(audioPath: audioFile.path),
+      throwsA(isA<FormatException>()),
+    );
+    expect(requested, isFalse);
+  });
+}

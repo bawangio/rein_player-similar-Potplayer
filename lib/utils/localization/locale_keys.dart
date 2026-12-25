@@ -133,6 +133,72 @@ class LocaleKeys {
   static const subtitleTrackChanged = 'subtitle.trackChanged';
   static const subtitleTrackFallback = 'subtitle.trackFallback';
   static const subtitleSyncUpdated = 'subtitle.syncUpdated';
+  static const subtitleEditorTitle = 'subtitle.editor.title';
+  static const subtitleEditorOpen = 'subtitle.editor.open';
+  static const subtitleEditorAddCue = 'subtitle.editor.addCue';
+  static const subtitleEditorDeleteCue = 'subtitle.editor.deleteCue';
+  static const subtitleEditorStart = 'subtitle.editor.start';
+  static const subtitleEditorEnd = 'subtitle.editor.end';
+  static const subtitleEditorText = 'subtitle.editor.text';
+  static const subtitleEditorNoCues = 'subtitle.editor.noCues';
+  static const subtitleEditorDiscardChanges = 'subtitle.editor.discardChanges';
+  static const subtitleEditorOpenFailed = 'subtitle.editor.openFailed';
+  static const subtitleEditorSaveFailed = 'subtitle.editor.saveFailed';
+  static const subtitleEditorInvalidTime = 'subtitle.editor.invalidTime';
+  static const subtitleEditorCueNumber = 'subtitle.editor.cueNumber';
+  static const subtitleEditorSaveAs = 'subtitle.editor.saveAs';
+  static const subtitleEditorSaved = 'subtitle.editor.saved';
+  static const subtitleOnlineSearchTitle = 'subtitle.online.searchTitle';
+  static const subtitleOnlineQuery = 'subtitle.online.query';
+  static const subtitleOnlineLanguage = 'subtitle.online.language';
+  static const subtitleOnlineLanguageHint = 'subtitle.online.languageHint';
+  static const subtitleOnlineSearch = 'subtitle.online.search';
+  static const subtitleOnlineNoResults = 'subtitle.online.noResults';
+  static const subtitleOnlineDownload = 'subtitle.online.download';
+  static const subtitleOnlineSettings = 'subtitle.online.settings';
+  static const subtitleOnlineApiKey = 'subtitle.online.apiKey';
+  static const subtitleOnlineUsername = 'subtitle.online.username';
+  static const subtitleOnlinePassword = 'subtitle.online.password';
+  static const subtitleOnlineSettingsSaved = 'subtitle.online.settingsSaved';
+  static const subtitleOnlineFailed = 'subtitle.online.failed';
+  static const subtitleTranslationTitle = 'subtitle.translation.title';
+  static const subtitleTranslationProvider = 'subtitle.translation.provider';
+  static const subtitleTranslationSource = 'subtitle.translation.source';
+  static const subtitleTranslationTarget = 'subtitle.translation.target';
+  static const subtitleTranslationApiKey = 'subtitle.translation.apiKey';
+  static const subtitleTranslationEndpoint = 'subtitle.translation.endpoint';
+  static const subtitleTranslationModel = 'subtitle.translation.model';
+  static const subtitleTranslationRegion = 'subtitle.translation.region';
+  static const subtitleTranslationFolderId = 'subtitle.translation.folderId';
+  static const subtitleTranslationTranslate = 'subtitle.translation.translate';
+  static const subtitleTranslationManualHelp =
+      'subtitle.translation.manualHelp';
+  static const subtitleTranslationDeepLHelp = 'subtitle.translation.deeplHelp';
+  static const subtitleTranslationNaverUnavailable =
+      'subtitle.translation.naverUnavailable';
+  static const subtitleTranslationFailed = 'subtitle.translation.failed';
+  static const subtitleTranscriptionTitle = 'subtitle.transcription.title';
+  static const subtitleTranscriptionEngine = 'subtitle.transcription.engine';
+  static const subtitleTranscriptionMedia = 'subtitle.transcription.media';
+  static const subtitleTranscriptionWhisper = 'subtitle.transcription.whisper';
+  static const subtitleTranscriptionCustom = 'subtitle.transcription.custom';
+  static const subtitleTranscriptionOpenAi = 'subtitle.transcription.openAi';
+  static const subtitleTranscriptionExecutable =
+      'subtitle.transcription.executable';
+  static const subtitleTranscriptionModel = 'subtitle.transcription.model';
+  static const subtitleTranscriptionArguments =
+      'subtitle.transcription.arguments';
+  static const subtitleTranscriptionArgumentsHelp =
+      'subtitle.transcription.argumentsHelp';
+  static const subtitleTranscriptionLanguage =
+      'subtitle.transcription.language';
+  static const subtitleTranscriptionApiKey = 'subtitle.transcription.apiKey';
+  static const subtitleTranscriptionRemoteConsent =
+      'subtitle.transcription.remoteConsent';
+  static const subtitleTranscriptionGenerate =
+      'subtitle.transcription.generate';
+  static const subtitleTranscriptionSaved = 'subtitle.transcription.saved';
+  static const subtitleTranscriptionFailed = 'subtitle.transcription.failed';
   static const snackSubtitleCombined = 'snack.subtitleCombined';
   static const snackNoSupportedFilesToOpen = 'snack.noSupportedFilesToOpen';
   static const openPlaylistTooLarge = 'open.playlistTooLarge';

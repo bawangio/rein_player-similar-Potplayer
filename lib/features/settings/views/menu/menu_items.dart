@@ -24,6 +24,10 @@ import 'package:rein_player/features/settings/views/menu/menu_item.dart';
 import 'package:rein_player/features/settings/views/keyboard_bindings_modal.dart';
 import 'package:rein_player/features/settings/views/about_dialog.dart';
 import 'package:rein_player/features/settings/views/subtitle_settings_modal.dart';
+import 'package:rein_player/features/settings/views/subtitle_editor_dialog.dart';
+import 'package:rein_player/features/settings/views/open_subtitles_dialog.dart';
+import 'package:rein_player/features/settings/views/subtitle_translation_dialog.dart';
+import 'package:rein_player/features/settings/views/subtitle_transcription_dialog.dart';
 import 'package:rein_player/features/settings/views/playback_settings_modal.dart';
 import 'package:rein_player/features/settings/views/seek_settings_modal.dart';
 import 'package:rein_player/features/settings/views/control_panel_modal.dart';
@@ -327,6 +331,28 @@ List<RpMenuItem> get defaultMenuData {
           text: LocaleKeys.menuCombineSubtitle.tr,
           onTap: SubtitleController.to.combineSubtitles,
         ),
+        RpMenuItem(
+          icon: Icons.edit_note,
+          text: LocaleKeys.subtitleEditorTitle.tr,
+          onTap: () => Get.dialog(const SubtitleEditorDialog()),
+        ),
+        if (Platform.isLinux) ...[
+          RpMenuItem(
+            icon: Icons.cloud_download_outlined,
+            text: LocaleKeys.subtitleOnlineSearchTitle.tr,
+            onTap: () => Get.dialog(const OpenSubtitlesDialog()),
+          ),
+          RpMenuItem(
+            icon: Icons.translate,
+            text: LocaleKeys.subtitleTranslationTitle.tr,
+            onTap: () => Get.dialog(const SubtitleTranslationDialog()),
+          ),
+          RpMenuItem(
+            icon: Icons.graphic_eq,
+            text: LocaleKeys.subtitleTranscriptionTitle.tr,
+            onTap: () => Get.dialog(const SubtitleTranscriptionDialog()),
+          ),
+        ],
         RpMenuItem(
           icon: Icons.refresh,
           text: LocaleKeys.menuReloadSubtitle.tr,

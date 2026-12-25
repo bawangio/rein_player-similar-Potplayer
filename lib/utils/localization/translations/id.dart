@@ -156,6 +156,84 @@ class IdTranslations {
       LocaleKeys.subtitleTrackChanged: 'Subtitle dipilih: @track',
       LocaleKeys.subtitleTrackFallback: 'Track subtitle %s',
       LocaleKeys.subtitleSyncUpdated: 'Jeda subtitle: @delay dtk',
+      LocaleKeys.subtitleEditorTitle: 'Editor Subtitle',
+      LocaleKeys.subtitleEditorOpen: 'Buka subtitle',
+      LocaleKeys.subtitleEditorAddCue: 'Tambah cue',
+      LocaleKeys.subtitleEditorDeleteCue: 'Hapus cue',
+      LocaleKeys.subtitleEditorStart: 'Waktu mulai',
+      LocaleKeys.subtitleEditorEnd: 'Waktu selesai',
+      LocaleKeys.subtitleEditorText: 'Teks subtitle',
+      LocaleKeys.subtitleEditorNoCues:
+          'Belum ada cue subtitle. Buka file untuk memulai.',
+      LocaleKeys.subtitleEditorDiscardChanges:
+          'Buang perubahan subtitle yang belum disimpan?',
+      LocaleKeys.subtitleEditorOpenFailed:
+          'Tidak dapat membuka subtitle: @error',
+      LocaleKeys.subtitleEditorSaveFailed:
+          'Tidak dapat menyimpan subtitle: @error',
+      LocaleKeys.subtitleEditorInvalidTime:
+          'Masukkan waktu mulai dan selesai yang valid; waktu selesai tidak boleh mendahului waktu mulai.',
+      LocaleKeys.subtitleEditorCueNumber: 'Cue @number',
+      LocaleKeys.subtitleEditorSaveAs: 'Simpan sebagai',
+      LocaleKeys.subtitleEditorSaved: 'Subtitle disimpan.',
+      LocaleKeys.subtitleOnlineSearchTitle: 'Cari OpenSubtitles',
+      LocaleKeys.subtitleOnlineQuery: 'Judul atau nama rilis',
+      LocaleKeys.subtitleOnlineLanguage: 'Kode bahasa',
+      LocaleKeys.subtitleOnlineLanguageHint: 'Kode tiga huruf, mis. eng',
+      LocaleKeys.subtitleOnlineSearch: 'Cari',
+      LocaleKeys.subtitleOnlineNoResults: 'Subtitle tidak ditemukan.',
+      LocaleKeys.subtitleOnlineDownload: 'Unduh dan muat',
+      LocaleKeys.subtitleOnlineSettings: 'Pengaturan API',
+      LocaleKeys.subtitleOnlineApiKey: 'Kunci API OpenSubtitles',
+      LocaleKeys.subtitleOnlineUsername: 'Nama pengguna OpenSubtitles',
+      LocaleKeys.subtitleOnlinePassword: 'Kata sandi OpenSubtitles',
+      LocaleKeys.subtitleOnlineSettingsSaved:
+          'Kredensial OpenSubtitles disimpan di keyring Linux.',
+      LocaleKeys.subtitleOnlineFailed: 'Permintaan OpenSubtitles gagal: @error',
+      LocaleKeys.subtitleTranslationTitle: 'Terjemahkan file subtitle',
+      LocaleKeys.subtitleTranslationProvider: 'Penyedia terjemahan',
+      LocaleKeys.subtitleTranslationSource: 'Bahasa sumber',
+      LocaleKeys.subtitleTranslationTarget: 'Bahasa tujuan',
+      LocaleKeys.subtitleTranslationApiKey: 'Kunci/token API penyedia',
+      LocaleKeys.subtitleTranslationEndpoint: 'Endpoint penyedia',
+      LocaleKeys.subtitleTranslationModel: 'ID model LM Studio',
+      LocaleKeys.subtitleTranslationRegion: 'Wilayah Microsoft Translator',
+      LocaleKeys.subtitleTranslationFolderId: 'ID folder Yandex Cloud',
+      LocaleKeys.subtitleTranslationTranslate: 'Terjemahkan file SRT/VTT',
+      LocaleKeys.subtitleTranslationManualHelp:
+          'Gunakan endpoint JSON /translate yang kompatibel dengan '
+              'LibreTranslate. Endpoint eksternal harus memakai HTTPS; HTTP hanya '
+              'diizinkan untuk localhost.',
+      LocaleKeys.subtitleTranslationDeepLHelp:
+          'Kosongkan endpoint agar API Free atau Pro dipilih dari kunci.',
+      LocaleKeys.subtitleTranslationNaverUnavailable:
+          'API Terjemahan Naver Papago dihentikan pada 29 Februari 2024 dan '
+              'tidak tersedia.',
+      LocaleKeys.subtitleTranslationFailed: 'Terjemahan subtitle gagal: @error',
+      LocaleKeys.subtitleTranscriptionTitle: 'Buat subtitle dari audio',
+      LocaleKeys.subtitleTranscriptionEngine: 'Mesin transkripsi',
+      LocaleKeys.subtitleTranscriptionMedia: 'File audio atau video',
+      LocaleKeys.subtitleTranscriptionWhisper: 'whisper.cpp',
+      LocaleKeys.subtitleTranscriptionCustom: 'CLI lokal kustom',
+      LocaleKeys.subtitleTranscriptionOpenAi: 'OpenAI (jarak jauh)',
+      LocaleKeys.subtitleTranscriptionExecutable:
+          'Executable atau nama perintah',
+      LocaleKeys.subtitleTranscriptionModel: 'Path file model',
+      LocaleKeys.subtitleTranscriptionArguments: 'Argumen (satu per baris)',
+      LocaleKeys.subtitleTranscriptionArgumentsHelp:
+          'Gunakan {input}, {output} (awalan output; hasilkan {output}.srt), '
+              'dan {model}; shell tidak digunakan.',
+      LocaleKeys.subtitleTranscriptionLanguage:
+          'Kode bahasa (auto atau ISO-639-1)',
+      LocaleKeys.subtitleTranscriptionApiKey: 'Kunci API OpenAI',
+      LocaleKeys.subtitleTranscriptionRemoteConsent:
+          'Saya setuju mengirim audio hasil ekstraksi ke OpenAI untuk '
+              'ditranskripsikan.',
+      LocaleKeys.subtitleTranscriptionGenerate: 'Buat SRT',
+      LocaleKeys.subtitleTranscriptionSaved:
+          'Subtitle hasil transkripsi disimpan sebagai file SRT.',
+      LocaleKeys.subtitleTranscriptionFailed:
+          'Transkripsi subtitle gagal: @error',
       LocaleKeys.subtitleTabLoading: 'Pemuatan',
       LocaleKeys.subtitleAutoLoadMode: 'Pencocokan subtitle otomatis',
       LocaleKeys.subtitleAutoLoadOff: 'Nonaktif',
@@ -174,8 +252,7 @@ class IdTranslations {
           'Perubahan diterapkan saat media berikutnya dibuka.',
       LocaleKeys.subtitleLoadingBackendRequired:
           'Preferensi pemuatan ini saat ini hanya didukung oleh backend mpv.',
-      LocaleKeys.subtitleResetToDefaults:
-          'Atur ulang gaya subtitle ke default',
+      LocaleKeys.subtitleResetToDefaults: 'Atur ulang gaya subtitle ke default',
       LocaleKeys.subtitleResetMsg: 'Gaya subtitle dikembalikan ke default',
       LocaleKeys.snackSubtitleCombined: 'File subtitle digabungkan dan dimuat.',
       LocaleKeys.snackNoSupportedFilesToOpen:
