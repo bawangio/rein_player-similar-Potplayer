@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_context_menu/flutter_context_menu.dart';
 import 'package:media_kit/media_kit.dart';
@@ -47,6 +49,8 @@ List<RpMenuItem> get defaultMenuData {
   final currentSubtitleTrack = SubtitleController.to.currentSubtitleTrack.value;
   final supportsMpvSubtitleControls =
       SettingsController.to.settings.playbackBackend == PlaybackBackendKind.mpv;
+  final supportsSubtitleControls =
+      supportsMpvSubtitleControls || Platform.isLinux;
   final currentLanguage = SettingsController.to.settings.language;
   final defaultOpenAction = SettingsController.to.settings.defaultOpenAction;
   final openFileFilter = SettingsController.to.settings.openFileFilter;
@@ -538,13 +542,14 @@ List<RpMenuItem> get defaultMenuData {
           subMenuItems: _buildSubtitleTrackMenu(
             availableSubtitleTracks,
             currentSubtitleTrack,
+            supportsSubtitleControls,
             supportsMpvSubtitleControls,
           ),
         ),
         RpMenuItem(
           icon: Icons.sync,
           text: LocaleKeys.menuSubtitleSync.tr,
-          subMenuItems: _buildSubtitleSyncMenu(supportsMpvSubtitleControls),
+          subMenuItems: _buildSubtitleSyncMenu(supportsSubtitleControls),
         ),
         RpMenuItem(
           icon: Icons.add,
@@ -1135,9 +1140,10 @@ List<RpMenuItem> _buildAudioTrackMenu(
 List<RpMenuItem> _buildSubtitleTrackMenu(
   List<SubtitleTrack> availableSubtitleTracks,
   SubtitleTrack? currentSubtitleTrack,
+  bool supportsSubtitleControls,
   bool supportsMpvSubtitleControls,
 ) {
-  if (!supportsMpvSubtitleControls) {
+  if (!supportsSubtitleControls) {
     return [
       RpMenuItem(
         icon: null,
@@ -1149,13 +1155,14 @@ List<RpMenuItem> _buildSubtitleTrackMenu(
   }
 
   final subtitleMenuItems = <RpMenuItem>[
-    RpMenuItem(
-      icon: currentSubtitleTrack?.id == SubtitleTrack.auto().id
-          ? Icons.check
-          : null,
-      text: LocaleKeys.menuSubtitleTrackAuto.tr,
-      onTap: SubtitleController.to.selectAutomaticSubtitleTrack,
-    ),
+    if (supportsMpvSubtitleControls)
+      RpMenuItem(
+        icon: currentSubtitleTrack?.id == SubtitleTrack.auto().id
+            ? Icons.check
+            : null,
+        text: LocaleKeys.menuSubtitleTrackAuto.tr,
+        onTap: SubtitleController.to.selectAutomaticSubtitleTrack,
+      ),
   ];
 
   if (availableSubtitleTracks.isEmpty) {

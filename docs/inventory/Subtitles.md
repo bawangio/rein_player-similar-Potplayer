@@ -261,12 +261,15 @@ dan toolbar. Tooltip toolbar (pp. 97–104, 108–113) menunjukkan:
   dan outline width. UI styling tersedia pada jalur mpv di
   [`video_screen.dart`](../../lib/features/playback/views/video_screen.dart).
 - Menu Linux sekarang menampilkan track subtitle yang tersedia dan pilihan
-  otomatis pada mpv, serta tindakan sync -0,5/+0,5 detik dan reset melalui
-  properti mpv `sub-delay`. Menu ada di
+  otomatis pada mpv, serta tindakan sync -0,5/+0,5 detik dan reset pada ketiga
+  backend. mpv memakai `sub-delay`; GStreamer memakai properti playbin
+  `current-text`/`subtitle-offset`; VLC memakai API libVLC `spu`/`spu_delay`.
+  Menu ada di
   [`menu_items.dart`](../../lib/features/settings/views/menu/menu_items.dart),
   dan pengelolaannya di
   [`subtitle_controller.dart`](../../lib/features/playback/controller/subtitle_controller.dart).
-  Track selection/sync belum diekspos untuk backend GStreamer atau VLC.
+  Pilihan otomatis tetap khusus mpv; GStreamer/VLC menampilkan track yang
+  dilaporkan backend dan pilihan disable.
 - Tab **Loading** pada dialog Subtitle Settings menyediakan mode pencocokan
   otomatis (off, nama file persis, nama serupa/default, semua subtitle dalam
   folder) dan urutan kode bahasa pilihan, disimpan dalam pengaturan aplikasi
@@ -279,11 +282,9 @@ dan toolbar. Tooltip toolbar (pp. 97–104, 108–113) menunjukkan:
 
 **Belum ada atau hanya sebagian:**
 
-- Track selection dan sync hanya tersedia pada mpv; tidak ada implementasi
-  track/sync untuk GStreamer atau VLC, maupun editor/browser cue, penyelarasan
-  per-cue, save subtitle dari browser, pilihan encoding, pencarian/provider/
-  upload/download online, terjemahan, atau transkripsi audio otomatis/
-  real-time.
+- Belum ada editor/browser cue, penyelarasan per-cue, save subtitle dari
+  browser, pilihan encoding, pencarian/provider/upload/download online,
+  terjemahan, atau transkripsi audio otomatis/real-time.
 - Auto-load filename mode dan preferensi bahasa kini ada untuk mpv; pencarian
   di folder tambahan dan auto-reload file yang berubah belum tersedia.
 - Style aplikasi memiliki font size default 20, posisi 0/0, putih, latar hitam
@@ -293,12 +294,14 @@ dan toolbar. Tooltip toolbar (pp. 97–104, 108–113) menunjukkan:
 - Pemrosesan SMI/HTML, auto-load folder, preference bahasa/prioritas dan
   pemrosesan ASS/SSA lanjutan belum dipaparkan melalui UI aplikasi.
 
-**Tidak memiliki padanan Linux yang persis:** `TV-OUT`, VMR/EVR, dan renderer
-GDI/DirectWrite merupakan jalur Windows. Linux dapat memakai render subtitle
-mpv/libass atau mekanisme UI/backend yang memang tersedia, tetapi tidak boleh
-dinamai sebagai implementasi API Windows yang sama. Subtitle eksternal saat
-ini dibatasi ke mpv; jangan mengubah/menulis ulang alur itu tanpa kebutuhan dan
-uji backend tersendiri.
+**Padanan Linux untuk API output Windows:** aplikasi sudah memakai Flutter
+untuk UI/teks, serta mpv, GStreamer, atau VLC untuk decode dan output video.
+Pemilihan TV/HDMI/DisplayPort dikelola Display Settings desktop/compositor;
+aplikasi tidak mengubah mode DRM/KMS/XRandR/Wayland. Ini memberi fungsi setara
+untuk penggunaan sehari-hari, bukan implementasi API Windows yang sama.
+Subtitle eksternal dan preferensi auto-load saat ini masih dibatasi ke mpv;
+jangan mengubah alur pemuatan yang ada tanpa kebutuhan dan uji backend
+tersendiri.
 
 ## Paket dan dependensi
 

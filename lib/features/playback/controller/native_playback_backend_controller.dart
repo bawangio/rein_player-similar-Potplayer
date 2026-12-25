@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:media_kit/media_kit.dart';
 import 'package:rein_player/core/playback_backend.dart';
 
 class NativePlaybackBackendController extends GetxController {
@@ -20,6 +21,9 @@ class NativePlaybackBackendController extends GetxController {
   final textureId = RxnInt();
   final lastError = ''.obs;
   final transitionCount = 0.obs;
+  final RxList<SubtitleTrack> availableSubtitleTracks = <SubtitleTrack>[].obs;
+  final Rxn<SubtitleTrack> currentSubtitleTrack = Rxn<SubtitleTrack>();
+  final subtitleDelaySeconds = 0.0.obs;
 
   PlaybackBackendKind? _backend;
   bool hasOpenedMedia = false;
@@ -116,6 +120,29 @@ class NativePlaybackBackendController extends GetxController {
       'direction': forward ? 'next' : 'previous',
     });
     return result ?? false;
+  }
+
+  Future<void> setSubtitleTrack(SubtitleTrack track) async {
+    final trackId =
+        track.id == SubtitleTrack.no().id ? -1 : int.tryParse(track.id);
+    if (trackId == null) {
+      throw ArgumentError.value(track.id, 'track.id', 'Invalid subtitle ID.');
+    }
+    await _invokePlayerCommand(
+      'setSubtitleTrack',
+      {'trackId': trackId},
+    );
+  }
+
+  Future<void> setSubtitleDelay(double seconds) async {
+    if (!seconds.isFinite || seconds.abs() > 3600) {
+      throw RangeError.range(seconds, -3600, 3600, 'seconds');
+    }
+    await _invokePlayerCommand(
+      'setSubtitleDelay',
+      {'delaySeconds': seconds},
+    );
+    subtitleDelaySeconds.value = seconds;
   }
 
   Future<void> setDvbChannelsFile(String filePath) async {
@@ -222,12 +249,60 @@ class NativePlaybackBackendController extends GetxController {
       if (error is String && error.isNotEmpty) {
         lastError.value = error;
       }
+      _updateSubtitleTracks(state);
+      final subtitleDelay = state['subtitleDelaySeconds'];
+      if (subtitleDelay is num && subtitleDelay.isFinite) {
+        subtitleDelaySeconds.value = subtitleDelay.toDouble();
+      }
     } catch (error, stackTrace) {
       lastError.value = 'Could not read native playback state: $error';
       debugPrintStack(
         label: 'Native playback state polling failed',
         stackTrace: stackTrace,
       );
+    }
+  }
+
+  void _updateSubtitleTracks(Map<String, dynamic> state) {
+    final rawTracks = state['subtitleTracks'];
+    if (rawTracks is! List) return;
+    final tracks = <SubtitleTrack>[];
+    for (final entry in rawTracks) {
+      if (entry is! Map || entry['id'] is! num) continue;
+      final id = (entry['id'] as num).toInt().toString();
+      final title = entry['title'];
+      tracks.add(SubtitleTrack(
+        id,
+        title is String && title.isNotEmpty ? title : null,
+        null,
+      ));
+    }
+
+    var tracksChanged = tracks.length != availableSubtitleTracks.length;
+    for (var index = 0; !tracksChanged && index < tracks.length; index++) {
+      final left = tracks[index];
+      final right = availableSubtitleTracks[index];
+      tracksChanged = left.id != right.id || left.title != right.title;
+    }
+    if (tracksChanged) availableSubtitleTracks.assignAll(tracks);
+
+    final rawCurrentTrack = state['subtitleTrack'];
+    final currentTrackId = rawCurrentTrack is num
+        ? rawCurrentTrack.toInt().toString()
+        : null;
+    SubtitleTrack? currentTrack;
+    if (currentTrackId == null || currentTrackId == '-1') {
+      currentTrack = SubtitleTrack.no();
+    } else {
+      for (final track in tracks) {
+        if (track.id == currentTrackId) {
+          currentTrack = track;
+          break;
+        }
+      }
+    }
+    if (currentSubtitleTrack.value?.id != currentTrack?.id) {
+      currentSubtitleTrack.value = currentTrack;
     }
   }
 

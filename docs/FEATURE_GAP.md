@@ -67,12 +67,12 @@ group and the English (US)/Indonesian language restriction are implemented.
 | Bookmark/A-B and Playlist/Album content in Playback PDF | `Playback.pdf` pp. 2–6, 16–59 | Sebagian | Existing bookmarks and A-B loop segments are implemented; pages 16–56 overlap Album/Playlist inventories. See [`Playback.md`](inventory/Playback.md), [`Album or Favorite.md`](inventory/Album-or-Favorite.md), and the Playlist gap row below. | Do not duplicate these implementations. Verify only additional bookmark/A-B timing settings in their owning feature group; handle Playlist/Album actions in their separately approved stages. | Sedang | P2 |
 | Playlist sorting and controls | `Main.pdf` p. 30–81; `Playlist.pdf` p. 1 | Sebagian | Playlist and album controllers and playlist UI exist; menu exposes playlist type, load behavior, shuffle and control panel. | Implement missing sort modes and playlist operations using existing playlist state/UI. | Sedang | P2 |
 | Subtitle loading, visibility, and basic styling | `Main.pdf` pp. 3–14; [`Subtitles.pdf`](inventory/Subtitles.md) pp. 1–24, 84–96; `Open.pdf` p. 1; `Tools.pdf` p. 6 | Sebagian | [`subtitle_controller.dart`](../lib/features/playback/controller/subtitle_controller.dart) loads/reloads SRT/VTT/ASS/SSA, combines SRT/WebVTT on mpv, and toggles/disables subtitles. [`subtitle_settings_modal.dart`](../lib/features/settings/views/subtitle_settings_modal.dart) and [`subtitle_styling_controller.dart`](../lib/features/settings/controller/subtitle_styling_controller.dart) persist basic font, position, alignment, color, and outline controls. | Preserve current mpv behavior and style defaults. Add only Linux/backend-supported controls; do not imply GDI, DirectWrite, TV-OUT, VMR, or EVR parity. | Sedang | P1 |
-| Subtitle tracks, priority, sync, encoding, and auto-load | `Subtitles.pdf` pp. 1, 25–32, 84–96, 97–123; `Playback.pdf` pp. 57–59; `Tools.pdf` p. 6 | Sebagian | [`subtitle_controller.dart`](../lib/features/playback/controller/subtitle_controller.dart) observes/selects tracks, adjusts/resets mpv `sub-delay`, and applies mpv `sub-auto`/`slang` before media opens; [`subtitle_settings_modal.dart`](../lib/features/settings/views/subtitle_settings_modal.dart) exposes auto-match mode and preferred language codes. GStreamer/VLC track, sync, and loading controls remain unsupported; encoding and extra search folders/auto-reload are absent. | Preserve and gate mpv-specific options. Keep cross-backend parity, encoding, extra search folders, auto-reload, and cue-level sync as separate gaps until backend APIs and file monitoring are confirmed. | Sedang–tinggi | P1 |
+| Subtitle tracks, priority, sync, encoding, and auto-load | `Subtitles.pdf` pp. 1, 25–32, 84–96, 97–123; `Playback.pdf` pp. 57–59; `Tools.pdf` p. 6 | Sebagian | [`subtitle_controller.dart`](../lib/features/playback/controller/subtitle_controller.dart) selects tracks and adjusts/resets mpv `sub-delay`; Linux native GStreamer uses playbin `current-text`/`subtitle-offset`, and VLC uses libVLC `spu`/`spu_delay` through [`rein_player_backend_plugin.cc`](../linux/rein_player_backend_plugin.cc). [`subtitle_settings_modal.dart`](../lib/features/settings/views/subtitle_settings_modal.dart) applies `sub-auto`/`slang` before media opens on mpv only. Encoding, extra search folders, and file-change auto-reload are absent. | Preserve backend-specific APIs and defaults. Add Linux backend parity for external subtitle loading, then handle encoding, extra search folders, auto-reload, and cue-level sync without affecting existing mpv behavior. | Sedang–tinggi | P1 |
 | Subtitle Browser, cue editing, sync, and saving | `Subtitles.pdf` pp. 7–9, 97–123; `Tools.pdf` p. 6 | Belum | No subtitle cue browser/editor or subtitle save workflow exists in tracked Linux Dart/native code; current external subtitle loading stores content for toggle/reload only. | Implement a Linux-native cue list/editor and save path only after choosing supported formats and preserving the current playback/loading flow. | Tinggi | P2 |
 | Online subtitle search, upload, and download | `Subtitles.pdf` pp. 33–45; `Tools.pdf` pp. 6–8 | Belum | No subtitle provider client or upload/download UI exists. The Browser screenshot's online-subtitle area is empty; it is not evidence of a working provider. | Linux HTTPS integration is technically possible, but provider APIs, credentials, service availability, and data handling need a separate decision. Do not add a provider or dependency by inference from the screenshots. | Tinggi | P2 |
 | Online subtitle translation | `Subtitles.pdf` pp. 46–59; `Tools.pdf` p. 6 | Belum | No translation engine, provider credentials, or translation UI exists in the app. | Add only after selecting the translation service(s), language behavior, credential storage, and whether subtitle text may be sent to a remote service. Existing Linux networking can support a client; no new apt dependency is proposed yet. | Tinggi | P3 |
 | Audio-to-subtitle transcription, including real-time | `Subtitles.pdf` pp. 60–83 | Belum | No speech-recognition engine, model manager, audio transcription, or generated-subtitle workflow exists in tracked code. The `.deb` does not declare a Whisper runtime/model. | A local Linux engine is possible in principle, but engine packaging, model download/licensing, CPU/GPU support, resource use, and real-time behavior must be selected and tested first. Windows-specific engine variants are not Linux requirements. | Tinggi | P3 |
-| Windows subtitle output/rendering APIs | `Subtitles.pdf` pp. 1, 11, 84–91 | Tidak bisa di Linux (exact Windows APIs) | The Linux player uses Flutter plus mpv/GStreamer/VLC, not TV-OUT, VMR/EVR, GDI, or DirectWrite. | Keep Linux's existing backend rendering path; use a supported Linux renderer (for example, backend/libass where available) only as a clearly named alternative, not as Windows API parity. | Tinggi | P3 |
+| Windows subtitle output/rendering APIs | `Subtitles.pdf` pp. 1, 11, 84–91 | Tidak bisa di Linux (exact Windows APIs) | The Linux player uses Flutter UI/text and mpv/GStreamer/VLC video pipelines, not TV-OUT, VMR/EVR, GDI, or DirectWrite. Display connectors and modes are managed by the desktop environment/compositor. | Preserve those Linux-native paths and describe them as functional alternatives, not API parity. Investigate hardware decoding separately; current mpv setup forces `hwdec=no`. | Tinggi | P3 |
 | Audio tracks and external audio | `Main.pdf` p. 2, 22–29; `Audio.pdf` p. 1 | Sebagian | [`audio_track_controller.dart`](../lib/features/playback/controller/audio_track_controller.dart) selects tracks and loads external audio on mpv; `media_kit` is already a dependency. | Add the missing supported audio controls through existing backend APIs; gate backend-specific capabilities clearly. | Sedang | P2 |
 | Audio equalizer, presets, output/channel and effects | `Main.pdf` p. 22–29; `Audio.pdf` p. 1 | Belum | No equalizer/effects controller or working UI exists in tracked `lib/`; current audio code only covers track selection/loading. | First confirm mpv/libmpv filter and channel capabilities on target Debian packages; implement supported controls without promising Windows device/driver options. | Tinggi | P2 |
 | Video processing and display controls | `Main.pdf` p. 10–14, 22–29; `Video.pdf` p. 1 | Sebagian | [`video_processing_controller.dart`](../lib/features/playback/controller/video_processing_controller.dart) applies brightness/contrast/saturation/hue through the selected native backend; [`video_and_controls_controller.dart`](../lib/features/playback/controller/video_and_controls_controller.dart) wires settings into backend switching. | Verify each property on GStreamer/VLC and retain explicit backend limits; add controls only for confirmed supported processing. | Tinggi | P1 |
@@ -239,30 +239,33 @@ dependency. No new Dart package was added.
 
 ### Subtitles phases — phases 1–2 implemented in part; later phases pending
 
-1. **Track and timing essentials (P1, implemented for mpv):** the Subtitles
-   menu lists available mpv subtitle tracks, selects Automatic, adjusts delay
-   by 0.5 seconds in either direction, and resets it to zero. GStreamer and
-   VLC remain explicitly unsupported for this UI. Preserve manual external
-   loading and customizable keyboard bindings. No new apt dependency was
-   added; targeted/runtime validation remains required.
+1. **Track and timing essentials (P1, implemented for Linux backends):** the
+   Subtitles menu lists and selects tracks, disables subtitles, adjusts delay
+   by 0.5 seconds in either direction, and resets it to zero on mpv,
+   GStreamer, and VLC. Automatic selection remains mpv-only. External subtitle
+   loading and auto-load preferences remain mpv-only. No new apt dependency
+   was added; targeted/runtime validation remains required.
 2. **Loading preferences (P1/P2, implemented for mpv):** Subtitle Settings >
    Loading persists filename matching mode and preferred language codes, then
    applies mpv's `sub-auto` and `slang` before opening the next media item.
    Defaults preserve mpv's fuzzy matching and automatic language selection.
    GStreamer/VLC are gated; extra subtitle folders and auto-reload are deferred
    because this stage does not have a cross-backend implementation.
-3. **Browser/editor and save (P2):** define supported subtitle cue formats and
-   persistence behavior, then implement a Linux-native browser/editor without
-   replacing the existing controller's load/reload flow.
-4. **Online search and translation (P2/P3):** decide providers, account/API-key
-   handling, service availability, and whether subtitle content may leave the
-   device before implementing network clients. No provider or new apt package
-   is selected at this analysis stage.
-5. **Offline/real-time transcription (P3):** choose a Linux engine, model
-   delivery/download policy, licensing, hardware expectations, and resource
-   safeguards before estimating implementation. No Whisper/ASR dependency or
-   apt package is proposed until this choice is approved.
-6. **Validation:** add focused tests per approved phase, then verify the Linux
+3. **Browser/editor and save (P2):** implement cue viewing/editing and save for
+   SRT, WebVTT, ASS, and SSA, while preserving format-specific fields and the
+   existing playback/load flow.
+4. **Online subtitle search and accounts (P2):** use OpenSubtitles as the
+   default provider and add provider/account settings for users' own API
+   credentials. Verify the supported API and terms, and store credentials
+   securely; do not infer that arbitrary provider APIs are interchangeable.
+5. **Translation (P3):** remote processing is permitted, but the provider,
+   language options, credential storage, and request/privacy behavior still
+   need selection. Keep the provider interface extensible.
+6. **Transcription (P3):** support selectable Linux-compatible engines and a
+   user-configurable engine option. Define a safe adapter/configuration format,
+   model download/licensing, hardware expectations, and resource safeguards;
+   do not execute arbitrary commands without explicit user configuration.
+7. **Validation:** add focused tests per approved phase, then verify the Linux
    release and `.deb`; manually test each capability on supported backends.
    Keep subtitle rendering behavior on unsupported backends explicit.
 
@@ -322,15 +325,14 @@ dedicated Audio, Video, and Subtitle menu actions continue to work unchanged.
    Verify protocol/SSL port defaults, credentials handling, the remote folder
    listing, and that the connection appears in Album Navigator. Do not enter
    production credentials for a test.
-7. With the mpv backend selected and a video containing multiple subtitle
-   tracks, open **Subtitles > Subtitle Track**. Confirm the current track is
-   marked, select another track, then select **Automatic**. Open
+7. With a video containing multiple subtitle tracks, select mpv, GStreamer,
+   and VLC in turn. Open **Subtitles > Subtitle Track**, confirm tracks appear
+   and the current one is marked, select another, then disable subtitles.
+   **Automatic** should be available on mpv only. On each backend, open
    **Subtitles > Subtitle Sync**, verify earlier/later each changes delay by
-   0.5 seconds, and reset it to zero. Switch to GStreamer or VLC and confirm
-   track/sync controls show the backend limitation. Then load a subtitle with
-   **Alt+O**, change its file contents, and invoke **Reload Subtitle** /
-   **Ctrl+Alt+Y**; external subtitle loading should still report unsupported
-   on non-mpv backends.
+   0.5 seconds, and reset it to zero. Then load a subtitle with **Alt+O**,
+   change its file contents, and invoke **Reload Subtitle** / **Ctrl+Alt+Y**;
+   external subtitle loading remains mpv-only.
 8. In **Subtitles > Subtitle Settings > Loading**, test Disabled, Exact
    filename, Similar filename, and All subtitles matching. Enter a preferred
    language order such as `eng,en,ja`, save, and reopen media with multiple

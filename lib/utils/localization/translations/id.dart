@@ -150,7 +150,7 @@ class IdTranslations {
       LocaleKeys.subtitleCombineSelectTwo:
           'Pilih setidaknya dua file subtitle SRT atau WebVTT.',
       LocaleKeys.subtitleTrackBackendRequired:
-          'Pemilihan track dan sinkronisasi subtitle memerlukan backend pemutaran mpv.',
+          'Kontrol track subtitle tidak tersedia untuk backend pemutaran ini.',
       LocaleKeys.subtitleOperationFailed:
           'Tidak dapat memperbarui subtitle: @error',
       LocaleKeys.subtitleTrackChanged: 'Subtitle dipilih: @track',

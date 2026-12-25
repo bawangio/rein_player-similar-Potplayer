@@ -148,7 +148,7 @@ class EnTranslations {
     LocaleKeys.subtitleCombineSelectTwo:
         'Select at least two SRT or WebVTT subtitle files.',
     LocaleKeys.subtitleTrackBackendRequired:
-        'Subtitle track selection and synchronization require the mpv playback backend.',
+        'Subtitle track controls are unavailable for this playback backend.',
     LocaleKeys.subtitleOperationFailed: 'Could not update subtitles: @error',
     LocaleKeys.subtitleTrackChanged: 'Selected subtitle: @track',
     LocaleKeys.subtitleTrackFallback: 'Subtitle track %s',

@@ -7,6 +7,7 @@ import 'package:media_kit/media_kit.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/core/video_player.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
+import 'package:rein_player/features/playback/controller/native_playback_backend_controller.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
@@ -33,6 +34,8 @@ class SubtitleController extends GetxController {
   List<String>? _lastLoadedCombinedSubtitlePaths;
   StreamSubscription<Tracks>? _tracksSubscription;
   StreamSubscription<Track>? _trackSubscription;
+  StreamSubscription<List<SubtitleTrack>>? _nativeTracksSubscription;
+  StreamSubscription<SubtitleTrack?>? _nativeTrackSubscription;
 
   @override
   void onInit() async {
@@ -53,6 +56,10 @@ class SubtitleController extends GetxController {
       _updateAvailableSubtitleTracks(tracks.subtitle);
     });
     _trackSubscription = player.stream.track.listen((track) {
+      if (SettingsController.to.settings.playbackBackend !=
+          PlaybackBackendKind.mpv) {
+        return;
+      }
       currentSubtitleTrack.value = track.subtitle;
       if (track.subtitle.id == SubtitleTrack.no().id) {
         isSubtitleEnabled.value = false;
@@ -60,14 +67,49 @@ class SubtitleController extends GetxController {
         isSubtitleEnabled.value = true;
       }
     });
+
+    if (Get.isRegistered<NativePlaybackBackendController>()) {
+      final nativeController = NativePlaybackBackendController.to;
+      _updateNativeSubtitleTracks(nativeController.availableSubtitleTracks);
+      _updateNativeSubtitleTrack(nativeController.currentSubtitleTrack.value);
+      _nativeTracksSubscription =
+          nativeController.availableSubtitleTracks.listen(
+        _updateNativeSubtitleTracks,
+      );
+      _nativeTrackSubscription = nativeController.currentSubtitleTrack.listen(
+        _updateNativeSubtitleTrack,
+      );
+    }
   }
 
   void _updateAvailableSubtitleTracks(List<SubtitleTrack> tracks) {
+    if (SettingsController.to.settings.playbackBackend !=
+        PlaybackBackendKind.mpv) {
+      return;
+    }
     final autoTrackId = SubtitleTrack.auto().id;
     final noTrackId = SubtitleTrack.no().id;
     availableSubtitleTracks.value = tracks
         .where((track) => track.id != autoTrackId && track.id != noTrackId)
         .toList();
+  }
+
+  void _updateNativeSubtitleTracks(List<SubtitleTrack> tracks) {
+    if (SettingsController.to.settings.playbackBackend ==
+        PlaybackBackendKind.mpv) {
+      return;
+    }
+    availableSubtitleTracks.assignAll(tracks);
+  }
+
+  void _updateNativeSubtitleTrack(SubtitleTrack? track) {
+    if (SettingsController.to.settings.playbackBackend ==
+        PlaybackBackendKind.mpv) {
+      return;
+    }
+    currentSubtitleTrack.value = track;
+    isSubtitleEnabled.value =
+        track != null && track.id != SubtitleTrack.no().id;
   }
 
   static String subtitleTrackDisplayName(SubtitleTrack track) {
@@ -82,6 +124,10 @@ class SubtitleController extends GetxController {
   }
 
   Future<void> selectAutomaticSubtitleTrack() {
+    if (SettingsController.to.settings.playbackBackend !=
+        PlaybackBackendKind.mpv) {
+      return Future.value();
+    }
     return selectSubtitleTrack(SubtitleTrack.auto());
   }
 
@@ -98,9 +144,14 @@ class SubtitleController extends GetxController {
   }
 
   Future<void> selectSubtitleTrack(SubtitleTrack track) async {
-    if (!_requireMpvSubtitleControls()) return;
+    if (!_requireSubtitleControls()) return;
     try {
-      await player.setSubtitleTrack(track);
+      final backend = SettingsController.to.settings.playbackBackend;
+      if (backend == PlaybackBackendKind.mpv) {
+        await player.setSubtitleTrack(track);
+      } else {
+        await NativePlaybackBackendController.to.setSubtitleTrack(track);
+      }
       currentSubtitleTrack.value = track;
       final enabled = track.id != SubtitleTrack.no().id;
       isSubtitleEnabled.value = enabled;
@@ -125,9 +176,14 @@ class SubtitleController extends GetxController {
   Future<void> showSubtitleLater() => _adjustSubtitleSync(0.5);
 
   Future<void> resetSubtitleSync() async {
-    if (!_requireMpvSubtitleControls()) return;
+    if (!_requireSubtitleControls()) return;
     try {
-      await VideoPlayer.getInstance.setProperty('sub-delay', '0');
+      final backend = SettingsController.to.settings.playbackBackend;
+      if (backend == PlaybackBackendKind.mpv) {
+        await VideoPlayer.getInstance.setProperty('sub-delay', '0');
+      } else {
+        await NativePlaybackBackendController.to.setSubtitleDelay(0);
+      }
       RpSnackbar.info(
         message: LocaleKeys.subtitleSyncUpdated.trParams({'delay': '0.0'}),
       );
@@ -137,20 +193,28 @@ class SubtitleController extends GetxController {
   }
 
   Future<void> _adjustSubtitleSync(double adjustment) async {
-    if (!_requireMpvSubtitleControls()) return;
+    if (!_requireSubtitleControls()) return;
     try {
-      final currentDelay = double.parse(
-        await VideoPlayer.getInstance.getProperty('sub-delay'),
-      );
+      final backend = SettingsController.to.settings.playbackBackend;
+      final currentDelay = backend == PlaybackBackendKind.mpv
+          ? double.parse(
+              await VideoPlayer.getInstance.getProperty('sub-delay'),
+            )
+          : NativePlaybackBackendController.to.subtitleDelaySeconds.value;
       final updatedDelay = currentDelay + adjustment;
       if (!updatedDelay.isFinite) {
         throw const FormatException(
-            'mpv returned a non-finite subtitle delay.');
+            'The playback backend returned a non-finite subtitle delay.');
       }
-      await VideoPlayer.getInstance.setProperty(
-        'sub-delay',
-        updatedDelay.toString(),
-      );
+      if (backend == PlaybackBackendKind.mpv) {
+        await VideoPlayer.getInstance.setProperty(
+          'sub-delay',
+          updatedDelay.toString(),
+        );
+      } else {
+        await NativePlaybackBackendController.to
+            .setSubtitleDelay(updatedDelay);
+      }
       RpSnackbar.info(
         message: LocaleKeys.subtitleSyncUpdated.trParams({
           'delay': updatedDelay.toStringAsFixed(3),
@@ -161,9 +225,9 @@ class SubtitleController extends GetxController {
     }
   }
 
-  bool _requireMpvSubtitleControls() {
-    if (SettingsController.to.settings.playbackBackend ==
-        PlaybackBackendKind.mpv) {
+  bool _requireSubtitleControls() {
+    final backend = SettingsController.to.settings.playbackBackend;
+    if (backend == PlaybackBackendKind.mpv || Platform.isLinux) {
       return true;
     }
     RpSnackbar.warning(message: LocaleKeys.subtitleTrackBackendRequired.tr);
@@ -310,10 +374,20 @@ class SubtitleController extends GetxController {
   }
 
   Future<void> disableSubtitle() async {
-    await player.setSubtitleTrack(SubtitleTrack.no());
-    currentSubtitleTrack.value = SubtitleTrack.no();
-    isSubtitleEnabled.value = false;
-    await _saveSubtitleEnabled(false);
+    try {
+      if (SettingsController.to.settings.playbackBackend ==
+          PlaybackBackendKind.mpv) {
+        await player.setSubtitleTrack(SubtitleTrack.no());
+      } else {
+        await NativePlaybackBackendController.to
+            .setSubtitleTrack(SubtitleTrack.no());
+      }
+      currentSubtitleTrack.value = SubtitleTrack.no();
+      isSubtitleEnabled.value = false;
+      await _saveSubtitleEnabled(false);
+    } catch (error) {
+      _showSubtitleOperationError(error);
+    }
   }
 
   /// toggle subtitle
@@ -324,10 +398,20 @@ class SubtitleController extends GetxController {
     }
 
     isSubtitleEnabled.value = true;
-    if (currentSubtitleContent.isNotEmpty) {
+    if (SettingsController.to.settings.playbackBackend ==
+            PlaybackBackendKind.mpv &&
+        currentSubtitleContent.isNotEmpty) {
       await player.setSubtitleTrack(SubtitleTrack.data(currentSubtitleContent));
-    } else {
+    } else if (SettingsController.to.settings.playbackBackend ==
+        PlaybackBackendKind.mpv) {
       await player.setSubtitleTrack(SubtitleTrack.auto());
+    } else if (availableSubtitleTracks.isNotEmpty) {
+      await selectSubtitleTrack(availableSubtitleTracks.first);
+      return;
+    } else {
+      isSubtitleEnabled.value = false;
+      RpSnackbar.info(message: LocaleKeys.menuNoAdditionalTracks.tr);
+      return;
     }
     await _saveSubtitleEnabled(isSubtitleEnabled.value);
   }
@@ -338,6 +422,14 @@ class SubtitleController extends GetxController {
     if (tracksSubscription != null) unawaited(tracksSubscription.cancel());
     final trackSubscription = _trackSubscription;
     if (trackSubscription != null) unawaited(trackSubscription.cancel());
+    final nativeTracksSubscription = _nativeTracksSubscription;
+    if (nativeTracksSubscription != null) {
+      unawaited(nativeTracksSubscription.cancel());
+    }
+    final nativeTrackSubscription = _nativeTrackSubscription;
+    if (nativeTrackSubscription != null) {
+      unawaited(nativeTrackSubscription.cancel());
+    }
     super.onClose();
   }
 }

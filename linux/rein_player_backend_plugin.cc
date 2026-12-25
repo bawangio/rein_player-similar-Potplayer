@@ -924,6 +924,7 @@ FlValue* get_player_state(Plugin* plugin) {
   FlValue* result = fl_value_new_map();
   double position = 0;
   double duration = 0;
+  double subtitle_delay_seconds = 0;
 
   if (plugin->backend == Backend::kGStreamer &&
       plugin->pipeline != nullptr) {
@@ -969,6 +970,52 @@ FlValue* get_player_state(Plugin* plugin) {
   fl_value_set_string_take(
       result, "transitionCount",
       fl_value_new_int(static_cast<int64_t>(plugin->transition_count)));
+  FlValue* subtitle_tracks = fl_value_new_list();
+  int current_subtitle_track = -1;
+  if (plugin->backend == Backend::kGStreamer &&
+      plugin->pipeline != nullptr) {
+    gint subtitle_track_count = 0;
+    gint64 subtitle_delay = 0;
+    g_object_get(plugin->pipeline, "n-text", &subtitle_track_count,
+                 "current-text", &current_subtitle_track,
+                 "subtitle-offset", &subtitle_delay, nullptr);
+    subtitle_delay_seconds =
+        static_cast<double>(subtitle_delay) / static_cast<double>(GST_SECOND);
+    for (gint index = 0; index < subtitle_track_count; ++index) {
+      FlValue* track = fl_value_new_map();
+      fl_value_set_string_take(track, "id", fl_value_new_int(index));
+      fl_value_set_string_take(track, "title", fl_value_new_string(""));
+      fl_value_append_take(subtitle_tracks, track);
+    }
+  } else if (plugin->backend == Backend::kVlc &&
+             plugin->vlc_player != nullptr) {
+    current_subtitle_track = libvlc_video_get_spu(plugin->vlc_player);
+    subtitle_delay_seconds =
+        static_cast<double>(
+            libvlc_video_get_spu_delay(plugin->vlc_player)) /
+        1000000.0;
+    libvlc_track_description_t* descriptions =
+        libvlc_video_get_spu_description(plugin->vlc_player);
+    for (auto* description = descriptions; description != nullptr;
+         description = description->p_next) {
+      if (description->i_id < 0) continue;
+      FlValue* track = fl_value_new_map();
+      fl_value_set_string_take(
+          track, "id", fl_value_new_int(description->i_id));
+      fl_value_set_string_take(
+          track, "title",
+          fl_value_new_string(description->psz_name == nullptr
+                                  ? ""
+                                  : description->psz_name));
+      fl_value_append_take(subtitle_tracks, track);
+    }
+    libvlc_track_description_list_release(descriptions);
+  }
+  fl_value_set_string_take(result, "subtitleTracks", subtitle_tracks);
+  fl_value_set_string_take(
+      result, "subtitleTrack", fl_value_new_int(current_subtitle_track));
+  fl_value_set_string_take(result, "subtitleDelaySeconds",
+                           fl_value_new_float(subtitle_delay_seconds));
   return result;
 }
 
@@ -1426,6 +1473,79 @@ void on_method_call(FlMethodChannel* channel,
                   ? skip_vlc_chapter(plugin, forward)
                   : false;
     respond(call, fl_value_new_bool(success));
+    return;
+  }
+  if (g_strcmp0(method, "setSubtitleTrack") == 0) {
+    const double track_id_value = get_number_argument(arguments, "trackId", -2);
+    if (!std::isfinite(track_id_value) ||
+        std::floor(track_id_value) != track_id_value ||
+        track_id_value < -1 ||
+        track_id_value > static_cast<double>(G_MAXINT)) {
+      respond_error(call, "invalid_argument",
+                    "Subtitle track ID must be an integer of -1 or greater.");
+      return;
+    }
+    const int track_id = static_cast<int>(track_id_value);
+    bool success = false;
+    if (plugin->backend == Backend::kGStreamer &&
+        plugin->pipeline != nullptr) {
+      gint track_count = 0;
+      g_object_get(plugin->pipeline, "n-text", &track_count, nullptr);
+      if (track_id < track_count) {
+        g_object_set(plugin->pipeline, "current-text", track_id, nullptr);
+        success = true;
+      }
+    } else if (plugin->backend == Backend::kVlc &&
+               plugin->vlc_player != nullptr) {
+      success = libvlc_video_set_spu(plugin->vlc_player, track_id) == 0;
+    }
+    if (!success) {
+      respond_error(call, "subtitle_track_failed",
+                    "The selected subtitle track is unavailable.");
+    } else {
+      respond(call, fl_value_new_bool(true));
+    }
+    return;
+  }
+  if (g_strcmp0(method, "setSubtitleDelay") == 0) {
+    FlValue* delay_value =
+        arguments == nullptr
+            ? nullptr
+            : fl_value_lookup_string(arguments, "delaySeconds");
+    if (delay_value == nullptr ||
+        (fl_value_get_type(delay_value) != FL_VALUE_TYPE_INT &&
+         fl_value_get_type(delay_value) != FL_VALUE_TYPE_FLOAT)) {
+      respond_error(call, "invalid_argument",
+                    "Subtitle delay must be a numeric value.");
+      return;
+    }
+    const double delay_seconds =
+        get_number_argument(arguments, "delaySeconds", 0);
+    if (!std::isfinite(delay_seconds) || std::abs(delay_seconds) > 3600) {
+      respond_error(call, "invalid_argument",
+                    "Subtitle delay must be between -3600 and 3600 seconds.");
+      return;
+    }
+    bool success = false;
+    if (plugin->backend == Backend::kGStreamer &&
+        plugin->pipeline != nullptr) {
+      const auto delay = static_cast<gint64>(std::llround(
+          delay_seconds * static_cast<double>(GST_SECOND)));
+      g_object_set(plugin->pipeline, "subtitle-offset", delay, nullptr);
+      success = true;
+    } else if (plugin->backend == Backend::kVlc &&
+               plugin->vlc_player != nullptr) {
+      const auto delay = static_cast<int64_t>(
+          std::llround(delay_seconds * 1000000.0));
+      success =
+          libvlc_video_set_spu_delay(plugin->vlc_player, delay) == 0;
+    }
+    if (!success) {
+      respond_error(call, "subtitle_delay_failed",
+                    "The current backend could not change subtitle delay.");
+    } else {
+      respond(call, fl_value_new_bool(true));
+    }
     return;
   }
   if (g_strcmp0(method, "setBackend") == 0) {
