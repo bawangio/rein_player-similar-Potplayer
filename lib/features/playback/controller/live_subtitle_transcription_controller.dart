@@ -142,8 +142,7 @@ class LiveSubtitleTranscriptionController extends GetxController {
     _timer = null;
     final inFlight = _inFlight;
     if (inFlight != null) await inFlight;
-    completedSrt.value =
-        SubtitleTranscriptionService.serializeSrtCues(_cues);
+    completedSrt.value = SubtitleTranscriptionService.serializeSrtCues(_cues);
     currentCaption.value = '';
     status.value = '';
     await _cleanupTemporaryDirectory();
@@ -191,8 +190,8 @@ class LiveSubtitleTranscriptionController extends GetxController {
       final startMilliseconds = _nextChunkStartMilliseconds;
       final endMilliseconds = math.min(
         startMilliseconds +
-            SubtitleTranscriptionService.defaultLiveChunkDuration
-                .inMilliseconds,
+            SubtitleTranscriptionService
+                .defaultLiveChunkDuration.inMilliseconds,
         durationMilliseconds,
       );
       if (endMilliseconds <= startMilliseconds) {
@@ -212,9 +211,8 @@ class LiveSubtitleTranscriptionController extends GetxController {
         await _finish();
         return;
       }
-      _nextChunkStartMilliseconds =
-          endMilliseconds -
-              SubtitleTranscriptionService.liveChunkOverlap.inMilliseconds;
+      _nextChunkStartMilliseconds = endMilliseconds -
+          SubtitleTranscriptionService.liveChunkOverlap.inMilliseconds;
       status.value = LocaleKeys.subtitleTranscriptionRealtimeRunning.tr;
     } catch (error) {
       if (session == _session) await _fail(error);
@@ -259,8 +257,7 @@ class LiveSubtitleTranscriptionController extends GetxController {
       offset: Duration(milliseconds: startMilliseconds),
     );
     _mergeCues(cues);
-    completedSrt.value =
-        SubtitleTranscriptionService.serializeSrtCues(_cues);
+    completedSrt.value = SubtitleTranscriptionService.serializeSrtCues(_cues);
     _updateCaption(ControlsController.to.videoPosition.value);
   }
 
@@ -291,8 +288,7 @@ class LiveSubtitleTranscriptionController extends GetxController {
     final time = position.inMilliseconds;
     final text = _cues
         .where(
-          (cue) =>
-              cue.startMilliseconds <= time && time < cue.endMilliseconds,
+          (cue) => cue.startMilliseconds <= time && time < cue.endMilliseconds,
         )
         .map((cue) => cue.text)
         .join('\n');
@@ -343,8 +339,7 @@ class LiveSubtitleTranscriptionController extends GetxController {
     isActive.value = false;
     _timer?.cancel();
     _timer = null;
-    completedSrt.value =
-        SubtitleTranscriptionService.serializeSrtCues(_cues);
+    completedSrt.value = SubtitleTranscriptionService.serializeSrtCues(_cues);
     status.value = LocaleKeys.subtitleTranscriptionRealtimeComplete.tr;
     await _cleanupTemporaryDirectory();
   }
@@ -354,8 +349,7 @@ class LiveSubtitleTranscriptionController extends GetxController {
     _timer?.cancel();
     _timer = null;
     status.value = error.toString();
-    completedSrt.value =
-        SubtitleTranscriptionService.serializeSrtCues(_cues);
+    completedSrt.value = SubtitleTranscriptionService.serializeSrtCues(_cues);
     RpSnackbar.error(
       message: LocaleKeys.subtitleTranscriptionFailed.trParams({
         'error': error.toString(),

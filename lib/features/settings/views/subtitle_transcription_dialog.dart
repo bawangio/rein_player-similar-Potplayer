@@ -50,7 +50,8 @@ class _SubtitleTranscriptionDialogState
   final _service = const SubtitleTranscriptionService();
   _TranscriptionEngine _engine = _TranscriptionEngine.whisperCppCpu;
   final Map<String, String> _engineExecutables = {
-    for (final engine in _TranscriptionEngine.values) engine.name: 'whisper-cli',
+    for (final engine in _TranscriptionEngine.values)
+      engine.name: 'whisper-cli',
   };
   String _modelVariant = 'tiny';
   String _language = 'auto';
@@ -480,13 +481,13 @@ class _SubtitleTranscriptionDialogState
                             ),
                           DropdownMenuItem(
                             value: _TranscriptionEngine.customCli,
-                            child: Text(
-                                LocaleKeys.subtitleTranscriptionCustom.tr),
+                            child:
+                                Text(LocaleKeys.subtitleTranscriptionCustom.tr),
                           ),
                           DropdownMenuItem(
                             value: _TranscriptionEngine.openAi,
-                            child: Text(
-                                LocaleKeys.subtitleTranscriptionOpenAi.tr),
+                            child:
+                                Text(LocaleKeys.subtitleTranscriptionOpenAi.tr),
                           ),
                         ],
                         onChanged: _working
@@ -525,9 +526,8 @@ class _SubtitleTranscriptionDialogState
                           DropdownButtonFormField<String>(
                             initialValue: _modelVariant,
                             decoration: InputDecoration(
-                              labelText:
-                                  LocaleKeys.subtitleTranscriptionModelVariant
-                                      .tr,
+                              labelText: LocaleKeys
+                                  .subtitleTranscriptionModelVariant.tr,
                               helperText:
                                   LocaleKeys.subtitleTranscriptionModelHelp.tr,
                             ),
@@ -582,8 +582,8 @@ class _SubtitleTranscriptionDialogState
                               LocaleKeys.subtitleTranscriptionLanguage.tr,
                         ),
                         items: [
-                          for (final language in SubtitleTranscriptionService
-                              .whisperLanguages)
+                          for (final language
+                              in SubtitleTranscriptionService.whisperLanguages)
                             DropdownMenuItem(
                               value: language.code,
                               child: Text(language.name),
@@ -642,9 +642,7 @@ class _SubtitleTranscriptionDialogState
                             LiveSubtitleTranscriptionController.to;
                         final active = liveController.isActive.value;
                         final srt = liveController.completedSrt.value;
-                        if (!_usesWhisperCpp &&
-                            !active &&
-                            srt.trim().isEmpty) {
+                        if (!_usesWhisperCpp && !active && srt.trim().isEmpty) {
                           return const SizedBox.shrink();
                         }
                         return Column(

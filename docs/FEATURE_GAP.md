@@ -126,15 +126,13 @@ Debian/Ubuntu apt repositories.
 
 ## Validation and packaging notes
 
-1. The Open-stage focused tests pass, including the Open-key defaults, remote
-   protocol/port defaults, playlist parser, native backend, language, and
-   Navigator tests. Targeted analysis found no errors or warnings; it reports
-   existing non-fatal lint infos in the playlist and keyboard-binding widgets.
-   `test/widget_test.dart` was updated to initialize MediaKit and the shared
-   VideoPlayer before mounting the app. Flutter/Dart are unavailable in the
-   current environment, so that test and the newly added transcription tests
-   could not be rerun here. Full-repository analysis previously reported
-   existing warnings/info in unrelated files.
+1. `test/widget_test.dart` initializes MediaKit and the shared VideoPlayer
+   before mounting the app. In the transcription follow-up, all 74 tests in
+   `flutter test` passed; targeted `flutter analyze` found no issues, and
+   `dart format --set-exit-if-changed` passed. Flutter 3.35.1 also completed
+   `flutter build linux --release` and `./dist/build.sh deb`; the generated
+   package metadata contains the existing `ffmpeg` apt dependency. A full
+   repository-wide `flutter analyze` was not run.
 2. The Open follow-up focused tests pass for settings serialization, subtitle
    cue merging, Linux media URI selection, shortcuts, playlist parsing, native
    backends, remote connections, and language coverage. Targeted analysis

@@ -185,8 +185,7 @@ class EnTranslations {
         'OpenSubtitles credentials saved to the Linux keyring.',
     LocaleKeys.subtitleOnlineFailed: 'OpenSubtitles request failed: @error',
     LocaleKeys.subtitleOnlineManualSites: 'Manual subtitle websites',
-    LocaleKeys.subtitleTranslationManualSites:
-        'Manual translation websites',
+    LocaleKeys.subtitleTranslationManualSites: 'Manual translation websites',
     LocaleKeys.subtitleManualSitesNotice:
         'These links open in your browser. Rein Player does not search, '
             'upload, download, or send subtitle text through these websites.',
@@ -244,8 +243,7 @@ class EnTranslations {
     LocaleKeys.subtitleTranscriptionRealtimeStart: 'Start real-time subtitles',
     LocaleKeys.subtitleTranscriptionRealtimeStop: 'Stop and finalize',
     LocaleKeys.subtitleTranscriptionRealtimeSave: 'Save real-time SRT',
-    LocaleKeys.subtitleTranscriptionRealtimeRunning:
-        'Transcribing playback…',
+    LocaleKeys.subtitleTranscriptionRealtimeRunning: 'Transcribing playback…',
     LocaleKeys.subtitleTranscriptionRealtimeLagging:
         'Transcription is behind playback; catching up…',
     LocaleKeys.subtitleTranscriptionRealtimeComplete:

@@ -191,8 +191,7 @@ class IdTranslations {
           'Kredensial OpenSubtitles disimpan di keyring Linux.',
       LocaleKeys.subtitleOnlineFailed: 'Permintaan OpenSubtitles gagal: @error',
       LocaleKeys.subtitleOnlineManualSites: 'Situs subtitle manual',
-      LocaleKeys.subtitleTranslationManualSites:
-          'Situs terjemahan manual',
+      LocaleKeys.subtitleTranslationManualSites: 'Situs terjemahan manual',
       LocaleKeys.subtitleManualSitesNotice:
           'Tautan ini dibuka di browser. Rein Player tidak mencari, '
               'mengunggah, mengunduh, atau mengirim teks subtitle melalui '
@@ -252,8 +251,7 @@ class IdTranslations {
               'lokal yang sedang diputar dan menampilkan caption bertanda '
               'waktu pada semua backend. Mode ini memakai track audio pertama '
               'dan dapat menggunakan CPU/GPU secara intensif.',
-      LocaleKeys.subtitleTranscriptionRealtimeStart:
-          'Mulai subtitle real-time',
+      LocaleKeys.subtitleTranscriptionRealtimeStart: 'Mulai subtitle real-time',
       LocaleKeys.subtitleTranscriptionRealtimeStop: 'Hentikan dan finalisasi',
       LocaleKeys.subtitleTranscriptionRealtimeSave: 'Simpan SRT real-time',
       LocaleKeys.subtitleTranscriptionRealtimeRunning:
