@@ -223,6 +223,10 @@ class IdTranslations {
       LocaleKeys.subtitleTranscriptionEngine: 'Mesin transkripsi',
       LocaleKeys.subtitleTranscriptionMedia: 'File audio atau video',
       LocaleKeys.subtitleTranscriptionWhisper: 'whisper.cpp',
+      LocaleKeys.subtitleTranscriptionWhisperCpu: 'whisper.cpp (CPU)',
+      LocaleKeys.subtitleTranscriptionWhisperBlas: 'whisper.cpp (BLAS)',
+      LocaleKeys.subtitleTranscriptionWhisperVulkan: 'whisper.cpp (Vulkan)',
+      LocaleKeys.subtitleTranscriptionWhisperCuda: 'whisper.cpp (CUDA)',
       LocaleKeys.subtitleTranscriptionCustom: 'CLI lokal kustom',
       LocaleKeys.subtitleTranscriptionOpenAi: 'OpenAI (jarak jauh)',
       LocaleKeys.subtitleTranscriptionExecutable:
@@ -231,9 +235,33 @@ class IdTranslations {
       LocaleKeys.subtitleTranscriptionArguments: 'Argumen (satu per baris)',
       LocaleKeys.subtitleTranscriptionArgumentsHelp:
           'Gunakan {input}, {output} (awalan output; hasilkan {output}.srt), '
-              'dan {model}; shell tidak digunakan.',
+              '{model}, dan {language}; shell tidak digunakan.',
       LocaleKeys.subtitleTranscriptionLanguage:
           'Kode bahasa (auto atau ISO-639-1)',
+      LocaleKeys.subtitleTranscriptionModelVariant: 'Model Whisper',
+      LocaleKeys.subtitleTranscriptionModelHelp:
+          'Pilih varian, lalu pilih file model ggml-*.bin yang cocok. Model '
+              'tidak disertakan atau diunduh oleh aplikasi.',
+      LocaleKeys.subtitleTranscriptionBackendHelp:
+          'Setiap backend menyimpan path executable sendiri. Binary harus '
+              'dibangun untuk backend yang dipilih; pilihan ini tidak '
+              'memasang atau mengaktifkan dukungan CPU, BLAS, Vulkan, atau '
+              'CUDA.',
+      LocaleKeys.subtitleTranscriptionRealtimeHelp:
+          'Mode real-time memproses ulang potongan 5 detik dari file media '
+              'lokal yang sedang diputar dan menampilkan caption bertanda '
+              'waktu pada semua backend. Mode ini memakai track audio pertama '
+              'dan dapat menggunakan CPU/GPU secara intensif.',
+      LocaleKeys.subtitleTranscriptionRealtimeStart:
+          'Mulai subtitle real-time',
+      LocaleKeys.subtitleTranscriptionRealtimeStop: 'Hentikan dan finalisasi',
+      LocaleKeys.subtitleTranscriptionRealtimeSave: 'Simpan SRT real-time',
+      LocaleKeys.subtitleTranscriptionRealtimeRunning:
+          'Mentranskripsikan pemutaran…',
+      LocaleKeys.subtitleTranscriptionRealtimeLagging:
+          'Transkripsi tertinggal dari pemutaran; mengejar…',
+      LocaleKeys.subtitleTranscriptionRealtimeComplete:
+          'Transkripsi real-time selesai.',
       LocaleKeys.subtitleTranscriptionApiKey: 'Kunci API OpenAI',
       LocaleKeys.subtitleTranscriptionRemoteConsent:
           'Saya setuju mengirim audio hasil ekstraksi ke OpenAI untuk '

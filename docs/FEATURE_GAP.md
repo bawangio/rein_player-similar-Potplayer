@@ -71,7 +71,7 @@ group and the English (US)/Indonesian language restriction are implemented.
 | Subtitle cue editor and save | `Subtitles.pdf` pp. 7–9, 97–123; `Tools.pdf` p. 6 | Sebagian | [`subtitle_editor_dialog.dart`](../lib/features/settings/views/subtitle_editor_dialog.dart) opens, edits, adds/deletes, and saves SRT, WebVTT, ASS, and SSA cues. [`subtitle_document.dart`](../lib/utils/helpers/subtitle_document.dart) preserves cue IDs, timing syntax, ASS/SSA event fields, and non-cue metadata. This is a file editor, not the PDF's playback-synchronized browser; cue sync, preview/playback navigation, and translated subtitle saving are absent. | Keep editing independent of playback/backend. Add synchronization and playback-linked browsing only as a separate feature; retain lossless format-specific serialization. | Sedang | P2 |
 | OpenSubtitles search, account, and download | `Subtitles.pdf` pp. 33–45; `Tools.pdf` pp. 6–8 | Sebagian | [`open_subtitles_api.dart`](../lib/utils/helpers/open_subtitles_api.dart) searches by title/language and authenticates file downloads using the user's own API key and account. [`open_subtitles_dialog.dart`](../lib/features/settings/views/open_subtitles_dialog.dart) provides search, save, mpv load, and external-browser shortcuts for Napisy24, Podnapisi, SubDL, Titlovi, and a clearly marked possible YSUB/YIFY match. [`subtitle_credentials_store.dart`](../lib/core/subtitle_credentials_store.dart) stores OpenSubtitles credentials in the Linux keyring. Other sites are manual browser destinations only: app-side search, download, upload, and provider integration are absent. Podnapisi DNS, SubDL/Titlovi HTTP 403, and the YSUB mapping could not be confirmed by the current availability check. | Keep all credentials user-provided and in the keyring. Add hash matching/upload only as distinct features; preserve backend limits (only mpv can load the saved external file). Do not scrape third-party sites or represent manual links as integrated providers. | Sedang | P2 |
 | Online subtitle translation | `Subtitles.pdf` pp. 46–59; `Tools.pdf` p. 6 | Sebagian | [`subtitle_translation_api.dart`](../lib/utils/helpers/subtitle_translation_api.dart) supports Microsoft Translator, DeepL, Google Translate, LibreTranslate, LM Studio OpenAI-compatible endpoints, Yandex Cloud Translate, and manual LibreTranslate-compatible endpoints. [`subtitle_translation_dialog.dart`](../lib/features/settings/views/subtitle_translation_dialog.dart) translates SRT/VTT cues to a separately saved file; timing and metadata are retained. Manual browser shortcuts are available for Bing, DeepL, Google, LibreTranslate, LM Studio, Papago, and Yandex; these do not send file contents from Rein Player. Papago's website is a manual fallback; its Translation API was discontinued in 2024. | Keep translation opt-in and file-based; never upload subtitle text without the user's provider choice. SRT/VTT only; retain cue timing and document structure. | Sedang | P2 |
-| Audio-to-subtitle transcription, including real-time | `Subtitles.pdf` pp. 60–83 | Sebagian | [`subtitle_transcription_service.dart`](../lib/utils/helpers/subtitle_transcription_service.dart) extracts audio from a selected file with ffmpeg, then invokes user-configured whisper.cpp or custom local CLI without a shell, or sends it to OpenAI Whisper after explicit consent. [`subtitle_transcription_dialog.dart`](../lib/features/settings/views/subtitle_transcription_dialog.dart) saves generated SRT; model is a file path and language is free text. PDF shows model/language dropdowns and a separate real-time mode, while the app has no live playback audio capture, chunk processing, or cue synchronization. | Keep local engine/model user-configured; support CPU/BLAS/Vulkan/CUDA only when the selected Linux binary and hardware support it. Real-time is an implementation gap, not an inherent Linux limitation; capture/decode live playback audio and synchronize partial/final cues before claiming parity. Make remote audio transfer explicit and bounded. | Sedang | P2 |
+| Audio-to-subtitle transcription, including real-time | `Subtitles.pdf` pp. 60–83 | Sebagian | [`subtitle_transcription_service.dart`](../lib/utils/helpers/subtitle_transcription_service.dart) extracts local file audio with ffmpeg, invokes a user-configured whisper.cpp/custom CLI without a shell, or sends audio to OpenAI Whisper after explicit consent. [`subtitle_transcription_dialog.dart`](../lib/features/settings/views/subtitle_transcription_dialog.dart) now provides model/language dropdowns, CPU/BLAS/Vulkan/CUDA build choices, and batch/live controls. [`live_subtitle_transcription_controller.dart`](../lib/features/playback/controller/live_subtitle_transcription_controller.dart) re-decodes 5-second chunks from the local media file, offsets SRT cue times, and synchronizes them to playback position; [`live_subtitle_overlay.dart`](../lib/features/playback/views/live_subtitle_overlay.dart) displays cues across mpv/GStreamer/VLC. This is not desktop loopback or backend PCM capture; only the first audio stream is processed, and the selected executable/model must be supplied by the user. | Keep CPU/BLAS/Vulkan/CUDA selections explicit about requiring a matching user-provided whisper.cpp build. Continue local-file chunk decoding and overlay, while retaining backend-neutral timing and visible lag/error states. Remaining PDF gaps: active audio-stream selection, VAD/voice-emphasis, automatic mode/conditions, and engine/model downloads. Keep remote upload opt-in and size-bounded. | Sedang | P2 |
 | Windows subtitle output/rendering APIs | `Subtitles.pdf` pp. 1, 11, 84–91 | Tidak bisa di Linux (exact Windows APIs) | The Linux player uses Flutter UI/text and mpv/GStreamer/VLC video pipelines, not TV-OUT, VMR/EVR, GDI, or DirectWrite. Display connectors and modes are managed by the desktop environment/compositor. | Preserve those Linux-native paths and describe them as functional alternatives, not API parity. Investigate hardware decoding separately; current mpv setup forces `hwdec=no`. | Tinggi | P3 |
 | Audio tracks and external audio | `Main.pdf` p. 2, 22–29; `Audio.pdf` p. 1 | Sebagian | [`audio_track_controller.dart`](../lib/features/playback/controller/audio_track_controller.dart) selects tracks and loads external audio on mpv; `media_kit` is already a dependency. | Add the missing supported audio controls through existing backend APIs; gate backend-specific capabilities clearly. | Sedang | P2 |
 | Audio equalizer, presets, output/channel and effects | `Main.pdf` p. 22–29; `Audio.pdf` p. 1 | Belum | No equalizer/effects controller or working UI exists in tracked `lib/`; current audio code only covers track selection/loading. | First confirm mpv/libmpv filter and channel capabilities on target Debian packages; implement supported controls without promising Windows device/driver options. | Tinggi | P2 |
@@ -130,11 +130,11 @@ Debian/Ubuntu apt repositories.
    protocol/port defaults, playlist parser, native backend, language, and
    Navigator tests. Targeted analysis found no errors or warnings; it reports
    existing non-fatal lint infos in the playlist and keyboard-binding widgets.
-   The full suite still fails on the repository's
-   stale template `test/widget_test.dart`, which expects a counter app and
-   constructs the player before the app's normal player initialization.
-   Full-repository analysis also reports existing warnings/info in unrelated
-   files.
+   `test/widget_test.dart` was updated to initialize MediaKit and the shared
+   VideoPlayer before mounting the app. Flutter/Dart are unavailable in the
+   current environment, so that test and the newly added transcription tests
+   could not be rerun here. Full-repository analysis previously reported
+   existing warnings/info in unrelated files.
 2. The Open follow-up focused tests pass for settings serialization, subtitle
    cue merging, Linux media URI selection, shortcuts, playlist parsing, native
    backends, remote connections, and language coverage. Targeted analysis
@@ -269,9 +269,14 @@ dependency. No new Dart package was added.
    service in 2024. Real-time/automatic subtitle translation remains absent.
 6. **Transcription (P2, partially implemented):** ffmpeg extracts audio for
    user-configured whisper.cpp, a custom no-shell local CLI, or OpenAI Whisper
-   with explicit upload consent. Runtime/model installation, real-time
-   transcription, and automatic generation remain absent.
-7. **Validation:** add focused tests per approved phase, then verify the Linux
+   with explicit upload consent. Whisper model/language choices and CPU/BLAS/
+   Vulkan/CUDA executable profiles are available. Live transcription re-decodes
+   local playback in chunks and synchronizes SRT cues through a Flutter overlay
+   on all three backends. Runtime/model installation, active audio-stream
+   selection, VAD/voice emphasis, automatic conditions, and generation remain
+   absent.
+7. **Validation:** run focused tests and analyze the touched Dart files, then
+   verify the Linux
    release and `.deb`; manually test each capability on supported backends.
    Keep subtitle rendering behavior on unsupported backends explicit.
 
@@ -377,27 +382,35 @@ dedicated Audio, Video, and Subtitle menu actions continue to work unchanged.
     require credentials, and confirm Naver Papago is reported unavailable.
     Verify the translated output is a separately saved SRT/VTT file.
 16. Open **Subtitles > Create subtitles from audio**, choose a short local
-    media file and configured whisper.cpp model, then repeat with a custom CLI
-    template. Confirm arguments are passed without a shell and the generated
-    SRT is saved. Test OpenAI only with the explicit upload-consent checkbox,
-    a user API key, and a non-sensitive test clip. Confirm `ffmpeg` is an apt
-    dependency of the `.deb`.
-17. With a Linux webcam, test Open Webcam/Video Device with each available
+    media file, choose a Whisper model/language, and configure a matching
+    whisper.cpp executable. Test CPU/BLAS/Vulkan/CUDA only with binaries built
+    for those backends. Then repeat with a custom CLI template and verify
+    `{language}` substitution, no-shell argument handling, and saved SRT.
+    Test OpenAI only with explicit upload consent, a user API key, and a
+    non-sensitive test clip.
+17. For real-time transcription, play a short local file with an audio track
+    and start the session at a known position. Verify timed captions appear
+    over mpv, GStreamer, and VLC; pause/resume, seek forward/back, and confirm
+    the cues follow playback without duplicating overlap text. Stop and save
+    the generated SRT; try media with no audio, an unsupported model/language
+    pair, and a media change during processing. Note that only the first audio
+    stream is used and processing may lag or consume substantial resources.
+18. With a Linux webcam, test Open Webcam/Video Device with each available
     backend and check device permissions. If a V4L2 analog tuner is present,
     confirm the app detects its driver, opens its controls, and applies a
     supported frequency/control.
-18. With a supported DVB adapter, choose an installed or custom scan table,
+19. With a supported DVB adapter, choose an installed or custom scan table,
     scan for services, select a saved channel, and confirm GStreamer playback.
     DVB tables, signal, and services are region- and hardware-dependent.
-19. Try DVD/Blu-ray drives and VIDEO_TS/BDMV folders or IFO/MPLS files only
+20. Try DVD/Blu-ray drives and VIDEO_TS/BDMV folders or IFO/MPLS files only
     with backend support present. Confirm DVD playback separately on GStreamer,
     mpv, and VLC; Blu-ray and exact MPLS playlist selection remain backend
     dependent. No such hardware is available in CI.
-20. Use Open Remote Storage to create a direct S3-compatible connection and
+21. Use Open Remote Storage to create a direct S3-compatible connection and
     browse a configured rclone remote. Verify opening a media object and that
     the S3 secret key is stored in the Linux keyring, not in saved album data.
     Confirm the `.deb` installs the `rclone` apt dependency.
-21. Use Open IPTV with a test M3U/M3U8 URL and local file; verify group filters,
+22. Use Open IPTV with a test M3U/M3U8 URL and local file; verify group filters,
     channel playback, and current/next XMLTV data. Test Xtream live channels
     with a test account; verify credentials are absent from URL history and
     persisted media locations. Provider services/codecs vary, so use test

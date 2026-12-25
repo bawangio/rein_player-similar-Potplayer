@@ -17,6 +17,7 @@ import 'package:rein_player/features/playback/views/playback_speed_overlay.dart'
 import 'package:rein_player/features/playback/views/native_backend_video.dart';
 import 'package:rein_player/features/playback/views/bookmark_overlay.dart';
 import 'package:rein_player/features/playback/views/ab_loop_overlay.dart';
+import 'package:rein_player/features/playback/views/live_subtitle_overlay.dart';
 import 'package:rein_player/features/settings/views/menu/menu_items.dart';
 import 'package:rein_player/listeners/scroll_detector.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
@@ -109,6 +110,9 @@ class RpVideoScreen extends StatelessWidget {
 
                     /// A-B loop overlay
                     const ABLoopOverlay(),
+
+                    /// real-time generated subtitle overlay
+                    const LiveSubtitleOverlay(),
                   ],
                 ),
               ),

@@ -187,6 +187,14 @@ class LocaleKeys {
   static const subtitleTranscriptionEngine = 'subtitle.transcription.engine';
   static const subtitleTranscriptionMedia = 'subtitle.transcription.media';
   static const subtitleTranscriptionWhisper = 'subtitle.transcription.whisper';
+  static const subtitleTranscriptionWhisperCpu =
+      'subtitle.transcription.whisperCpu';
+  static const subtitleTranscriptionWhisperBlas =
+      'subtitle.transcription.whisperBlas';
+  static const subtitleTranscriptionWhisperVulkan =
+      'subtitle.transcription.whisperVulkan';
+  static const subtitleTranscriptionWhisperCuda =
+      'subtitle.transcription.whisperCuda';
   static const subtitleTranscriptionCustom = 'subtitle.transcription.custom';
   static const subtitleTranscriptionOpenAi = 'subtitle.transcription.openAi';
   static const subtitleTranscriptionExecutable =
@@ -198,6 +206,26 @@ class LocaleKeys {
       'subtitle.transcription.argumentsHelp';
   static const subtitleTranscriptionLanguage =
       'subtitle.transcription.language';
+  static const subtitleTranscriptionModelVariant =
+      'subtitle.transcription.modelVariant';
+  static const subtitleTranscriptionModelHelp =
+      'subtitle.transcription.modelHelp';
+  static const subtitleTranscriptionBackendHelp =
+      'subtitle.transcription.backendHelp';
+  static const subtitleTranscriptionRealtimeHelp =
+      'subtitle.transcription.realtimeHelp';
+  static const subtitleTranscriptionRealtimeStart =
+      'subtitle.transcription.realtimeStart';
+  static const subtitleTranscriptionRealtimeStop =
+      'subtitle.transcription.realtimeStop';
+  static const subtitleTranscriptionRealtimeSave =
+      'subtitle.transcription.realtimeSave';
+  static const subtitleTranscriptionRealtimeRunning =
+      'subtitle.transcription.realtimeRunning';
+  static const subtitleTranscriptionRealtimeLagging =
+      'subtitle.transcription.realtimeLagging';
+  static const subtitleTranscriptionRealtimeComplete =
+      'subtitle.transcription.realtimeComplete';
   static const subtitleTranscriptionApiKey = 'subtitle.transcription.apiKey';
   static const subtitleTranscriptionRemoteConsent =
       'subtitle.transcription.remoteConsent';

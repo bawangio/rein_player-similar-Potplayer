@@ -215,6 +215,10 @@ class EnTranslations {
     LocaleKeys.subtitleTranscriptionEngine: 'Transcription engine',
     LocaleKeys.subtitleTranscriptionMedia: 'Audio or video file',
     LocaleKeys.subtitleTranscriptionWhisper: 'whisper.cpp',
+    LocaleKeys.subtitleTranscriptionWhisperCpu: 'whisper.cpp (CPU)',
+    LocaleKeys.subtitleTranscriptionWhisperBlas: 'whisper.cpp (BLAS)',
+    LocaleKeys.subtitleTranscriptionWhisperVulkan: 'whisper.cpp (Vulkan)',
+    LocaleKeys.subtitleTranscriptionWhisperCuda: 'whisper.cpp (CUDA)',
     LocaleKeys.subtitleTranscriptionCustom: 'Custom local CLI',
     LocaleKeys.subtitleTranscriptionOpenAi: 'OpenAI (remote)',
     LocaleKeys.subtitleTranscriptionExecutable: 'Executable or command name',
@@ -222,9 +226,30 @@ class EnTranslations {
     LocaleKeys.subtitleTranscriptionArguments: 'Arguments (one per line)',
     LocaleKeys.subtitleTranscriptionArgumentsHelp:
         'Use {input}, {output} (output prefix; write {output}.srt), and '
-            '{model}; no shell is used.',
+            '{model}, {language}; no shell is used.',
     LocaleKeys.subtitleTranscriptionLanguage:
         'Language code (auto or ISO-639-1)',
+    LocaleKeys.subtitleTranscriptionModelVariant: 'Whisper model',
+    LocaleKeys.subtitleTranscriptionModelHelp:
+        'Select the variant, then choose its matching ggml-*.bin model file. '
+            'Models are not bundled or downloaded by the app.',
+    LocaleKeys.subtitleTranscriptionBackendHelp:
+        'Each backend keeps its own executable path. The binary must be built '
+            'for the selected backend; this choice does not install or enable '
+            'CPU, BLAS, Vulkan, or CUDA support.',
+    LocaleKeys.subtitleTranscriptionRealtimeHelp:
+        'Real-time mode re-decodes 5-second chunks from the current local '
+            'media file and shows timed captions over any playback backend. '
+            'It uses the first audio stream and may consume substantial CPU/GPU.',
+    LocaleKeys.subtitleTranscriptionRealtimeStart: 'Start real-time subtitles',
+    LocaleKeys.subtitleTranscriptionRealtimeStop: 'Stop and finalize',
+    LocaleKeys.subtitleTranscriptionRealtimeSave: 'Save real-time SRT',
+    LocaleKeys.subtitleTranscriptionRealtimeRunning:
+        'Transcribing playback…',
+    LocaleKeys.subtitleTranscriptionRealtimeLagging:
+        'Transcription is behind playback; catching up…',
+    LocaleKeys.subtitleTranscriptionRealtimeComplete:
+        'Real-time transcription complete.',
     LocaleKeys.subtitleTranscriptionApiKey: 'OpenAI API key',
     LocaleKeys.subtitleTranscriptionRemoteConsent:
         'I agree to send the extracted audio to OpenAI for transcription.',

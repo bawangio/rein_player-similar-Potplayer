@@ -8,10 +8,12 @@ import 'package:rein_player/utils/helpers/subtitle_transcription_service.dart';
 void main() {
   test('custom CLI arguments substitute paths without shell parsing', () {
     final args = SubtitleTranscriptionService.parseArgumentTemplate(
-      '--input\n{input}\n--output\n{output}\n--model\n{model}',
+      '--input\n{input}\n--output\n{output}\n--model\n{model}\n'
+      '--language\n{language}',
       inputPath: '/tmp/video with spaces.mp3',
       outputBase: '/tmp/generated',
       modelPath: '/models/whisper.bin',
+      language: 'id',
     );
 
     expect(args, [
@@ -21,7 +23,37 @@ void main() {
       '/tmp/generated',
       '--model',
       '/models/whisper.bin',
+      '--language',
+      'id',
     ]);
+  });
+
+  test('English-only Whisper models reject non-English language codes',
+      () async {
+    await expectLater(
+      const SubtitleTranscriptionService().runWhisperCpp(
+        executable: 'whisper-cli',
+        modelPath: '/models/ggml-tiny.en.bin',
+        audioPath: '/tmp/audio.wav',
+        outputBase: '/tmp/output',
+        language: 'id',
+      ),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
+  test('live subtitle cues are offset and serialized in media time', () {
+    final cues = SubtitleTranscriptionService.parseSrtCues(
+      '1\n00:00:00,500 --> 00:00:01,250\nHello\n',
+      offset: const Duration(seconds: 10),
+    );
+
+    expect(cues.single.startMilliseconds, 10500);
+    expect(cues.single.endMilliseconds, 11250);
+    expect(
+      SubtitleTranscriptionService.serializeSrtCues(cues),
+      '1\n00:00:10,500 --> 00:00:11,250\nHello\n',
+    );
   });
 
   test('OpenAI transcription uploads audio and requests SRT output', () async {

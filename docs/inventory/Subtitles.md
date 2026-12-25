@@ -232,14 +232,22 @@ padanan identik di Linux.
 **Status Linux saat ini:** dialog **Create subtitles from audio** mengekstrak
 audio dari file dengan ffmpeg lalu membuat SRT menggunakan executable/model
 whisper.cpp yang dipilih pengguna, CLI lokal kustom (argumen tanpa shell), atau
-OpenAI Whisper. Pengiriman ke OpenAI wajib dikonfirmasi setiap kali dan audio
-dibatasi 24 MiB. Model dan bahasa pada dialog Rein Player saat ini berupa path
-file dan kode teks, bukan dropdown seperti di PDF; runtime/model whisper.cpp
-tidak dibundel. Transkripsi real-time belum diimplementasikan: kode hanya
-mengekstrak audio dari file lalu menjalankan proses transkripsi sampai selesai,
-tanpa menangkap audio playback yang sedang berjalan atau menyelaraskan cue
-langsung. Ini gap implementasi, bukan batasan Linux yang melekat. Unduhan model
-dan auto-start juga belum tersedia.
+OpenAI Whisper. Model Whisper dan bahasa sekarang berupa pilihan; daftar model
+berisi varian tiny hingga large-v3-turbo, dan bahasa mengikuti kode yang
+didukung whisper.cpp. Engine menu CPU/BLAS/Vulkan/CUDA memilih label/build yang
+diharapkan, tetapi pengguna tetap harus memilih executable yang benar-benar
+dikompilasi untuk backend itu. Binary dan model tidak dibundel atau diunduh.
+Pengiriman ke OpenAI wajib dikonfirmasi setiap kali dan audio dibatasi 24 MiB.
+
+Transkripsi real-time tersedia untuk file lokal yang sedang diputar: FFmpeg
+memproses ulang audio dalam potongan 5 detik, cue diberi offset waktu media,
+ditampilkan lewat overlay Flutter pada mpv, GStreamer, dan VLC, lalu dapat
+disimpan sebagai SRT. Ini bukan loopback audio desktop atau tap PCM backend;
+yang didukung media lokal dan audio stream pertama saja. Pause menahan
+pemrosesan; seek dan perubahan media menyesuaikan atau menghentikan sesi.
+Pemrosesan model dapat tertinggal dari playback dan memakai CPU/GPU secara
+intensif. Auto-start/kondisi PotPlayer, filter VAD/voice emphasis, pemilihan
+audio stream aktif, dan pengunduhan engine/model belum tersedia.
 
 ## Subtitle Processing Settings (pp. 84–96)
 
@@ -339,9 +347,11 @@ dan toolbar. Tooltip toolbar (pp. 97–104, 108–113) menunjukkan:
   DeepL, Google Translate, LibreTranslate, LM Studio, Yandex Cloud, dan endpoint
   LibreTranslate-compatible manual. Papago tidak tersedia karena API-nya
   dihentikan. Terjemahan ASS/SSA dan otomatis/real-time belum ada.
-- Transkripsi file sudah mendukung whisper.cpp, CLI lokal kustom, dan OpenAI
-  Whisper dengan ekstraksi ffmpeg. Model/binary lokal harus disediakan sendiri;
-  real-time, auto-start, dan model manager belum ada.
+- Transkripsi file mendukung whisper.cpp, CLI lokal kustom, dan OpenAI Whisper
+  dengan ekstraksi ffmpeg; daftar model/bahasa sekarang dropdown. Transkripsi
+  real-time memakai potongan dari file lokal serta overlay lintas-backend;
+  keterbatasannya dan fitur PotPlayer yang masih hilang dijelaskan pada bagian
+  di atas. Model/binary lokal harus disediakan sendiri.
 - Auto-load filename mode dan preferensi bahasa kini ada untuk mpv; pencarian
   di folder tambahan dan auto-reload file yang berubah belum tersedia.
 - Style aplikasi memiliki font size default 20, posisi 0/0, putih, latar hitam

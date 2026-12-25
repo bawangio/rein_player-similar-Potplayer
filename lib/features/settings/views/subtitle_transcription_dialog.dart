@@ -5,9 +5,12 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:path/path.dart' as path;
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/core/subtitle_credentials_store.dart';
+import 'package:rein_player/features/playback/controller/live_subtitle_transcription_controller.dart';
 import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
+import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
@@ -15,7 +18,14 @@ import 'package:rein_player/utils/helpers/subtitle_document.dart';
 import 'package:rein_player/utils/helpers/subtitle_transcription_service.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
 
-enum _TranscriptionEngine { whisperCpp, customCli, openAi }
+enum _TranscriptionEngine {
+  whisperCppCpu,
+  whisperCppBlas,
+  whisperCppVulkan,
+  whisperCppCuda,
+  customCli,
+  openAi,
+}
 
 class SubtitleTranscriptionDialog extends StatefulWidget {
   const SubtitleTranscriptionDialog({super.key});
@@ -33,12 +43,17 @@ class _SubtitleTranscriptionDialogState
   final _executableController = TextEditingController(text: 'whisper-cli');
   final _modelController = TextEditingController();
   final _argumentsController = TextEditingController(
-    text: '-m\n{model}\n-f\n{input}\n--output-srt\n--output-file\n{output}',
+    text: '-m\n{model}\n-f\n{input}\n-l\n{language}\n'
+        '--output-srt\n--output-file\n{output}',
   );
-  final _languageController = TextEditingController(text: 'auto');
   final _apiKeyController = TextEditingController();
   final _service = const SubtitleTranscriptionService();
-  _TranscriptionEngine _engine = _TranscriptionEngine.whisperCpp;
+  _TranscriptionEngine _engine = _TranscriptionEngine.whisperCppCpu;
+  final Map<String, String> _engineExecutables = {
+    for (final engine in _TranscriptionEngine.values) engine.name: 'whisper-cli',
+  };
+  String _modelVariant = 'tiny';
+  String _language = 'auto';
   bool _allowRemoteUpload = false;
   bool _loading = true;
   bool _working = false;
@@ -55,7 +70,6 @@ class _SubtitleTranscriptionDialogState
     _executableController.dispose();
     _modelController.dispose();
     _argumentsController.dispose();
-    _languageController.dispose();
     _apiKeyController.dispose();
     super.dispose();
   }
@@ -65,15 +79,37 @@ class _SubtitleTranscriptionDialogState
       final saved = GetStorage().read<Map<String, dynamic>>(_settingsKey);
       if (saved != null) {
         _engine = _TranscriptionEngine.values.firstWhere(
-          (engine) => engine.name == saved['engine'],
-          orElse: () => _TranscriptionEngine.whisperCpp,
+          (engine) =>
+              engine.name ==
+              (saved['engine'] == 'whisperCpp'
+                  ? _TranscriptionEngine.whisperCppCpu.name
+                  : saved['engine']),
+          orElse: () => _TranscriptionEngine.whisperCppCpu,
         );
+        final savedExecutables = saved['executables'];
+        if (savedExecutables is Map) {
+          for (final entry in savedExecutables.entries) {
+            if (entry.key is String && entry.value is String) {
+              _engineExecutables[entry.key as String] = entry.value as String;
+            }
+          }
+        }
+        final legacyExecutable = saved['executable'] as String?;
+        if (legacyExecutable != null) {
+          _engineExecutables[_engine.name] = legacyExecutable;
+        }
         _executableController.text =
-            saved['executable'] as String? ?? 'whisper-cli';
-        _modelController.text = saved['model'] as String? ?? '';
+            _engineExecutables[_engine.name] ?? 'whisper-cli';
+        final savedModelPath = saved['model'] as String? ?? '';
+        _modelVariant = _modelVariantFromPath(savedModelPath) ??
+            _validModelVariant(saved['modelVariant'] as String?) ??
+            'tiny';
+        _modelController.text = savedModelPath.isEmpty
+            ? _defaultModelPath(_modelVariant)
+            : savedModelPath;
         _argumentsController.text =
             saved['arguments'] as String? ?? _argumentsController.text;
-        _languageController.text = saved['language'] as String? ?? 'auto';
+        _language = _validLanguage(saved['language'] as String?) ?? 'auto';
       }
       _apiKeyController.text =
           await _credentials.readOpenAiTranscriptionApiKey() ?? '';
@@ -85,15 +121,18 @@ class _SubtitleTranscriptionDialogState
   }
 
   Future<void> _saveSettings() async {
+    _engineExecutables[_engine.name] = _executableController.text.trim();
     await _credentials.saveOpenAiTranscriptionApiKey(
       _apiKeyController.text.trim(),
     );
     await GetStorage().write(_settingsKey, {
       'engine': _engine.name,
       'executable': _executableController.text.trim(),
+      'executables': _engineExecutables,
       'model': _modelController.text.trim(),
+      'modelVariant': _modelVariant,
       'arguments': _argumentsController.text,
-      'language': _languageController.text.trim(),
+      'language': _language,
     });
   }
 
@@ -103,7 +142,153 @@ class _SubtitleTranscriptionDialogState
       allowMultiple: false,
     );
     final path = result?.files.single.path;
-    if (path != null) _mediaController.text = path;
+    if (path != null && mounted) _mediaController.text = path;
+  }
+
+  Future<void> _chooseModelFile() async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['bin'],
+      allowMultiple: false,
+    );
+    final modelPath = result?.files.single.path;
+    if (modelPath != null && mounted) {
+      setState(() {
+        _modelController.text = modelPath;
+        _modelVariant = _modelVariantFromPath(modelPath) ?? _modelVariant;
+      });
+    }
+  }
+
+  void _changeModelVariant(String? model) {
+    if (model == null || model == _modelVariant) return;
+    final oldDefaultPath = _defaultModelPath(_modelVariant);
+    if (_modelController.text.trim().isEmpty ||
+        path.normalize(_modelController.text) ==
+            path.normalize(oldDefaultPath)) {
+      _modelController.text = _defaultModelPath(model);
+    }
+    setState(() => _modelVariant = model);
+  }
+
+  bool get _usesWhisperCpp =>
+      _engine == _TranscriptionEngine.whisperCppCpu ||
+      _engine == _TranscriptionEngine.whisperCppBlas ||
+      _engine == _TranscriptionEngine.whisperCppVulkan ||
+      _engine == _TranscriptionEngine.whisperCppCuda;
+
+  void _selectEngine(_TranscriptionEngine engine) {
+    if (engine == _engine) return;
+    _engineExecutables[_engine.name] = _executableController.text.trim();
+    setState(() {
+      _engine = engine;
+      _executableController.text =
+          _engineExecutables[engine.name] ?? 'whisper-cli';
+    });
+  }
+
+  String _engineLabelFor(_TranscriptionEngine engine) => switch (engine) {
+        _TranscriptionEngine.whisperCppCpu =>
+          LocaleKeys.subtitleTranscriptionWhisperCpu.tr,
+        _TranscriptionEngine.whisperCppBlas =>
+          LocaleKeys.subtitleTranscriptionWhisperBlas.tr,
+        _TranscriptionEngine.whisperCppVulkan =>
+          LocaleKeys.subtitleTranscriptionWhisperVulkan.tr,
+        _TranscriptionEngine.whisperCppCuda =>
+          LocaleKeys.subtitleTranscriptionWhisperCuda.tr,
+        _TranscriptionEngine.customCli =>
+          LocaleKeys.subtitleTranscriptionCustom.tr,
+        _TranscriptionEngine.openAi =>
+          LocaleKeys.subtitleTranscriptionOpenAi.tr,
+      };
+
+  static String _defaultModelPath(String model) {
+    final home = Platform.environment['HOME'] ?? Directory.current.path;
+    return path.join(
+      home,
+      '.cache',
+      'whisper.cpp',
+      'models',
+      'ggml-$model.bin',
+    );
+  }
+
+  static String? _modelVariantFromPath(String modelPath) {
+    final match = RegExp(r'^ggml-(.+)\.bin$', caseSensitive: false)
+        .firstMatch(path.basename(modelPath));
+    return _validModelVariant(match?.group(1));
+  }
+
+  static String? _validModelVariant(String? value) =>
+      SubtitleTranscriptionService.whisperModelVariants.contains(value)
+          ? value
+          : null;
+
+  static String? _validLanguage(String? value) =>
+      SubtitleTranscriptionService.whisperLanguages
+              .any((language) => language.code == value)
+          ? value
+          : null;
+
+  Future<void> _startRealtime() async {
+    setState(() => _working = true);
+    try {
+      await _saveSettings();
+      await LiveSubtitleTranscriptionController.to.start(
+        executable: _executableController.text,
+        modelPath: _modelController.text,
+        language: _language,
+      );
+    } catch (error) {
+      if (mounted) _showFailure(error);
+    } finally {
+      if (mounted) setState(() => _working = false);
+    }
+  }
+
+  Future<void> _stopRealtime() async {
+    setState(() => _working = true);
+    try {
+      final srt = await LiveSubtitleTranscriptionController.to.stop();
+      if (srt.trim().isEmpty) {
+        throw const FormatException(
+          'No subtitle cues were generated during playback.',
+        );
+      }
+    } catch (error) {
+      if (mounted) _showFailure(error);
+    } finally {
+      if (mounted) setState(() => _working = false);
+    }
+  }
+
+  Future<void> _saveRealtimeSrt() async {
+    final srt = LiveSubtitleTranscriptionController.to.completedSrt.value;
+    if (srt.trim().isEmpty) return;
+    final currentVideo = VideoAndControlController.to.currentVideo.value;
+    final location = currentVideo?.playbackLocation ??
+        currentVideo?.location ??
+        _mediaController.text.trim();
+    final mediaName = path.basename(location);
+    final baseName = mediaName.contains('.')
+        ? mediaName.substring(0, mediaName.lastIndexOf('.'))
+        : mediaName;
+    final savePath = await FilePicker.platform.saveFile(
+      fileName: '${baseName.isEmpty ? "subtitles" : baseName}.srt',
+      type: FileType.custom,
+      allowedExtensions: const ['srt'],
+    );
+    if (savePath == null) return;
+    final normalizedPath =
+        savePath.toLowerCase().endsWith('.srt') ? savePath : '$savePath.srt';
+    try {
+      await File(normalizedPath).writeAsString(srt, flush: true);
+      if (mounted) {
+        RpSnackbar.success(message: LocaleKeys.subtitleTranscriptionSaved.tr);
+      }
+    } catch (error) {
+      if (mounted) _showFailure(error);
+    }
   }
 
   Future<void> _generate() async {
@@ -121,6 +306,28 @@ class _SubtitleTranscriptionDialogState
           'Confirm that you want to send extracted audio to OpenAI.',
         );
       }
+      if (_usesWhisperCpp) {
+        final modelPath = _modelController.text.trim();
+        if (modelPath.isEmpty || !await File(modelPath).exists()) {
+          throw const FormatException(
+            'Choose an existing whisper.cpp model file.',
+          );
+        }
+        final pathVariant = _modelVariantFromPath(modelPath);
+        if (pathVariant != null && pathVariant != _modelVariant) {
+          throw const FormatException(
+            'The selected model variant does not match the model file.',
+          );
+        }
+        if (RegExp(r'\.en(?:\.|$)', caseSensitive: false)
+                .hasMatch(path.basename(modelPath)) &&
+            _language != 'auto' &&
+            _language != 'en') {
+          throw const FormatException(
+            'English-only Whisper models require English or Auto language.',
+          );
+        }
+      }
 
       temporaryDirectory = await Directory.systemTemp.createTemp(
         'rein-player-transcription-',
@@ -130,12 +337,13 @@ class _SubtitleTranscriptionDialogState
         outputPath: '${temporaryDirectory.path}/audio.mp3',
       );
       final outputBase = '${temporaryDirectory.path}/transcription';
-      final language = _languageController.text.trim().isEmpty
-          ? 'auto'
-          : _languageController.text.trim();
+      final language = _language;
       late final String subtitleContents;
       switch (_engine) {
-        case _TranscriptionEngine.whisperCpp:
+        case _TranscriptionEngine.whisperCppCpu:
+        case _TranscriptionEngine.whisperCppBlas:
+        case _TranscriptionEngine.whisperCppVulkan:
+        case _TranscriptionEngine.whisperCppCuda:
           subtitleContents = await _service.runWhisperCpp(
             executable: _executableController.text,
             modelPath: _modelController.text,
@@ -151,6 +359,7 @@ class _SubtitleTranscriptionDialogState
             audioPath: audioPath,
             outputBase: outputBase,
             modelPath: _modelController.text,
+            language: language,
           );
           break;
         case _TranscriptionEngine.openAi:
@@ -259,43 +468,97 @@ class _SubtitleTranscriptionDialogState
                           labelText: LocaleKeys.subtitleTranscriptionEngine.tr,
                         ),
                         items: [
-                          DropdownMenuItem(
-                            value: _TranscriptionEngine.whisperCpp,
-                            child: Text(
-                                LocaleKeys.subtitleTranscriptionWhisper.tr),
-                          ),
+                          for (final engine in [
+                            _TranscriptionEngine.whisperCppCpu,
+                            _TranscriptionEngine.whisperCppBlas,
+                            _TranscriptionEngine.whisperCppVulkan,
+                            _TranscriptionEngine.whisperCppCuda,
+                          ])
+                            DropdownMenuItem(
+                              value: engine,
+                              child: Text(_engineLabelFor(engine)),
+                            ),
                           DropdownMenuItem(
                             value: _TranscriptionEngine.customCli,
-                            child:
-                                Text(LocaleKeys.subtitleTranscriptionCustom.tr),
+                            child: Text(
+                                LocaleKeys.subtitleTranscriptionCustom.tr),
                           ),
                           DropdownMenuItem(
                             value: _TranscriptionEngine.openAi,
-                            child:
-                                Text(LocaleKeys.subtitleTranscriptionOpenAi.tr),
+                            child: Text(
+                                LocaleKeys.subtitleTranscriptionOpenAi.tr),
                           ),
                         ],
                         onChanged: _working
                             ? null
                             : (engine) {
                                 if (engine != null) {
-                                  setState(() => _engine = engine);
+                                  _selectEngine(engine);
                                 }
                               },
                       ),
+                      if (_usesWhisperCpp)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            LocaleKeys.subtitleTranscriptionBackendHelp.tr,
+                            style: const TextStyle(
+                              color: RpColors.white_300,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
                       if (_engine != _TranscriptionEngine.openAi) ...[
                         const SizedBox(height: 12),
                         TextField(
                           controller: _executableController,
+                          onChanged: (executable) {
+                            _engineExecutables[_engine.name] = executable;
+                          },
                           decoration: InputDecoration(
                             labelText:
                                 LocaleKeys.subtitleTranscriptionExecutable.tr,
                           ),
                         ),
+                        if (_usesWhisperCpp) ...[
+                          const SizedBox(height: 12),
+                          DropdownButtonFormField<String>(
+                            initialValue: _modelVariant,
+                            decoration: InputDecoration(
+                              labelText:
+                                  LocaleKeys.subtitleTranscriptionModelVariant
+                                      .tr,
+                              helperText:
+                                  LocaleKeys.subtitleTranscriptionModelHelp.tr,
+                            ),
+                            items: [
+                              for (final model in SubtitleTranscriptionService
+                                  .whisperModelVariants)
+                                DropdownMenuItem(
+                                  value: model,
+                                  child: Text(model),
+                                ),
+                            ],
+                            onChanged: _working ? null : _changeModelVariant,
+                          ),
+                        ],
                         TextField(
                           controller: _modelController,
+                          onChanged: (modelPath) {
+                            final variant = _modelVariantFromPath(modelPath);
+                            if (variant != null && variant != _modelVariant) {
+                              setState(() => _modelVariant = variant);
+                            }
+                          },
                           decoration: InputDecoration(
                             labelText: LocaleKeys.subtitleTranscriptionModel.tr,
+                            suffixIcon: _usesWhisperCpp
+                                ? IconButton(
+                                    onPressed:
+                                        _working ? null : _chooseModelFile,
+                                    icon: const Icon(Icons.folder_open),
+                                  )
+                                : null,
                           ),
                         ),
                         if (_engine == _TranscriptionEngine.customCli)
@@ -312,13 +575,27 @@ class _SubtitleTranscriptionDialogState
                           ),
                       ],
                       const SizedBox(height: 12),
-                      TextField(
-                        controller: _languageController,
+                      DropdownButtonFormField<String>(
+                        initialValue: _language,
                         decoration: InputDecoration(
                           labelText:
                               LocaleKeys.subtitleTranscriptionLanguage.tr,
-                          hintText: 'auto',
                         ),
+                        items: [
+                          for (final language in SubtitleTranscriptionService
+                              .whisperLanguages)
+                            DropdownMenuItem(
+                              value: language.code,
+                              child: Text(language.name),
+                            ),
+                        ],
+                        onChanged: _working
+                            ? null
+                            : (language) {
+                                if (language != null) {
+                                  setState(() => _language = language);
+                                }
+                              },
                       ),
                       if (_engine == _TranscriptionEngine.openAi) ...[
                         const SizedBox(height: 12),
@@ -359,6 +636,67 @@ class _SubtitleTranscriptionDialogState
                         label:
                             Text(LocaleKeys.subtitleTranscriptionGenerate.tr),
                       ),
+                      const SizedBox(height: 8),
+                      Obx(() {
+                        final liveController =
+                            LiveSubtitleTranscriptionController.to;
+                        final active = liveController.isActive.value;
+                        final srt = liveController.completedSrt.value;
+                        if (!_usesWhisperCpp &&
+                            !active &&
+                            srt.trim().isEmpty) {
+                          return const SizedBox.shrink();
+                        }
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              LocaleKeys.subtitleTranscriptionRealtimeHelp.tr,
+                              style: const TextStyle(
+                                color: RpColors.white_300,
+                                fontSize: 12,
+                              ),
+                            ),
+                            if (liveController.status.value.isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: Text(
+                                  liveController.status.value,
+                                  style: const TextStyle(
+                                    color: RpColors.white_300,
+                                  ),
+                                ),
+                              ),
+                            if (active)
+                              OutlinedButton.icon(
+                                onPressed: _working ? null : _stopRealtime,
+                                icon: const Icon(Icons.stop),
+                                label: Text(
+                                  LocaleKeys
+                                      .subtitleTranscriptionRealtimeStop.tr,
+                                ),
+                              )
+                            else if (_usesWhisperCpp)
+                              OutlinedButton.icon(
+                                onPressed: _working ? null : _startRealtime,
+                                icon: const Icon(Icons.graphic_eq),
+                                label: Text(
+                                  LocaleKeys
+                                      .subtitleTranscriptionRealtimeStart.tr,
+                                ),
+                              ),
+                            if (!active && srt.trim().isNotEmpty)
+                              TextButton.icon(
+                                onPressed: _working ? null : _saveRealtimeSrt,
+                                icon: const Icon(Icons.save_alt),
+                                label: Text(
+                                  LocaleKeys
+                                      .subtitleTranscriptionRealtimeSave.tr,
+                                ),
+                              ),
+                          ],
+                        );
+                      }),
                       TextButton(
                         onPressed:
                             _working ? null : () => Navigator.pop(context),
