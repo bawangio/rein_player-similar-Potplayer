@@ -1,30 +1,46 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/services.dart';
+import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:media_kit/media_kit.dart';
 import 'package:rein_player/app.dart';
-
+import 'package:rein_player/core/video_player.dart';
+import 'package:rein_player/features/settings/controller/settings_controller.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late Directory testDirectory;
+
+  setUpAll(() async {
+    testDirectory = await Directory.systemTemp.createTemp(
+      'rein-player-widget-test-',
+    );
+    const pathProviderChannel = MethodChannel(
+      'plugins.flutter.io/path_provider',
+    );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      pathProviderChannel,
+      (call) async => testDirectory.path,
+    );
+    MediaKit.ensureInitialized();
+    await GetStorage.init();
+    await VideoPlayer.getInstance.ensureInitialized();
+  });
+
+  tearDownAll(() async {
+    Get.reset();
+    await testDirectory.delete(recursive: true);
+  });
+
+  testWidgets('application starts after initializing its playback services',
+      (tester) async {
+    Get.put(SettingsController());
     await tester.pumpWidget(RpApp());
-
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.byType(GetMaterialApp), findsOneWidget);
   });
 }
