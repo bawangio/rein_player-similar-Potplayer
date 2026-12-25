@@ -190,6 +190,15 @@ class IdTranslations {
       LocaleKeys.subtitleOnlineSettingsSaved:
           'Kredensial OpenSubtitles disimpan di keyring Linux.',
       LocaleKeys.subtitleOnlineFailed: 'Permintaan OpenSubtitles gagal: @error',
+      LocaleKeys.subtitleOnlineManualSites: 'Situs subtitle manual',
+      LocaleKeys.subtitleTranslationManualSites:
+          'Situs terjemahan manual',
+      LocaleKeys.subtitleManualSitesNotice:
+          'Tautan ini dibuka di browser. Rein Player tidak mencari, '
+              'mengunggah, mengunduh, atau mengirim teks subtitle melalui '
+              'situs tersebut.',
+      LocaleKeys.subtitleManualOpenWebsite: 'Buka situs',
+      LocaleKeys.subtitleManualOpenFailed: 'Tidak dapat membuka situs: @error',
       LocaleKeys.subtitleTranslationTitle: 'Terjemahkan file subtitle',
       LocaleKeys.subtitleTranslationProvider: 'Penyedia terjemahan',
       LocaleKeys.subtitleTranslationSource: 'Bahasa sumber',

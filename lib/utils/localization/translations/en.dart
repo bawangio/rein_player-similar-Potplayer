@@ -184,6 +184,14 @@ class EnTranslations {
     LocaleKeys.subtitleOnlineSettingsSaved:
         'OpenSubtitles credentials saved to the Linux keyring.',
     LocaleKeys.subtitleOnlineFailed: 'OpenSubtitles request failed: @error',
+    LocaleKeys.subtitleOnlineManualSites: 'Manual subtitle websites',
+    LocaleKeys.subtitleTranslationManualSites:
+        'Manual translation websites',
+    LocaleKeys.subtitleManualSitesNotice:
+        'These links open in your browser. Rein Player does not search, '
+            'upload, download, or send subtitle text through these websites.',
+    LocaleKeys.subtitleManualOpenWebsite: 'Open website',
+    LocaleKeys.subtitleManualOpenFailed: 'Could not open website: @error',
     LocaleKeys.subtitleTranslationTitle: 'Translate subtitle file',
     LocaleKeys.subtitleTranslationProvider: 'Translation provider',
     LocaleKeys.subtitleTranslationSource: 'Source language',

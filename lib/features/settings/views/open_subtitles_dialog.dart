@@ -10,6 +10,7 @@ import 'package:rein_player/features/playback/controller/subtitle_controller.dar
 import 'package:rein_player/utils/constants/rp_colors.dart';
 import 'package:rein_player/utils/helpers/open_subtitles_api.dart';
 import 'package:rein_player/utils/helpers/subtitle_document.dart';
+import 'package:rein_player/utils/helpers/subtitle_manual_sites.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
 
 class OpenSubtitlesDialog extends StatefulWidget {
@@ -39,6 +40,12 @@ class _OpenSubtitlesDialogState extends State<OpenSubtitlesDialog> {
       builder: (context) => const OpenSubtitlesSettingsDialog(),
     );
   }
+
+  Future<void> _openManualSites() => showSubtitleManualSitesDialog(
+        context: context,
+        title: LocaleKeys.subtitleOnlineManualSites.tr,
+        sites: subtitleSearchManualSites,
+      );
 
   Future<void> _search() async {
     setState(() => _isSearching = true);
@@ -153,6 +160,11 @@ class _OpenSubtitlesDialogState extends State<OpenSubtitlesDialog> {
                     tooltip: LocaleKeys.subtitleOnlineSettings.tr,
                     onPressed: _openSettings,
                     icon: const Icon(Icons.key, color: RpColors.white),
+                  ),
+                  IconButton(
+                    tooltip: LocaleKeys.subtitleOnlineManualSites.tr,
+                    onPressed: _openManualSites,
+                    icon: const Icon(Icons.public, color: RpColors.white),
                   ),
                   IconButton(
                     tooltip: LocaleKeys.close.tr,

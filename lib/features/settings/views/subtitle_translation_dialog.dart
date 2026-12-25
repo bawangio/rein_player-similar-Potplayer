@@ -10,6 +10,7 @@ import 'package:rein_player/core/subtitle_credentials_store.dart';
 import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
 import 'package:rein_player/utils/helpers/subtitle_document.dart';
+import 'package:rein_player/utils/helpers/subtitle_manual_sites.dart';
 import 'package:rein_player/utils/helpers/subtitle_translation_api.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
 
@@ -181,6 +182,12 @@ class _SubtitleTranslationDialogState extends State<SubtitleTranslationDialog> {
     );
   }
 
+  Future<void> _openManualSites() => showSubtitleManualSitesDialog(
+        context: context,
+        title: LocaleKeys.subtitleTranslationManualSites.tr,
+        sites: subtitleTranslationManualSites,
+      );
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
@@ -333,6 +340,13 @@ class _SubtitleTranslationDialogState extends State<SubtitleTranslationDialog> {
                               )
                             : const Icon(Icons.translate),
                         label: Text(LocaleKeys.subtitleTranslationTranslate.tr),
+                      ),
+                      TextButton.icon(
+                        onPressed: _working ? null : _openManualSites,
+                        icon: const Icon(Icons.public),
+                        label: Text(
+                          LocaleKeys.subtitleTranslationManualSites.tr,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       TextButton(

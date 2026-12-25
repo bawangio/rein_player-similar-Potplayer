@@ -161,6 +161,12 @@ class LocaleKeys {
   static const subtitleOnlinePassword = 'subtitle.online.password';
   static const subtitleOnlineSettingsSaved = 'subtitle.online.settingsSaved';
   static const subtitleOnlineFailed = 'subtitle.online.failed';
+  static const subtitleOnlineManualSites = 'subtitle.online.manualSites';
+  static const subtitleTranslationManualSites =
+      'subtitle.translation.manualSites';
+  static const subtitleManualSitesNotice = 'subtitle.manualSites.notice';
+  static const subtitleManualOpenWebsite = 'subtitle.manualSites.openWebsite';
+  static const subtitleManualOpenFailed = 'subtitle.manualSites.openFailed';
   static const subtitleTranslationTitle = 'subtitle.translation.title';
   static const subtitleTranslationProvider = 'subtitle.translation.provider';
   static const subtitleTranslationSource = 'subtitle.translation.source';

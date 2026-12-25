@@ -159,6 +159,14 @@ dan keseluruhan Browser/settings pada screenshot belum tersedia. Pemutaran file
 subtitle eksternal hasil unduhan tetap dibatasi kemampuan backend; pemuatan
 langsung hanya tersedia di mpv.
 
+Pintasan browser manual tersedia untuk Napisy24, Podnapisi, SubDL, Titlovi,
+dan kemungkinan pasangan YSUB/YIFY. Tautan hanya membuka situs eksternal;
+Rein Player tidak mencari, mengunduh, atau mengunggah subtitle melalui situs
+tersebut. Pemeriksaan saat ini melihat pemberitahuan pemeliharaan di Napisy24,
+gagal resolve DNS Podnapisi, dan menerima HTTP 403 dari SubDL, Titlovi, serta
+domain kandidat YIFY. Respons tersebut tidak memastikan bahwa browser pengguna
+tidak dapat mengakses situs. Hubungan label YSUB dengan domain belum terverifikasi.
+
 ## Terjemahan subtitle online (pp. 46–59)
 
 Menu dan dialog **Online Subtitle Translation** menyediakan:
@@ -186,7 +194,11 @@ kompatibel dengan LibreTranslate. Pilihan pengguna/API credentials disimpan
 secara lokal atau di keyring Linux; terjemahan bersifat opt-in dan disimpan
 sebagai file baru tanpa mengubah timing/metadata. Terjemahan otomatis/real-time
 dan ASS/SSA belum didukung. Papago tidak ditawarkan karena layanan Translation
-API resminya dihentikan pada 29 Februari 2024.
+API resminya dihentikan pada 29 Februari 2024. Pintasan browser manual tersedia
+untuk Bing, DeepL, Google Translate, LibreTranslate, LM Studio, Papago, dan
+Yandex; pintasan tersebut tidak mengirim isi file dari Rein Player. Situs
+LM Studio adalah situs aplikasi lokalnya, bukan layanan terjemahan web;
+Papago masih dapat dipakai secara manual, terpisah dari API-nya yang dihentikan.
 
 ## Membuat subtitle dari audio (pp. 60–83)
 
