@@ -13,6 +13,9 @@ class RpKeysConstants {
   /// subtitle
   static const String subtitleEnabledStorageKey = "isSubtitleEnabled";
   static const String subtitleSettingsKey = "subtitleSettingsKey";
+  static const String subtitleAutoLoadModeKey = "subtitleAutoLoadMode";
+  static const String subtitlePreferredLanguagesKey =
+      "subtitlePreferredLanguages";
   static const String subtitleFontFamilyKey = "subtitleFontFamily";
   static const String subtitleFontSizeKey = "subtitleFontSize";
   static const String subtitleVerticalPositionKey = "subtitleVerticalPosition";

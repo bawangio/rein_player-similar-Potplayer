@@ -99,6 +99,15 @@ class SettingsController extends GetxController {
     update();
   }
 
+  Future<void> updateSubtitleLoadingPreferences({
+    required SubtitleAutoLoadMode autoLoadMode,
+    required String preferredLanguages,
+  }) async {
+    settings.subtitleAutoLoadMode = autoLoadMode;
+    settings.subtitlePreferredLanguages = preferredLanguages;
+    await _saveSettings();
+  }
+
   Future<void> updateOpenFileFilter(OpenFileFilter filter) async {
     settings.openFileFilter = filter;
     await _saveSettings();

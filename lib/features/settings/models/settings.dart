@@ -5,6 +5,8 @@ import 'package:rein_player/core/playback_backend.dart';
 
 class Settings {
   bool isSubtitleEnabled;
+  SubtitleAutoLoadMode subtitleAutoLoadMode;
+  String subtitlePreferredLanguages;
   PlaylistType playlistType;
   DoubleClickAction doubleClickAction;
   PlaylistLoadBehavior playlistLoadBehavior;
@@ -43,6 +45,8 @@ class Settings {
 
   Settings({
     this.isSubtitleEnabled = true,
+    this.subtitleAutoLoadMode = SubtitleAutoLoadMode.fuzzy,
+    this.subtitlePreferredLanguages = '',
     this.playlistType = PlaylistType.defaultPlaylistType,
     this.doubleClickAction = DoubleClickAction.toggleWindowSize,
     this.playlistLoadBehavior = PlaylistLoadBehavior.clearAndReplace,
@@ -110,6 +114,13 @@ class Settings {
     return Settings(
       isSubtitleEnabled:
           json[RpKeysConstants.subtitleEnabledStorageKey] as bool? ?? false,
+      subtitleAutoLoadMode: _enumSetting(
+        SubtitleAutoLoadMode.values,
+        json[RpKeysConstants.subtitleAutoLoadModeKey],
+        SubtitleAutoLoadMode.fuzzy,
+      ),
+      subtitlePreferredLanguages:
+          json[RpKeysConstants.subtitlePreferredLanguagesKey] as String? ?? '',
       playlistType: savedPlaylistType,
       doubleClickAction: savedDoubleClickAction,
       playlistLoadBehavior: savedPlaylistLoadBehavior,
@@ -196,6 +207,8 @@ class Settings {
   Map<String, dynamic> toJson() {
     return {
       RpKeysConstants.subtitleEnabledStorageKey: isSubtitleEnabled,
+      RpKeysConstants.subtitleAutoLoadModeKey: subtitleAutoLoadMode.name,
+      RpKeysConstants.subtitlePreferredLanguagesKey: subtitlePreferredLanguages,
       RpKeysConstants.playlistTypeStorageKey: playlistType.name,
       RpKeysConstants.doubleClickActionKey: doubleClickAction.name,
       RpKeysConstants.playlistLoadBehaviorKey: playlistLoadBehavior.name,

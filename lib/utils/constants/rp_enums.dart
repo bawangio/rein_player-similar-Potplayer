@@ -31,6 +31,22 @@ enum PlaybackRepeatMode {
   currentItem,
 }
 
+enum SubtitleAutoLoadMode {
+  off,
+  exact,
+  fuzzy,
+  all,
+}
+
+extension SubtitleAutoLoadModeMpvValue on SubtitleAutoLoadMode {
+  String get mpvValue => switch (this) {
+        SubtitleAutoLoadMode.off => 'no',
+        SubtitleAutoLoadMode.exact => 'exact',
+        SubtitleAutoLoadMode.fuzzy => 'fuzzy',
+        SubtitleAutoLoadMode.all => 'all',
+      };
+}
+
 enum OpenFileFilter {
   supported,
   video,

@@ -1,15 +1,19 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:get/get.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:rein_player/core/playback_backend.dart';
+import 'package:rein_player/core/video_player.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
+import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/local_storage/rp_local_storage.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
+import 'package:rein_player/utils/localization/tr_args.dart';
 import 'package:rein_player/utils/helpers/subtitle_combiner.dart';
 
 import '../../settings/models/settings.dart';
@@ -22,18 +26,162 @@ class SubtitleController extends GetxController {
   final player = VideoAndControlController.to.videoPlayerController.player;
 
   RxBool isSubtitleEnabled = false.obs;
+  final RxList<SubtitleTrack> availableSubtitleTracks = <SubtitleTrack>[].obs;
+  final Rx<SubtitleTrack?> currentSubtitleTrack = Rx<SubtitleTrack?>(null);
   String currentSubtitleContent = "";
   String? _lastLoadedSubtitlePath;
   List<String>? _lastLoadedCombinedSubtitlePaths;
+  StreamSubscription<Tracks>? _tracksSubscription;
+  StreamSubscription<Track>? _trackSubscription;
 
   @override
   void onInit() async {
     super.onInit();
+    _setupSubtitleTrackListener();
     final settingsData = await storage.readData(RpKeysConstants.settingsKey);
     if (settingsData != null) {
       final settings = Settings.fromJson((settingsData));
       isSubtitleEnabled.value = settings.isSubtitleEnabled;
     }
+  }
+
+  void _setupSubtitleTrackListener() {
+    _updateAvailableSubtitleTracks(player.state.tracks.subtitle);
+    currentSubtitleTrack.value = player.state.track.subtitle;
+
+    _tracksSubscription = player.stream.tracks.listen((tracks) {
+      _updateAvailableSubtitleTracks(tracks.subtitle);
+    });
+    _trackSubscription = player.stream.track.listen((track) {
+      currentSubtitleTrack.value = track.subtitle;
+      if (track.subtitle.id == SubtitleTrack.no().id) {
+        isSubtitleEnabled.value = false;
+      } else if (track.subtitle.id != SubtitleTrack.auto().id) {
+        isSubtitleEnabled.value = true;
+      }
+    });
+  }
+
+  void _updateAvailableSubtitleTracks(List<SubtitleTrack> tracks) {
+    final autoTrackId = SubtitleTrack.auto().id;
+    final noTrackId = SubtitleTrack.no().id;
+    availableSubtitleTracks.value = tracks
+        .where((track) => track.id != autoTrackId && track.id != noTrackId)
+        .toList();
+  }
+
+  static String subtitleTrackDisplayName(SubtitleTrack track) {
+    final parts = <String>[
+      if (track.title?.trim().isNotEmpty == true) track.title!.trim(),
+      if (track.language?.trim().isNotEmpty == true) track.language!.trim(),
+    ];
+    if (parts.isEmpty) {
+      return LocaleKeys.subtitleTrackFallback.trArgsFmt([track.id]);
+    }
+    return parts.join(' - ');
+  }
+
+  Future<void> selectAutomaticSubtitleTrack() {
+    return selectSubtitleTrack(SubtitleTrack.auto());
+  }
+
+  Future<void> applyLoadingPreferences() async {
+    final settings = SettingsController.to.settings;
+    await VideoPlayer.getInstance.setProperty(
+      'sub-auto',
+      settings.subtitleAutoLoadMode.mpvValue,
+    );
+    await VideoPlayer.getInstance.setProperty(
+      'slang',
+      settings.subtitlePreferredLanguages,
+    );
+  }
+
+  Future<void> selectSubtitleTrack(SubtitleTrack track) async {
+    if (!_requireMpvSubtitleControls()) return;
+    try {
+      await player.setSubtitleTrack(track);
+      currentSubtitleTrack.value = track;
+      final enabled = track.id != SubtitleTrack.no().id;
+      isSubtitleEnabled.value = enabled;
+      if (enabled && !track.data) {
+        currentSubtitleContent = '';
+        _lastLoadedSubtitlePath = null;
+        _lastLoadedCombinedSubtitlePaths = null;
+      }
+      await _saveSubtitleEnabled(enabled);
+      RpSnackbar.success(
+        message: LocaleKeys.subtitleTrackChanged.trParams({
+          'track': subtitleTrackDisplayName(track),
+        }),
+      );
+    } catch (error) {
+      _showSubtitleOperationError(error);
+    }
+  }
+
+  Future<void> showSubtitleEarlier() => _adjustSubtitleSync(-0.5);
+
+  Future<void> showSubtitleLater() => _adjustSubtitleSync(0.5);
+
+  Future<void> resetSubtitleSync() async {
+    if (!_requireMpvSubtitleControls()) return;
+    try {
+      await VideoPlayer.getInstance.setProperty('sub-delay', '0');
+      RpSnackbar.info(
+        message: LocaleKeys.subtitleSyncUpdated.trParams({'delay': '0.0'}),
+      );
+    } catch (error) {
+      _showSubtitleOperationError(error);
+    }
+  }
+
+  Future<void> _adjustSubtitleSync(double adjustment) async {
+    if (!_requireMpvSubtitleControls()) return;
+    try {
+      final currentDelay = double.parse(
+        await VideoPlayer.getInstance.getProperty('sub-delay'),
+      );
+      final updatedDelay = currentDelay + adjustment;
+      if (!updatedDelay.isFinite) {
+        throw const FormatException(
+            'mpv returned a non-finite subtitle delay.');
+      }
+      await VideoPlayer.getInstance.setProperty(
+        'sub-delay',
+        updatedDelay.toString(),
+      );
+      RpSnackbar.info(
+        message: LocaleKeys.subtitleSyncUpdated.trParams({
+          'delay': updatedDelay.toStringAsFixed(3),
+        }),
+      );
+    } catch (error) {
+      _showSubtitleOperationError(error);
+    }
+  }
+
+  bool _requireMpvSubtitleControls() {
+    if (SettingsController.to.settings.playbackBackend ==
+        PlaybackBackendKind.mpv) {
+      return true;
+    }
+    RpSnackbar.warning(message: LocaleKeys.subtitleTrackBackendRequired.tr);
+    return false;
+  }
+
+  void _showSubtitleOperationError(Object error) {
+    RpSnackbar.error(
+      message: LocaleKeys.subtitleOperationFailed.trParams({
+        'error': error.toString(),
+      }),
+    );
+  }
+
+  Future<void> _saveSubtitleEnabled(bool enabled) async {
+    final settings = SettingsController.to.settings;
+    settings.isSubtitleEnabled = enabled;
+    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
   }
 
   /// load subtitle from file system
@@ -163,24 +311,33 @@ class SubtitleController extends GetxController {
 
   Future<void> disableSubtitle() async {
     await player.setSubtitleTrack(SubtitleTrack.no());
+    currentSubtitleTrack.value = SubtitleTrack.no();
+    isSubtitleEnabled.value = false;
+    await _saveSubtitleEnabled(false);
   }
 
   /// toggle subtitle
   void toggleSubtitle() async {
     if (isSubtitleEnabled.value) {
-      isSubtitleEnabled.value = false;
       await disableSubtitle();
-    } else {
-      isSubtitleEnabled.value = true;
-      if (currentSubtitleContent.isNotEmpty) {
-        await player
-            .setSubtitleTrack(SubtitleTrack.data(currentSubtitleContent));
-      } else {
-        await player.setSubtitleTrack(SubtitleTrack.auto());
-      }
+      return;
     }
-    final settings = SettingsController.to.settings;
-    settings.isSubtitleEnabled = isSubtitleEnabled.value;
-    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
+
+    isSubtitleEnabled.value = true;
+    if (currentSubtitleContent.isNotEmpty) {
+      await player.setSubtitleTrack(SubtitleTrack.data(currentSubtitleContent));
+    } else {
+      await player.setSubtitleTrack(SubtitleTrack.auto());
+    }
+    await _saveSubtitleEnabled(isSubtitleEnabled.value);
+  }
+
+  @override
+  void onClose() {
+    final tracksSubscription = _tracksSubscription;
+    if (tracksSubscription != null) unawaited(tracksSubscription.cancel());
+    final trackSubscription = _trackSubscription;
+    if (trackSubscription != null) unawaited(trackSubscription.cancel());
+    super.onClose();
   }
 }

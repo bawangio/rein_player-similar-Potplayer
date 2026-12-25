@@ -3,9 +3,51 @@ import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/settings/models/settings.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/helpers/linux_media_input_locations.dart';
+import 'package:rein_player/utils/helpers/subtitle_language_preferences.dart';
 import 'package:rein_player/utils/helpers/subtitle_combiner.dart';
 
 void main() {
+  test('subtitle loading preferences default and survive serialization', () {
+    final defaults = Settings();
+    expect(defaults.subtitleAutoLoadMode, SubtitleAutoLoadMode.fuzzy);
+    expect(SubtitleAutoLoadMode.off.mpvValue, 'no');
+    expect(SubtitleAutoLoadMode.exact.mpvValue, 'exact');
+    expect(SubtitleAutoLoadMode.fuzzy.mpvValue, 'fuzzy');
+    expect(SubtitleAutoLoadMode.all.mpvValue, 'all');
+    expect(defaults.subtitlePreferredLanguages, isEmpty);
+
+    final restored = Settings.fromJson(
+      Settings(
+        subtitleAutoLoadMode: SubtitleAutoLoadMode.exact,
+        subtitlePreferredLanguages: 'eng,en,ja',
+      ).toJson(),
+    );
+
+    expect(restored.subtitleAutoLoadMode, SubtitleAutoLoadMode.exact);
+    expect(restored.subtitlePreferredLanguages, 'eng,en,ja');
+  });
+
+  test('subtitle preferred language codes are normalized and validated', () {
+    expect(
+      normalizeSubtitlePreferredLanguages(' eng, en,JA,eng ,, '),
+      'eng,en,JA',
+    );
+    expect(
+      () => normalizeSubtitlePreferredLanguages('English language'),
+      throwsFormatException,
+    );
+    final boundary = [
+      ...List.generate(30, (index) => 'l${index.toString().padLeft(15, '0')}'),
+      'en',
+    ].join(',');
+    expect(boundary.length, 512);
+    expect(normalizeSubtitlePreferredLanguages(boundary), boundary);
+    expect(
+      () => normalizeSubtitlePreferredLanguages('$boundary,eng'),
+      throwsFormatException,
+    );
+  });
+
   test('Open options survive settings serialization', () {
     final settings = Settings(
       openFileFilter: OpenFileFilter.playlists,

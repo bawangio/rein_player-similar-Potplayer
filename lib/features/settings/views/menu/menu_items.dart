@@ -43,6 +43,10 @@ List<RpMenuItem> get defaultMenuData {
   final currentType = PlaylistTypeController.to.playlistType.value;
   final availableAudioTracks = AudioTrackController.to.availableAudioTracks;
   final currentAudioTrack = AudioTrackController.to.currentAudioTrack.value;
+  final availableSubtitleTracks = SubtitleController.to.availableSubtitleTracks;
+  final currentSubtitleTrack = SubtitleController.to.currentSubtitleTrack.value;
+  final supportsMpvSubtitleControls =
+      SettingsController.to.settings.playbackBackend == PlaybackBackendKind.mpv;
   final currentLanguage = SettingsController.to.settings.language;
   final defaultOpenAction = SettingsController.to.settings.defaultOpenAction;
   final openFileFilter = SettingsController.to.settings.openFileFilter;
@@ -528,6 +532,20 @@ List<RpMenuItem> get defaultMenuData {
       text: LocaleKeys.menuSubtitles.tr,
       icon: Icons.subtitles,
       subMenuItems: [
+        RpMenuItem(
+          icon: Icons.closed_caption,
+          text: LocaleKeys.menuSubtitleTrack.tr,
+          subMenuItems: _buildSubtitleTrackMenu(
+            availableSubtitleTracks,
+            currentSubtitleTrack,
+            supportsMpvSubtitleControls,
+          ),
+        ),
+        RpMenuItem(
+          icon: Icons.sync,
+          text: LocaleKeys.menuSubtitleSync.tr,
+          subMenuItems: _buildSubtitleSyncMenu(supportsMpvSubtitleControls),
+        ),
         RpMenuItem(
           icon: Icons.add,
           text: LocaleKeys.menuAddSubtitle.tr,
@@ -1112,6 +1130,88 @@ List<RpMenuItem> _buildAudioTrackMenu(
   }
 
   return audioMenuItems;
+}
+
+List<RpMenuItem> _buildSubtitleTrackMenu(
+  List<SubtitleTrack> availableSubtitleTracks,
+  SubtitleTrack? currentSubtitleTrack,
+  bool supportsMpvSubtitleControls,
+) {
+  if (!supportsMpvSubtitleControls) {
+    return [
+      RpMenuItem(
+        icon: null,
+        text: LocaleKeys.subtitleTrackBackendRequired.tr,
+        enabled: false,
+        onTap: () {},
+      ),
+    ];
+  }
+
+  final subtitleMenuItems = <RpMenuItem>[
+    RpMenuItem(
+      icon: currentSubtitleTrack?.id == SubtitleTrack.auto().id
+          ? Icons.check
+          : null,
+      text: LocaleKeys.menuSubtitleTrackAuto.tr,
+      onTap: SubtitleController.to.selectAutomaticSubtitleTrack,
+    ),
+  ];
+
+  if (availableSubtitleTracks.isEmpty) {
+    subtitleMenuItems.add(
+      RpMenuItem(
+        icon: null,
+        text: LocaleKeys.menuNoAdditionalTracks.tr,
+        enabled: false,
+        onTap: () {},
+      ),
+    );
+    return subtitleMenuItems;
+  }
+
+  for (final track in availableSubtitleTracks) {
+    subtitleMenuItems.add(
+      RpMenuItem(
+        icon: currentSubtitleTrack?.id == track.id ? Icons.check : null,
+        text: SubtitleController.subtitleTrackDisplayName(track),
+        onTap: () => SubtitleController.to.selectSubtitleTrack(track),
+      ),
+    );
+  }
+
+  return subtitleMenuItems;
+}
+
+List<RpMenuItem> _buildSubtitleSyncMenu(bool supportsMpvSubtitleControls) {
+  if (!supportsMpvSubtitleControls) {
+    return [
+      RpMenuItem(
+        icon: null,
+        text: LocaleKeys.subtitleTrackBackendRequired.tr,
+        enabled: false,
+        onTap: () {},
+      ),
+    ];
+  }
+
+  return [
+    RpMenuItem(
+      icon: Icons.fast_rewind,
+      text: LocaleKeys.menuSubtitleSyncEarlier.tr,
+      onTap: SubtitleController.to.showSubtitleEarlier,
+    ),
+    RpMenuItem(
+      icon: Icons.fast_forward,
+      text: LocaleKeys.menuSubtitleSyncLater.tr,
+      onTap: SubtitleController.to.showSubtitleLater,
+    ),
+    RpMenuItem(
+      icon: Icons.restart_alt,
+      text: LocaleKeys.menuSubtitleSyncReset.tr,
+      onTap: SubtitleController.to.resetSubtitleSync,
+    ),
+  ];
 }
 
 ContextMenu createContextMenu() {

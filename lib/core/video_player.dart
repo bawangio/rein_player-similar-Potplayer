@@ -113,4 +113,18 @@ class VideoPlayer {
 
     throw Exception('Video property is not supported by this player platform');
   }
+
+  Future<String> getProperty(String name) async {
+    final player = _player;
+    if (player == null) {
+      throw Exception('VideoPlayer not initialized');
+    }
+
+    final platform = player.platform;
+    if (platform is NativePlayer) {
+      return platform.getProperty(name);
+    }
+
+    throw Exception('Video property is not supported by this player platform');
+  }
 }

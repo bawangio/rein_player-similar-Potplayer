@@ -128,6 +128,11 @@ class LocaleKeys {
   static const subtitleBackendRequired = 'subtitle.backendRequired';
   static const subtitleLoadFailed = 'subtitle.loadFailed';
   static const subtitleCombineSelectTwo = 'subtitle.combineSelectTwo';
+  static const subtitleTrackBackendRequired = 'subtitle.trackBackendRequired';
+  static const subtitleOperationFailed = 'subtitle.operationFailed';
+  static const subtitleTrackChanged = 'subtitle.trackChanged';
+  static const subtitleTrackFallback = 'subtitle.trackFallback';
+  static const subtitleSyncUpdated = 'subtitle.syncUpdated';
   static const snackSubtitleCombined = 'snack.subtitleCombined';
   static const snackNoSupportedFilesToOpen = 'snack.noSupportedFilesToOpen';
   static const openPlaylistTooLarge = 'open.playlistTooLarge';
@@ -220,6 +225,12 @@ class LocaleKeys {
   static const menuAddSubtitle = 'menu.addSubtitle';
   static const menuCombineSubtitle = 'menu.combineSubtitle';
   static const menuDisableSubtitle = 'menu.disableSubtitle';
+  static const menuSubtitleTrack = 'menu.subtitleTrack';
+  static const menuSubtitleTrackAuto = 'menu.subtitleTrackAuto';
+  static const menuSubtitleSync = 'menu.subtitleSync';
+  static const menuSubtitleSyncEarlier = 'menu.subtitleSyncEarlier';
+  static const menuSubtitleSyncLater = 'menu.subtitleSyncLater';
+  static const menuSubtitleSyncReset = 'menu.subtitleSyncReset';
   static const menuSubtitleSettings = 'menu.subtitleSettings';
   static const menuAudio = 'menu.audio';
   static const menuPreferences = 'menu.preferences';
@@ -409,6 +420,25 @@ class LocaleKeys {
   static const subtitleTabFont = 'subtitle.tabFont';
   static const subtitleTabPosition = 'subtitle.tabPosition';
   static const subtitleTabAdvanced = 'subtitle.tabAdvanced';
+  static const subtitleTabLoading = 'subtitle.tabLoading';
+  static const subtitleAutoLoadMode = 'subtitle.autoLoadMode';
+  static const subtitleAutoLoadOff = 'subtitle.autoLoadOff';
+  static const subtitleAutoLoadExact = 'subtitle.autoLoadExact';
+  static const subtitleAutoLoadFuzzy = 'subtitle.autoLoadFuzzy';
+  static const subtitleAutoLoadAll = 'subtitle.autoLoadAll';
+  static const subtitlePreferredLanguages = 'subtitle.preferredLanguages';
+  static const subtitlePreferredLanguagesHint =
+      'subtitle.preferredLanguagesHint';
+  static const subtitlePreferredLanguagesHelp =
+      'subtitle.preferredLanguagesHelp';
+  static const subtitleLoadingSave = 'subtitle.loadingSave';
+  static const subtitleLoadingSaved = 'subtitle.loadingSaved';
+  static const subtitleLoadingInvalidLanguages =
+      'subtitle.loadingInvalidLanguages';
+  static const subtitleLoadingApplyOnNextOpen =
+      'subtitle.loadingApplyOnNextOpen';
+  static const subtitleLoadingBackendRequired =
+      'subtitle.loadingBackendRequired';
   static const subtitleResetMsg = 'subtitle.resetMsg';
   static const subtitleResetToDefaults = 'subtitle.resetToDefaults';
   static const subtitleFont = 'subtitle.font';

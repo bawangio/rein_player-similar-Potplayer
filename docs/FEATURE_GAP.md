@@ -66,7 +66,13 @@ group and the English (US)/Indonesian language restriction are implemented.
 | Playback settings and Windows-only actions | `Playback.pdf` pp. 1, 66–73 | Sebagian | [`playback_settings_modal.dart`](../lib/features/settings/views/playback_settings_modal.dart) and [`settings.dart`](../lib/features/settings/models/settings.dart) expose persisted repeat, shuffle, intro/outro seconds, GStreamer seamless playback, and hide-cursor preferences. Cursor hiding uses Flutter's Linux mouse cursor API while playing. Screen-saver inhibition, Windows Recycle Bin, Registry/INI and process-priority actions are not implemented. | Preserve Linux-native settings and defaults; do not claim screen-saver inhibition or Windows-only actions. | Sedang–tinggi | P2 |
 | Bookmark/A-B and Playlist/Album content in Playback PDF | `Playback.pdf` pp. 2–6, 16–59 | Sebagian | Existing bookmarks and A-B loop segments are implemented; pages 16–56 overlap Album/Playlist inventories. See [`Playback.md`](inventory/Playback.md), [`Album or Favorite.md`](inventory/Album-or-Favorite.md), and the Playlist gap row below. | Do not duplicate these implementations. Verify only additional bookmark/A-B timing settings in their owning feature group; handle Playlist/Album actions in their separately approved stages. | Sedang | P2 |
 | Playlist sorting and controls | `Main.pdf` p. 30–81; `Playlist.pdf` p. 1 | Sebagian | Playlist and album controllers and playlist UI exist; menu exposes playlist type, load behavior, shuffle and control panel. | Implement missing sort modes and playlist operations using existing playlist state/UI. | Sedang | P2 |
-| Subtitles: loading, display and styling | `Main.pdf` p. 3–14; `Subtitles.pdf` p. 1; `Open.pdf` p. 1 | Sebagian | [`subtitle_controller.dart`](../lib/features/playback/controller/subtitle_controller.dart) loads/reloads SRT/VTT/ASS/SSA and combines multiple SRT/WebVTT files on mpv; [`subtitle_settings_modal.dart`](../lib/features/settings/views/subtitle_settings_modal.dart) and `subtitle_styling_controller.dart` provide style/position controls. | Preserve current behavior; remaining subtitle track selection, timing/encoding, translation and ASS/SSA combination need separate backend validation. | Sedang–tinggi | P1 |
+| Subtitle loading, visibility, and basic styling | `Main.pdf` pp. 3–14; [`Subtitles.pdf`](inventory/Subtitles.md) pp. 1–24, 84–96; `Open.pdf` p. 1; `Tools.pdf` p. 6 | Sebagian | [`subtitle_controller.dart`](../lib/features/playback/controller/subtitle_controller.dart) loads/reloads SRT/VTT/ASS/SSA, combines SRT/WebVTT on mpv, and toggles/disables subtitles. [`subtitle_settings_modal.dart`](../lib/features/settings/views/subtitle_settings_modal.dart) and [`subtitle_styling_controller.dart`](../lib/features/settings/controller/subtitle_styling_controller.dart) persist basic font, position, alignment, color, and outline controls. | Preserve current mpv behavior and style defaults. Add only Linux/backend-supported controls; do not imply GDI, DirectWrite, TV-OUT, VMR, or EVR parity. | Sedang | P1 |
+| Subtitle tracks, priority, sync, encoding, and auto-load | `Subtitles.pdf` pp. 1, 25–32, 84–96, 97–123; `Playback.pdf` pp. 57–59; `Tools.pdf` p. 6 | Sebagian | [`subtitle_controller.dart`](../lib/features/playback/controller/subtitle_controller.dart) observes/selects tracks, adjusts/resets mpv `sub-delay`, and applies mpv `sub-auto`/`slang` before media opens; [`subtitle_settings_modal.dart`](../lib/features/settings/views/subtitle_settings_modal.dart) exposes auto-match mode and preferred language codes. GStreamer/VLC track, sync, and loading controls remain unsupported; encoding and extra search folders/auto-reload are absent. | Preserve and gate mpv-specific options. Keep cross-backend parity, encoding, extra search folders, auto-reload, and cue-level sync as separate gaps until backend APIs and file monitoring are confirmed. | Sedang–tinggi | P1 |
+| Subtitle Browser, cue editing, sync, and saving | `Subtitles.pdf` pp. 7–9, 97–123; `Tools.pdf` p. 6 | Belum | No subtitle cue browser/editor or subtitle save workflow exists in tracked Linux Dart/native code; current external subtitle loading stores content for toggle/reload only. | Implement a Linux-native cue list/editor and save path only after choosing supported formats and preserving the current playback/loading flow. | Tinggi | P2 |
+| Online subtitle search, upload, and download | `Subtitles.pdf` pp. 33–45; `Tools.pdf` pp. 6–8 | Belum | No subtitle provider client or upload/download UI exists. The Browser screenshot's online-subtitle area is empty; it is not evidence of a working provider. | Linux HTTPS integration is technically possible, but provider APIs, credentials, service availability, and data handling need a separate decision. Do not add a provider or dependency by inference from the screenshots. | Tinggi | P2 |
+| Online subtitle translation | `Subtitles.pdf` pp. 46–59; `Tools.pdf` p. 6 | Belum | No translation engine, provider credentials, or translation UI exists in the app. | Add only after selecting the translation service(s), language behavior, credential storage, and whether subtitle text may be sent to a remote service. Existing Linux networking can support a client; no new apt dependency is proposed yet. | Tinggi | P3 |
+| Audio-to-subtitle transcription, including real-time | `Subtitles.pdf` pp. 60–83 | Belum | No speech-recognition engine, model manager, audio transcription, or generated-subtitle workflow exists in tracked code. The `.deb` does not declare a Whisper runtime/model. | A local Linux engine is possible in principle, but engine packaging, model download/licensing, CPU/GPU support, resource use, and real-time behavior must be selected and tested first. Windows-specific engine variants are not Linux requirements. | Tinggi | P3 |
+| Windows subtitle output/rendering APIs | `Subtitles.pdf` pp. 1, 11, 84–91 | Tidak bisa di Linux (exact Windows APIs) | The Linux player uses Flutter plus mpv/GStreamer/VLC, not TV-OUT, VMR/EVR, GDI, or DirectWrite. | Keep Linux's existing backend rendering path; use a supported Linux renderer (for example, backend/libass where available) only as a clearly named alternative, not as Windows API parity. | Tinggi | P3 |
 | Audio tracks and external audio | `Main.pdf` p. 2, 22–29; `Audio.pdf` p. 1 | Sebagian | [`audio_track_controller.dart`](../lib/features/playback/controller/audio_track_controller.dart) selects tracks and loads external audio on mpv; `media_kit` is already a dependency. | Add the missing supported audio controls through existing backend APIs; gate backend-specific capabilities clearly. | Sedang | P2 |
 | Audio equalizer, presets, output/channel and effects | `Main.pdf` p. 22–29; `Audio.pdf` p. 1 | Belum | No equalizer/effects controller or working UI exists in tracked `lib/`; current audio code only covers track selection/loading. | First confirm mpv/libmpv filter and channel capabilities on target Debian packages; implement supported controls without promising Windows device/driver options. | Tinggi | P2 |
 | Video processing and display controls | `Main.pdf` p. 10–14, 22–29; `Video.pdf` p. 1 | Sebagian | [`video_processing_controller.dart`](../lib/features/playback/controller/video_processing_controller.dart) applies brightness/contrast/saturation/hue through the selected native backend; [`video_and_controls_controller.dart`](../lib/features/playback/controller/video_and_controls_controller.dart) wires settings into backend switching. | Verify each property on GStreamer/VLC and retain explicit backend limits; add controls only for confirmed supported processing. | Tinggi | P1 |
@@ -200,9 +206,11 @@ packaging, and manual test steps before moving on.
    picker behavior before moving on.
 4. **Playlist:** implement missing sorting and playlist actions without
    rewriting playlist storage.
-5. **Subtitles:** incrementally cover missing track/timing/encoding/translation
-   actions after verifying their Linux/backend support; preserve loading and
-   styling.
+5. **Subtitles (phase 1 approved):** mpv track selection and subtitle delay
+   controls are implemented; validate them on supported Linux builds before
+   expanding the scope. Preserve mpv loading, SRT/WebVTT combination,
+   reload/toggle, existing styling, and explicit backend limits; do not add
+   providers or engines by inference from screenshots.
 6. **Audio:** add supported equalizer/output/effect controls only after
    confirming the selected backend and apt runtime capabilities.
 7. **Video:** expose only supported mpv-side processing controls.
@@ -228,6 +236,35 @@ The approved Tools stage adds apt runtime dependency `libwebkit2gtk-4.1-0`
 (or `libwebkit2gtk-4.0-37` for an ABI 4.0 build). The corresponding `-dev`
 package is used only to build the Linux runner and is not a `.deb` runtime
 dependency. No new Dart package was added.
+
+### Subtitles phases — phases 1–2 implemented in part; later phases pending
+
+1. **Track and timing essentials (P1, implemented for mpv):** the Subtitles
+   menu lists available mpv subtitle tracks, selects Automatic, adjusts delay
+   by 0.5 seconds in either direction, and resets it to zero. GStreamer and
+   VLC remain explicitly unsupported for this UI. Preserve manual external
+   loading and customizable keyboard bindings. No new apt dependency was
+   added; targeted/runtime validation remains required.
+2. **Loading preferences (P1/P2, implemented for mpv):** Subtitle Settings >
+   Loading persists filename matching mode and preferred language codes, then
+   applies mpv's `sub-auto` and `slang` before opening the next media item.
+   Defaults preserve mpv's fuzzy matching and automatic language selection.
+   GStreamer/VLC are gated; extra subtitle folders and auto-reload are deferred
+   because this stage does not have a cross-backend implementation.
+3. **Browser/editor and save (P2):** define supported subtitle cue formats and
+   persistence behavior, then implement a Linux-native browser/editor without
+   replacing the existing controller's load/reload flow.
+4. **Online search and translation (P2/P3):** decide providers, account/API-key
+   handling, service availability, and whether subtitle content may leave the
+   device before implementing network clients. No provider or new apt package
+   is selected at this analysis stage.
+5. **Offline/real-time transcription (P3):** choose a Linux engine, model
+   delivery/download policy, licensing, hardware expectations, and resource
+   safeguards before estimating implementation. No Whisper/ASR dependency or
+   apt package is proposed until this choice is approved.
+6. **Validation:** add focused tests per approved phase, then verify the Linux
+   release and `.deb`; manually test each capability on supported backends.
+   Keep subtitle rendering behavior on unsupported backends explicit.
 
 ## Manual verification — Tools implementation
 
@@ -285,37 +322,50 @@ dedicated Audio, Video, and Subtitle menu actions continue to work unchanged.
    Verify protocol/SSL port defaults, credentials handling, the remote folder
    listing, and that the connection appears in Album Navigator. Do not enter
    production credentials for a test.
-7. With the mpv backend selected, load a subtitle with **Alt+O**, change its
-   file contents, and invoke **Reload Subtitle**/**Ctrl+Alt+Y**. Confirm that a
-   non-mpv backend reports that external subtitle loading is unsupported.
-8. Use **Open Screen Capture**/**Ctrl+S** and verify a screenshot is written
+7. With the mpv backend selected and a video containing multiple subtitle
+   tracks, open **Subtitles > Subtitle Track**. Confirm the current track is
+   marked, select another track, then select **Automatic**. Open
+   **Subtitles > Subtitle Sync**, verify earlier/later each changes delay by
+   0.5 seconds, and reset it to zero. Switch to GStreamer or VLC and confirm
+   track/sync controls show the backend limitation. Then load a subtitle with
+   **Alt+O**, change its file contents, and invoke **Reload Subtitle** /
+   **Ctrl+Alt+Y**; external subtitle loading should still report unsupported
+   on non-mpv backends.
+8. In **Subtitles > Subtitle Settings > Loading**, test Disabled, Exact
+   filename, Similar filename, and All subtitles matching. Enter a preferred
+   language order such as `eng,en,ja`, save, and reopen media with multiple
+   subtitle tracks to confirm the language preference is applied. Confirm an
+   empty language field restores automatic selection, invalid codes show an
+   error, and options are disabled with the GStreamer/VLC backend. Existing
+   external subtitle folders and file auto-reload are not implemented.
+9. Use **Open Screen Capture**/**Ctrl+S** and verify a screenshot is written
    to the configured output folder. Ctrl+S should not shuffle the playlist;
    the unmodified shuffle shortcut should continue to work.
-9. In Open, change File Type Filter through All supported, Video, Audio,
+10. In Open, change File Type Filter through All supported, Video, Audio,
    Playlist, and All files. Press F12 after selecting each Default Open Action
    and confirm the corresponding UI opens. Verify folder selection offers
    Include subfolders and queues supported nested media when checked.
-10. Open the URL dialog, verify recent/file URL lists, history persistence,
+11. Open the URL dialog, verify recent/file URL lists, history persistence,
     clipboard prefill, clear history, and local file location. Confirm URLs with
     embedded credentials are not retained in history.
-11. With mpv selected, combine at least two SRT/WebVTT files and reload them.
+12. With mpv selected, combine at least two SRT/WebVTT files and reload them.
     Confirm ASS/SSA files are not offered by the combine picker.
-12. With a Linux webcam, test Open Webcam/Video Device with each available
+13. With a Linux webcam, test Open Webcam/Video Device with each available
     backend and check device permissions. If a V4L2 analog tuner is present,
     confirm the app detects its driver, opens its controls, and applies a
     supported frequency/control.
-13. With a supported DVB adapter, choose an installed or custom scan table,
+14. With a supported DVB adapter, choose an installed or custom scan table,
     scan for services, select a saved channel, and confirm GStreamer playback.
     DVB tables, signal, and services are region- and hardware-dependent.
-14. Try DVD/Blu-ray drives and VIDEO_TS/BDMV folders or IFO/MPLS files only
+15. Try DVD/Blu-ray drives and VIDEO_TS/BDMV folders or IFO/MPLS files only
     with backend support present. Confirm DVD playback separately on GStreamer,
     mpv, and VLC; Blu-ray and exact MPLS playlist selection remain backend
     dependent. No such hardware is available in CI.
-15. Use Open Remote Storage to create a direct S3-compatible connection and
+16. Use Open Remote Storage to create a direct S3-compatible connection and
     browse a configured rclone remote. Verify opening a media object and that
     the S3 secret key is stored in the Linux keyring, not in saved album data.
     Confirm the `.deb` installs the `rclone` apt dependency.
-16. Use Open IPTV with a test M3U/M3U8 URL and local file; verify group filters,
+17. Use Open IPTV with a test M3U/M3U8 URL and local file; verify group filters,
     channel playback, and current/next XMLTV data. Test Xtream live channels
     with a test account; verify credentials are absent from URL history and
     persisted media locations. Provider services/codecs vary, so use test

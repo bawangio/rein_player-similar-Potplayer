@@ -149,6 +149,34 @@ class IdTranslations {
       LocaleKeys.subtitleLoadFailed: 'Tidak dapat memuat subtitle: @error',
       LocaleKeys.subtitleCombineSelectTwo:
           'Pilih setidaknya dua file subtitle SRT atau WebVTT.',
+      LocaleKeys.subtitleTrackBackendRequired:
+          'Pemilihan track dan sinkronisasi subtitle memerlukan backend pemutaran mpv.',
+      LocaleKeys.subtitleOperationFailed:
+          'Tidak dapat memperbarui subtitle: @error',
+      LocaleKeys.subtitleTrackChanged: 'Subtitle dipilih: @track',
+      LocaleKeys.subtitleTrackFallback: 'Track subtitle %s',
+      LocaleKeys.subtitleSyncUpdated: 'Jeda subtitle: @delay dtk',
+      LocaleKeys.subtitleTabLoading: 'Pemuatan',
+      LocaleKeys.subtitleAutoLoadMode: 'Pencocokan subtitle otomatis',
+      LocaleKeys.subtitleAutoLoadOff: 'Nonaktif',
+      LocaleKeys.subtitleAutoLoadExact: 'Nama file video persis',
+      LocaleKeys.subtitleAutoLoadFuzzy: 'Nama file serupa (default)',
+      LocaleKeys.subtitleAutoLoadAll: 'Semua subtitle dalam folder',
+      LocaleKeys.subtitlePreferredLanguages: 'Bahasa subtitle pilihan',
+      LocaleKeys.subtitlePreferredLanguagesHint: 'mis. eng,en,ja',
+      LocaleKeys.subtitlePreferredLanguagesHelp:
+          'Kode bahasa dipisahkan koma dan dicoba berurutan. Kosongkan untuk pemilihan otomatis.',
+      LocaleKeys.subtitleLoadingSave: 'Simpan',
+      LocaleKeys.subtitleLoadingSaved: 'Preferensi pemuatan subtitle disimpan.',
+      LocaleKeys.subtitleLoadingInvalidLanguages:
+          'Daftar bahasa tidak valid: @error',
+      LocaleKeys.subtitleLoadingApplyOnNextOpen:
+          'Perubahan diterapkan saat media berikutnya dibuka.',
+      LocaleKeys.subtitleLoadingBackendRequired:
+          'Preferensi pemuatan ini saat ini hanya didukung oleh backend mpv.',
+      LocaleKeys.subtitleResetToDefaults:
+          'Atur ulang gaya subtitle ke default',
+      LocaleKeys.subtitleResetMsg: 'Gaya subtitle dikembalikan ke default',
       LocaleKeys.snackSubtitleCombined: 'File subtitle digabungkan dan dimuat.',
       LocaleKeys.snackNoSupportedFilesToOpen:
           'Tidak ada file media atau daftar putar yang didukung dipilih.',
@@ -298,6 +326,12 @@ class IdTranslations {
       LocaleKeys.menuAddSubtitle: 'Tambah Subtitle',
       LocaleKeys.menuCombineSubtitle: 'Gabungkan Subtitle',
       LocaleKeys.menuDisableSubtitle: 'Nonaktifkan Subtitle',
+      LocaleKeys.menuSubtitleTrack: 'Track Subtitle',
+      LocaleKeys.menuSubtitleTrackAuto: 'Otomatis',
+      LocaleKeys.menuSubtitleSync: 'Sinkronisasi Subtitle',
+      LocaleKeys.menuSubtitleSyncEarlier: 'Tampilkan lebih awal (-0,5 dtk)',
+      LocaleKeys.menuSubtitleSyncLater: 'Tampilkan lebih lambat (+0,5 dtk)',
+      LocaleKeys.menuSubtitleSyncReset: 'Atur ulang jeda subtitle',
       LocaleKeys.menuSubtitleSettings: 'Pengaturan Subtitle',
       LocaleKeys.navigatorFile: 'Penjelajah File',
       LocaleKeys.navigatorAlbum: 'Penjelajah Album',

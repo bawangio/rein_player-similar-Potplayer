@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flex_color_picker/flex_color_picker.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
+import 'package:rein_player/core/playback_backend.dart';
+import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/features/settings/controller/subtitle_styling_controller.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
+import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/constants/subtitle_constants.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
 import 'package:rein_player/utils/localization/tr_args.dart';
+import 'package:rein_player/utils/helpers/subtitle_language_preferences.dart';
 
 /// Subtitle settings modal
 class SubtitleSettingsModal extends StatelessWidget {
@@ -15,7 +19,7 @@ class SubtitleSettingsModal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Dialog(
         backgroundColor: Colors.grey[900],
         shape: RoundedRectangleBorder(
@@ -63,6 +67,7 @@ class SubtitleSettingsModal extends StatelessWidget {
                   Tab(text: LocaleKeys.subtitleTabFont.tr),
                   Tab(text: LocaleKeys.subtitleTabPosition.tr),
                   Tab(text: LocaleKeys.subtitleTabAdvanced.tr),
+                  Tab(text: LocaleKeys.subtitleTabLoading.tr),
                 ],
               ),
               const SizedBox(height: 16),
@@ -74,6 +79,7 @@ class SubtitleSettingsModal extends StatelessWidget {
                     _FontTab(),
                     _PositionTab(),
                     _AdvancedTab(),
+                    _LoadingTab(),
                   ],
                 ),
               ),
@@ -115,6 +121,167 @@ class SubtitleSettingsModal extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _LoadingTab extends StatefulWidget {
+  const _LoadingTab();
+
+  @override
+  State<_LoadingTab> createState() => _LoadingTabState();
+}
+
+class _LoadingTabState extends State<_LoadingTab> {
+  late final TextEditingController _languagesController;
+
+  @override
+  void initState() {
+    super.initState();
+    _languagesController = TextEditingController(
+      text: SettingsController.to.settings.subtitlePreferredLanguages,
+    );
+  }
+
+  @override
+  void dispose() {
+    _languagesController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _savePreferredLanguages(SubtitleAutoLoadMode mode) async {
+    try {
+      final languages = normalizeSubtitlePreferredLanguages(
+        _languagesController.text,
+      );
+      _languagesController.text = languages;
+      await SettingsController.to.updateSubtitleLoadingPreferences(
+        autoLoadMode: mode,
+        preferredLanguages: languages,
+      );
+      if (mounted) {
+        RpSnackbar.success(message: LocaleKeys.subtitleLoadingSaved.tr);
+      }
+    } on FormatException catch (error) {
+      if (mounted) {
+        RpSnackbar.error(
+          message: LocaleKeys.subtitleLoadingInvalidLanguages.trParams({
+            'error': error.message,
+          }),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        RpSnackbar.error(
+          message: LocaleKeys.subtitleOperationFailed.trParams({
+            'error': error.toString(),
+          }),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GetBuilder<SettingsController>(
+      builder: (controller) {
+        final supportsMpv =
+            controller.settings.playbackBackend == PlaybackBackendKind.mpv;
+        final mode = controller.settings.subtitleAutoLoadMode;
+        return SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  LocaleKeys.subtitleAutoLoadMode.tr,
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: RpColors.white,
+                        fontSize: 14,
+                      ),
+                ),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<SubtitleAutoLoadMode>(
+                  initialValue: mode,
+                  dropdownColor: RpColors.gray_800,
+                  decoration: const InputDecoration(
+                    filled: true,
+                    fillColor: RpColors.gray_800,
+                    border: OutlineInputBorder(),
+                  ),
+                  items: SubtitleAutoLoadMode.values
+                      .map(
+                        (value) => DropdownMenuItem(
+                          value: value,
+                          child: Text(_autoLoadModeLabel(value)),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: supportsMpv
+                      ? (value) {
+                          if (value != null) {
+                            _savePreferredLanguages(value);
+                          }
+                        }
+                      : null,
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  LocaleKeys.subtitlePreferredLanguages.tr,
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: RpColors.white,
+                        fontSize: 14,
+                      ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _languagesController,
+                  enabled: supportsMpv,
+                  maxLength: 512,
+                  decoration: InputDecoration(
+                    hintText: LocaleKeys.subtitlePreferredLanguagesHint.tr,
+                    helperText: LocaleKeys.subtitlePreferredLanguagesHelp.tr,
+                    filled: true,
+                    fillColor: RpColors.gray_800,
+                    border: const OutlineInputBorder(),
+                  ),
+                  onSubmitted: (_) => _savePreferredLanguages(mode),
+                ),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: ElevatedButton(
+                    onPressed: supportsMpv
+                        ? () => _savePreferredLanguages(mode)
+                        : null,
+                    child: Text(LocaleKeys.subtitleLoadingSave.tr),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  supportsMpv
+                      ? LocaleKeys.subtitleLoadingApplyOnNextOpen.tr
+                      : LocaleKeys.subtitleLoadingBackendRequired.tr,
+                  style: const TextStyle(
+                    color: RpColors.white_300,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  String _autoLoadModeLabel(SubtitleAutoLoadMode mode) {
+    return switch (mode) {
+      SubtitleAutoLoadMode.off => LocaleKeys.subtitleAutoLoadOff.tr,
+      SubtitleAutoLoadMode.exact => LocaleKeys.subtitleAutoLoadExact.tr,
+      SubtitleAutoLoadMode.fuzzy => LocaleKeys.subtitleAutoLoadFuzzy.tr,
+      SubtitleAutoLoadMode.all => LocaleKeys.subtitleAutoLoadAll.tr,
+    };
   }
 }
 
