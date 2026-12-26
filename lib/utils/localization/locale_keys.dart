@@ -263,6 +263,19 @@ class LocaleKeys {
   static const menuTools = 'menu.tools';
   static const menuBrowserWindow = 'menu.browserWindow';
   static const menuCaptureFullScreen = 'menu.captureFullScreen';
+  static const menuCaptureVideoFrame = 'menu.captureVideoFrame';
+  static const menuCopyVideoFrameToClipboard = 'menu.copyVideoFrameToClipboard';
+  static const menuVideoFrameImageFormat = 'menu.videoFrameImageFormat';
+  static const videoFrameImageFormatPng = 'capture.videoFrameImageFormatPng';
+  static const videoFrameImageFormatJpeg = 'capture.videoFrameImageFormatJpeg';
+  static const videoFrameImageFormatBmp = 'capture.videoFrameImageFormatBmp';
+  static const videoFrameImageFormatWebp = 'capture.videoFrameImageFormatWebp';
+  static const videoFrameImageFormatSaveFailed =
+      'capture.videoFrameImageFormatSaveFailed';
+  static const menuCaptureVideoFrameSequence = 'menu.captureVideoFrameSequence';
+  static const menuCreateVideoThumbnailSheet = 'menu.createVideoThumbnailSheet';
+  static const menuStartStreamRecording = 'menu.startStreamRecording';
+  static const menuStopStreamRecording = 'menu.stopStreamRecording';
   static const menuCaptureArea1 = 'menu.captureArea1';
   static const menuCaptureArea2 = 'menu.captureArea2';
   static const menuSelectCaptureArea1 = 'menu.selectCaptureArea1';
@@ -305,6 +318,53 @@ class LocaleKeys {
   static const captureAreaSelectionUnsupported =
       'capture.areaSelectionUnsupported';
   static const capturePipUnsupported = 'capture.pipUnsupported';
+  static const videoFrameSaved = 'capture.videoFrameSaved';
+  static const videoFrameCaptureFailed = 'capture.videoFrameCaptureFailed';
+  static const videoFrameCopiedToClipboard =
+      'capture.videoFrameCopiedToClipboard';
+  static const videoFrameClipboardFailed = 'capture.videoFrameClipboardFailed';
+  static const videoFrameClipboardCleanupFailed =
+      'capture.videoFrameClipboardCleanupFailed';
+  static const videoFrameSequenceSaved = 'capture.videoFrameSequenceSaved';
+  static const videoFrameSequenceFailed = 'capture.videoFrameSequenceFailed';
+  static const videoFrameSequenceNeedsPlayback =
+      'capture.videoFrameSequenceNeedsPlayback';
+  static const menuVideoFrameSequenceSettings =
+      'menu.videoFrameSequenceSettings';
+  static const videoFrameSequenceSettingsTitle =
+      'capture.videoFrameSequenceSettingsTitle';
+  static const videoFrameSequenceCount = 'capture.videoFrameSequenceCount';
+  static const videoFrameSequenceInterval =
+      'capture.videoFrameSequenceInterval';
+  static const videoFrameSequenceCountValidation =
+      'capture.videoFrameSequenceCountValidation';
+  static const videoFrameSequenceIntervalValidation =
+      'capture.videoFrameSequenceIntervalValidation';
+  static const videoFrameSequenceSettingsSaved =
+      'capture.videoFrameSequenceSettingsSaved';
+  static const videoFrameSequenceSettingsFailed =
+      'capture.videoFrameSequenceSettingsFailed';
+  static const videoThumbnailSheetSaved = 'capture.videoThumbnailSheetSaved';
+  static const videoThumbnailSheetFailed = 'capture.videoThumbnailSheetFailed';
+  static const videoThumbnailRestoreFailed =
+      'capture.videoThumbnailRestoreFailed';
+  static const videoRecordingUnsupported = 'recording.unsupported';
+  static const videoRecordingNoMedia = 'recording.noMedia';
+  static const videoRecordingStarted = 'recording.started';
+  static const videoRecordingStopped = 'recording.stopped';
+  static const videoRecordingStoppedSegments = 'recording.stoppedSegments';
+  static const videoRecordingCaution = 'recording.caution';
+  static const videoRecordingSourceCaution = 'recording.sourceCaution';
+  static const videoRecordingNotStarted = 'recording.notStarted';
+  static const videoRecordingStartFailed = 'recording.startFailed';
+  static const videoRecordingStopFailed = 'recording.stopFailed';
+  static const menuVideoRecordingCodec = 'recording.codec';
+  static const menuVideoRecordingCodecCopy = 'recording.codecCopy';
+  static const menuVideoRecordingCodecMpeg4 = 'recording.codecMpeg4';
+  static const menuVideoRecordingCodecH264 = 'recording.codecH264';
+  static const menuVideoRecordingSegments = 'recording.segments';
+  static const menuVideoRecordingSegmentsOff = 'recording.segmentsOff';
+  static const menuVideoRecordingSegmentsHour = 'recording.segmentsHour';
   static const menuOpenUrl = 'menu.openUrl';
   static const menuOpenFolder = 'menu.openFolder';
   static const menuOpenClipboard = 'menu.openClipboard';
@@ -320,6 +380,124 @@ class LocaleKeys {
   static const menuFullscreen = 'menu.fullscreen';
   static const menuExitFullscreen = 'menu.exitFullscreen';
   static const menuControlPanel = 'menu.controlPanel';
+  static const menuVideo = 'menu.video';
+  static const menuGStreamerVideoOutput = 'menu.gstreamerVideoOutput';
+  static const menuGStreamerGlslShader = 'menu.gstreamerGlslShader';
+  static const menuGStreamerShaderOff = 'menu.gstreamerShaderOff';
+  static const menuGStreamerShaderGrayscale = 'menu.gstreamerShaderGrayscale';
+  static const menuGStreamerShaderInvert = 'menu.gstreamerShaderInvert';
+  static const menuGStreamerShaderCustom = 'menu.gstreamerShaderCustom';
+  static const menuShaderFileTooLarge = 'menu.shaderFileTooLarge';
+  static const menuShaderLoadFailed = 'menu.shaderLoadFailed';
+  static const menuVideoGeometry = 'menu.videoGeometry';
+  static const menuVideoDisplayScalingQuality =
+      'menu.videoDisplayScalingQuality';
+  static const menuVideoScalingBackendDefault =
+      'menu.videoScalingBackendDefault';
+  static const menuVideoScalingNearest = 'menu.videoScalingNearest';
+  static const menuVideoScalingLow = 'menu.videoScalingLow';
+  static const menuVideoScalingMedium = 'menu.videoScalingMedium';
+  static const menuVideoScalingHigh = 'menu.videoScalingHigh';
+  static const menuVideoEffects = 'menu.videoEffects';
+  static const menuVideoGamma = 'menu.videoGamma';
+  static const menuVideoEffectStrength = 'menu.videoEffectStrength';
+  static const menuVideoEffectOff = 'menu.videoEffectOff';
+  static const menuVideoEffectBlurLow = 'menu.videoEffectBlurLow';
+  static const menuVideoEffectBlurHigh = 'menu.videoEffectBlurHigh';
+  static const menuVideoEffectSharpenLow = 'menu.videoEffectSharpenLow';
+  static const menuVideoEffectSharpenHigh = 'menu.videoEffectSharpenHigh';
+  static const menuVideoStereoConversion = 'menu.videoStereoConversion';
+  static const menuVideoStereoLayout = 'menu.videoStereoLayout';
+  static const menuVideoStereoEye = 'menu.videoStereoEye';
+  static const menuVideoStereoDisabled = 'menu.videoStereoDisabled';
+  static const menuVideoStereoSideBySide = 'menu.videoStereoSideBySide';
+  static const menuVideoStereoTopBottom = 'menu.videoStereoTopBottom';
+  static const menuVideoStereoLeftEye = 'menu.videoStereoLeftEye';
+  static const menuVideoStereoRightEye = 'menu.videoStereoRightEye';
+  static const menuMpvStereoOutput = 'menu.mpvStereoOutput';
+  static const menuMpvStereoMono = 'menu.mpvStereoMono';
+  static const menuMpvStereoSideBySide = 'menu.mpvStereoSideBySide';
+  static const menuMpvStereoTopBottom = 'menu.mpvStereoTopBottom';
+  static const menuMpvStereoRedCyan = 'menu.mpvStereoRedCyan';
+  static const menuMpvStereoRowInterleaved = 'menu.mpvStereoRowInterleaved';
+  static const menuVideo360 = 'menu.video360';
+  static const menuVideo360Enable = 'menu.video360Enable';
+  static const menuVideo360AutoDetect = 'menu.video360AutoDetect';
+  static const menuVideo360Projection = 'menu.video360Projection';
+  static const menuVideo360Equirectangular = 'menu.video360Equirectangular';
+  static const menuVideo360CubeMap3x2 = 'menu.video360CubeMap3x2';
+  static const menuVideo360CubeMap6x1 = 'menu.video360CubeMap6x1';
+  static const menuVideo360EquiAngular = 'menu.video360EquiAngular';
+  static const menuVideo360DualFisheye = 'menu.video360DualFisheye';
+  static const menuVideo360YawLeft = 'menu.video360YawLeft';
+  static const menuVideo360YawRight = 'menu.video360YawRight';
+  static const menuVideo360PitchUp = 'menu.video360PitchUp';
+  static const menuVideo360PitchDown = 'menu.video360PitchDown';
+  static const menuVideo360Reset = 'menu.video360Reset';
+  static const menuMpvVideoProcessing = 'menu.mpvVideoProcessing';
+  static const menuHdrToneMapping = 'menu.hdrToneMapping';
+  static const menuMpvSoftwareEffect = 'menu.mpvSoftwareEffect';
+  static const menuMpvEffectNone = 'menu.mpvEffectNone';
+  static const menuMpvEffectGrayscale = 'menu.mpvEffectGrayscale';
+  static const menuMpvEffectInvert = 'menu.mpvEffectInvert';
+  static const menuMpvEffectSharpen = 'menu.mpvEffectSharpen';
+  static const menuMpvEffectDenoise = 'menu.mpvEffectDenoise';
+  static const menuMpvEffectDeblock = 'menu.mpvEffectDeblock';
+  static const menuMpvEffectDeband = 'menu.mpvEffectDeband';
+  static const menuMpvEffectSoften = 'menu.mpvEffectSoften';
+  static const menuMpvEffectAutoLevels = 'menu.mpvEffectAutoLevels';
+  static const menuMpvVapourSynth = 'menu.mpvVapourSynth';
+  static const menuMpvVapourSynthDisable = 'menu.mpvVapourSynthDisable';
+  static const menuMpvVapourSynthWarningTitle =
+      'menu.mpvVapourSynthWarningTitle';
+  static const menuMpvVapourSynthWarning = 'menu.mpvVapourSynthWarning';
+  static const menuMpvVapourSynthUnavailable = 'menu.mpvVapourSynthUnavailable';
+  static const menuMpvVapourSynthMpvOnly = 'menu.mpvVapourSynthMpvOnly';
+  static const menuMpvVapourSynthInvalidScript =
+      'menu.mpvVapourSynthInvalidScript';
+  static const menuVideoCropAspect = 'menu.videoCropAspect';
+  static const menuVideoCropMargins = 'menu.videoCropMargins';
+  static const menuVideoCropMarginsTitle = 'menu.videoCropMarginsTitle';
+  static const menuVideoCropMarginsInvalid = 'menu.videoCropMarginsInvalid';
+  static const menuVideoBottomMargin = 'menu.videoBottomMargin';
+  static const menuVideoBottomMarginNone = 'menu.videoBottomMarginNone';
+  static const menuVideoBottomMargin5 = 'menu.videoBottomMargin5';
+  static const menuVideoBottomMargin10 = 'menu.videoBottomMargin10';
+  static const menuVideoBottomMargin15 = 'menu.videoBottomMargin15';
+  static const menuVideoBottomMargin20 = 'menu.videoBottomMargin20';
+  static const menuVideoBottomMargin25 = 'menu.videoBottomMargin25';
+  static const menuVideoBottomMargin30 = 'menu.videoBottomMargin30';
+  static const menuVideoBottomMarginInvalid = 'menu.videoBottomMarginInvalid';
+  static const menuVideoBottomMarginSelected = 'menu.videoBottomMarginSelected';
+  static const menuVideoCropLeft = 'menu.videoCropLeft';
+  static const menuVideoCropRight = 'menu.videoCropRight';
+  static const menuVideoCropTop = 'menu.videoCropTop';
+  static const menuVideoCropBottom = 'menu.videoCropBottom';
+  static const menuVideoCropOriginal = 'menu.videoCropOriginal';
+  static const menuVideoCrop4x3 = 'menu.videoCrop4x3';
+  static const menuVideoCrop16x9 = 'menu.videoCrop16x9';
+  static const menuVideoCrop21x9 = 'menu.videoCrop21x9';
+  static const menuVideoCropSquare = 'menu.videoCropSquare';
+  static const menuVideoIdentity = 'menu.videoIdentity';
+  static const menuVideoRotate90 = 'menu.videoRotate90';
+  static const menuVideoRotate180 = 'menu.videoRotate180';
+  static const menuVideoRotate270 = 'menu.videoRotate270';
+  static const menuVideoFlipHorizontal = 'menu.videoFlipHorizontal';
+  static const menuVideoFlipVertical = 'menu.videoFlipVertical';
+  static const menuVideoTranspose = 'menu.videoTranspose';
+  static const menuVideoTransverse = 'menu.videoTransverse';
+  static const menuVideoDeinterlace = 'menu.videoDeinterlace';
+  static const menuColorAdjustments = 'menu.colorAdjustments';
+  static const menuDisableRestoreColorControls =
+      'menu.disableRestoreColorControls';
+  static const menuDecreaseBrightness = 'menu.decreaseBrightness';
+  static const menuIncreaseBrightness = 'menu.increaseBrightness';
+  static const menuDecreaseContrast = 'menu.decreaseContrast';
+  static const menuIncreaseContrast = 'menu.increaseContrast';
+  static const menuDecreaseSaturation = 'menu.decreaseSaturation';
+  static const menuIncreaseSaturation = 'menu.increaseSaturation';
+  static const menuDecreaseHue = 'menu.decreaseHue';
+  static const menuIncreaseHue = 'menu.increaseHue';
   static const menuPlaybackSystemInfo = 'menu.playbackSystemInfo';
   static const menuSubtitles = 'menu.subtitles';
   static const menuAddSubtitle = 'menu.addSubtitle';
@@ -616,6 +794,16 @@ class LocaleKeys {
   static const kbdOpenAnalogTv = 'kbd.openAnalogTv';
   static const kbdOpenDigitalTv = 'kbd.openDigitalTv';
   static const kbdOpenBluRay = 'kbd.openBluRay';
+  static const kbdToggleVideoColorControls = 'kbd.toggleVideoColorControls';
+  static const kbdDecreaseVideoBrightness = 'kbd.decreaseVideoBrightness';
+  static const kbdIncreaseVideoBrightness = 'kbd.increaseVideoBrightness';
+  static const kbdDecreaseVideoContrast = 'kbd.decreaseVideoContrast';
+  static const kbdIncreaseVideoContrast = 'kbd.increaseVideoContrast';
+  static const kbdDecreaseVideoSaturation = 'kbd.decreaseVideoSaturation';
+  static const kbdIncreaseVideoSaturation = 'kbd.increaseVideoSaturation';
+  static const kbdDecreaseVideoHue = 'kbd.decreaseVideoHue';
+  static const kbdIncreaseVideoHue = 'kbd.increaseVideoHue';
+  static const kbdCycleVideoBottomMargin = 'kbd.cycleVideoBottomMargin';
   static const kbdOpenUrl = 'kbd.openUrl';
   static const kbdOpenFolder = 'kbd.openFolder';
   static const kbdOpenRemote = 'kbd.openRemote';

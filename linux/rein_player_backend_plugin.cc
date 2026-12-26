@@ -6,9 +6,12 @@
 #include <gio/gio.h>
 #include <gst/app/gstappsink.h>
 #include <gst/video/video.h>
+#include <gst/video/videooverlay.h>
 #include <gdk-pixbuf/gdk-pixbuf.h>
 #include <vlc/vlc.h>
 #include <webkit2/webkit2.h>
+#include <gdk/gdkwayland.h>
+#include <gdk/gdkx.h>
 
 #include <algorithm>
 #include <array>
@@ -38,15 +41,40 @@ enum class Backend { kMpv, kGStreamer, kVlc };
 
 struct Plugin {
   FlMethodChannel* channel = nullptr;
+  FlView* view = nullptr;
   FlTextureRegistrar* texture_registrar = nullptr;
   BackendTexture* texture = nullptr;
   Backend backend = Backend::kMpv;
   GstElement* pipeline = nullptr;
+  GstElement* video_sink = nullptr;
+  GstElement* aspect_crop = nullptr;
+  GstElement* video_flip = nullptr;
+  GstElement* deinterlace = nullptr;
+  GstElement* video_filter = nullptr;
   GstElement* video_balance = nullptr;
+  GstElement* gaussian_blur = nullptr;
+  GstElement* gamma = nullptr;
+  GstElement* video_crop = nullptr;
+  double video_gamma = 1.0;
+  double video_effect_sigma = 0.0;
+  int video_direction = 0;
+  std::string crop_aspect = "original";
+  int crop_left = 0;
+  int crop_right = 0;
+  int crop_top = 0;
+  int crop_bottom = 0;
+  int crop_bottom_percent = 0;
+  std::string stereo_layout = "disabled";
+  std::string stereo_eye = "left";
+  std::string gstreamer_video_shader = "off";
+  std::string gstreamer_video_shader_fragment;
+  bool video_deinterlace_enabled = false;
+  std::string gstreamer_video_sink = "flutterTexture";
   std::string source_device;
   guint bus_watch_id = 0;
   gulong about_to_finish_handler = 0;
   std::mutex transition_mutex;
+  std::mutex stereo_mutex;
   std::string pending_next_uri;
   bool transition_armed = false;
   uint64_t transition_count = 0;
@@ -405,6 +433,28 @@ gboolean publish_frame_on_main_context(gpointer user_data) {
   return G_SOURCE_REMOVE;
 }
 
+guintptr get_gstreamer_overlay_handle(Plugin* plugin) {
+  if (plugin->view == nullptr) {
+    return 0;
+  }
+  GdkWindow* window = gtk_widget_get_window(GTK_WIDGET(plugin->view));
+  if (window == nullptr) {
+    return 0;
+  }
+  if (!gdk_window_ensure_native(window)) {
+    return 0;
+  }
+  GdkDisplay* display = gdk_window_get_display(window);
+  if (GDK_IS_X11_DISPLAY(display)) {
+    return static_cast<guintptr>(GDK_WINDOW_XID(window));
+  }
+  if (GDK_IS_WAYLAND_DISPLAY(display)) {
+    return reinterpret_cast<guintptr>(
+        gdk_wayland_window_get_wl_surface(window));
+  }
+  return 0;
+}
+
 void publish_frame(Plugin* plugin,
                    std::vector<uint8_t> pixels,
                    uint32_t width,
@@ -451,10 +501,15 @@ void destroy_gstreamer_pipeline(Plugin* plugin) {
   }
   gst_object_unref(plugin->pipeline);
   plugin->pipeline = nullptr;
-  if (plugin->video_balance != nullptr) {
-    gst_object_unref(plugin->video_balance);
-    plugin->video_balance = nullptr;
-  }
+  plugin->video_sink = nullptr;
+  plugin->aspect_crop = nullptr;
+  plugin->video_balance = nullptr;
+  plugin->gaussian_blur = nullptr;
+  plugin->gamma = nullptr;
+  plugin->video_crop = nullptr;
+  plugin->video_flip = nullptr;
+  plugin->deinterlace = nullptr;
+  plugin->video_filter = nullptr;
 }
 
 void on_gstreamer_about_to_finish(GstElement* playbin, gpointer user_data) {
@@ -554,6 +609,127 @@ void apply_gstreamer_video_properties(Plugin* plugin) {
                "contrast", 1.0 + plugin->contrast / 100.0,
                "saturation", 1.0 + plugin->saturation / 100.0,
                "hue", plugin->hue * G_PI / 180.0, nullptr);
+}
+
+void apply_gstreamer_video_gamma(Plugin* plugin) {
+  if (plugin->gamma != nullptr) {
+    g_object_set(plugin->gamma, "gamma", plugin->video_gamma, nullptr);
+  }
+  if (plugin->gaussian_blur != nullptr) {
+    g_object_set(plugin->gaussian_blur, "sigma", plugin->video_effect_sigma,
+                 nullptr);
+  }
+}
+
+void apply_gstreamer_video_geometry(Plugin* plugin) {
+  if (plugin->aspect_crop != nullptr) {
+    int numerator = 0;
+    int denominator = 1;
+    if (plugin->crop_aspect == "ratio4x3") {
+      numerator = 4;
+      denominator = 3;
+    } else if (plugin->crop_aspect == "ratio16x9") {
+      numerator = 16;
+      denominator = 9;
+    } else if (plugin->crop_aspect == "ratio21x9") {
+      numerator = 21;
+      denominator = 9;
+    } else if (plugin->crop_aspect == "square") {
+      numerator = 1;
+      denominator = 1;
+    }
+
+    GValue aspect_ratio = G_VALUE_INIT;
+    g_value_init(&aspect_ratio, GST_TYPE_FRACTION);
+    gst_value_set_fraction(&aspect_ratio, numerator, denominator);
+    g_object_set_property(G_OBJECT(plugin->aspect_crop), "aspect-ratio",
+                          &aspect_ratio);
+    g_value_unset(&aspect_ratio);
+  }
+  if (plugin->video_flip != nullptr) {
+    g_object_set(plugin->video_flip, "video-direction", plugin->video_direction,
+                 nullptr);
+    g_object_set(plugin->deinterlace, "mode",
+                 plugin->video_deinterlace_enabled ? 1 : 2, nullptr);
+  }
+}
+
+void apply_gstreamer_stereo_crop_caps(Plugin* plugin, GstCaps* caps) {
+  if (plugin->video_crop == nullptr || caps == nullptr ||
+      gst_caps_is_empty(caps)) {
+    return;
+  }
+  std::lock_guard<std::mutex> lock(plugin->stereo_mutex);
+  const GstStructure* structure = gst_caps_get_structure(caps, 0);
+  int width = 0;
+  int height = 0;
+  if (!gst_structure_get_int(structure, "width", &width) ||
+      !gst_structure_get_int(structure, "height", &height)) {
+    return;
+  }
+  int left = 0;
+  int right = 0;
+  int top = 0;
+  int bottom = 0;
+  if (plugin->stereo_layout == "sideBySide") {
+    if (plugin->stereo_eye == "left") {
+      right = width / 2;
+    } else {
+      left = width / 2;
+    }
+  } else if (plugin->stereo_layout == "topBottom") {
+    if (plugin->stereo_eye == "left") {
+      bottom = height / 2;
+    } else {
+      top = height / 2;
+    }
+  }
+  left += plugin->crop_left;
+  right += plugin->crop_right;
+  top += plugin->crop_top;
+  const int base_height = std::max(
+      height - top - bottom - plugin->crop_top - plugin->crop_bottom, 0);
+  const int percentage_crop =
+      (base_height * plugin->crop_bottom_percent + 50) / 100;
+  bottom += plugin->crop_bottom + percentage_crop;
+  const int max_horizontal_crop = std::max(width - 2, 0);
+  const int max_vertical_crop = std::max(height - 2, 0);
+  left = std::min(std::max(left, 0), max_horizontal_crop);
+  right = std::min(std::max(right, 0), max_horizontal_crop - left);
+  top = std::min(std::max(top, 0), max_vertical_crop);
+  bottom = std::min(std::max(bottom, 0), max_vertical_crop - top);
+  g_object_set(plugin->video_crop, "left", left, "right", right, "top", top,
+               "bottom", bottom, nullptr);
+}
+
+GstPadProbeReturn on_video_crop_caps(GstPad* pad,
+                                     GstPadProbeInfo* info,
+                                     gpointer user_data) {
+  static_cast<void>(pad);
+  auto* plugin = static_cast<Plugin*>(user_data);
+  GstEvent* event = GST_PAD_PROBE_INFO_EVENT(info);
+  if (event != nullptr && GST_EVENT_TYPE(event) == GST_EVENT_CAPS) {
+    GstCaps* caps = nullptr;
+    gst_event_parse_caps(event, &caps);
+    apply_gstreamer_stereo_crop_caps(plugin, caps);
+  }
+  return GST_PAD_PROBE_OK;
+}
+
+void apply_gstreamer_stereo_crop(Plugin* plugin) {
+  if (plugin->video_crop == nullptr) {
+    return;
+  }
+  GstPad* sink_pad = gst_element_get_static_pad(plugin->video_crop, "sink");
+  if (sink_pad == nullptr) {
+    return;
+  }
+  GstCaps* caps = gst_pad_get_current_caps(sink_pad);
+  if (caps != nullptr) {
+    apply_gstreamer_stereo_crop_caps(plugin, caps);
+    gst_caps_unref(caps);
+  }
+  gst_object_unref(sink_pad);
 }
 
 void apply_vlc_video_properties(Plugin* plugin) {
@@ -690,10 +866,51 @@ gboolean initialize_gstreamer(Plugin* plugin, std::string* error) {
   }
 
   GstElement* pipeline = gst_element_factory_make("playbin", nullptr);
-  GstElement* sink = gst_element_factory_make("appsink", nullptr);
+  const char* sink_factory = "appsink";
+  if (plugin->gstreamer_video_sink == "glimagesink") {
+    sink_factory = "glimagesink";
+  } else if (plugin->gstreamer_video_sink == "vulkansink") {
+    sink_factory = "vulkansink";
+  }
+  GstElement* sink = gst_element_factory_make(sink_factory, nullptr);
+  GstElement* video_filter = gst_bin_new("rein-player-video-filter");
   GstElement* video_balance =
       gst_element_factory_make("videobalance", nullptr);
-  if (pipeline == nullptr || sink == nullptr || video_balance == nullptr) {
+  GstElement* gamma = gst_element_factory_make("gamma", nullptr);
+  GstElement* pre_blur_convert =
+      gst_element_factory_make("videoconvert", nullptr);
+  GstElement* gaussian_blur =
+      gst_element_factory_make("gaussianblur", nullptr);
+  GstElement* post_blur_convert =
+      gst_element_factory_make("videoconvert", nullptr);
+  GstElement* gl_upload = nullptr;
+  GstElement* gl_color_convert = nullptr;
+  GstElement* gl_shader = nullptr;
+  GstElement* gl_download = nullptr;
+  GstElement* post_shader_convert = nullptr;
+  if (plugin->gstreamer_video_shader != "off") {
+    gl_upload = gst_element_factory_make("glupload", nullptr);
+    gl_color_convert = gst_element_factory_make("glcolorconvert", nullptr);
+    gl_shader = gst_element_factory_make("glshader", nullptr);
+    gl_download = gst_element_factory_make("gldownload", nullptr);
+    post_shader_convert = gst_element_factory_make("videoconvert", nullptr);
+  }
+  GstElement* video_crop = gst_element_factory_make("videocrop", nullptr);
+  GstElement* aspect_crop =
+      gst_element_factory_make("aspectratiocrop", nullptr);
+  GstElement* video_flip = gst_element_factory_make("videoflip", nullptr);
+  GstElement* deinterlace = gst_element_factory_make("deinterlace", nullptr);
+  if (pipeline == nullptr || sink == nullptr || video_filter == nullptr ||
+      video_balance == nullptr || aspect_crop == nullptr ||
+      gamma == nullptr || pre_blur_convert == nullptr ||
+      gaussian_blur == nullptr || post_blur_convert == nullptr ||
+      video_crop == nullptr ||
+      video_flip == nullptr ||
+      deinterlace == nullptr ||
+      (plugin->gstreamer_video_shader != "off" &&
+       (gl_upload == nullptr || gl_color_convert == nullptr ||
+        gl_shader == nullptr || gl_download == nullptr ||
+        post_shader_convert == nullptr))) {
     if (pipeline != nullptr) {
       gst_object_unref(pipeline);
     }
@@ -703,32 +920,163 @@ gboolean initialize_gstreamer(Plugin* plugin, std::string* error) {
     if (video_balance != nullptr) {
       gst_object_unref(video_balance);
     }
-    *error = "GStreamer playbin, appsink, or videobalance plugin is "
-             "unavailable.";
+    if (gamma != nullptr) {
+      gst_object_unref(gamma);
+    }
+    if (pre_blur_convert != nullptr) {
+      gst_object_unref(pre_blur_convert);
+    }
+    if (gaussian_blur != nullptr) {
+      gst_object_unref(gaussian_blur);
+    }
+    if (post_blur_convert != nullptr) {
+      gst_object_unref(post_blur_convert);
+    }
+    if (video_crop != nullptr) {
+      gst_object_unref(video_crop);
+    }
+    if (aspect_crop != nullptr) {
+      gst_object_unref(aspect_crop);
+    }
+    if (video_flip != nullptr) {
+      gst_object_unref(video_flip);
+    }
+    if (deinterlace != nullptr) {
+      gst_object_unref(deinterlace);
+    }
+    if (gl_upload != nullptr) {
+      gst_object_unref(gl_upload);
+    }
+    if (gl_color_convert != nullptr) {
+      gst_object_unref(gl_color_convert);
+    }
+    if (gl_shader != nullptr) {
+      gst_object_unref(gl_shader);
+    }
+    if (gl_download != nullptr) {
+      gst_object_unref(gl_download);
+    }
+    if (post_shader_convert != nullptr) {
+      gst_object_unref(post_shader_convert);
+    }
+    if (video_filter != nullptr) {
+      gst_object_unref(video_filter);
+    }
+    *error = std::string("GStreamer playbin, ") + sink_factory +
+             ", videobalance, gamma, gaussianblur, videoconvert, "
+             "videocrop, aspectratiocrop, videoflip, deinterlace, or "
+             "required OpenGL shader plugin is unavailable.";
     return FALSE;
   }
 
-  GstCaps* caps = gst_caps_new_simple(
-      "video/x-raw", "format", G_TYPE_STRING, "RGBA", nullptr);
-  gst_app_sink_set_caps(GST_APP_SINK(sink), caps);
-  gst_caps_unref(caps);
-  gst_app_sink_set_max_buffers(GST_APP_SINK(sink), 2);
-  gst_app_sink_set_drop(GST_APP_SINK(sink), TRUE);
-  g_object_set(sink, "sync", TRUE, nullptr);
-  plugin->video_balance = video_balance;
-  apply_gstreamer_video_properties(plugin);
+  gst_bin_add_many(GST_BIN(video_filter), video_balance, gamma,
+                   pre_blur_convert, gaussian_blur, post_blur_convert,
+                   video_crop, aspect_crop, video_flip, deinterlace, nullptr);
+  gboolean filter_linked = FALSE;
+  if (plugin->gstreamer_video_shader == "off") {
+    filter_linked =
+        gst_element_link_many(video_balance, gamma, pre_blur_convert,
+                              gaussian_blur, post_blur_convert, video_crop,
+                              aspect_crop, video_flip, deinterlace, nullptr);
+  } else {
+    gst_bin_add_many(GST_BIN(video_filter), gl_upload, gl_color_convert,
+                     gl_shader, gl_download, post_shader_convert, nullptr);
+    const char* fragment = nullptr;
+    if (plugin->gstreamer_video_shader == "custom") {
+      fragment = plugin->gstreamer_video_shader_fragment.c_str();
+    } else if (plugin->gstreamer_video_shader == "grayscale") {
+      fragment =
+          "precision mediump float;\n"
+          "varying vec2 v_texcoord; uniform sampler2D tex;\n"
+          "void main(){ vec4 c=texture2D(tex,v_texcoord); "
+          "float y=dot(c.rgb,vec3(0.2126,0.7152,0.0722)); "
+          "gl_FragColor=vec4(vec3(y),c.a); }";
+    } else {
+      fragment =
+          "precision mediump float;\n"
+          "varying vec2 v_texcoord; uniform sampler2D tex;\n"
+          "void main(){ vec4 c=texture2D(tex,v_texcoord); "
+          "gl_FragColor=vec4(vec3(1.0)-c.rgb,c.a); }";
+    }
+    g_object_set(gl_shader, "fragment", fragment, nullptr);
+    filter_linked =
+        gst_element_link_many(video_balance, gamma, pre_blur_convert,
+                              gaussian_blur, post_blur_convert, gl_upload,
+                              gl_color_convert, gl_shader, gl_download,
+                              post_shader_convert, video_crop, aspect_crop,
+                              video_flip, deinterlace, nullptr);
+  }
+  if (!filter_linked) {
+    gst_object_unref(pipeline);
+    gst_object_unref(sink);
+    gst_object_unref(video_filter);
+    *error = "Could not link the GStreamer video filter chain.";
+    return FALSE;
+  }
 
-  GstAppSinkCallbacks callbacks = {};
-  callbacks.new_sample = on_gstreamer_new_sample;
-  gst_app_sink_set_callbacks(GST_APP_SINK(sink), &callbacks, plugin, nullptr);
+  if (g_strcmp0(sink_factory, "appsink") == 0) {
+    GstCaps* caps = gst_caps_new_simple(
+        "video/x-raw", "format", G_TYPE_STRING, "RGBA", nullptr);
+    gst_app_sink_set_caps(GST_APP_SINK(sink), caps);
+    gst_caps_unref(caps);
+    gst_app_sink_set_max_buffers(GST_APP_SINK(sink), 2);
+    gst_app_sink_set_drop(GST_APP_SINK(sink), TRUE);
+    g_object_set(sink, "sync", TRUE, nullptr);
+  } else {
+    if (!GST_IS_VIDEO_OVERLAY(sink)) {
+      gst_object_unref(pipeline);
+      gst_object_unref(sink);
+      gst_object_unref(video_filter);
+      *error = std::string("The GStreamer ") + sink_factory +
+               " plugin does not support embedding in the player window.";
+      return FALSE;
+    }
+    const guintptr handle = get_gstreamer_overlay_handle(plugin);
+    if (handle == 0) {
+      gst_object_unref(pipeline);
+      gst_object_unref(sink);
+      gst_object_unref(video_filter);
+      *error = "The selected GStreamer sink cannot attach to this display.";
+      return FALSE;
+    }
+    gst_video_overlay_set_window_handle(GST_VIDEO_OVERLAY(sink), handle);
+    gst_video_overlay_handle_events(GST_VIDEO_OVERLAY(sink), FALSE);
+  }
+  plugin->video_sink = sink;
+  plugin->video_balance = video_balance;
+  plugin->gaussian_blur = gaussian_blur;
+  plugin->video_crop = video_crop;
+  plugin->gamma = gamma;
+  plugin->aspect_crop = aspect_crop;
+  plugin->video_flip = video_flip;
+  plugin->deinterlace = deinterlace;
+  plugin->video_filter = video_filter;
+  apply_gstreamer_video_properties(plugin);
+  apply_gstreamer_video_gamma(plugin);
+  apply_gstreamer_video_geometry(plugin);
+  GstPad* video_crop_sink =
+      gst_element_get_static_pad(video_crop, "sink");
+  if (video_crop_sink != nullptr) {
+    gst_pad_add_probe(video_crop_sink, GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM,
+                      on_video_crop_caps, plugin, nullptr);
+    gst_object_unref(video_crop_sink);
+  }
+
+  if (g_strcmp0(sink_factory, "appsink") == 0) {
+    GstAppSinkCallbacks callbacks = {};
+    callbacks.new_sample = on_gstreamer_new_sample;
+    gst_app_sink_set_callbacks(GST_APP_SINK(sink), &callbacks, plugin,
+                               nullptr);
+  }
   g_object_set(pipeline, "video-sink", sink, nullptr);
-  g_object_set(pipeline, "video-filter", video_balance, nullptr);
+  g_object_set(pipeline, "video-filter", video_filter, nullptr);
   g_signal_connect(pipeline, "source-setup",
                    G_CALLBACK(on_gstreamer_source_setup), plugin);
   plugin->about_to_finish_handler =
       g_signal_connect(pipeline, "about-to-finish",
                        G_CALLBACK(on_gstreamer_about_to_finish), plugin);
   gst_object_unref(sink);
+  gst_object_unref(video_filter);
 
   GstBus* bus = gst_element_get_bus(pipeline);
   plugin->bus_watch_id =
@@ -1064,6 +1412,130 @@ bool save_screenshot(GdkPixbuf* screenshot,
   return true;
 }
 
+void capture_video_frame(Plugin* plugin,
+                         FlMethodCall* call,
+                         FlValue* arguments) {
+  const gchar* output_path = get_string_argument(arguments, "outputPath");
+  if (plugin->backend == Backend::kMpv) {
+    respond_error(call, "unsupported_backend",
+                  "Video frames must be captured by the selected player.");
+    return;
+  }
+  if (output_path == nullptr || !g_path_is_absolute(output_path)) {
+    respond_error(call, "invalid_path",
+                  "An absolute output path is required.");
+    return;
+  }
+
+  std::vector<uint8_t> pixels;
+  uint32_t width = 0;
+  uint32_t height = 0;
+  if (plugin->backend == Backend::kGStreamer &&
+      plugin->gstreamer_video_sink != "flutterTexture") {
+    g_autoptr(GstSample) last_sample = nullptr;
+    g_object_get(plugin->video_sink, "last-sample", &last_sample, nullptr);
+    if (last_sample == nullptr) {
+      respond_error(call, "frame_unavailable",
+                    "The GStreamer sink has no decoded video frame yet.");
+      return;
+    }
+
+    g_autoptr(GstCaps) rgba_caps = gst_caps_new_simple(
+        "video/x-raw", "format", G_TYPE_STRING, "RGBA", nullptr);
+    g_autoptr(GError) conversion_error = nullptr;
+    g_autoptr(GstSample) rgba_sample = gst_video_convert_sample(
+        last_sample, rgba_caps, GST_SECOND, &conversion_error);
+    if (rgba_sample == nullptr) {
+      respond_error(
+          call, "frame_conversion_failed",
+          conversion_error == nullptr
+              ? "The selected GStreamer sink cannot export a CPU frame."
+              : conversion_error->message);
+      return;
+    }
+
+    GstVideoInfo info;
+    GstVideoFrame mapped_frame;
+    GstCaps* sample_caps = gst_sample_get_caps(rgba_sample);
+    GstBuffer* buffer = gst_sample_get_buffer(rgba_sample);
+    if (sample_caps == nullptr || buffer == nullptr ||
+        !gst_video_info_from_caps(&info, sample_caps) ||
+        !gst_video_frame_map(&mapped_frame, &info, buffer, GST_MAP_READ)) {
+      respond_error(call, "frame_unavailable",
+                    "The selected GStreamer sink returned an unmappable frame.");
+      return;
+    }
+    width = GST_VIDEO_FRAME_WIDTH(&mapped_frame);
+    height = GST_VIDEO_FRAME_HEIGHT(&mapped_frame);
+    if (width > G_MAXINT / 4 || height > G_MAXINT) {
+      gst_video_frame_unmap(&mapped_frame);
+      respond_error(call, "frame_invalid",
+                    "The decoded video frame dimensions are too large.");
+      return;
+    }
+    pixels.resize(static_cast<size_t>(width) * height * 4);
+    const auto* source = static_cast<const uint8_t*>(
+        GST_VIDEO_FRAME_PLANE_DATA(&mapped_frame, 0));
+    const auto stride = GST_VIDEO_FRAME_PLANE_STRIDE(&mapped_frame, 0);
+    for (uint32_t row = 0; row < height; ++row) {
+      std::memcpy(pixels.data() + static_cast<size_t>(row) * width * 4,
+                  source + static_cast<ptrdiff_t>(row) * stride,
+                  static_cast<size_t>(width) * 4);
+    }
+    gst_video_frame_unmap(&mapped_frame);
+  } else if (!backend_texture_copy_frame(plugin->texture, &pixels, &width,
+                                         &height)) {
+    respond_error(call, "frame_unavailable",
+                  "The native playback backend has no decoded video frame.");
+    return;
+  }
+  if (width > G_MAXINT / 4 || height > G_MAXINT) {
+    respond_error(call, "frame_invalid",
+                  "The decoded video frame dimensions are too large.");
+    return;
+  }
+
+  g_autoptr(GBytes) frame_bytes = g_bytes_new(pixels.data(), pixels.size());
+  g_autoptr(GdkPixbuf) frame = gdk_pixbuf_new_from_bytes(
+      frame_bytes, GDK_COLORSPACE_RGB, TRUE, 8, width, height, width * 4);
+  if (frame == nullptr) {
+    respond_error(call, "frame_invalid",
+                  "The native playback backend returned an invalid frame.");
+    return;
+  }
+
+  std::string error_message;
+  if (!save_screenshot(frame, output_path, 0, 0, 0, 0, &error_message)) {
+    respond_error(call, "frame_save_failed", error_message);
+    return;
+  }
+  respond(call, fl_value_new_string(output_path));
+}
+
+bool copy_image_to_clipboard(const gchar* image_path,
+                             std::string* error_message) {
+  if (image_path == nullptr || !g_path_is_absolute(image_path)) {
+    *error_message = "An absolute image path is required.";
+    return false;
+  }
+  GError* error = nullptr;
+  g_autoptr(GdkPixbuf) image = gdk_pixbuf_new_from_file(image_path, &error);
+  if (image == nullptr) {
+    *error_message = error == nullptr ? "Could not read the captured frame."
+                                      : error->message;
+    g_clear_error(&error);
+    return false;
+  }
+  GtkClipboard* clipboard = gtk_clipboard_get(GDK_SELECTION_CLIPBOARD);
+  if (clipboard == nullptr) {
+    *error_message = "The desktop clipboard is unavailable.";
+    return false;
+  }
+  gtk_clipboard_set_image(clipboard, image);
+  gtk_clipboard_store(clipboard);
+  return true;
+}
+
 void release_capture_request(CaptureRequest* request) {
   if (--request->references != 0) {
     return;
@@ -1392,6 +1864,89 @@ void on_method_call(FlMethodChannel* channel,
     capture_screen(call, arguments);
     return;
   }
+  if (g_strcmp0(method, "setVideoShader") == 0) {
+    const gchar* shader = get_string_argument(arguments, "shader");
+    const gchar* fragment = get_string_argument(arguments, "fragment");
+    if (shader == nullptr ||
+        (g_strcmp0(shader, "off") != 0 &&
+         g_strcmp0(shader, "grayscale") != 0 &&
+         g_strcmp0(shader, "invert") != 0 &&
+         g_strcmp0(shader, "custom") != 0)) {
+      respond_error(call, "invalid_video_shader",
+                    "Choose off, grayscale, invert, or custom.");
+    } else if (g_strcmp0(shader, "custom") == 0 &&
+               (fragment == nullptr || fragment[0] == '\0' ||
+                std::strlen(fragment) > 262144)) {
+      respond_error(call, "invalid_custom_video_shader",
+                    "Custom GLSL source must be nonempty and at most 256 KiB.");
+    } else if (plugin->pipeline != nullptr) {
+      respond_error(call, "video_shader_in_use",
+                    "Stop playback before changing the GLSL shader.");
+    } else {
+      plugin->gstreamer_video_shader = shader;
+      plugin->gstreamer_video_shader_fragment =
+          g_strcmp0(shader, "custom") == 0 ? fragment : "";
+      respond(call, fl_value_new_bool(true));
+    }
+    return;
+  }
+  if (g_strcmp0(method, "setVideoOutputSink") == 0) {
+    const gchar* sink = get_string_argument(arguments, "sink");
+    if (sink == nullptr ||
+        (g_strcmp0(sink, "flutterTexture") != 0 &&
+         g_strcmp0(sink, "glimagesink") != 0 &&
+         g_strcmp0(sink, "vulkansink") != 0)) {
+      respond_error(call, "invalid_video_sink",
+                    "Choose Flutter texture, glimagesink, or vulkansink.");
+    } else if (plugin->pipeline != nullptr) {
+      respond_error(call, "video_sink_in_use",
+                    "Stop playback before changing the GStreamer video sink.");
+    } else {
+      plugin->gstreamer_video_sink = sink;
+      respond(call, fl_value_new_bool(true));
+    }
+    return;
+  }
+  if (g_strcmp0(method, "setVideoOutputRect") == 0) {
+    if (plugin->video_sink == nullptr ||
+        !GST_IS_VIDEO_OVERLAY(plugin->video_sink)) {
+      respond(call, fl_value_new_bool(false));
+      return;
+    }
+    const double x = get_number_argument(arguments, "x", -1);
+    const double y = get_number_argument(arguments, "y", -1);
+    const double width = get_number_argument(arguments, "width", 0);
+    const double height = get_number_argument(arguments, "height", 0);
+    if (!std::isfinite(x) || !std::isfinite(y) ||
+        !std::isfinite(width) || !std::isfinite(height) ||
+        x < 0 || y < 0 || width <= 0 || height <= 0 ||
+        x > G_MAXINT || y > G_MAXINT ||
+        width > G_MAXINT || height > G_MAXINT) {
+      respond_error(call, "invalid_video_rect",
+                    "The GStreamer output rectangle is invalid.");
+      return;
+    }
+    const gboolean updated = gst_video_overlay_set_render_rectangle(
+        GST_VIDEO_OVERLAY(plugin->video_sink), static_cast<int>(x),
+        static_cast<int>(y), static_cast<int>(width),
+        static_cast<int>(height));
+    respond(call, fl_value_new_bool(updated));
+    return;
+  }
+  if (g_strcmp0(method, "captureVideoFrame") == 0) {
+    capture_video_frame(plugin, call, arguments);
+    return;
+  }
+  if (g_strcmp0(method, "copyVideoFrameToClipboard") == 0) {
+    const gchar* image_path = get_string_argument(arguments, "path");
+    std::string error;
+    if (!copy_image_to_clipboard(image_path, &error)) {
+      respond_error(call, "clipboard_copy_failed", error);
+    } else {
+      respond(call, fl_value_new_bool(true));
+    }
+    return;
+  }
   if (g_strcmp0(method, "openBrowserWindow") == 0) {
     const gchar* uri = get_string_argument(arguments, "url");
     std::string error;
@@ -1416,6 +1971,147 @@ void on_method_call(FlMethodChannel* channel,
         -180.0, std::min(180.0, get_number_argument(arguments, "hue", 0)));
     apply_gstreamer_video_properties(plugin);
     apply_vlc_video_properties(plugin);
+    respond(call, fl_value_new_bool(true));
+    return;
+  }
+  if (g_strcmp0(method, "setVideoEffects") == 0) {
+    const double gamma =
+        get_number_argument(arguments, "gamma", std::nan(""));
+    const double sigma = get_number_argument(
+        arguments, "sigma", plugin->video_effect_sigma);
+    if (!std::isfinite(gamma) || gamma < 0.1 || gamma > 4.0 ||
+        !std::isfinite(sigma) || sigma < -20.0 || sigma > 20.0) {
+      respond_error(call, "invalid_video_effect",
+                    "Gamma must be between 0.1 and 4.0 and effect sigma "
+                    "between -20 and 20.");
+      return;
+    }
+    if (plugin->backend != Backend::kGStreamer) {
+      respond_error(call, "unsupported_video_effect",
+                    "These video effects are currently available on "
+                    "GStreamer.");
+      return;
+    }
+    plugin->video_gamma = gamma;
+    plugin->video_effect_sigma = sigma;
+    apply_gstreamer_video_gamma(plugin);
+    respond(call, fl_value_new_bool(true));
+    return;
+  }
+  if (g_strcmp0(method, "setVideoTransform") == 0) {
+    const gchar* transform = get_string_argument(arguments, "transform");
+    const gchar* crop_aspect = get_string_argument(arguments, "cropAspect");
+    FlValue* deinterlace_value =
+        arguments == nullptr
+            ? nullptr
+            : fl_value_lookup_string(arguments, "deinterlace");
+    const auto read_crop_margin = [arguments](const gchar* key, int* margin) {
+      FlValue* value =
+          arguments == nullptr ? nullptr : fl_value_lookup_string(arguments, key);
+      if (value == nullptr || fl_value_get_type(value) != FL_VALUE_TYPE_INT) {
+        return false;
+      }
+      const int64_t candidate = fl_value_get_int(value);
+      if (candidate < 0 || candidate > 4096) {
+        return false;
+      }
+      *margin = static_cast<int>(candidate);
+      return true;
+    };
+    int crop_left = 0;
+    int crop_right = 0;
+    int crop_top = 0;
+    int crop_bottom = 0;
+    int bottom_margin_percent = -1;
+    FlValue* bottom_margin_value =
+        arguments == nullptr
+            ? nullptr
+            : fl_value_lookup_string(arguments, "bottomMarginPercent");
+    if (bottom_margin_value != nullptr &&
+        fl_value_get_type(bottom_margin_value) == FL_VALUE_TYPE_INT) {
+      bottom_margin_percent =
+          static_cast<int>(fl_value_get_int(bottom_margin_value));
+    }
+    const bool valid_crop_margins =
+        read_crop_margin("cropLeft", &crop_left) &&
+        read_crop_margin("cropRight", &crop_right) &&
+        read_crop_margin("cropTop", &crop_top) &&
+        read_crop_margin("cropBottom", &crop_bottom);
+    const bool valid_bottom_margin_percent =
+        bottom_margin_percent >= 0 && bottom_margin_percent <= 30 &&
+        bottom_margin_percent % 5 == 0;
+    static const std::array<const char*, 8> transforms = {
+        "identity", "rotate90", "rotate180", "rotate270",
+        "flipHorizontal", "flipVertical", "transpose", "transverse"};
+    int direction = -1;
+    for (size_t index = 0; index < transforms.size(); ++index) {
+      if (g_strcmp0(transform, transforms[index]) == 0) {
+        direction = static_cast<int>(index);
+        break;
+      }
+    }
+    const bool valid_crop_aspect =
+        g_strcmp0(crop_aspect, "original") == 0 ||
+        g_strcmp0(crop_aspect, "ratio4x3") == 0 ||
+        g_strcmp0(crop_aspect, "ratio16x9") == 0 ||
+        g_strcmp0(crop_aspect, "ratio21x9") == 0 ||
+        g_strcmp0(crop_aspect, "square") == 0;
+    if (direction < 0 || !valid_crop_aspect || !valid_crop_margins ||
+        !valid_bottom_margin_percent ||
+        deinterlace_value == nullptr ||
+        fl_value_get_type(deinterlace_value) != FL_VALUE_TYPE_BOOL) {
+      respond_error(call, "invalid_video_transform",
+                    "Choose supported video geometry and deinterlace options.");
+      return;
+    }
+    if (plugin->backend != Backend::kGStreamer) {
+      respond_error(call, "unsupported_video_transform",
+                    "Video transforms are currently available on GStreamer.");
+      return;
+    }
+    plugin->video_direction = direction;
+    plugin->video_deinterlace_enabled =
+        fl_value_get_bool(deinterlace_value);
+    plugin->crop_aspect = crop_aspect;
+    {
+      std::lock_guard<std::mutex> lock(plugin->stereo_mutex);
+      plugin->crop_left = crop_left;
+      plugin->crop_right = crop_right;
+      plugin->crop_top = crop_top;
+      plugin->crop_bottom = crop_bottom;
+      plugin->crop_bottom_percent = bottom_margin_percent;
+    }
+    apply_gstreamer_video_geometry(plugin);
+    apply_gstreamer_stereo_crop(plugin);
+    respond(call, fl_value_new_bool(true));
+    return;
+  }
+  if (g_strcmp0(method, "setVideoStereoMode") == 0) {
+    const gchar* layout = get_string_argument(arguments, "layout");
+    const gchar* eye = get_string_argument(arguments, "eye");
+    const bool valid_layout =
+        g_strcmp0(layout, "disabled") == 0 ||
+        g_strcmp0(layout, "sideBySide") == 0 ||
+        g_strcmp0(layout, "topBottom") == 0;
+    const bool valid_eye = g_strcmp0(eye, "left") == 0 ||
+                           g_strcmp0(eye, "right") == 0;
+    if (!valid_layout || !valid_eye) {
+      respond_error(call, "invalid_stereo_mode",
+                    "Choose a supported stereo source layout and eye.");
+      return;
+    }
+    if (plugin->backend != Backend::kGStreamer) {
+      respond_error(call, "unsupported_stereo_mode",
+                    "SBS/TAB to 2D conversion is currently available on "
+                    "GStreamer.");
+      return;
+    }
+    {
+      std::lock_guard<std::mutex> lock(plugin->stereo_mutex);
+      plugin->stereo_layout = layout;
+      plugin->stereo_eye = eye;
+    }
+    apply_gstreamer_stereo_crop(plugin);
     respond(call, fl_value_new_bool(true));
     return;
   }
@@ -1703,6 +2399,7 @@ void on_method_call(FlMethodChannel* channel,
 void rein_player_backend_plugin_register_with_registrar(
     FlPluginRegistrar* registrar) {
   auto* plugin = new Plugin();
+  plugin->view = fl_plugin_registrar_get_view(registrar);
   plugin->texture_registrar = FL_TEXTURE_REGISTRAR(
       g_object_ref(fl_plugin_registrar_get_texture_registrar(registrar)));
   plugin->texture = backend_texture_new();

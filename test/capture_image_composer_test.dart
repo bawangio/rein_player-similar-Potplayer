@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -56,4 +57,54 @@ void main() {
     expect(pixels.getUint8(pipPixel + 2), greaterThan(250));
     frame.image.dispose();
   });
+
+  test('thumbnail sheet composes six frames into a labeled contact sheet',
+      () async {
+    final frameBytes = await _testImagePng();
+    final positions = List.generate(
+      6,
+      (index) => Duration(seconds: index * 10),
+    );
+
+    final bytes = await composeVideoThumbnailSheetPng(
+      frameBytes: List.filled(6, frameBytes),
+      positions: positions,
+    );
+
+    final codec = await ui.instantiateImageCodec(bytes);
+    final image = (await codec.getNextFrame()).image;
+    expect(image.width, 1472);
+    expect(image.height, 624);
+    image.dispose();
+    codec.dispose();
+  });
+
+  test('thumbnail sheet rejects mismatched frame and timestamp lists',
+      () async {
+    await expectLater(
+      composeVideoThumbnailSheetPng(
+        frameBytes: const [],
+        positions: [Duration.zero],
+      ),
+      throwsArgumentError,
+    );
+  });
+}
+
+Future<Uint8List> _testImagePng() async {
+  final recorder = ui.PictureRecorder();
+  ui.Canvas(recorder).drawColor(
+    const ui.Color(0xFF336699),
+    ui.BlendMode.src,
+  );
+  final picture = recorder.endRecording();
+  final image = await picture.toImage(1, 1);
+  try {
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    if (data == null) throw StateError('Could not encode the test image.');
+    return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+  } finally {
+    image.dispose();
+    picture.dispose();
+  }
 }

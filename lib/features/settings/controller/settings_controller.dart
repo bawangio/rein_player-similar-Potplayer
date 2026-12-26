@@ -99,6 +99,126 @@ class SettingsController extends GetxController {
     update();
   }
 
+  Future<void> updateGStreamerVideoSink(GStreamerVideoSink sink) async {
+    settings.gstreamerVideoSink = sink;
+    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
+    update();
+  }
+
+  Future<void> updateGStreamerVideoShader(
+    GStreamerVideoShader shader, {
+    String customShaderPath = '',
+  }) async {
+    settings.gstreamerVideoShader = shader;
+    settings.gstreamerVideoShaderPath = customShaderPath;
+    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
+    update();
+  }
+
+  Future<void> updateVideoTransform({
+    required VideoTransform transform,
+    required VideoCropAspect cropAspect,
+    required int cropLeft,
+    required int cropRight,
+    required int cropTop,
+    required int cropBottom,
+    required int bottomMarginPercent,
+    required bool deinterlaceEnabled,
+  }) async {
+    settings.videoTransform = transform;
+    settings.videoCropAspect = cropAspect;
+    settings.videoCropLeft = cropLeft;
+    settings.videoCropRight = cropRight;
+    settings.videoCropTop = cropTop;
+    settings.videoCropBottom = cropBottom;
+    settings.videoBottomMarginPercent = bottomMarginPercent;
+    settings.videoDeinterlaceEnabled = deinterlaceEnabled;
+    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
+    update();
+  }
+
+  Future<void> updateVideoDisplayScalingQuality(
+    VideoDisplayScalingQuality quality,
+  ) async {
+    settings.videoDisplayScalingQuality = quality;
+    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
+    update();
+  }
+
+  Future<void> updateFfmpegVideoRecordingCodec(
+    FfmpegVideoRecordingCodec codec,
+  ) async {
+    settings.ffmpegVideoRecordingCodec = codec;
+    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
+    update();
+  }
+
+  Future<void> updateFfmpegRecordingSegmentDuration(
+    FfmpegRecordingSegmentDuration duration,
+  ) async {
+    settings.ffmpegRecordingSegmentDuration = duration;
+    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
+    update();
+  }
+
+  Future<void> updateVideoEffects({
+    required double gamma,
+    required double sigma,
+  }) async {
+    settings.videoGamma = gamma;
+    settings.videoEffectSigma = sigma;
+    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
+    update();
+  }
+
+  Future<void> updateVideoStereoMode({
+    required VideoStereoLayout layout,
+    required VideoStereoEye eye,
+    MpvStereoOutput? mpvOutput,
+  }) async {
+    settings.videoStereoLayout = layout;
+    settings.videoStereoEye = eye;
+    if (mpvOutput != null) settings.mpvStereoOutput = mpvOutput;
+    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
+    update();
+  }
+
+  Future<void> updateVideo360AutoDetect(bool enabled) async {
+    settings.video360AutoDetect = enabled;
+    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
+    update();
+  }
+
+  Future<void> updateVideo360({
+    required bool enabled,
+    required Video360Projection projection,
+    required int yaw,
+    required int pitch,
+  }) async {
+    settings.video360Enabled = enabled;
+    settings.video360Projection = projection;
+    settings.video360Yaw = yaw;
+    settings.video360Pitch = pitch;
+    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
+    update();
+  }
+
+  Future<void> updateMpvVideoProcessing({
+    required bool hdrToneMappingEnabled,
+    required MpvVideoEffect effect,
+  }) async {
+    settings.videoHdrToneMappingEnabled = hdrToneMappingEnabled;
+    settings.mpvVideoEffect = effect;
+    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
+    update();
+  }
+
+  Future<void> updateMpvVapourSynthScriptPath(String path) async {
+    settings.mpvVapourSynthScriptPath = path;
+    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
+    update();
+  }
+
   Future<void> updateSubtitleLoadingPreferences({
     required SubtitleAutoLoadMode autoLoadMode,
     required String preferredLanguages,
@@ -153,11 +273,15 @@ class SettingsController extends GetxController {
     required double contrast,
     required double saturation,
     required double hue,
+    bool? colorControlsEnabled,
   }) async {
     settings.videoBrightness = brightness;
     settings.videoContrast = contrast;
     settings.videoSaturation = saturation;
     settings.videoHue = hue;
+    if (colorControlsEnabled != null) {
+      settings.videoColorControlsEnabled = colorControlsEnabled;
+    }
     await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
     update();
   }
@@ -198,6 +322,42 @@ class SettingsController extends GetxController {
 
   Future<void> updateCapturePipPrimaryArea(int areaNumber) async {
     settings.capturePipPrimaryArea = areaNumber;
+    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
+    update();
+  }
+
+  Future<void> updateVideoFrameSequenceSettings({
+    required int count,
+    required int intervalMs,
+  }) async {
+    if (count < Settings.minVideoFrameSequenceCount ||
+        count > Settings.maxVideoFrameSequenceCount) {
+      throw RangeError.range(
+        count,
+        Settings.minVideoFrameSequenceCount,
+        Settings.maxVideoFrameSequenceCount,
+        'count',
+      );
+    }
+    if (intervalMs < Settings.minVideoFrameSequenceIntervalMs ||
+        intervalMs > Settings.maxVideoFrameSequenceIntervalMs) {
+      throw RangeError.range(
+        intervalMs,
+        Settings.minVideoFrameSequenceIntervalMs,
+        Settings.maxVideoFrameSequenceIntervalMs,
+        'intervalMs',
+      );
+    }
+    settings.videoFrameSequenceCount = count;
+    settings.videoFrameSequenceIntervalMs = intervalMs;
+    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
+    update();
+  }
+
+  Future<void> updateVideoFrameImageFormat(
+    VideoFrameImageFormat format,
+  ) async {
+    settings.videoFrameImageFormat = format;
     await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
     update();
   }

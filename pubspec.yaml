@@ -57,6 +57,7 @@ dependencies:
   flex_color_picker: ^3.6.0
   xml: ^6.5.0
   http: ^1.2.2
+  image: ^4.4.0
 
 dev_dependencies:
   flutter_test:

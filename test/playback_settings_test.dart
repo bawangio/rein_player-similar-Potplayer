@@ -1,6 +1,10 @@
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rein_player/core/playback_backend.dart';
+import 'package:rein_player/features/playback/controller/video_processing_controller.dart';
 import 'package:rein_player/features/settings/models/settings.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
+import 'package:rein_player/utils/constants/rp_keys.dart';
 
 void main() {
   test('playback preferences default to behavior-preserving values', () {
@@ -44,5 +48,532 @@ void main() {
     expect(restored.playbackRepeatMode, PlaybackRepeatMode.off);
     expect(restored.skipIntroSeconds, 0);
     expect(restored.skipOutroSeconds, 3600);
+  });
+
+  test('video color controls stay enabled by default and persist their state',
+      () {
+    expect(Settings.fromJson({}).videoColorControlsEnabled, isTrue);
+
+    final restored = Settings.fromJson(
+      Settings(
+        videoBrightness: 12,
+        videoContrast: -8,
+        videoSaturation: 4,
+        videoHue: 15,
+        videoColorControlsEnabled: false,
+      ).toJson(),
+    );
+
+    expect(restored.videoBrightness, 12);
+    expect(restored.videoContrast, -8);
+    expect(restored.videoSaturation, 4);
+    expect(restored.videoHue, 15);
+    expect(restored.videoColorControlsEnabled, isFalse);
+  });
+
+  test('GStreamer output sink defaults to Flutter texture and persists', () {
+    final settings = Settings();
+    expect(
+      settings.gstreamerVideoSink,
+      GStreamerVideoSink.flutterTexture,
+    );
+    expect(settings.gstreamerVideoShader, GStreamerVideoShader.off);
+
+    final restored = Settings.fromJson({
+      ...settings.toJson(),
+      RpKeysConstants.gstreamerVideoSinkKey: GStreamerVideoSink.vulkansink.name,
+      RpKeysConstants.gstreamerVideoShaderKey:
+          GStreamerVideoShader.grayscale.name,
+    });
+    expect(restored.gstreamerVideoSink, GStreamerVideoSink.vulkansink);
+    expect(restored.gstreamerVideoShader, GStreamerVideoShader.grayscale);
+
+    final customShader = Settings.fromJson(
+      Settings(
+        gstreamerVideoShader: GStreamerVideoShader.custom,
+        gstreamerVideoShaderPath: '/home/user/shaders/soften.frag',
+      ).toJson(),
+    );
+    expect(customShader.gstreamerVideoShader, GStreamerVideoShader.custom);
+    expect(
+      customShader.gstreamerVideoShaderPath,
+      '/home/user/shaders/soften.frag',
+    );
+  });
+
+  test('video geometry and deinterlacing default safely and persist', () {
+    final defaults = Settings.fromJson({});
+    expect(defaults.videoTransform, VideoTransform.identity);
+    expect(defaults.videoCropAspect, VideoCropAspect.original);
+    expect(defaults.videoCropLeft, 0);
+    expect(defaults.videoCropRight, 0);
+    expect(defaults.videoCropTop, 0);
+    expect(defaults.videoCropBottom, 0);
+    expect(defaults.videoBottomMarginPercent, 0);
+    expect(
+      defaults.videoDisplayScalingQuality,
+      VideoDisplayScalingQuality.backendDefault,
+    );
+    expect(defaults.videoDeinterlaceEnabled, isFalse);
+
+    final restored = Settings.fromJson(
+      Settings(
+        videoTransform: VideoTransform.transpose,
+        videoCropAspect: VideoCropAspect.ratio21x9,
+        videoCropLeft: 12,
+        videoCropRight: 13,
+        videoCropTop: 14,
+        videoCropBottom: 15,
+        videoBottomMarginPercent: 20,
+        videoDisplayScalingQuality: VideoDisplayScalingQuality.high,
+        videoDeinterlaceEnabled: true,
+      ).toJson(),
+    );
+    expect(restored.videoTransform, VideoTransform.transpose);
+    expect(restored.videoCropAspect, VideoCropAspect.ratio21x9);
+    expect(restored.videoCropLeft, 12);
+    expect(restored.videoCropRight, 13);
+    expect(restored.videoCropTop, 14);
+    expect(restored.videoCropBottom, 15);
+    expect(restored.videoBottomMarginPercent, 20);
+    expect(
+      restored.videoDisplayScalingQuality,
+      VideoDisplayScalingQuality.high,
+    );
+    expect(restored.videoDeinterlaceEnabled, isTrue);
+
+    final clamped = Settings.fromJson({
+      RpKeysConstants.videoCropLeftKey: -1,
+      RpKeysConstants.videoCropRightKey: 4097,
+      RpKeysConstants.videoCropTopKey: 'invalid',
+      RpKeysConstants.videoCropBottomKey: 25.9,
+      RpKeysConstants.videoBottomMarginPercentKey: 5.9,
+    });
+
+    expect(clamped.videoCropLeft, 0);
+    expect(clamped.videoCropRight, 4096);
+    expect(clamped.videoCropTop, 0);
+    expect(clamped.videoCropBottom, 25);
+    expect(clamped.videoBottomMarginPercent, 0);
+  });
+
+  test('display scaling quality preserves backend defaults and user choices',
+      () {
+    expect(
+      VideoProcessingController.displayFilterQuality(
+        VideoDisplayScalingQuality.backendDefault,
+        nativeTexture: false,
+      ),
+      FilterQuality.low,
+    );
+    expect(
+      VideoProcessingController.displayFilterQuality(
+        VideoDisplayScalingQuality.backendDefault,
+        nativeTexture: true,
+      ),
+      FilterQuality.medium,
+    );
+    expect(
+      VideoProcessingController.displayFilterQuality(
+        VideoDisplayScalingQuality.nearest,
+        nativeTexture: false,
+      ),
+      FilterQuality.none,
+    );
+    expect(
+      VideoProcessingController.displayFilterQuality(
+        VideoDisplayScalingQuality.high,
+        nativeTexture: true,
+      ),
+      FilterQuality.high,
+    );
+  });
+
+  test('FFmpeg recording codec defaults to stream copy and persists choices',
+      () {
+    expect(
+      Settings.fromJson({}).ffmpegVideoRecordingCodec,
+      FfmpegVideoRecordingCodec.streamCopy,
+    );
+    expect(
+      Settings.fromJson({}).ffmpegRecordingSegmentDuration,
+      FfmpegRecordingSegmentDuration.off,
+    );
+
+    final restored = Settings.fromJson(
+      Settings(
+        ffmpegVideoRecordingCodec: FfmpegVideoRecordingCodec.h264,
+        ffmpegRecordingSegmentDuration: FfmpegRecordingSegmentDuration.oneHour,
+      ).toJson(),
+    );
+    expect(
+      restored.ffmpegVideoRecordingCodec,
+      FfmpegVideoRecordingCodec.h264,
+    );
+    expect(
+      restored.ffmpegRecordingSegmentDuration,
+      FfmpegRecordingSegmentDuration.oneHour,
+    );
+    expect(
+      Settings.fromJson({
+        RpKeysConstants.ffmpegVideoRecordingCodecKey: 'not-a-codec',
+      }).ffmpegVideoRecordingCodec,
+      FfmpegVideoRecordingCodec.streamCopy,
+    );
+    expect(
+      Settings.fromJson({
+        RpKeysConstants.ffmpegRecordingSegmentDurationKey: 'invalid',
+      }).ffmpegRecordingSegmentDuration,
+      FfmpegRecordingSegmentDuration.off,
+    );
+  });
+
+  test('video gamma defaults safely, persists, and clamps invalid ranges', () {
+    expect(Settings.fromJson({}).videoGamma, 1);
+    expect(
+      Settings.fromJson({RpKeysConstants.videoGammaKey: 'invalid'}).videoGamma,
+      1,
+    );
+    expect(
+      Settings.fromJson({RpKeysConstants.videoGammaKey: 10}).videoGamma,
+      4,
+    );
+    final restored = Settings.fromJson(
+      Settings(videoGamma: 1.5, videoEffectSigma: -2).toJson(),
+    );
+    expect(restored.videoGamma, 1.5);
+    expect(restored.videoEffectSigma, -2);
+    expect(
+      Settings.fromJson({
+        RpKeysConstants.videoEffectSigmaKey: 40,
+      }).videoEffectSigma,
+      20,
+    );
+  });
+
+  test('stereo source layout and selected eye default and persist', () {
+    final defaults = Settings.fromJson({});
+    expect(defaults.videoStereoLayout, VideoStereoLayout.disabled);
+    expect(defaults.videoStereoEye, VideoStereoEye.left);
+    expect(defaults.mpvStereoOutput, MpvStereoOutput.mono);
+
+    final restored = Settings.fromJson(
+      Settings(
+        videoStereoLayout: VideoStereoLayout.topBottom,
+        videoStereoEye: VideoStereoEye.right,
+        mpvStereoOutput: MpvStereoOutput.redCyanAnaglyph,
+      ).toJson(),
+    );
+    expect(restored.videoStereoLayout, VideoStereoLayout.topBottom);
+    expect(restored.videoStereoEye, VideoStereoEye.right);
+    expect(restored.mpvStereoOutput, MpvStereoOutput.redCyanAnaglyph);
+  });
+
+  test('360 projection settings default safely and persist', () {
+    final defaults = Settings.fromJson({});
+    expect(defaults.video360Enabled, isFalse);
+    expect(defaults.video360AutoDetect, isFalse);
+    expect(defaults.video360Projection, Video360Projection.equirectangular);
+    expect(defaults.video360Yaw, 0);
+    expect(defaults.video360Pitch, 0);
+
+    final restored = Settings.fromJson(
+      Settings(
+        video360Enabled: true,
+        video360AutoDetect: true,
+        video360Projection: Video360Projection.dualFisheye,
+        video360Yaw: -90,
+        video360Pitch: 45,
+      ).toJson(),
+    );
+    expect(restored.video360Enabled, isTrue);
+    expect(restored.video360AutoDetect, isTrue);
+    expect(restored.video360Projection, Video360Projection.dualFisheye);
+    expect(restored.video360Yaw, -90);
+    expect(restored.video360Pitch, 45);
+  });
+
+  test('malformed 360 projection settings use safe values', () {
+    final settings = Settings.fromJson({
+      RpKeysConstants.video360ProjectionKey: 'not-a-projection',
+      RpKeysConstants.video360YawKey: 900,
+      RpKeysConstants.video360PitchKey: -900,
+    });
+
+    expect(settings.video360Projection, Video360Projection.equirectangular);
+    expect(settings.video360Yaw, 180);
+    expect(settings.video360Pitch, -90);
+  });
+
+  test('mpv HDR and software video effects default and persist', () {
+    final defaults = Settings.fromJson({});
+    expect(defaults.videoHdrToneMappingEnabled, isFalse);
+    expect(defaults.mpvVideoEffect, MpvVideoEffect.none);
+
+    final restored = Settings.fromJson(
+      Settings(
+        videoHdrToneMappingEnabled: true,
+        mpvVideoEffect: MpvVideoEffect.deblock,
+      ).toJson(),
+    );
+    expect(restored.videoHdrToneMappingEnabled, isTrue);
+    expect(restored.mpvVideoEffect, MpvVideoEffect.deblock);
+  });
+
+  test('VapourSynth script path defaults empty and persists', () {
+    expect(Settings.fromJson({}).mpvVapourSynthScriptPath, isEmpty);
+
+    final restored = Settings.fromJson(
+      Settings(mpvVapourSynthScriptPath: '/home/user/filters/test.vpy')
+          .toJson(),
+    );
+
+    expect(restored.mpvVapourSynthScriptPath, '/home/user/filters/test.vpy');
+  });
+
+  test('VapourSynth filter graph safely delimits script paths', () {
+    expect(
+      VideoProcessingController.vapourSynthFilterGraph(
+        '/home/user/video filters/a,b:c].vpy',
+      ),
+      r'vapoursynth=file=[/home/user/video filters/a\,b\:c\].vpy]',
+    );
+  });
+
+  test('360 projection filter graph uses the selected projection and view', () {
+    expect(
+      VideoProcessingController.video360FilterGraph(
+        projection: Video360Projection.equirectangular,
+        yaw: 30,
+        pitch: -15,
+      ),
+      'lavfi=[v360=input=equirect:output=flat:yaw=30:pitch=-15:'
+      'h_fov=90:v_fov=90]',
+    );
+    expect(
+      VideoProcessingController.video360FilterGraph(
+        projection: Video360Projection.dualFisheye,
+        yaw: 0,
+        pitch: 0,
+      ),
+      'lavfi=[v360=input=dfisheye:output=flat:yaw=0:pitch=0:'
+      'h_fov=90:v_fov=90]',
+    );
+  });
+
+  test('360 pointer view adjustments wrap yaw and clamp pitch', () {
+    expect(
+      VideoProcessingController.adjustedVideo360Angles(
+        yaw: 179,
+        pitch: 85,
+        yawDelta: 5,
+        pitchDelta: 20,
+      ),
+      (yaw: -176, pitch: 90),
+    );
+    expect(
+      VideoProcessingController.adjustedVideo360Angles(
+        yaw: -179,
+        pitch: -85,
+        yawDelta: -5,
+        pitchDelta: -20,
+      ),
+      (yaw: 176, pitch: -90),
+    );
+  });
+
+  test('360 projection auto-detection uses conservative dimensions', () {
+    expect(
+      VideoProcessingController.detectVideo360Projection(
+        width: 5760,
+        height: 2880,
+      ),
+      Video360Projection.equirectangular,
+    );
+    expect(
+      VideoProcessingController.detectVideo360Projection(
+        width: 5760,
+        height: 3840,
+      ),
+      Video360Projection.cubeMap3x2,
+    );
+    expect(
+      VideoProcessingController.detectVideo360Projection(
+        width: 1920,
+        height: 960,
+      ),
+      isNull,
+    );
+  });
+
+  test('mpv stereo output maps packed source formats to FFmpeg stereo3d', () {
+    expect(
+      VideoProcessingController.mpvStereoFilterGraph(
+        layout: VideoStereoLayout.sideBySide,
+        eye: VideoStereoEye.left,
+        output: MpvStereoOutput.redCyanAnaglyph,
+      ),
+      'lavfi=[stereo3d=in=sbs2l:out=arcd]',
+    );
+    expect(
+      VideoProcessingController.mpvStereoFilterGraph(
+        layout: VideoStereoLayout.topBottom,
+        eye: VideoStereoEye.right,
+        output: MpvStereoOutput.mono,
+      ),
+      'lavfi=[stereo3d=in=tb2l:out=mr]',
+    );
+  });
+
+  test('mpv tone mapping and video effects map to tested libavfilter graphs',
+      () {
+    expect(
+      VideoProcessingController.hdrToneMappingFilterGraph,
+      contains('tonemap=tonemap=hable'),
+    );
+    expect(
+      VideoProcessingController.mpvVideoEffectFilterGraph(
+        MpvVideoEffect.grayscale,
+      ),
+      'lavfi=[hue=s=0]',
+    );
+    expect(
+      VideoProcessingController.mpvVideoEffectFilterGraph(
+        MpvVideoEffect.none,
+      ),
+      isNull,
+    );
+    expect(
+      VideoProcessingController.mpvVideoEffectFilterGraph(
+        MpvVideoEffect.deblock,
+      ),
+      'lavfi=[deblock=filter=strong:block=8]',
+    );
+    expect(
+      VideoProcessingController.mpvVideoEffectFilterGraph(
+        MpvVideoEffect.deband,
+      ),
+      'lavfi=[deband=1thr=0.02:2thr=0.02:3thr=0.02:range=16:blur=1]',
+    );
+    expect(
+      VideoProcessingController.mpvVideoEffectFilterGraph(
+        MpvVideoEffect.soften,
+      ),
+      'lavfi=[gblur=sigma=1.5]',
+    );
+    expect(
+      VideoProcessingController.mpvVideoEffectFilterGraph(
+        MpvVideoEffect.autoLevels,
+      ),
+      'lavfi=[normalize=blackpt=black:whitept=white:smoothing=10]',
+    );
+  });
+
+  test('mpv geometry filter graph combines transform, crop, and deinterlace',
+      () {
+    expect(
+      VideoProcessingController.mpvVideoGeometryFilterGraph(
+        transform: VideoTransform.identity,
+        cropAspect: VideoCropAspect.original,
+        cropLeft: 0,
+        cropRight: 0,
+        cropTop: 0,
+        cropBottom: 0,
+        deinterlaceEnabled: false,
+      ),
+      isNull,
+    );
+    expect(
+      VideoProcessingController.mpvVideoGeometryFilterGraph(
+        transform: VideoTransform.rotate90,
+        cropAspect: VideoCropAspect.ratio16x9,
+        cropLeft: 0,
+        cropRight: 0,
+        cropTop: 0,
+        cropBottom: 0,
+        deinterlaceEnabled: true,
+      ),
+      "lavfi=[transpose=clock,crop=w='min(iw,ih*16/9)':"
+      "h='min(ih,iw/(16/9))',bwdif=mode=send_frame]",
+    );
+    expect(
+      VideoProcessingController.mpvVideoGeometryFilterGraph(
+        transform: VideoTransform.identity,
+        cropAspect: VideoCropAspect.original,
+        cropLeft: 10,
+        cropRight: 20,
+        cropTop: 30,
+        cropBottom: 40,
+        bottomMarginPercent: 0,
+        deinterlaceEnabled: false,
+      ),
+      "lavfi=[crop=w='max(2,iw-10-20)':h='max(2,ih-30-40)':"
+      "x='min(10,iw-2)':y='min(30,ih-2)']",
+    );
+    expect(
+      VideoProcessingController.mpvVideoGeometryFilterGraph(
+        transform: VideoTransform.identity,
+        cropAspect: VideoCropAspect.original,
+        cropLeft: 0,
+        cropRight: 0,
+        cropTop: 0,
+        cropBottom: 0,
+        bottomMarginPercent: 10,
+        deinterlaceEnabled: false,
+      ),
+      "lavfi=[crop=w='max(2,iw-0-0)':"
+      "h='max(2,ih-0-0-ih*10/100)':"
+      "x='min(0,iw-2)':y='min(0,ih-2)']",
+    );
+  });
+
+  test('video color shortcuts step by one and clamp to each control range', () {
+    expect(
+      VideoProcessingController.adjustedColorValue(
+        VideoColorControl.brightness,
+        0,
+        -1,
+      ),
+      -1,
+    );
+    expect(
+      VideoProcessingController.adjustedColorValue(
+        VideoColorControl.contrast,
+        100,
+        1,
+      ),
+      100,
+    );
+    expect(
+      VideoProcessingController.adjustedColorValue(
+        VideoColorControl.hue,
+        179,
+        1,
+      ),
+      180,
+    );
+    expect(
+      VideoProcessingController.adjustedColorValue(
+        VideoColorControl.hue,
+        -180,
+        -1,
+      ),
+      -180,
+    );
+  });
+
+  test('bottom-margin shortcut cycles through supported percentage steps', () {
+    expect(
+      VideoProcessingController.nextVideoBottomMarginPercent(0),
+      5,
+    );
+    expect(
+      VideoProcessingController.nextVideoBottomMarginPercent(25),
+      30,
+    );
+    expect(
+      VideoProcessingController.nextVideoBottomMarginPercent(30),
+      0,
+    );
   });
 }

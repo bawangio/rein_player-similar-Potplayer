@@ -85,3 +85,25 @@ void backend_texture_set_pixels(BackendTexture* texture,
   state->height = height;
   state->active_buffer = next_buffer;
 }
+
+bool backend_texture_copy_frame(BackendTexture* texture,
+                                std::vector<uint8_t>* pixels,
+                                uint32_t* width,
+                                uint32_t* height) {
+  g_return_val_if_fail(BACKEND_IS_TEXTURE(texture), false);
+  g_return_val_if_fail(pixels != nullptr, false);
+  g_return_val_if_fail(width != nullptr, false);
+  g_return_val_if_fail(height != nullptr, false);
+
+  auto* state = texture->frame_state;
+  std::lock_guard<std::mutex> lock(state->mutex);
+  const auto& active = state->buffers[state->active_buffer];
+  if (active.empty()) {
+    return false;
+  }
+
+  *pixels = active;
+  *width = state->width;
+  *height = state->height;
+  return true;
+}

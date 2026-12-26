@@ -3,3 +3,93 @@ enum PlaybackBackendKind {
   gstreamer,
   vlc,
 }
+
+enum GStreamerVideoSink {
+  flutterTexture,
+  glimagesink,
+  vulkansink,
+}
+
+enum GStreamerVideoShader {
+  off,
+  grayscale,
+  invert,
+  custom,
+}
+
+enum VideoTransform {
+  identity,
+  rotate90,
+  rotate180,
+  rotate270,
+  flipHorizontal,
+  flipVertical,
+  transpose,
+  transverse,
+}
+
+enum VideoCropAspect {
+  original,
+  ratio4x3,
+  ratio16x9,
+  ratio21x9,
+  square,
+}
+
+enum VideoDisplayScalingQuality {
+  backendDefault,
+  nearest,
+  low,
+  medium,
+  high,
+}
+
+enum FfmpegVideoRecordingCodec {
+  streamCopy,
+  mpeg4,
+  h264,
+}
+
+enum FfmpegRecordingSegmentDuration {
+  off,
+  oneHour,
+}
+
+enum VideoStereoLayout {
+  disabled,
+  sideBySide,
+  topBottom,
+}
+
+enum VideoStereoEye {
+  left,
+  right,
+}
+
+enum MpvStereoOutput {
+  mono,
+  sideBySide,
+  topBottom,
+  redCyanAnaglyph,
+  rowInterleaved,
+}
+
+enum Video360Projection {
+  equirectangular,
+  cubeMap3x2,
+  cubeMap6x1,
+  equiAngularCubeMap,
+  dualFisheye,
+}
+
+enum MpvVideoEffect {
+  none,
+  grayscale,
+  invert,
+  sharpen,
+  denoise,
+  deblock,
+  deband,
+  soften,
+  autoLevels,
+}

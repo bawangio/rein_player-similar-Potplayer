@@ -3,6 +3,8 @@
 
 #include <flutter_linux/flutter_linux.h>
 
+#include <vector>
+
 G_BEGIN_DECLS
 
 G_DECLARE_FINAL_TYPE(BackendTexture,
@@ -17,6 +19,11 @@ void backend_texture_set_pixels(BackendTexture* texture,
                                 const uint8_t* pixels,
                                 uint32_t width,
                                 uint32_t height);
+
+bool backend_texture_copy_frame(BackendTexture* texture,
+                                std::vector<uint8_t>* pixels,
+                                uint32_t* width,
+                                uint32_t* height);
 
 G_END_DECLS
 

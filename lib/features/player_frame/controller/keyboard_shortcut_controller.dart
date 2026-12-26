@@ -9,6 +9,7 @@ import 'package:rein_player/features/playback/controller/controls_controller.dar
 import 'package:rein_player/features/playback/controller/open_action_controller.dart';
 import 'package:rein_player/features/playback/controller/playback_speed_controller.dart';
 import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
+import 'package:rein_player/features/playback/controller/video_processing_controller.dart';
 import 'package:rein_player/features/playback/controller/volume_controller.dart';
 import 'package:rein_player/features/player_frame/controller/navigation_context_controller.dart';
 import 'package:rein_player/features/player_frame/controller/window_actions_controller.dart';
@@ -74,6 +75,10 @@ class KeyboardController extends GetxController {
         }
         if (currentKey == keyBindings['capture_pip_area2']) {
           await ToolsController.to.setCapturePipPrimaryArea(2);
+          return;
+        }
+        if (currentKey == keyBindings['cycle_video_bottom_margin']) {
+          await VideoProcessingController.to.cycleVideoBottomMargin();
           return;
         }
       }
@@ -218,6 +223,60 @@ class KeyboardController extends GetxController {
             LinuxMediaInputDialog.showOpticalDisc(context, bluRay: true);
           }
           return;
+        }
+      }
+
+      if (!isTextInputFocused &&
+          !isCtrlPressed &&
+          !isAltPressed &&
+          !isShiftPressed) {
+        final videoColorActions = <String, Future<void> Function()>{
+          'toggle_video_color_controls':
+              VideoProcessingController.to.toggleColorControls,
+          'decrease_video_brightness': () =>
+              VideoProcessingController.to.adjustColor(
+                VideoColorControl.brightness,
+                -1,
+              ),
+          'increase_video_brightness': () =>
+              VideoProcessingController.to.adjustColor(
+                VideoColorControl.brightness,
+                1,
+              ),
+          'decrease_video_contrast': () =>
+              VideoProcessingController.to.adjustColor(
+                VideoColorControl.contrast,
+                -1,
+              ),
+          'increase_video_contrast': () =>
+              VideoProcessingController.to.adjustColor(
+                VideoColorControl.contrast,
+                1,
+              ),
+          'decrease_video_saturation': () =>
+              VideoProcessingController.to.adjustColor(
+                VideoColorControl.saturation,
+                -1,
+              ),
+          'increase_video_saturation': () =>
+              VideoProcessingController.to.adjustColor(
+                VideoColorControl.saturation,
+                1,
+              ),
+          'decrease_video_hue': () => VideoProcessingController.to.adjustColor(
+                VideoColorControl.hue,
+                -1,
+              ),
+          'increase_video_hue': () => VideoProcessingController.to.adjustColor(
+                VideoColorControl.hue,
+                1,
+              ),
+        };
+        for (final entry in videoColorActions.entries) {
+          if (currentKey == keyBindings[entry.key]) {
+            await entry.value();
+            return;
+          }
         }
       }
 

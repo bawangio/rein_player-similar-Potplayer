@@ -58,6 +58,10 @@ class RpKeysConstants {
 
   /// playback backend
   static const String playbackBackendKey = "playbackBackendKey";
+  static const String gstreamerVideoSinkKey = "gstreamerVideoSinkKey";
+  static const String gstreamerVideoShaderKey = "gstreamerVideoShaderKey";
+  static const String gstreamerVideoShaderPathKey =
+      "gstreamerVideoShaderPathKey";
 
   /// Open menu
   static const String openFileFilterKey = "openFileFilterKey";
@@ -84,12 +88,48 @@ class RpKeysConstants {
       "capturePipHorizontalPositionKey";
   static const String capturePipVerticalPositionKey =
       "capturePipVerticalPositionKey";
+  static const String videoFrameSequenceCountKey = "videoFrameSequenceCountKey";
+  static const String videoFrameSequenceIntervalMsKey =
+      "videoFrameSequenceIntervalMsKey";
+  static const String videoFrameImageFormatKey = "videoFrameImageFormatKey";
 
   /// video processing
   static const String videoBrightnessKey = "videoBrightnessKey";
   static const String videoContrastKey = "videoContrastKey";
   static const String videoSaturationKey = "videoSaturationKey";
   static const String videoHueKey = "videoHueKey";
+  static const String videoColorControlsEnabledKey =
+      "videoColorControlsEnabledKey";
+  static const String videoTransformKey = "videoTransformKey";
+  static const String videoDeinterlaceEnabledKey = "videoDeinterlaceEnabledKey";
+  static const String videoCropAspectKey = "videoCropAspectKey";
+  static const String videoCropLeftKey = "videoCropLeftKey";
+  static const String videoCropRightKey = "videoCropRightKey";
+  static const String videoCropTopKey = "videoCropTopKey";
+  static const String videoCropBottomKey = "videoCropBottomKey";
+  static const String videoBottomMarginPercentKey =
+      "videoBottomMarginPercentKey";
+  static const String videoDisplayScalingQualityKey =
+      "videoDisplayScalingQualityKey";
+  static const String ffmpegVideoRecordingCodecKey =
+      "ffmpegVideoRecordingCodecKey";
+  static const String ffmpegRecordingSegmentDurationKey =
+      "ffmpegRecordingSegmentDurationKey";
+  static const String videoGammaKey = "videoGammaKey";
+  static const String videoEffectSigmaKey = "videoEffectSigmaKey";
+  static const String videoStereoLayoutKey = "videoStereoLayoutKey";
+  static const String videoStereoEyeKey = "videoStereoEyeKey";
+  static const String mpvStereoOutputKey = "mpvStereoOutputKey";
+  static const String video360EnabledKey = "video360EnabledKey";
+  static const String video360AutoDetectKey = "video360AutoDetectKey";
+  static const String video360ProjectionKey = "video360ProjectionKey";
+  static const String video360YawKey = "video360YawKey";
+  static const String video360PitchKey = "video360PitchKey";
+  static const String videoHdrToneMappingEnabledKey =
+      "videoHdrToneMappingEnabledKey";
+  static const String mpvVideoEffectKey = "mpvVideoEffectKey";
+  static const String mpvVapourSynthScriptPathKey =
+      "mpvVapourSynthScriptPathKey";
 
   /// keyboard bindings
   static const String keyboardBindingsKey = "keyboardBindingsKey";

@@ -18,6 +18,7 @@ void main() {
       calls.add(call);
       return switch (call.method) {
         'initialize' => 17,
+        'captureVideoFrame' => '/tmp/frame.png',
         'getState' => {
             'isPlaying': true,
             'completed': false,
@@ -57,6 +58,119 @@ void main() {
     controller.onClose();
   });
 
+  test('selects and persists the requested GStreamer output sink', () async {
+    final controller = NativePlaybackBackendController();
+    await controller.setBackend(
+      PlaybackBackendKind.gstreamer,
+      videoSink: GStreamerVideoSink.glimagesink,
+    );
+
+    expect(
+      calls.firstWhere((call) => call.method == 'setVideoOutputSink').arguments,
+      {'sink': 'glimagesink'},
+    );
+    expect(controller.gstreamerVideoSink.value, GStreamerVideoSink.glimagesink);
+
+    controller.onClose();
+  });
+
+  test('selects a GStreamer GLSL shader before playback starts', () async {
+    final controller = NativePlaybackBackendController();
+    await controller.setBackend(PlaybackBackendKind.gstreamer);
+    await controller.selectGStreamerVideoShader(
+      GStreamerVideoShader.grayscale,
+    );
+
+    expect(
+      calls.firstWhere((call) => call.method == 'setVideoShader').arguments,
+      {'shader': 'grayscale'},
+    );
+    controller.onClose();
+  });
+
+  test('sends a bounded custom GStreamer fragment shader to native code',
+      () async {
+    final controller = NativePlaybackBackendController();
+    await controller.setBackend(PlaybackBackendKind.gstreamer);
+    await controller.selectGStreamerCustomShader(
+      'void main() { gl_FragColor = vec4(1.0); }',
+    );
+
+    expect(
+      calls.lastWhere((call) => call.method == 'setVideoShader').arguments,
+      {
+        'shader': 'custom',
+        'fragment': 'void main() { gl_FragColor = vec4(1.0); }',
+      },
+    );
+    await expectLater(
+      controller.selectGStreamerCustomShader(''),
+      throwsArgumentError,
+    );
+    controller.onClose();
+  });
+
+  test('sends GStreamer geometry and deinterlace settings to native backend',
+      () async {
+    final controller = NativePlaybackBackendController();
+    await controller.setBackend(PlaybackBackendKind.gstreamer);
+    await controller.setVideoTransform(
+      transform: VideoTransform.rotate90,
+      cropLeft: 1,
+      cropRight: 2,
+      cropTop: 3,
+      cropBottom: 4,
+      bottomMarginPercent: 15,
+      deinterlaceEnabled: true,
+    );
+
+    expect(
+      calls.lastWhere((call) => call.method == 'setVideoTransform').arguments,
+      {
+        'transform': 'rotate90',
+        'cropAspect': 'original',
+        'cropLeft': 1,
+        'cropRight': 2,
+        'cropTop': 3,
+        'cropBottom': 4,
+        'bottomMarginPercent': 15,
+        'deinterlace': true,
+      },
+    );
+    controller.onClose();
+  });
+
+  test('sends a validated gamma value to GStreamer', () async {
+    final controller = NativePlaybackBackendController();
+    await controller.setBackend(PlaybackBackendKind.gstreamer);
+    await controller.setVideoEffects(gamma: 1.5, sigma: -2);
+
+    expect(
+      calls.lastWhere((call) => call.method == 'setVideoEffects').arguments,
+      {'gamma': 1.5, 'sigma': -2.0},
+    );
+    await expectLater(
+        controller.setVideoEffects(gamma: 5, sigma: 0), throwsArgumentError);
+    await expectLater(
+        controller.setVideoEffects(gamma: 1, sigma: 21), throwsArgumentError);
+    controller.onClose();
+  });
+
+  test('sends SBS/TAB layout and selected eye to GStreamer', () async {
+    final controller = NativePlaybackBackendController();
+    await controller.setBackend(PlaybackBackendKind.gstreamer);
+    await controller.setVideoStereoMode(
+      layout: VideoStereoLayout.sideBySide,
+      eye: VideoStereoEye.right,
+    );
+
+    expect(
+      calls.lastWhere((call) => call.method == 'setVideoStereoMode').arguments,
+      {'layout': 'sideBySide', 'eye': 'right'},
+    );
+    controller.onClose();
+  });
+
   test('routes playback speed to the selected native backend', () async {
     final controller = NativePlaybackBackendController();
     await controller.setBackend(PlaybackBackendKind.vlc);
@@ -66,6 +180,21 @@ void main() {
     expect(
       calls.firstWhere((call) => call.method == 'setRate').arguments,
       {'rate': 1.5},
+    );
+
+    controller.onClose();
+  });
+
+  test('captures the current frame through the selected native backend',
+      () async {
+    final controller = NativePlaybackBackendController();
+    await controller.setBackend(PlaybackBackendKind.gstreamer);
+    await controller.open('/tmp/video.mp4');
+    await controller.captureVideoFrame('/tmp/frame.png');
+
+    expect(
+      calls.firstWhere((call) => call.method == 'captureVideoFrame').arguments,
+      {'outputPath': '/tmp/frame.png'},
     );
 
     controller.onClose();

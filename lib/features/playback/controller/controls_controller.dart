@@ -268,8 +268,10 @@ class ControlsController extends GetxController {
       throw ArgumentError.value(channel, 'channel', 'Invalid DVB channel');
     }
     await NativePlaybackBackendController.to.setDvbChannelsFile(channelsFile);
-    await NativePlaybackBackendController.to
-        .setBackend(PlaybackBackendKind.gstreamer);
+    await NativePlaybackBackendController.to.setBackend(
+      PlaybackBackendKind.gstreamer,
+      videoSink: SettingsController.to.settings.gstreamerVideoSink,
+    );
     await SettingsController.to
         .updatePlaybackBackend(PlaybackBackendKind.gstreamer);
     await openUrl(

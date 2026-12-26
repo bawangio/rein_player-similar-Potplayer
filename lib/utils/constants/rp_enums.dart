@@ -61,3 +61,19 @@ enum DefaultOpenAction {
   folder,
   navigator,
 }
+
+enum VideoFrameImageFormat {
+  png,
+  jpeg,
+  bmp,
+  webp,
+}
+
+extension VideoFrameImageFormatFileExtension on VideoFrameImageFormat {
+  String get fileExtension => switch (this) {
+        VideoFrameImageFormat.png => 'png',
+        VideoFrameImageFormat.jpeg => 'jpg',
+        VideoFrameImageFormat.bmp => 'bmp',
+        VideoFrameImageFormat.webp => 'webp',
+      };
+}

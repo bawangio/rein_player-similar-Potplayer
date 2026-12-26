@@ -6,6 +6,8 @@ import 'package:get_storage/get_storage.dart';
 import 'package:rein_player/features/settings/controller/keyboard_preferences_controller.dart';
 import 'package:rein_player/features/settings/models/settings.dart';
 import 'package:rein_player/features/playlist/controller/playlist_controller.dart';
+import 'package:rein_player/utils/constants/rp_enums.dart';
+import 'package:rein_player/utils/constants/rp_keys.dart';
 import 'package:rein_player/utils/localization/app_translations.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
 
@@ -68,6 +70,39 @@ void main() {
     expect(bindings['open_analog_tv'], LogicalKeyboardKey.keyW);
     expect(bindings['open_dvb'], LogicalKeyboardKey.keyK);
     expect(bindings['open_bluray'], LogicalKeyboardKey.keyD);
+    expect(bindings['toggle_video_color_controls'], LogicalKeyboardKey.keyQ);
+    expect(bindings['decrease_video_brightness'], LogicalKeyboardKey.keyW);
+    expect(bindings['increase_video_brightness'], LogicalKeyboardKey.keyE);
+    expect(bindings['decrease_video_contrast'], LogicalKeyboardKey.keyR);
+    expect(bindings['increase_video_contrast'], LogicalKeyboardKey.keyT);
+    expect(bindings['decrease_video_saturation'], LogicalKeyboardKey.keyY);
+    expect(bindings['increase_video_saturation'], LogicalKeyboardKey.keyU);
+    expect(bindings['decrease_video_hue'], LogicalKeyboardKey.keyI);
+    expect(bindings['increase_video_hue'], LogicalKeyboardKey.keyO);
+    expect(
+      bindings['cycle_video_bottom_margin'],
+      LogicalKeyboardKey.keyB,
+    );
+  });
+
+  test('video shortcuts do not collide with existing modified shortcuts', () {
+    final controller = KeyboardPreferencesController()
+      ..keyBindings.addAll(KeyboardPreferencesController.defaultBindings);
+
+    expect(
+      controller.getActionForKey(
+        LogicalKeyboardKey.keyW,
+        action: 'decrease_video_brightness',
+      ),
+      'decrease_video_brightness',
+    );
+    expect(
+      controller.getActionForKey(
+        LogicalKeyboardKey.keyW,
+        action: 'open_analog_tv',
+      ),
+      'open_analog_tv',
+    );
   });
 
   test('capture and PIP settings persist with usable defaults', () {
@@ -112,6 +147,52 @@ void main() {
     expect(restored.capturePipVerticalPosition, 25);
   });
 
+  test('video frame sequence settings default, persist, and validate', () {
+    final defaults = Settings.fromJson({});
+    expect(defaults.videoFrameSequenceCount, 5);
+    expect(defaults.videoFrameSequenceIntervalMs, 700);
+
+    final restored = Settings.fromJson(
+      Settings(
+        videoFrameSequenceCount: 10,
+        videoFrameSequenceIntervalMs: 250,
+      ).toJson(),
+    );
+    expect(restored.videoFrameSequenceCount, 10);
+    expect(restored.videoFrameSequenceIntervalMs, 250);
+
+    final invalid = Settings.fromJson({
+      RpKeysConstants.videoFrameSequenceCountKey: 4.5,
+      RpKeysConstants.videoFrameSequenceIntervalMsKey: 'invalid',
+    });
+
+    expect(invalid.videoFrameSequenceCount, 5);
+    expect(invalid.videoFrameSequenceIntervalMs, 700);
+  });
+
+  test('video frame image format defaults and persists safely', () {
+    expect(
+      Settings.fromJson({}).videoFrameImageFormat,
+      VideoFrameImageFormat.png,
+    );
+    final restored = Settings(
+      videoFrameImageFormat: VideoFrameImageFormat.webp,
+    ).toJson();
+    expect(
+      Settings.fromJson(restored).videoFrameImageFormat,
+      VideoFrameImageFormat.webp,
+    );
+    expect(
+      Settings.fromJson({
+        RpKeysConstants.videoFrameImageFormatKey: 'unsupported',
+      }).videoFrameImageFormat,
+      VideoFrameImageFormat.png,
+    );
+    expect(VideoFrameImageFormat.jpeg.fileExtension, 'jpg');
+    expect(VideoFrameImageFormat.bmp.fileExtension, 'bmp');
+    expect(VideoFrameImageFormat.webp.fileExtension, 'webp');
+  });
+
   test('remote connection port defaults track protocol and SSL settings', () {
     final controller = PlaylistController();
     addTearDown(controller.onClose);
@@ -128,9 +209,25 @@ void main() {
     expect(controller.remotePort.value, 8443);
   });
 
-  test('Open actions have English and Indonesian labels', () {
+  test('Open and Tools actions have English and Indonesian labels', () {
     final translations = AppTranslations().keys;
 
+    expect(
+      translations['en_US']![LocaleKeys.menuCopyVideoFrameToClipboard],
+      'Copy Video Frame to Clipboard',
+    );
+    expect(
+      translations['id']![LocaleKeys.menuCopyVideoFrameToClipboard],
+      'Salin Bingkai Video ke Clipboard',
+    );
+    expect(
+      translations['en_US']![LocaleKeys.menuVideoFrameImageFormat],
+      'Video Frame Image Format',
+    );
+    expect(
+      translations['id']![LocaleKeys.videoFrameImageFormatWebp],
+      'WebP (FFmpeg)',
+    );
     expect(
       translations['en_US']![LocaleKeys.menuOpenRemote],
       'Open Remote Storage',
@@ -214,6 +311,15 @@ void main() {
     expect(
       translations['id']![LocaleKeys.menuOpenBluRayIso],
       'Buka ISO Blu-ray...',
+    );
+    expect(translations['en_US']![LocaleKeys.menuVideo], 'Video');
+    expect(
+      translations['id']![LocaleKeys.menuDecreaseBrightness],
+      'Kurangi Kecerahan 1%',
+    );
+    expect(
+      translations['id']![LocaleKeys.kbdToggleVideoColorControls],
+      'Nonaktifkan/Pulihkan Kontrol Warna',
     );
   });
 }

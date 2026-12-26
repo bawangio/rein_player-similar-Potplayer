@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:rein_player/core/playback_backend.dart';
+import 'package:rein_player/features/settings/controller/settings_controller.dart';
 
 class NativePlaybackBackendController extends GetxController {
   static NativePlaybackBackendController get to => Get.find();
@@ -24,8 +25,11 @@ class NativePlaybackBackendController extends GetxController {
   final RxList<SubtitleTrack> availableSubtitleTracks = <SubtitleTrack>[].obs;
   final Rxn<SubtitleTrack> currentSubtitleTrack = Rxn<SubtitleTrack>();
   final subtitleDelaySeconds = 0.0.obs;
+  final gstreamerVideoSink = GStreamerVideoSink.flutterTexture.obs;
+  final externalVideoSinkActive = false.obs;
 
   PlaybackBackendKind? _backend;
+  Map<String, int>? _videoOutputRect;
   bool hasOpenedMedia = false;
   Future<int>? _initialization;
   Timer? _stateTimer;
@@ -57,7 +61,10 @@ class NativePlaybackBackendController extends GetxController {
     }
   }
 
-  Future<void> setBackend(PlaybackBackendKind backend) async {
+  Future<void> setBackend(
+    PlaybackBackendKind backend, {
+    GStreamerVideoSink videoSink = GStreamerVideoSink.flutterTexture,
+  }) async {
     try {
       if (backend == PlaybackBackendKind.mpv) {
         if (Platform.isLinux && _initialization != null) {
@@ -67,17 +74,56 @@ class NativePlaybackBackendController extends GetxController {
           );
         }
         _backend = backend;
+        gstreamerVideoSink.value = GStreamerVideoSink.flutterTexture;
+        externalVideoSinkActive.value = false;
         hasOpenedMedia = false;
         return;
       }
       await _ensureInitialized();
+      final selectedSink = backend == PlaybackBackendKind.gstreamer
+          ? videoSink
+          : GStreamerVideoSink.flutterTexture;
+      if (backend == PlaybackBackendKind.gstreamer) {
+        await _channel.invokeMethod<void>(
+          'setVideoOutputSink',
+          {'sink': selectedSink.name},
+        );
+        if (Get.isRegistered<SettingsController>()) {
+          await _applyConfiguredGStreamerShader();
+        }
+      }
       await _channel.invokeMethod<void>(
         'setBackend',
         {'backend': backend.name},
       );
       _backend = backend;
+      gstreamerVideoSink.value = selectedSink;
+      externalVideoSinkActive.value = false;
       hasOpenedMedia = false;
       lastError.value = '';
+      if (backend == PlaybackBackendKind.gstreamer &&
+          Get.isRegistered<SettingsController>()) {
+        final settings = SettingsController.to.settings;
+        await _channel.invokeMethod<void>('setVideoTransform', {
+          'transform': settings.videoTransform.name,
+          'cropAspect': settings.videoCropAspect.name,
+          'cropLeft': settings.videoCropLeft,
+          'cropRight': settings.videoCropRight,
+          'cropTop': settings.videoCropTop,
+          'cropBottom': settings.videoCropBottom,
+          'bottomMarginPercent': settings.videoBottomMarginPercent,
+          'deinterlace': settings.videoDeinterlaceEnabled,
+        });
+        await _channel.invokeMethod<void>('setVideoEffects', {
+          'gamma': settings.videoGamma,
+          'sigma': settings.videoEffectSigma,
+        });
+        await _channel.invokeMethod<void>('setVideoStereoMode', {
+          'layout': settings.videoStereoLayout.name,
+          'eye': settings.videoStereoEye.name,
+        });
+      }
+      await _applyVideoOutputRect();
     } catch (error) {
       lastError.value = error.toString();
       rethrow;
@@ -92,6 +138,10 @@ class NativePlaybackBackendController extends GetxController {
         if (sourceDevice != null) 'sourceDevice': sourceDevice,
       });
       hasOpenedMedia = true;
+      externalVideoSinkActive.value =
+          _backend == PlaybackBackendKind.gstreamer &&
+              gstreamerVideoSink.value != GStreamerVideoSink.flutterTexture;
+      await _applyVideoOutputRect();
       completed.value = false;
       lastError.value = '';
       await _refreshState();
@@ -155,6 +205,73 @@ class NativePlaybackBackendController extends GetxController {
     );
   }
 
+  Future<void> selectGStreamerVideoSink(GStreamerVideoSink sink) async {
+    if (!Platform.isLinux) {
+      throw UnsupportedError('GStreamer video sinks are available on Linux.');
+    }
+    if (_backend == PlaybackBackendKind.gstreamer && hasOpenedMedia) {
+      throw StateError('Stop GStreamer playback before changing its sink.');
+    }
+    await _channel.invokeMethod<void>(
+      'setVideoOutputSink',
+      {'sink': sink.name},
+    );
+    gstreamerVideoSink.value = sink;
+  }
+
+  Future<void> selectGStreamerVideoShader(GStreamerVideoShader shader) async {
+    if (!Platform.isLinux) {
+      throw UnsupportedError('GStreamer GLSL shaders are available on Linux.');
+    }
+    if (_backend == PlaybackBackendKind.gstreamer && hasOpenedMedia) {
+      throw StateError('Stop GStreamer playback before changing its shader.');
+    }
+    await _channel.invokeMethod<void>(
+      'setVideoShader',
+      {'shader': shader.name},
+    );
+  }
+
+  Future<void> selectGStreamerCustomShader(String fragment) async {
+    if (!Platform.isLinux) {
+      throw UnsupportedError('GStreamer GLSL shaders are available on Linux.');
+    }
+    if (_backend == PlaybackBackendKind.gstreamer && hasOpenedMedia) {
+      throw StateError('Stop GStreamer playback before changing its shader.');
+    }
+    if (fragment.trim().isEmpty || fragment.length > 262144) {
+      throw ArgumentError.value(
+        fragment.length,
+        'fragment',
+        'Shader source must be between 1 and 262144 characters.',
+      );
+    }
+    await _channel.invokeMethod<void>('setVideoShader', {
+      'shader': GStreamerVideoShader.custom.name,
+      'fragment': fragment,
+    });
+  }
+
+  Future<void> _applyConfiguredGStreamerShader() async {
+    final settings = SettingsController.to.settings;
+    if (settings.gstreamerVideoShader != GStreamerVideoShader.custom) {
+      await _channel.invokeMethod<void>('setVideoShader', {
+        'shader': settings.gstreamerVideoShader.name,
+      });
+      return;
+    }
+    final path = settings.gstreamerVideoShaderPath;
+    if (path.isEmpty) {
+      throw StateError('The selected custom GLSL shader has no file path.');
+    }
+    final shaderFile = File(path);
+    if (!await shaderFile.exists() || await shaderFile.length() > 262144) {
+      throw StateError('The selected custom GLSL shader file is unavailable.');
+    }
+    final fragment = await shaderFile.readAsString();
+    await selectGStreamerCustomShader(fragment);
+  }
+
   Future<void> play() async {
     await _invokePlayerCommand('play');
   }
@@ -166,6 +283,7 @@ class NativePlaybackBackendController extends GetxController {
   Future<void> stop() async {
     await _invokePlayerCommand('stop');
     hasOpenedMedia = false;
+    externalVideoSinkActive.value = false;
     isPlaying.value = false;
     completed.value = false;
     position.value = Duration.zero;
@@ -214,6 +332,110 @@ class NativePlaybackBackendController extends GetxController {
       'saturation': saturation,
       'hue': hue,
     });
+  }
+
+  Future<void> setVideoTransform({
+    required VideoTransform transform,
+    VideoCropAspect cropAspect = VideoCropAspect.original,
+    int cropLeft = 0,
+    int cropRight = 0,
+    int cropTop = 0,
+    int cropBottom = 0,
+    int bottomMarginPercent = 0,
+    required bool deinterlaceEnabled,
+  }) async {
+    if (_backend != PlaybackBackendKind.gstreamer) {
+      throw UnsupportedError(
+        'Video geometry and deinterlacing currently require GStreamer.',
+      );
+    }
+    await _channel.invokeMethod<void>('setVideoTransform', {
+      'transform': transform.name,
+      'cropAspect': cropAspect.name,
+      'cropLeft': cropLeft,
+      'cropRight': cropRight,
+      'cropTop': cropTop,
+      'cropBottom': cropBottom,
+      'bottomMarginPercent': bottomMarginPercent,
+      'deinterlace': deinterlaceEnabled,
+    });
+  }
+
+  Future<void> setVideoEffects({
+    required double gamma,
+    required double sigma,
+  }) async {
+    if (_backend != PlaybackBackendKind.gstreamer) {
+      throw UnsupportedError('Video effects currently require GStreamer.');
+    }
+    if (!gamma.isFinite || gamma < 0.1 || gamma > 4.0) {
+      throw ArgumentError.value(
+        gamma,
+        'gamma',
+        'Must be between 0.1 and 4.0.',
+      );
+    }
+    if (!sigma.isFinite || sigma < -20.0 || sigma > 20.0) {
+      throw ArgumentError.value(
+        sigma,
+        'sigma',
+        'Must be between -20 and 20.',
+      );
+    }
+    await _channel.invokeMethod<void>('setVideoEffects', {
+      'gamma': gamma,
+      'sigma': sigma,
+    });
+  }
+
+  Future<void> setVideoStereoMode({
+    required VideoStereoLayout layout,
+    required VideoStereoEye eye,
+  }) async {
+    if (_backend != PlaybackBackendKind.gstreamer) {
+      throw UnsupportedError('SBS/TAB to 2D conversion requires GStreamer.');
+    }
+    await _channel.invokeMethod<void>('setVideoStereoMode', {
+      'layout': layout.name,
+      'eye': eye.name,
+    });
+  }
+
+  Future<void> captureVideoFrame(String outputPath) async {
+    if (!hasOpenedMedia) {
+      throw StateError('There is no open video to capture.');
+    }
+    if (_backend == null || _backend == PlaybackBackendKind.mpv) {
+      throw StateError('The native video capture backend is not selected.');
+    }
+    final savedPath = await _channel.invokeMethod<String>(
+      'captureVideoFrame',
+      {'outputPath': outputPath},
+    );
+    if (savedPath != outputPath) {
+      throw StateError('The native playback backend did not save the frame.');
+    }
+  }
+
+  Future<void> setVideoOutputRect({
+    required int x,
+    required int y,
+    required int width,
+    required int height,
+  }) async {
+    _videoOutputRect = {'x': x, 'y': y, 'width': width, 'height': height};
+    await _applyVideoOutputRect();
+  }
+
+  Future<void> _applyVideoOutputRect() async {
+    final rect = _videoOutputRect;
+    if (_backend != PlaybackBackendKind.gstreamer ||
+        gstreamerVideoSink.value == GStreamerVideoSink.flutterTexture ||
+        rect == null ||
+        !hasOpenedMedia) {
+      return;
+    }
+    await _channel.invokeMethod<void>('setVideoOutputRect', rect);
   }
 
   Future<void> _invokePlayerCommand(
@@ -287,9 +509,8 @@ class NativePlaybackBackendController extends GetxController {
     if (tracksChanged) availableSubtitleTracks.assignAll(tracks);
 
     final rawCurrentTrack = state['subtitleTrack'];
-    final currentTrackId = rawCurrentTrack is num
-        ? rawCurrentTrack.toInt().toString()
-        : null;
+    final currentTrackId =
+        rawCurrentTrack is num ? rawCurrentTrack.toInt().toString() : null;
     SubtitleTrack? currentTrack;
     if (currentTrackId == null || currentTrackId == '-1') {
       currentTrack = SubtitleTrack.no();

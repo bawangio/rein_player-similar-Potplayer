@@ -15,10 +15,12 @@ import 'package:rein_player/features/playback/controller/native_playback_backend
 import 'package:rein_player/features/playback/controller/playlist_type_controller.dart';
 import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
+import 'package:rein_player/features/playback/controller/video_processing_controller.dart';
 import 'package:rein_player/features/player_frame/controller/window_actions_controller.dart';
 import 'package:rein_player/features/player_frame/views/navigator_dialog.dart';
 import 'package:rein_player/features/playlist/controller/album_content_controller.dart';
 import 'package:rein_player/features/playlist/controller/playlist_controller.dart';
+import 'package:rein_player/features/settings/controller/keyboard_preferences_controller.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/features/settings/views/menu/menu_item.dart';
 import 'package:rein_player/features/settings/views/keyboard_bindings_modal.dart';
@@ -35,15 +37,94 @@ import 'package:rein_player/features/settings/views/playback_system_info_dialog.
 import 'package:rein_player/features/settings/views/open_url_dialog.dart';
 import 'package:rein_player/features/settings/views/linux_media_input_dialog.dart';
 import 'package:rein_player/features/settings/views/linux_dvb_dialog.dart';
+import 'package:rein_player/features/settings/views/video_frame_sequence_settings_dialog.dart';
 import 'package:rein_player/features/settings/views/iptv_dialog.dart';
 import 'package:rein_player/features/playlist/controller/album_controller.dart';
 import 'package:rein_player/features/playlist/views/edit_favorites_modal.dart';
 import 'package:rein_player/features/settings/views/screen_capture_settings_modal.dart';
+import 'package:rein_player/features/settings/views/video_crop_margins_dialog.dart';
 import 'package:rein_player/features/tools/controller/tools_controller.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
 import 'package:rein_player/utils/localization/app_languages.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
+
+Future<void> _selectMpvVapourSynthScript() async {
+  final confirmed = await Get.dialog<bool>(
+    AlertDialog(
+      title: Text(LocaleKeys.menuMpvVapourSynthWarningTitle.tr),
+      content: Text(LocaleKeys.menuMpvVapourSynthWarning.tr),
+      actions: [
+        TextButton(
+          onPressed: () => Get.back(result: false),
+          child: Text(LocaleKeys.cancel.tr),
+        ),
+        FilledButton(
+          onPressed: () => Get.back(result: true),
+          child: Text(LocaleKeys.confirm.tr),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true) return;
+
+  final selection = await FilePicker.platform.pickFiles(
+    type: FileType.custom,
+    allowedExtensions: const ['vpy'],
+    lockParentWindow: true,
+  );
+  final scriptPath = selection?.files.single.path;
+  if (scriptPath == null) return;
+  await VideoProcessingController.to.setMpvVapourSynthScript(scriptPath);
+}
+
+Future<void> _selectCustomGStreamerShader() async {
+  final selection = await FilePicker.platform.pickFiles(
+    type: FileType.custom,
+    allowedExtensions: const ['glsl', 'frag'],
+    lockParentWindow: true,
+  );
+  final shaderPath = selection?.files.single.path;
+  if (shaderPath == null) return;
+
+  try {
+    final file = File(shaderPath);
+    if (await file.length() > 262144) {
+      RpSnackbar.error(message: LocaleKeys.menuShaderFileTooLarge.tr);
+      return;
+    }
+    final fragment = await file.readAsString();
+    await NativePlaybackBackendController.to
+        .selectGStreamerCustomShader(fragment);
+    await SettingsController.to.updateGStreamerVideoShader(
+      GStreamerVideoShader.custom,
+      customShaderPath: shaderPath,
+    );
+  } catch (error) {
+    RpSnackbar.error(message: '${LocaleKeys.menuShaderLoadFailed.tr}: $error');
+  }
+}
+
+Future<void> _editVideoCropMargins(
+  VideoProcessingController videoProcessing,
+) async {
+  final settings = SettingsController.to.settings;
+  final margins = await Get.dialog<VideoCropMarginValues>(
+    VideoCropMarginsDialog(
+      left: settings.videoCropLeft,
+      right: settings.videoCropRight,
+      top: settings.videoCropTop,
+      bottom: settings.videoCropBottom,
+    ),
+  );
+  if (margins == null) return;
+  await videoProcessing.updateVideoTransform(
+    cropLeft: margins.left,
+    cropRight: margins.right,
+    cropTop: margins.top,
+    cropBottom: margins.bottom,
+  );
+}
 
 List<RpMenuItem> get defaultMenuData {
   final currentType = PlaylistTypeController.to.playlistType.value;
@@ -59,6 +140,74 @@ List<RpMenuItem> get defaultMenuData {
   final defaultOpenAction = SettingsController.to.settings.defaultOpenAction;
   final openFileFilter = SettingsController.to.settings.openFileFilter;
   final playbackRepeatMode = SettingsController.to.settings.playbackRepeatMode;
+  final videoProcessing = VideoProcessingController.to;
+  final keyboardPreferences = KeyboardPreferencesController.to;
+  const gammaPresets = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0];
+  const effectPresets = <(double, String)>[
+    (0, LocaleKeys.menuVideoEffectOff),
+    (1, LocaleKeys.menuVideoEffectBlurLow),
+    (2, LocaleKeys.menuVideoEffectBlurHigh),
+    (-1, LocaleKeys.menuVideoEffectSharpenLow),
+    (-2, LocaleKeys.menuVideoEffectSharpenHigh),
+  ];
+
+  String videoShortcut(String action) => keyboardPreferences
+      .getKeyDisplayName(keyboardPreferences.keyBindings[action]!);
+
+  String videoTransformName(VideoTransform transform) => switch (transform) {
+        VideoTransform.identity => LocaleKeys.menuVideoIdentity.tr,
+        VideoTransform.rotate90 => LocaleKeys.menuVideoRotate90.tr,
+        VideoTransform.rotate180 => LocaleKeys.menuVideoRotate180.tr,
+        VideoTransform.rotate270 => LocaleKeys.menuVideoRotate270.tr,
+        VideoTransform.flipHorizontal => LocaleKeys.menuVideoFlipHorizontal.tr,
+        VideoTransform.flipVertical => LocaleKeys.menuVideoFlipVertical.tr,
+        VideoTransform.transpose => LocaleKeys.menuVideoTranspose.tr,
+        VideoTransform.transverse => LocaleKeys.menuVideoTransverse.tr,
+      };
+
+  String videoCropAspectName(VideoCropAspect aspect) => switch (aspect) {
+        VideoCropAspect.original => LocaleKeys.menuVideoCropOriginal.tr,
+        VideoCropAspect.ratio4x3 => LocaleKeys.menuVideoCrop4x3.tr,
+        VideoCropAspect.ratio16x9 => LocaleKeys.menuVideoCrop16x9.tr,
+        VideoCropAspect.ratio21x9 => LocaleKeys.menuVideoCrop21x9.tr,
+        VideoCropAspect.square => LocaleKeys.menuVideoCropSquare.tr,
+      };
+
+  String videoDisplayScalingQualityName(
+    VideoDisplayScalingQuality quality,
+  ) =>
+      switch (quality) {
+        VideoDisplayScalingQuality.backendDefault =>
+          LocaleKeys.menuVideoScalingBackendDefault.tr,
+        VideoDisplayScalingQuality.nearest =>
+          LocaleKeys.menuVideoScalingNearest.tr,
+        VideoDisplayScalingQuality.low => LocaleKeys.menuVideoScalingLow.tr,
+        VideoDisplayScalingQuality.medium =>
+          LocaleKeys.menuVideoScalingMedium.tr,
+        VideoDisplayScalingQuality.high => LocaleKeys.menuVideoScalingHigh.tr,
+      };
+
+  String ffmpegVideoRecordingCodecName(
+    FfmpegVideoRecordingCodec codec,
+  ) =>
+      switch (codec) {
+        FfmpegVideoRecordingCodec.streamCopy =>
+          LocaleKeys.menuVideoRecordingCodecCopy.tr,
+        FfmpegVideoRecordingCodec.mpeg4 =>
+          LocaleKeys.menuVideoRecordingCodecMpeg4.tr,
+        FfmpegVideoRecordingCodec.h264 =>
+          LocaleKeys.menuVideoRecordingCodecH264.tr,
+      };
+
+  String ffmpegRecordingSegmentDurationName(
+    FfmpegRecordingSegmentDuration duration,
+  ) =>
+      switch (duration) {
+        FfmpegRecordingSegmentDuration.off =>
+          LocaleKeys.menuVideoRecordingSegmentsOff.tr,
+        FfmpegRecordingSegmentDuration.oneHour =>
+          LocaleKeys.menuVideoRecordingSegmentsHour.tr,
+      };
 
   return [
     RpMenuItem(
@@ -422,6 +571,129 @@ List<RpMenuItem> get defaultMenuData {
           onTap: ToolsController.to.captureFullScreen,
         ),
         RpMenuItem(
+          icon: Icons.movie_creation_outlined,
+          text: LocaleKeys.menuCaptureVideoFrame.tr,
+          onTap: ToolsController.to.captureVideoFrame,
+        ),
+        RpMenuItem(
+          icon: Icons.content_copy,
+          text: LocaleKeys.menuCopyVideoFrameToClipboard.tr,
+          onTap: ToolsController.to.copyVideoFrameToClipboard,
+        ),
+        RpMenuItem(
+          icon: Icons.image_outlined,
+          text: LocaleKeys.menuVideoFrameImageFormat.tr,
+          subMenuItems: [
+            for (final (format, key) in [
+              (
+                VideoFrameImageFormat.png,
+                LocaleKeys.videoFrameImageFormatPng,
+              ),
+              (
+                VideoFrameImageFormat.jpeg,
+                LocaleKeys.videoFrameImageFormatJpeg,
+              ),
+              (
+                VideoFrameImageFormat.bmp,
+                LocaleKeys.videoFrameImageFormatBmp,
+              ),
+              (
+                VideoFrameImageFormat.webp,
+                LocaleKeys.videoFrameImageFormatWebp,
+              ),
+            ])
+              RpMenuItem(
+                icon: SettingsController.to.settings.videoFrameImageFormat ==
+                        format
+                    ? Icons.check
+                    : null,
+                text: key.tr,
+                onTap: () async {
+                  try {
+                    await SettingsController.to
+                        .updateVideoFrameImageFormat(format);
+                  } catch (error) {
+                    RpSnackbar.error(
+                      message:
+                          LocaleKeys.videoFrameImageFormatSaveFailed.trParams(
+                        {'error': '$error'},
+                      ),
+                    );
+                  }
+                },
+              ),
+          ],
+        ),
+        RpMenuItem(
+          icon: Icons.burst_mode,
+          text: LocaleKeys.menuCaptureVideoFrameSequence.trParams({
+            'count':
+                '${SettingsController.to.settings.videoFrameSequenceCount}',
+          }),
+          onTap: ToolsController.to.captureVideoFrameSequence,
+        ),
+        RpMenuItem(
+          icon: Icons.tune,
+          text: LocaleKeys.menuVideoFrameSequenceSettings.tr,
+          onTap: () => Get.dialog(
+            const VideoFrameSequenceSettingsDialog(),
+          ),
+        ),
+        RpMenuItem(
+          icon: Icons.grid_on,
+          text: LocaleKeys.menuCreateVideoThumbnailSheet.tr,
+          onTap: ToolsController.to.createVideoThumbnailSheet,
+        ),
+        if (!ToolsController.to.isStreamRecording.value &&
+            SettingsController.to.settings.playbackBackend !=
+                PlaybackBackendKind.mpv)
+          RpMenuItem(
+            icon: Icons.timer_outlined,
+            text: LocaleKeys.menuVideoRecordingSegments.tr,
+            subMenuItems: [
+              for (final duration in FfmpegRecordingSegmentDuration.values)
+                RpMenuItem(
+                  icon: SettingsController
+                              .to.settings.ffmpegRecordingSegmentDuration ==
+                          duration
+                      ? Icons.check
+                      : null,
+                  text: ffmpegRecordingSegmentDurationName(duration),
+                  onTap: () => SettingsController.to
+                      .updateFfmpegRecordingSegmentDuration(duration),
+                ),
+            ],
+          ),
+        if (!ToolsController.to.isStreamRecording.value &&
+            SettingsController.to.settings.playbackBackend !=
+                PlaybackBackendKind.mpv)
+          RpMenuItem(
+            icon: Icons.video_settings,
+            text: LocaleKeys.menuVideoRecordingCodec.tr,
+            subMenuItems: [
+              for (final codec in FfmpegVideoRecordingCodec.values)
+                RpMenuItem(
+                  icon: SettingsController
+                              .to.settings.ffmpegVideoRecordingCodec ==
+                          codec
+                      ? Icons.check
+                      : null,
+                  text: ffmpegVideoRecordingCodecName(codec),
+                  onTap: () => SettingsController.to
+                      .updateFfmpegVideoRecordingCodec(codec),
+                ),
+            ],
+          ),
+        RpMenuItem(
+          icon: ToolsController.to.isStreamRecording.value
+              ? Icons.stop_circle
+              : Icons.fiber_manual_record,
+          text: ToolsController.to.isStreamRecording.value
+              ? LocaleKeys.menuStopStreamRecording.tr
+              : LocaleKeys.menuStartStreamRecording.tr,
+          onTap: ToolsController.to.toggleStreamRecording,
+        ),
+        RpMenuItem(
           icon: Icons.crop,
           text: LocaleKeys.menuCaptureArea1.tr,
           onTap: ToolsController.to.captureArea1,
@@ -553,6 +825,580 @@ List<RpMenuItem> get defaultMenuData {
           icon: Icons.settings,
           text: LocaleKeys.playbackSettingsTitle.tr,
           onTap: () => Get.dialog(const PlaybackSettingsModal()),
+        ),
+      ],
+    ),
+
+    /// Video
+    RpMenuItem(
+      text: LocaleKeys.menuVideo.tr,
+      icon: Icons.videocam,
+      subMenuItems: [
+        if (Platform.isLinux)
+          RpMenuItem(
+            icon: Icons.display_settings,
+            text: LocaleKeys.menuGStreamerVideoOutput.tr,
+            subMenuItems: [
+              for (final sink in GStreamerVideoSink.values)
+                RpMenuItem(
+                  icon:
+                      SettingsController.to.settings.gstreamerVideoSink == sink
+                          ? Icons.check
+                          : null,
+                  text: _gstreamerVideoSinkName(sink),
+                  onTap: () async {
+                    try {
+                      if (sink ==
+                          SettingsController.to.settings.gstreamerVideoSink) {
+                        return;
+                      }
+                      await NativePlaybackBackendController.to
+                          .selectGStreamerVideoSink(sink);
+                      await SettingsController.to
+                          .updateGStreamerVideoSink(sink);
+                    } catch (error) {
+                      RpSnackbar.error(message: '$error');
+                    }
+                  },
+                ),
+              if (SettingsController.to.settings.playbackBackend ==
+                  PlaybackBackendKind.gstreamer)
+                RpMenuItem(
+                  icon: Icons.auto_awesome,
+                  text: LocaleKeys.menuGStreamerGlslShader.tr,
+                  subMenuItems: [
+                    for (final (shader, key) in [
+                      (
+                        GStreamerVideoShader.off,
+                        LocaleKeys.menuGStreamerShaderOff,
+                      ),
+                      (
+                        GStreamerVideoShader.grayscale,
+                        LocaleKeys.menuGStreamerShaderGrayscale,
+                      ),
+                      (
+                        GStreamerVideoShader.invert,
+                        LocaleKeys.menuGStreamerShaderInvert,
+                      ),
+                    ])
+                      RpMenuItem(
+                        icon: SettingsController
+                                    .to.settings.gstreamerVideoShader ==
+                                shader
+                            ? Icons.check
+                            : null,
+                        text: key.tr,
+                        onTap: () async {
+                          try {
+                            await NativePlaybackBackendController.to
+                                .selectGStreamerVideoShader(shader);
+                            await SettingsController.to
+                                .updateGStreamerVideoShader(shader);
+                          } catch (error) {
+                            RpSnackbar.error(message: '$error');
+                          }
+                        },
+                      ),
+                    RpMenuItem(
+                      icon:
+                          SettingsController.to.settings.gstreamerVideoShader ==
+                                  GStreamerVideoShader.custom
+                              ? Icons.check
+                              : Icons.code,
+                      text: LocaleKeys.menuGStreamerShaderCustom.tr,
+                      onTap: _selectCustomGStreamerShader,
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        if (SettingsController.to.settings.playbackBackend ==
+            PlaybackBackendKind.mpv)
+          RpMenuItem(
+            icon: Icons.threed_rotation,
+            text: LocaleKeys.menuVideo360.tr,
+            subMenuItems: [
+              RpMenuItem(
+                icon:
+                    videoProcessing.video360Enabled.value ? Icons.check : null,
+                text: LocaleKeys.menuVideo360Enable.tr,
+                onTap: () => videoProcessing.updateVideo360(
+                  enabled: !videoProcessing.video360Enabled.value,
+                ),
+              ),
+              RpMenuItem(
+                icon: videoProcessing.video360AutoDetect.value
+                    ? Icons.check
+                    : null,
+                text: LocaleKeys.menuVideo360AutoDetect.tr,
+                onTap: () => videoProcessing.setVideo360AutoDetect(
+                  !videoProcessing.video360AutoDetect.value,
+                ),
+              ),
+              RpMenuItem(
+                icon: Icons.view_carousel,
+                text: LocaleKeys.menuVideo360Projection.tr,
+                subMenuItems: [
+                  for (final (projection, key) in [
+                    (
+                      Video360Projection.equirectangular,
+                      LocaleKeys.menuVideo360Equirectangular,
+                    ),
+                    (
+                      Video360Projection.cubeMap3x2,
+                      LocaleKeys.menuVideo360CubeMap3x2,
+                    ),
+                    (
+                      Video360Projection.cubeMap6x1,
+                      LocaleKeys.menuVideo360CubeMap6x1,
+                    ),
+                    (
+                      Video360Projection.equiAngularCubeMap,
+                      LocaleKeys.menuVideo360EquiAngular,
+                    ),
+                    (
+                      Video360Projection.dualFisheye,
+                      LocaleKeys.menuVideo360DualFisheye,
+                    ),
+                  ])
+                    RpMenuItem(
+                      icon:
+                          videoProcessing.video360Projection.value == projection
+                              ? Icons.check
+                              : null,
+                      text: key.tr,
+                      onTap: () => videoProcessing.updateVideo360(
+                        projection: projection,
+                      ),
+                    ),
+                ],
+              ),
+              RpMenuItem(
+                icon: Icons.rotate_left,
+                text: LocaleKeys.menuVideo360YawLeft.tr,
+                onTap: () => videoProcessing.updateVideo360(
+                  yaw: videoProcessing.video360Yaw.value - 30,
+                ),
+              ),
+              RpMenuItem(
+                icon: Icons.rotate_right,
+                text: LocaleKeys.menuVideo360YawRight.tr,
+                onTap: () => videoProcessing.updateVideo360(
+                  yaw: videoProcessing.video360Yaw.value + 30,
+                ),
+              ),
+              RpMenuItem(
+                icon: Icons.keyboard_arrow_up,
+                text: LocaleKeys.menuVideo360PitchUp.tr,
+                onTap: () => videoProcessing.updateVideo360(
+                  pitch: videoProcessing.video360Pitch.value + 15,
+                ),
+              ),
+              RpMenuItem(
+                icon: Icons.keyboard_arrow_down,
+                text: LocaleKeys.menuVideo360PitchDown.tr,
+                onTap: () => videoProcessing.updateVideo360(
+                  pitch: videoProcessing.video360Pitch.value - 15,
+                ),
+              ),
+              RpMenuItem(
+                icon: Icons.center_focus_strong,
+                text: LocaleKeys.menuVideo360Reset.tr,
+                onTap: () => videoProcessing.updateVideo360(yaw: 0, pitch: 0),
+              ),
+            ],
+          ),
+        if (SettingsController.to.settings.playbackBackend ==
+            PlaybackBackendKind.mpv)
+          RpMenuItem(
+            icon: Icons.auto_awesome,
+            text: LocaleKeys.menuMpvVideoProcessing.tr,
+            subMenuItems: [
+              RpMenuItem(
+                icon: videoProcessing.videoHdrToneMappingEnabled.value
+                    ? Icons.check
+                    : null,
+                text: LocaleKeys.menuHdrToneMapping.tr,
+                onTap: () => videoProcessing.updateMpvVideoProcessing(
+                  hdrToneMappingEnabled:
+                      !videoProcessing.videoHdrToneMappingEnabled.value,
+                ),
+              ),
+              RpMenuItem(
+                icon: Icons.tune,
+                text: LocaleKeys.menuMpvSoftwareEffect.tr,
+                subMenuItems: [
+                  for (final (effect, key) in [
+                    (MpvVideoEffect.none, LocaleKeys.menuMpvEffectNone),
+                    (
+                      MpvVideoEffect.grayscale,
+                      LocaleKeys.menuMpvEffectGrayscale,
+                    ),
+                    (MpvVideoEffect.invert, LocaleKeys.menuMpvEffectInvert),
+                    (MpvVideoEffect.sharpen, LocaleKeys.menuMpvEffectSharpen),
+                    (MpvVideoEffect.denoise, LocaleKeys.menuMpvEffectDenoise),
+                    (MpvVideoEffect.deblock, LocaleKeys.menuMpvEffectDeblock),
+                    (MpvVideoEffect.deband, LocaleKeys.menuMpvEffectDeband),
+                    (MpvVideoEffect.soften, LocaleKeys.menuMpvEffectSoften),
+                    (
+                      MpvVideoEffect.autoLevels,
+                      LocaleKeys.menuMpvEffectAutoLevels,
+                    ),
+                  ])
+                    RpMenuItem(
+                      icon: videoProcessing.mpvVideoEffect.value == effect
+                          ? Icons.check
+                          : null,
+                      text: key.tr,
+                      onTap: () => videoProcessing.updateMpvVideoProcessing(
+                        effect: effect,
+                      ),
+                    ),
+                ],
+              ),
+              RpMenuItem(
+                icon: videoProcessing.mpvVapourSynthScriptPath.value.isEmpty
+                    ? Icons.filter_alt
+                    : Icons.check,
+                text: LocaleKeys.menuMpvVapourSynth.tr,
+                onTap: _selectMpvVapourSynthScript,
+              ),
+              if (videoProcessing.mpvVapourSynthScriptPath.value.isNotEmpty)
+                RpMenuItem(
+                  icon: Icons.filter_alt_off,
+                  text: LocaleKeys.menuMpvVapourSynthDisable.tr,
+                  onTap: () => videoProcessing.setMpvVapourSynthScript(null),
+                ),
+            ],
+          ),
+        RpMenuItem(
+          icon: Icons.high_quality,
+          text: LocaleKeys.menuVideoDisplayScalingQuality.tr,
+          subMenuItems: [
+            for (final quality in VideoDisplayScalingQuality.values)
+              RpMenuItem(
+                icon:
+                    videoProcessing.videoDisplayScalingQuality.value == quality
+                        ? Icons.check
+                        : null,
+                text: videoDisplayScalingQualityName(quality),
+                onTap: () =>
+                    videoProcessing.updateVideoDisplayScalingQuality(quality),
+              ),
+          ],
+        ),
+        if (SettingsController.to.settings.playbackBackend ==
+                PlaybackBackendKind.gstreamer ||
+            SettingsController.to.settings.playbackBackend ==
+                PlaybackBackendKind.mpv)
+          RpMenuItem(
+            icon: Icons.transform,
+            text: LocaleKeys.menuVideoGeometry.tr,
+            subMenuItems: [
+              for (final transform in VideoTransform.values)
+                RpMenuItem(
+                  icon: videoProcessing.videoTransform.value == transform
+                      ? Icons.check
+                      : null,
+                  text: videoTransformName(transform),
+                  onTap: () => videoProcessing.updateVideoTransform(
+                      transform: transform),
+                ),
+              RpMenuItem(
+                icon: Icons.crop,
+                text: LocaleKeys.menuVideoCropAspect.tr,
+                subMenuItems: [
+                  for (final aspect in VideoCropAspect.values)
+                    RpMenuItem(
+                      icon: videoProcessing.videoCropAspect.value == aspect
+                          ? Icons.check
+                          : null,
+                      text: videoCropAspectName(aspect),
+                      onTap: () => videoProcessing.updateVideoTransform(
+                        cropAspect: aspect,
+                      ),
+                    ),
+                ],
+              ),
+              RpMenuItem(
+                icon: Icons.crop_free,
+                text: LocaleKeys.menuVideoCropMargins.tr,
+                onTap: () => _editVideoCropMargins(videoProcessing),
+              ),
+              RpMenuItem(
+                icon: Icons.vertical_align_bottom,
+                text: LocaleKeys.menuVideoBottomMargin.tr,
+                shortcut:
+                    'Ctrl+Alt+${videoShortcut('cycle_video_bottom_margin')}',
+                subMenuItems: [
+                  for (final (percent, key) in [
+                    (0, LocaleKeys.menuVideoBottomMarginNone),
+                    (5, LocaleKeys.menuVideoBottomMargin5),
+                    (10, LocaleKeys.menuVideoBottomMargin10),
+                    (15, LocaleKeys.menuVideoBottomMargin15),
+                    (20, LocaleKeys.menuVideoBottomMargin20),
+                    (25, LocaleKeys.menuVideoBottomMargin25),
+                    (30, LocaleKeys.menuVideoBottomMargin30),
+                  ])
+                    RpMenuItem(
+                      icon: videoProcessing.videoBottomMarginPercent.value ==
+                              percent
+                          ? Icons.check
+                          : null,
+                      text: key.tr,
+                      onTap: () => videoProcessing.updateVideoTransform(
+                        bottomMarginPercent: percent,
+                      ),
+                    ),
+                ],
+              ),
+              if (SettingsController.to.settings.playbackBackend ==
+                      PlaybackBackendKind.gstreamer ||
+                  SettingsController.to.settings.playbackBackend ==
+                      PlaybackBackendKind.mpv)
+                RpMenuItem(
+                  icon: Icons.threed_rotation,
+                  text: SettingsController.to.settings.playbackBackend ==
+                          PlaybackBackendKind.mpv
+                      ? LocaleKeys.menuMpvStereoOutput.tr
+                      : LocaleKeys.menuVideoStereoConversion.tr,
+                  subMenuItems: [
+                    RpMenuItem(
+                      icon: Icons.view_carousel,
+                      text: LocaleKeys.menuVideoStereoLayout.tr,
+                      subMenuItems: [
+                        for (final (layout, key) in [
+                          (
+                            VideoStereoLayout.disabled,
+                            LocaleKeys.menuVideoStereoDisabled,
+                          ),
+                          (
+                            VideoStereoLayout.sideBySide,
+                            LocaleKeys.menuVideoStereoSideBySide,
+                          ),
+                          (
+                            VideoStereoLayout.topBottom,
+                            LocaleKeys.menuVideoStereoTopBottom,
+                          ),
+                        ])
+                          RpMenuItem(
+                            icon: videoProcessing.stereoLayout.value == layout
+                                ? Icons.check
+                                : null,
+                            text: key.tr,
+                            onTap: () => videoProcessing.updateVideoStereoMode(
+                              layout: layout,
+                            ),
+                          ),
+                        if (SettingsController.to.settings.playbackBackend ==
+                            PlaybackBackendKind.mpv)
+                          RpMenuItem(
+                            icon: Icons.view_in_ar,
+                            text: LocaleKeys.menuMpvStereoOutput.tr,
+                            subMenuItems: [
+                              for (final (output, key) in [
+                                (
+                                  MpvStereoOutput.mono,
+                                  LocaleKeys.menuMpvStereoMono,
+                                ),
+                                (
+                                  MpvStereoOutput.sideBySide,
+                                  LocaleKeys.menuMpvStereoSideBySide,
+                                ),
+                                (
+                                  MpvStereoOutput.topBottom,
+                                  LocaleKeys.menuMpvStereoTopBottom,
+                                ),
+                                (
+                                  MpvStereoOutput.redCyanAnaglyph,
+                                  LocaleKeys.menuMpvStereoRedCyan,
+                                ),
+                                (
+                                  MpvStereoOutput.rowInterleaved,
+                                  LocaleKeys.menuMpvStereoRowInterleaved,
+                                ),
+                              ])
+                                RpMenuItem(
+                                  icon: videoProcessing.mpvStereoOutput.value ==
+                                          output
+                                      ? Icons.check
+                                      : null,
+                                  text: key.tr,
+                                  onTap: () => videoProcessing
+                                      .updateVideoStereoMode(output: output),
+                                ),
+                            ],
+                          ),
+                      ],
+                    ),
+                    RpMenuItem(
+                      icon: Icons.remove_red_eye,
+                      text: LocaleKeys.menuVideoStereoEye.tr,
+                      subMenuItems: [
+                        RpMenuItem(
+                          icon: videoProcessing.stereoEye.value ==
+                                  VideoStereoEye.left
+                              ? Icons.check
+                              : null,
+                          text: LocaleKeys.menuVideoStereoLeftEye.tr,
+                          onTap: () => videoProcessing.updateVideoStereoMode(
+                            eye: VideoStereoEye.left,
+                          ),
+                        ),
+                        RpMenuItem(
+                          icon: videoProcessing.stereoEye.value ==
+                                  VideoStereoEye.right
+                              ? Icons.check
+                              : null,
+                          text: LocaleKeys.menuVideoStereoRightEye.tr,
+                          onTap: () => videoProcessing.updateVideoStereoMode(
+                            eye: VideoStereoEye.right,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              RpMenuItem(
+                icon: videoProcessing.deinterlaceEnabled.value
+                    ? Icons.check
+                    : null,
+                text: LocaleKeys.menuVideoDeinterlace.tr,
+                onTap: () => videoProcessing.updateVideoTransform(
+                  deinterlace: !videoProcessing.deinterlaceEnabled.value,
+                ),
+              ),
+            ],
+          ),
+        if (SettingsController.to.settings.playbackBackend ==
+            PlaybackBackendKind.gstreamer)
+          RpMenuItem(
+            icon: Icons.colorize,
+            text: LocaleKeys.menuVideoEffects.tr,
+            subMenuItems: [
+              RpMenuItem(
+                icon: Icons.wb_sunny,
+                text: LocaleKeys.menuVideoGamma.trParams(
+                  {'value': videoProcessing.gamma.value.toStringAsFixed(2)},
+                ),
+                subMenuItems: [
+                  for (final gamma in gammaPresets)
+                    RpMenuItem(
+                      icon: (videoProcessing.gamma.value - gamma).abs() < 0.001
+                          ? Icons.check
+                          : null,
+                      text: LocaleKeys.menuVideoGamma.trParams(
+                        {'value': gamma.toStringAsFixed(2)},
+                      ),
+                      onTap: () => videoProcessing.updateGamma(gamma),
+                    ),
+                ],
+              ),
+              RpMenuItem(
+                icon: Icons.tune,
+                text: LocaleKeys.menuVideoEffectStrength.tr,
+                subMenuItems: [
+                  for (final (sigma, label) in effectPresets)
+                    RpMenuItem(
+                      icon: (videoProcessing.effectSigma.value - sigma).abs() <
+                              0.001
+                          ? Icons.check
+                          : null,
+                      text: label.tr,
+                      onTap: () => videoProcessing.updateEffectSigma(sigma),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        RpMenuItem(
+          icon: videoProcessing.colorControlsEnabled.value ? Icons.check : null,
+          text: LocaleKeys.menuDisableRestoreColorControls.tr,
+          shortcut: videoShortcut('toggle_video_color_controls'),
+          onTap: videoProcessing.toggleColorControls,
+        ),
+        RpMenuItem(
+          icon: Icons.color_lens,
+          text: LocaleKeys.menuColorAdjustments.tr,
+          subMenuItems: [
+            RpMenuItem(
+              icon: Icons.remove,
+              text: LocaleKeys.menuDecreaseBrightness.tr,
+              shortcut: videoShortcut('decrease_video_brightness'),
+              onTap: () => videoProcessing.adjustColor(
+                VideoColorControl.brightness,
+                -1,
+              ),
+            ),
+            RpMenuItem(
+              icon: Icons.add,
+              text: LocaleKeys.menuIncreaseBrightness.tr,
+              shortcut: videoShortcut('increase_video_brightness'),
+              onTap: () => videoProcessing.adjustColor(
+                VideoColorControl.brightness,
+                1,
+              ),
+            ),
+            RpMenuItem(
+              icon: Icons.remove,
+              text: LocaleKeys.menuDecreaseContrast.tr,
+              shortcut: videoShortcut('decrease_video_contrast'),
+              onTap: () => videoProcessing.adjustColor(
+                VideoColorControl.contrast,
+                -1,
+              ),
+            ),
+            RpMenuItem(
+              icon: Icons.add,
+              text: LocaleKeys.menuIncreaseContrast.tr,
+              shortcut: videoShortcut('increase_video_contrast'),
+              onTap: () => videoProcessing.adjustColor(
+                VideoColorControl.contrast,
+                1,
+              ),
+            ),
+            RpMenuItem(
+              icon: Icons.remove,
+              text: LocaleKeys.menuDecreaseSaturation.tr,
+              shortcut: videoShortcut('decrease_video_saturation'),
+              onTap: () => videoProcessing.adjustColor(
+                VideoColorControl.saturation,
+                -1,
+              ),
+            ),
+            RpMenuItem(
+              icon: Icons.add,
+              text: LocaleKeys.menuIncreaseSaturation.tr,
+              shortcut: videoShortcut('increase_video_saturation'),
+              onTap: () => videoProcessing.adjustColor(
+                VideoColorControl.saturation,
+                1,
+              ),
+            ),
+            RpMenuItem(
+              icon: Icons.remove,
+              text: LocaleKeys.menuDecreaseHue.tr,
+              shortcut: videoShortcut('decrease_video_hue'),
+              onTap: () => videoProcessing.adjustColor(
+                VideoColorControl.hue,
+                -1,
+              ),
+            ),
+            RpMenuItem(
+              icon: Icons.add,
+              text: LocaleKeys.menuIncreaseHue.tr,
+              shortcut: videoShortcut('increase_video_hue'),
+              onTap: () => videoProcessing.adjustColor(
+                VideoColorControl.hue,
+                1,
+              ),
+            ),
+          ],
+        ),
+        RpMenuItem(
+          icon: Icons.tune,
+          text: LocaleKeys.menuControlPanel.tr,
+          onTap: () => Get.dialog(const ControlPanelModal()),
         ),
       ],
     ),
@@ -710,7 +1556,11 @@ List<RpMenuItem> get defaultMenuData {
                     await ControlsController.to.stop();
                   }
                   await SettingsController.to.updatePlaybackBackend(backend);
-                  await NativePlaybackBackendController.to.setBackend(backend);
+                  await NativePlaybackBackendController.to.setBackend(
+                    backend,
+                    videoSink:
+                        SettingsController.to.settings.gstreamerVideoSink,
+                  );
                 },
               ),
           ],
@@ -1110,6 +1960,12 @@ String _playbackBackendName(PlaybackBackendKind backend) {
       return 'VLC';
   }
 }
+
+String _gstreamerVideoSinkName(GStreamerVideoSink sink) => switch (sink) {
+      GStreamerVideoSink.flutterTexture => 'Flutter texture',
+      GStreamerVideoSink.glimagesink => 'GStreamer OpenGL (glimagesink)',
+      GStreamerVideoSink.vulkansink => 'GStreamer Vulkan (vulkansink)',
+    };
 
 RpMenuItem _playbackRepeatModeItem(
   PlaybackRepeatMode mode,

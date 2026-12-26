@@ -127,4 +127,19 @@ class VideoPlayer {
 
     throw Exception('Video property is not supported by this player platform');
   }
+
+  Future<void> command(List<String> arguments) async {
+    final player = _player;
+    if (player == null) {
+      throw Exception('VideoPlayer not initialized');
+    }
+
+    final platform = player.platform;
+    if (platform is NativePlayer) {
+      await platform.command(arguments);
+      return;
+    }
+
+    throw Exception('Video command is not supported by this player platform');
+  }
 }

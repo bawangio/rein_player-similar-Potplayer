@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import 'package:media_kit_video/media_kit_video.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
+import 'package:rein_player/features/playback/controller/video_processing_controller.dart';
 import 'package:rein_player/features/playback/controller/volume_controller.dart';
 import 'package:rein_player/features/player_frame/controller/navigation_context_controller.dart';
 import 'package:rein_player/features/player_frame/controller/window_actions_controller.dart';
@@ -69,6 +71,27 @@ class RpVideoScreen extends StatelessWidget {
                           WindowActionsController.to.toggleWindowSize();
                         }
                       },
+                      onPanUpdate: (details) {
+                        if (Get.isRegistered<VideoProcessingController>()) {
+                          VideoProcessingController.to
+                              .updateVideo360FromPointer(
+                            deltaX: details.delta.dx,
+                            deltaY: details.delta.dy,
+                          );
+                        }
+                      },
+                      onPanEnd: (_) {
+                        if (Get.isRegistered<VideoProcessingController>()) {
+                          unawaited(VideoProcessingController.to
+                              .finishVideo360PointerPan());
+                        }
+                      },
+                      onPanCancel: () {
+                        if (Get.isRegistered<VideoProcessingController>()) {
+                          unawaited(VideoProcessingController.to
+                              .finishVideo360PointerPan());
+                        }
+                      },
                       child: Obx(() {
                         if (VideoAndControlController
                             .to.currentVideoUrl.isEmpty) {
@@ -89,6 +112,12 @@ class RpVideoScreen extends StatelessWidget {
                                   VideoAndControlController.to.currentVideoUrl),
                               controller: videoController.videoPlayerController,
                               controls: NoVideoControls,
+                              filterQuality: VideoProcessingController
+                                  .displayFilterQuality(
+                                VideoProcessingController
+                                    .to.videoDisplayScalingQuality.value,
+                                nativeTexture: false,
+                              ),
                               subtitleViewConfiguration:
                                   SubtitleViewConfiguration(
                                 padding:

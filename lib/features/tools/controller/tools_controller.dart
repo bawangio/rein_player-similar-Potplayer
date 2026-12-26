@@ -6,12 +6,20 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:path/path.dart' as path;
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
+import 'package:rein_player/core/playback_backend.dart';
+import 'package:rein_player/core/video_player.dart';
+import 'package:rein_player/features/playback/controller/controls_controller.dart';
+import 'package:rein_player/features/playback/controller/native_playback_backend_controller.dart';
+import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/settings/models/settings.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/features/tools/helpers/capture_image_composer.dart';
+import 'package:rein_player/features/tools/helpers/ffmpeg_stream_recorder.dart';
+import 'package:rein_player/features/tools/helpers/video_frame_image_encoder.dart';
 import 'package:rein_player/features/tools/models/capture_region.dart';
 import 'package:rein_player/features/tools/views/capture_area_selection_dialog.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
+import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -20,6 +28,11 @@ class ToolsController extends GetxController {
 
   static const MethodChannel _channel =
       MethodChannel('rein_player/native_playback');
+  bool _thumbnailSheetRunning = false;
+  final isStreamRecording = false.obs;
+  final FfmpegStreamRecorder _ffmpegStreamRecorder = FfmpegStreamRecorder();
+  String? _streamRecordingPath;
+  PlaybackBackendKind? _streamRecordingBackend;
 
   void openBrowserWindow(BuildContext context) {
     unawaited(_openBrowserWindow(context));
@@ -87,6 +100,436 @@ class ToolsController extends GetxController {
   }
 
   Future<void> captureFullScreen() => _capture();
+
+  Future<void> captureVideoFrame() async {
+    try {
+      final outputDirectory = await _outputDirectory();
+      final format = SettingsController.to.settings.videoFrameImageFormat;
+      final outputPath = path.join(
+        outputDirectory.path,
+        'rein-player-frame-${_timestampSuffix()}.${format.fileExtension}',
+      );
+      await _captureVideoFrameWithFormat(outputPath, format);
+
+      RpSnackbar.success(
+        message: LocaleKeys.videoFrameSaved.trParams({'path': outputPath}),
+      );
+    } catch (error) {
+      RpSnackbar.error(
+        message: LocaleKeys.videoFrameCaptureFailed.trParams(
+          {'error': '$error'},
+        ),
+      );
+    }
+  }
+
+  Future<void> copyVideoFrameToClipboard() async {
+    Directory? temporaryDirectory;
+    try {
+      if (!Platform.isLinux) {
+        throw UnsupportedError(
+          'Copying video frames to the clipboard is supported on Linux only.',
+        );
+      }
+      temporaryDirectory =
+          await Directory.systemTemp.createTemp('rein-player-frame-');
+      final outputPath = path.join(temporaryDirectory.path, 'frame.png');
+      await _captureVideoFrameToPath(outputPath);
+      final copied = await _channel.invokeMethod<bool>(
+        'copyVideoFrameToClipboard',
+        {'path': outputPath},
+      );
+      if (copied != true) {
+        throw StateError('The desktop clipboard did not accept the image.');
+      }
+      RpSnackbar.success(message: LocaleKeys.videoFrameCopiedToClipboard.tr);
+    } catch (error) {
+      RpSnackbar.error(
+        message: LocaleKeys.videoFrameClipboardFailed.trParams(
+          {'error': '$error'},
+        ),
+      );
+    } finally {
+      if (temporaryDirectory != null) {
+        try {
+          await temporaryDirectory.delete(recursive: true);
+        } catch (error) {
+          RpSnackbar.error(
+            message: LocaleKeys.videoFrameClipboardCleanupFailed.trParams(
+              {'error': '$error'},
+            ),
+          );
+        }
+      }
+    }
+  }
+
+  Future<void> captureVideoFrameSequence() async {
+    final backend = SettingsController.to.settings.playbackBackend;
+    final isPlaying = backend == PlaybackBackendKind.mpv
+        ? VideoAndControlController.to.isVideoPlaying.value
+        : NativePlaybackBackendController.to.isPlaying.value;
+    if (!isPlaying) {
+      RpSnackbar.error(message: LocaleKeys.videoFrameSequenceNeedsPlayback.tr);
+      return;
+    }
+
+    try {
+      final outputDirectory = await _outputDirectory();
+      final settings = SettingsController.to.settings;
+      final frameCount = settings.videoFrameSequenceCount;
+      final frameIntervalMs = settings.videoFrameSequenceIntervalMs;
+      final format = settings.videoFrameImageFormat;
+      for (var index = 0; index < frameCount; index++) {
+        final outputPath = path.join(
+          outputDirectory.path,
+          'rein-player-sequence-${_timestampSuffix()}-${index + 1}.'
+          '${format.fileExtension}',
+        );
+        await _captureVideoFrameWithFormat(outputPath, format);
+        if (index < frameCount - 1) {
+          await Future<void>.delayed(
+            Duration(milliseconds: frameIntervalMs),
+          );
+        }
+      }
+      RpSnackbar.success(
+        message: LocaleKeys.videoFrameSequenceSaved.trParams(
+          {'count': '$frameCount', 'path': outputDirectory.path},
+        ),
+      );
+    } catch (error) {
+      RpSnackbar.error(
+        message: LocaleKeys.videoFrameSequenceFailed.trParams(
+          {'error': '$error'},
+        ),
+      );
+    }
+  }
+
+  Future<void> toggleStreamRecording() async {
+    if (isStreamRecording.value) {
+      await stopStreamRecording();
+    } else {
+      await startStreamRecording();
+    }
+  }
+
+  Future<void> startStreamRecording() async {
+    final backend = SettingsController.to.settings.playbackBackend;
+    final media = VideoAndControlController.to.currentVideo.value;
+    if (media == null) {
+      RpSnackbar.error(message: LocaleKeys.videoRecordingNoMedia.tr);
+      return;
+    }
+
+    try {
+      final outputDirectory = await _outputDirectory();
+      final outputPath = path.join(
+        outputDirectory.path,
+        'rein-player-recording-${_timestampSuffix()}.mkv',
+      );
+      final settings = SettingsController.to.settings;
+      final segmentDuration = backend == PlaybackBackendKind.mpv
+          ? FfmpegRecordingSegmentDuration.off
+          : settings.ffmpegRecordingSegmentDuration;
+      if (backend == PlaybackBackendKind.mpv) {
+        await VideoPlayer.getInstance.setProperty('stream-record', outputPath);
+      } else {
+        if (media.sourceDevice != null) {
+          throw UnsupportedError(
+            'Source recording is not supported for device or disc inputs.',
+          );
+        }
+        await _ffmpegStreamRecorder.start(
+          source: media.playbackLocation ?? media.location,
+          outputPath: outputPath,
+          position: ControlsController.to.videoPosition.value ?? Duration.zero,
+          videoCodec: settings.ffmpegVideoRecordingCodec,
+          segmentDuration: segmentDuration,
+        );
+      }
+      _streamRecordingPath = outputPath;
+      _streamRecordingBackend = backend;
+      isStreamRecording.value = true;
+      final displayPath = backend == PlaybackBackendKind.mpv
+          ? outputPath
+          : FfmpegStreamRecorder.outputPatternFor(outputPath, segmentDuration);
+      RpSnackbar.success(
+        message: LocaleKeys.videoRecordingStarted.trParams(
+          {'path': displayPath},
+        ),
+      );
+      RpSnackbar.info(
+        message: backend == PlaybackBackendKind.mpv
+            ? LocaleKeys.videoRecordingCaution.tr
+            : LocaleKeys.videoRecordingSourceCaution.tr,
+      );
+    } catch (error) {
+      RpSnackbar.error(
+        message: LocaleKeys.videoRecordingStartFailed.trParams(
+          {'error': '$error'},
+        ),
+      );
+    }
+  }
+
+  Future<void> stopStreamRecording() async {
+    final outputPath = _streamRecordingPath;
+    final backend = _streamRecordingBackend;
+    if (!isStreamRecording.value || outputPath == null || backend == null) {
+      RpSnackbar.error(message: LocaleKeys.videoRecordingNotStarted.tr);
+      return;
+    }
+
+    try {
+      int? exitCode;
+      late final List<File> outputFiles;
+      if (backend == PlaybackBackendKind.mpv) {
+        await VideoPlayer.getInstance.setProperty('stream-record', '');
+        outputFiles = [File(outputPath)];
+      } else {
+        exitCode = await _ffmpegStreamRecorder.stop();
+        outputFiles = await _ffmpegStreamRecorder.outputFiles();
+      }
+      isStreamRecording.value = false;
+      _streamRecordingPath = null;
+      _streamRecordingBackend = null;
+      if (outputFiles.isEmpty) {
+        throw StateError('The selected recorder produced no output files.');
+      }
+      for (final outputFile in outputFiles) {
+        if (!await outputFile.exists() || await outputFile.length() == 0) {
+          throw StateError('The selected recorder produced no output file.');
+        }
+        if (backend != PlaybackBackendKind.mpv) {
+          final probe = await Process.run(
+            'ffprobe',
+            [
+              '-v',
+              'error',
+              '-show_entries',
+              'stream=codec_type',
+              '-of',
+              'csv=p=0',
+              outputFile.path,
+            ],
+            runInShell: false,
+          );
+          final streamTypes = probe.stdout.toString().trim().split('\n');
+          if (probe.exitCode != 0 ||
+              !streamTypes.any((type) => type == 'video' || type == 'audio')) {
+            final details = probe.stderr.toString().trim();
+            throw StateError(
+              details.isEmpty ? 'FFprobe found no playable streams.' : details,
+            );
+          }
+        }
+      }
+      if (exitCode != null &&
+          exitCode != 0 &&
+          exitCode != 130 &&
+          exitCode != 255) {
+        final details = _ffmpegStreamRecorder.errorOutput;
+        throw StateError(
+          details.isEmpty ? 'FFmpeg exited with status $exitCode.' : details,
+        );
+      }
+      if (outputFiles.length > 1) {
+        RpSnackbar.success(
+          message: LocaleKeys.videoRecordingStoppedSegments.trParams({
+            'count': '${outputFiles.length}',
+            'path': outputFiles.first.parent.path,
+          }),
+        );
+      } else {
+        RpSnackbar.success(
+          message: LocaleKeys.videoRecordingStopped.trParams(
+            {'path': outputFiles.single.path},
+          ),
+        );
+      }
+    } catch (error) {
+      RpSnackbar.error(
+        message: LocaleKeys.videoRecordingStopFailed.trParams(
+          {'error': '$error'},
+        ),
+      );
+    }
+  }
+
+  Future<void> createVideoThumbnailSheet() async {
+    if (_thumbnailSheetRunning) return;
+    final frameBytes = <Uint8List>[];
+    final positions = <Duration>[];
+    final backend = SettingsController.to.settings.playbackBackend;
+    final nativeController = NativePlaybackBackendController.to;
+    final controls = ControlsController.to;
+    final playerController = VideoAndControlController.to;
+    final wasPlaying = backend == PlaybackBackendKind.mpv
+        ? playerController.isVideoPlaying.value
+        : nativeController.isPlaying.value;
+    final originalPosition = controls.videoPosition.value;
+    if (originalPosition == null) {
+      RpSnackbar.error(
+        message: LocaleKeys.videoThumbnailSheetFailed.trParams(
+          {'error': 'There is no active video position.'},
+        ),
+      );
+      return;
+    }
+    _thumbnailSheetRunning = true;
+    var shouldRestorePlayback = false;
+    Directory? temporaryDirectory;
+
+    try {
+      final tempDirectory =
+          await Directory.systemTemp.createTemp('rein-player-thumbnails-');
+      temporaryDirectory = tempDirectory;
+      final duration = controls.videoDuration.value;
+      if (duration == null || duration.inSeconds < 2) {
+        throw StateError('The current video has no usable duration.');
+      }
+      shouldRestorePlayback = true;
+      await _pauseForThumbnailCapture(backend);
+
+      const frameCount = 6;
+      for (var index = 0; index < frameCount; index++) {
+        final position = Duration(
+          milliseconds:
+              (duration.inMilliseconds * (index + 1) / (frameCount + 1))
+                  .round(),
+        );
+        positions.add(position);
+        await _seekForThumbnailCapture(backend, position);
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+
+        final framePath = path.join(tempDirectory.path, 'frame-$index.png');
+        await _captureVideoFrameToPath(framePath);
+        frameBytes.add(
+          await resizeVideoThumbnailFramePng(
+            await File(framePath).readAsBytes(),
+          ),
+        );
+      }
+
+      final sheet = await composeVideoThumbnailSheetPng(
+        frameBytes: frameBytes,
+        positions: positions,
+      );
+      final outputDirectory = await _outputDirectory();
+      final outputPath = path.join(
+        outputDirectory.path,
+        'rein-player-thumbnails-${_timestampSuffix()}.png',
+      );
+      await File(outputPath).writeAsBytes(sheet, flush: true);
+      RpSnackbar.success(
+        message: LocaleKeys.videoThumbnailSheetSaved.trParams(
+          {'path': outputPath},
+        ),
+      );
+    } catch (error) {
+      RpSnackbar.error(
+        message: LocaleKeys.videoThumbnailSheetFailed.trParams(
+          {'error': '$error'},
+        ),
+      );
+    } finally {
+      try {
+        if (shouldRestorePlayback) {
+          await _seekForThumbnailCapture(backend, originalPosition);
+          if (wasPlaying) {
+            await _resumeAfterThumbnailCapture(backend);
+          }
+        }
+      } catch (error) {
+        RpSnackbar.error(
+          message: LocaleKeys.videoThumbnailRestoreFailed.trParams(
+            {'error': '$error'},
+          ),
+        );
+      } finally {
+        try {
+          if (temporaryDirectory != null) {
+            await temporaryDirectory.delete(recursive: true);
+          }
+        } finally {
+          _thumbnailSheetRunning = false;
+        }
+      }
+    }
+  }
+
+  Future<void> _captureVideoFrameToPath(String outputPath) async {
+    if (SettingsController.to.settings.playbackBackend ==
+        PlaybackBackendKind.mpv) {
+      final bytes =
+          await VideoPlayer.getInstance.player.screenshot(format: 'image/png');
+      if (bytes == null || bytes.isEmpty) {
+        throw StateError('The mpv backend returned no video frame.');
+      }
+      await File(outputPath).writeAsBytes(bytes, flush: true);
+      return;
+    }
+    await NativePlaybackBackendController.to.captureVideoFrame(outputPath);
+  }
+
+  Future<void> _captureVideoFrameWithFormat(
+    String outputPath,
+    VideoFrameImageFormat format,
+  ) async {
+    if (format == VideoFrameImageFormat.png) {
+      await _captureVideoFrameToPath(outputPath);
+      return;
+    }
+
+    final temporaryDirectory =
+        await Directory.systemTemp.createTemp('rein-player-frame-encode-');
+    try {
+      final pngPath = path.join(temporaryDirectory.path, 'frame.png');
+      await _captureVideoFrameToPath(pngPath);
+      final pngBytes = await File(pngPath).readAsBytes();
+      final encodedBytes = await encodeVideoFrameImage(pngBytes, format);
+      await File(outputPath).writeAsBytes(encodedBytes, flush: true);
+    } finally {
+      await temporaryDirectory.delete(recursive: true);
+    }
+  }
+
+  Future<void> _pauseForThumbnailCapture(PlaybackBackendKind backend) async {
+    if (backend == PlaybackBackendKind.mpv) {
+      await VideoPlayer.getInstance.player.pause();
+    } else {
+      await NativePlaybackBackendController.to.pause();
+    }
+  }
+
+  Future<void> _resumeAfterThumbnailCapture(
+    PlaybackBackendKind backend,
+  ) async {
+    if (backend == PlaybackBackendKind.mpv) {
+      await VideoPlayer.getInstance.player.play();
+    } else {
+      await NativePlaybackBackendController.to.play();
+    }
+  }
+
+  Future<void> _seekForThumbnailCapture(
+    PlaybackBackendKind backend,
+    Duration position,
+  ) async {
+    if (backend == PlaybackBackendKind.mpv) {
+      await VideoPlayer.getInstance.player.seek(position);
+    } else {
+      await NativePlaybackBackendController.to
+          .seek(position.inMilliseconds / 1000);
+    }
+  }
+
+  String _timestampSuffix() => DateTime.now()
+      .toIso8601String()
+      .replaceAll(':', '-')
+      .replaceAll('.', '-');
 
   Future<void> captureArea1() {
     final settings = SettingsController.to.settings;

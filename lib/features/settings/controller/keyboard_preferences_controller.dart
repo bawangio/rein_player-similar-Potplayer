@@ -70,6 +70,16 @@ class KeyboardPreferencesController extends GetxController {
     'open_analog_tv': LogicalKeyboardKey.keyW, // With Ctrl
     'open_dvb': LogicalKeyboardKey.keyK, // With Ctrl
     'open_bluray': LogicalKeyboardKey.keyD, // With Ctrl+Alt
+    'toggle_video_color_controls': LogicalKeyboardKey.keyQ,
+    'decrease_video_brightness': LogicalKeyboardKey.keyW,
+    'increase_video_brightness': LogicalKeyboardKey.keyE,
+    'decrease_video_contrast': LogicalKeyboardKey.keyR,
+    'increase_video_contrast': LogicalKeyboardKey.keyT,
+    'decrease_video_saturation': LogicalKeyboardKey.keyY,
+    'increase_video_saturation': LogicalKeyboardKey.keyU,
+    'decrease_video_hue': LogicalKeyboardKey.keyI,
+    'increase_video_hue': LogicalKeyboardKey.keyO,
+    'cycle_video_bottom_margin': LogicalKeyboardKey.keyB,
   };
 
   // Action descriptions for UI
@@ -129,6 +139,17 @@ class KeyboardPreferencesController extends GetxController {
         'open_analog_tv': LocaleKeys.kbdOpenAnalogTv.tr,
         'open_dvb': LocaleKeys.kbdOpenDigitalTv.tr,
         'open_bluray': LocaleKeys.kbdOpenBluRay.tr,
+        'toggle_video_color_controls':
+            LocaleKeys.kbdToggleVideoColorControls.tr,
+        'decrease_video_brightness': LocaleKeys.kbdDecreaseVideoBrightness.tr,
+        'increase_video_brightness': LocaleKeys.kbdIncreaseVideoBrightness.tr,
+        'decrease_video_contrast': LocaleKeys.kbdDecreaseVideoContrast.tr,
+        'increase_video_contrast': LocaleKeys.kbdIncreaseVideoContrast.tr,
+        'decrease_video_saturation': LocaleKeys.kbdDecreaseVideoSaturation.tr,
+        'increase_video_saturation': LocaleKeys.kbdIncreaseVideoSaturation.tr,
+        'decrease_video_hue': LocaleKeys.kbdDecreaseVideoHue.tr,
+        'increase_video_hue': LocaleKeys.kbdIncreaseVideoHue.tr,
+        'cycle_video_bottom_margin': LocaleKeys.kbdCycleVideoBottomMargin.tr,
       };
 
   @override
@@ -185,7 +206,7 @@ class KeyboardPreferencesController extends GetxController {
   }
 
   Future<void> updateKeyBinding(String action, LogicalKeyboardKey key) async {
-    final existingAction = getActionForKey(key);
+    final existingAction = getActionForKey(key, action: action);
     if (existingAction != null && existingAction != action) {
       // Swap the keys
       final oldKey = keyBindings[action];
@@ -220,14 +241,52 @@ class KeyboardPreferencesController extends GetxController {
     await saveKeyBindings();
   }
 
-  String? getActionForKey(LogicalKeyboardKey key) {
-    for (String action in keyBindings.keys) {
-      if (keyBindings[action] == key) {
-        return action;
+  String? getActionForKey(LogicalKeyboardKey key, {String? action}) {
+    for (final candidateAction in keyBindings.keys) {
+      if (keyBindings[candidateAction] == key &&
+          (action == null ||
+              _modifierMask(candidateAction) == _modifierMask(action))) {
+        return candidateAction;
       }
     }
     return null;
   }
+
+  static const Map<String, int> _modifierMasks = {
+    'big_seek_backward': 2,
+    'big_seek_forward': 2,
+    'toggle_playlist': 1,
+    'toggle_developer_log': 1,
+    'toggle_keyboard_bindings': 1,
+    'add_bookmark': 1,
+    'add_ab_loop_segment': 1,
+    'open_file': 1,
+    'add_current_folder_to_favorites': 1,
+    'open_url': 1,
+    'open_clipboard': 1,
+    'reopen_current_item': 1,
+    'open_screen_capture': 1,
+    'open_video_device': 1,
+    'open_analog_tv': 1,
+    'open_dvb': 1,
+    'delete_and_skip': 2,
+    'previous_bookmark': 2,
+    'toggle_bookmark_list': 3,
+    'toggle_ab_loop_playback': 3,
+    'export_ab_loops': 3,
+    'reload_subtitle': 5,
+    'open_bluray': 5,
+    'open_screen_capture_settings': 5,
+    'select_capture_area1': 5,
+    'select_capture_area2': 5,
+    'capture_pip_area1': 5,
+    'capture_pip_area2': 5,
+    'open_remote': 4,
+    'load_subtitle': 4,
+    'add_current_item_to_favorites': 4,
+  };
+
+  int _modifierMask(String action) => _modifierMasks[action] ?? 0;
 
   Future<void> resetToDefaults() async {
     keyBindings.clear();

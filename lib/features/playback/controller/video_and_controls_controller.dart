@@ -168,7 +168,10 @@ class VideoAndControlController extends GetxController {
     /// Add media streams to gather info
     addMediaStreamsForInfo();
     final playbackBackend = SettingsController.to.settings.playbackBackend;
-    await NativePlaybackBackendController.to.setBackend(playbackBackend);
+    await NativePlaybackBackendController.to.setBackend(
+      playbackBackend,
+      videoSink: SettingsController.to.settings.gstreamerVideoSink,
+    );
     if (playbackBackend == PlaybackBackendKind.mpv) {
       await SubtitleController.to.applyLoadingPreferences();
       await videoPlayerController.player.open(
