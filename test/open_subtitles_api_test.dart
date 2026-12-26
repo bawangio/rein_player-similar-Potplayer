@@ -47,6 +47,49 @@ void main() {
     api.close();
   });
 
+  test('hash search sends only file hash, size, and language parameters',
+      () async {
+    final api = OpenSubtitlesApi(
+      apiKey: 'user-api-key',
+      baseUri: 'https://api.test/api/v1',
+      client: MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(request.url.path, '/api/v1/subtitles');
+        expect(request.url.queryParameters, {
+          'moviehash': '0000000000020003',
+          'moviebytesize': '131072',
+          'languages': 'eng',
+        });
+        expect(request.headers['Api-Key'], 'user-api-key');
+        return http.Response(
+          jsonEncode({
+            'data': [
+              {
+                'attributes': {
+                  'release': 'Sample.Movie.2025',
+                  'language': 'eng',
+                  'format': 'srt',
+                  'files': [
+                    {'file_id': 42, 'file_name': 'sample.srt'},
+                  ],
+                },
+              },
+            ],
+          }),
+          200,
+        );
+      }),
+    );
+
+    final results = await api.searchByHash(
+      movieHash: '0000000000020003',
+      movieByteSize: 131072,
+      language: 'ENG',
+    );
+    expect(results.single.fileId, 42);
+    api.close();
+  });
+
   test('download logs in, obtains a secure link, and fetches the subtitle',
       () async {
     final api = OpenSubtitlesApi(
@@ -104,6 +147,36 @@ void main() {
 
     await expectLater(
       api.search(query: 'Movie', language: 'english'),
+      throwsFormatException,
+    );
+    expect(requestCount, 0);
+    api.close();
+  });
+
+  test('rejects invalid hash parameters before issuing a request', () async {
+    var requestCount = 0;
+    final api = OpenSubtitlesApi(
+      apiKey: 'user-api-key',
+      client: MockClient((_) async {
+        requestCount++;
+        return http.Response('{}', 200);
+      }),
+    );
+
+    await expectLater(
+      api.searchByHash(
+        movieHash: 'not-a-hash',
+        movieByteSize: 100,
+        language: 'eng',
+      ),
+      throwsFormatException,
+    );
+    await expectLater(
+      api.searchByHash(
+        movieHash: '0000000000000000',
+        movieByteSize: 0,
+        language: 'eng',
+      ),
       throwsFormatException,
     );
     expect(requestCount, 0);

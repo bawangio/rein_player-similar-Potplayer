@@ -69,6 +69,11 @@ enum VideoFrameImageFormat {
   webp,
 }
 
+enum VideoFrameSequenceIntervalMode {
+  milliseconds,
+  frames,
+}
+
 extension VideoFrameImageFormatFileExtension on VideoFrameImageFormat {
   String get fileExtension => switch (this) {
         VideoFrameImageFormat.png => 'png',

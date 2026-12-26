@@ -89,6 +89,65 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  test('thumbnail sheet honors configurable width, margin, and time labels',
+      () async {
+    final frameBytes = await _testImagePng();
+    final bytes = await composeVideoThumbnailSheetPng(
+      frameBytes: [frameBytes],
+      positions: [Duration.zero],
+      sheetWidth: 320,
+      columns: 1,
+      margin: 4,
+      includeTimestamps: false,
+    );
+    final codec = await ui.instantiateImageCodec(bytes);
+    final image = (await codec.getNextFrame()).image;
+
+    expect(image.width, 320);
+    expect(image.height, 184);
+
+    image.dispose();
+    codec.dispose();
+  });
+
+  test('thumbnail sheet adds optional media title and player mark', () async {
+    final bytes = await composeVideoThumbnailSheetPng(
+      frameBytes: [await _testImagePng()],
+      positions: [Duration.zero],
+      sheetWidth: 320,
+      columns: 1,
+      margin: 4,
+      includeTimestamps: false,
+      mediaName: 'Sample video.mkv',
+      showMediaName: true,
+      labelFontSize: 20,
+      boldLabels: true,
+      showPlayerMark: true,
+    );
+    final codec = await ui.instantiateImageCodec(bytes);
+    final frame = await codec.getNextFrame();
+    codec.dispose();
+    final pixels =
+        await frame.image.toByteData(format: ui.ImageByteFormat.rawRgba);
+
+    expect(frame.image.width, 320);
+    expect(frame.image.height, 220);
+    const markEdgePixel = (18 * 320 + 290) * 4;
+    expect(pixels!.getUint8(markEdgePixel + 2), greaterThan(200));
+    frame.image.dispose();
+  });
+
+  test('thumbnail sheet rejects out-of-range label font sizes', () async {
+    await expectLater(
+      composeVideoThumbnailSheetPng(
+        frameBytes: [await _testImagePng()],
+        positions: [Duration.zero],
+        labelFontSize: 33,
+      ),
+      throwsArgumentError,
+    );
+  });
 }
 
 Future<Uint8List> _testImagePng() async {

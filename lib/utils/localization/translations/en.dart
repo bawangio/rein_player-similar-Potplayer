@@ -154,6 +154,13 @@ class EnTranslations {
     LocaleKeys.subtitleTrackFallback: 'Subtitle track %s',
     LocaleKeys.subtitleSyncUpdated: 'Subtitle delay: @delay s',
     LocaleKeys.subtitleEditorTitle: 'Subtitle Editor',
+    LocaleKeys.subtitleBrowserTitle: 'Subtitle Browser',
+    LocaleKeys.subtitleBrowserOpen: 'Open subtitle file',
+    LocaleKeys.subtitleBrowserSearch: 'Search subtitle cues',
+    LocaleKeys.subtitleBrowserHelp:
+        'Select a cue to seek playback. Browsing a file does not change the active subtitle track.',
+    LocaleKeys.subtitleBrowserNoFile:
+        'Open a subtitle file to browse its cues.',
     LocaleKeys.subtitleEditorOpen: 'Open subtitle',
     LocaleKeys.subtitleEditorAddCue: 'Add cue',
     LocaleKeys.subtitleEditorDeleteCue: 'Delete cue',
@@ -175,6 +182,8 @@ class EnTranslations {
     LocaleKeys.subtitleOnlineLanguage: 'Language code',
     LocaleKeys.subtitleOnlineLanguageHint: 'Three-letter code, e.g. eng',
     LocaleKeys.subtitleOnlineSearch: 'Search',
+    LocaleKeys.subtitleOnlineHashSearchHelp:
+        'Search the current local file by hash. Only its hash, size, and selected language are sent, never the media contents.',
     LocaleKeys.subtitleOnlineNoResults: 'No subtitles found.',
     LocaleKeys.subtitleOnlineDownload: 'Download and load',
     LocaleKeys.subtitleOnlineSettings: 'API settings',
@@ -369,10 +378,24 @@ class EnTranslations {
     LocaleKeys.videoFrameSequenceSettingsTitle: 'Video Frame Sequence Settings',
     LocaleKeys.videoFrameSequenceCount: 'Number of frames',
     LocaleKeys.videoFrameSequenceInterval: 'Capture interval',
+    LocaleKeys.videoFrameSequenceIntervalMode: 'Interval unit',
+    LocaleKeys.videoFrameSequenceIntervalMilliseconds: 'Milliseconds',
+    LocaleKeys.videoFrameSequenceIntervalFrames: 'Video frames (mpv)',
+    LocaleKeys.videoFrameSequenceFrameModeMpvOnly:
+        'Frame-count intervals require the mpv backend.',
+    LocaleKeys.videoFrameSequenceFilenameConflict:
+        'The filename template creates duplicate or existing capture names. Include {index} or choose another template.',
+    LocaleKeys.videoFrameSequenceFilenameTemplate: 'Filename template',
+    LocaleKeys.videoFrameSequenceFilenameTemplateHelp:
+        'Tokens: {date}, {time}, {media}, {index}. The image extension is added automatically.',
+    LocaleKeys.videoFrameSequenceFilenameTemplateValidation:
+        'Use at most 120 characters and only the supported filename tokens.',
     LocaleKeys.videoFrameSequenceCountValidation:
         'Enter a whole number from 1 to 30.',
     LocaleKeys.videoFrameSequenceIntervalValidation:
         'Enter a whole number from 100 to 5000 ms.',
+    LocaleKeys.videoFrameSequenceFrameIntervalValidation:
+        'Enter a whole number from 1 to 300 frames.',
     LocaleKeys.videoFrameSequenceSettingsSaved:
         'Frame sequence settings saved.',
     LocaleKeys.videoFrameSequenceSettingsFailed:
@@ -380,6 +403,21 @@ class EnTranslations {
     LocaleKeys.videoThumbnailSheetSaved: 'Video thumbnail sheet saved to @path',
     LocaleKeys.videoThumbnailSheetFailed:
         'Could not create the video thumbnail sheet: @error',
+    LocaleKeys.menuVideoThumbnailSettings: 'Thumbnail Sheet Settings...',
+    LocaleKeys.videoThumbnailSettingsTitle: 'Video Thumbnail Sheet Settings',
+    LocaleKeys.videoThumbnailSheetWidth: 'Output width (320-4096 px)',
+    LocaleKeys.videoThumbnailSheetColumns: 'Columns (1–6)',
+    LocaleKeys.videoThumbnailSheetMargin: 'Margin (0-64 px)',
+    LocaleKeys.videoThumbnailSheetShowTimestamps: 'Show frame timestamps',
+    LocaleKeys.videoThumbnailSheetShowMediaName: 'Show media filename',
+    LocaleKeys.videoThumbnailSheetLabelFontSize: 'Label font size (8-32 px)',
+    LocaleKeys.videoThumbnailSheetBoldLabels: 'Use bold labels',
+    LocaleKeys.videoThumbnailSheetShowPlayerMark: 'Show Rein Player mark',
+    LocaleKeys.videoThumbnailSettingsValidation:
+        'Enter valid layout values; keep each frame at least 80 px wide.',
+    LocaleKeys.videoThumbnailSettingsSaved: 'Thumbnail sheet settings saved.',
+    LocaleKeys.videoThumbnailSettingsFailed:
+        'Could not save thumbnail sheet settings: @error',
     LocaleKeys.videoThumbnailRestoreFailed:
         'Could not restore playback after thumbnail capture: @error',
     LocaleKeys.videoRecordingUnsupported:
@@ -392,7 +430,9 @@ class EnTranslations {
     LocaleKeys.videoRecordingCaution:
         'Avoid seeking or switching streams while recording.',
     LocaleKeys.videoRecordingSourceCaution:
-        'GStreamer/VLC reopens the source (local files seek to the current position); filters and overlays are not recorded.',
+        'FFmpeg source recording reopens the input (local files start at the current position); player effects, subtitles, and overlays are not included.',
+    LocaleKeys.videoRecordingAudioOnlyCaution:
+        'FFmpeg reopens the source and copies its audio only; local files start at the current position. Video, filters, subtitles, and overlays are excluded.',
     LocaleKeys.videoRecordingNotStarted: 'No stream recording is active.',
     LocaleKeys.videoRecordingStartFailed:
         'Could not start stream recording: @error',
@@ -402,6 +442,8 @@ class EnTranslations {
     LocaleKeys.menuVideoRecordingCodecCopy: 'Copy source (no re-encode)',
     LocaleKeys.menuVideoRecordingCodecMpeg4: 'MPEG-4 Part 2 (2000 kb/s)',
     LocaleKeys.menuVideoRecordingCodecH264: 'H.264 / AVC (x264, CRF 23)',
+    LocaleKeys.menuVideoRecordingAudioOnly: 'Record audio only (FFmpeg source)',
+    LocaleKeys.menuStartAudioOnlyRecording: 'Start audio-only recording',
     LocaleKeys.menuVideoRecordingSegments: 'Split recording',
     LocaleKeys.menuVideoRecordingSegmentsOff: 'Off (single Matroska file)',
     LocaleKeys.menuVideoRecordingSegmentsHour: 'Every 60 minutes',
@@ -421,22 +463,69 @@ class EnTranslations {
     LocaleKeys.menuExitFullscreen: 'Exit Fullscreen',
     LocaleKeys.menuControlPanel: 'Control Panel',
     LocaleKeys.menuVideo: 'Video',
+    LocaleKeys.menuMpvHardwareDecoding:
+        'Hardware decoding (mpv; restart required)',
+    LocaleKeys.menuMpvHardwareDecodingOff: 'Off (software decoding)',
+    LocaleKeys.menuMpvHardwareDecodingAutoSafe:
+        'Auto-safe (use available hardware decoder)',
     LocaleKeys.menuGStreamerVideoOutput: 'GStreamer video output',
     LocaleKeys.menuGStreamerGlslShader: 'GLSL pixel shader',
     LocaleKeys.menuGStreamerShaderOff: 'Off',
     LocaleKeys.menuGStreamerShaderGrayscale: 'Grayscale',
     LocaleKeys.menuGStreamerShaderInvert: 'Invert colors',
     LocaleKeys.menuGStreamerShaderCustom: 'Load custom GLSL fragment...',
+    LocaleKeys.menuGStreamerShaderStack: 'Load ordered shader stack...',
+    LocaleKeys.menuGStreamerShaderStackTitle: 'GStreamer shader stack',
+    LocaleKeys.menuGStreamerShaderStackHelp:
+        'Fragments run in this order before frames are scaled for display. Post-resize shaders are not supported by this renderer. Stop playback before applying changes.',
+    LocaleKeys.menuGStreamerShaderStackReload: 'Reload shader files',
+    LocaleKeys.menuGStreamerShaderStackSaved: 'GStreamer shader stack loaded.',
+    LocaleKeys.menuGStreamerShaderRemove: 'Remove shader',
+    LocaleKeys.menuShaderStackTooMany:
+        'Select no more than 16 shader fragments.',
     LocaleKeys.menuShaderFileTooLarge:
         'Shader file is larger than the 256 KiB limit.',
     LocaleKeys.menuShaderLoadFailed: 'Could not load custom GLSL shader',
     LocaleKeys.menuVideoGeometry: 'Geometry and deinterlacing',
+    LocaleKeys.menuVideoPanScan: 'Pan & Scan (mpv)...',
+    LocaleKeys.menuVideoPanScanTitle: 'Pan & Scan',
+    LocaleKeys.menuVideoPanScanZoom: 'Zoom',
+    LocaleKeys.menuVideoPanScanHorizontal: 'Horizontal pan',
+    LocaleKeys.menuVideoPanScanVertical: 'Vertical pan',
+    LocaleKeys.menuVideoPanScanReset: 'Reset',
+    LocaleKeys.menuMpvIccProfile: 'Load ICC display profile...',
+    LocaleKeys.menuMpvIccProfileClear: 'Clear ICC display profile',
+    LocaleKeys.menuMpvIccProfileMissing:
+        'The selected ICC profile could not be found.',
+    LocaleKeys.menuMpvIccProfileFailed: 'Could not apply ICC profile',
+    LocaleKeys.menuMpvIccProfileMpvOnly:
+        'ICC profile controls currently require mpv.',
     LocaleKeys.menuVideoDisplayScalingQuality: 'Texture scaling quality',
     LocaleKeys.menuVideoScalingBackendDefault: 'Backend default',
     LocaleKeys.menuVideoScalingNearest: 'Nearest-neighbor',
     LocaleKeys.menuVideoScalingLow: 'Low',
     LocaleKeys.menuVideoScalingMedium: 'Medium',
     LocaleKeys.menuVideoScalingHigh: 'High',
+    LocaleKeys.menuVideoResize: 'Video resize (mpv)',
+    LocaleKeys.menuVideoResizeCondition: 'Resize condition',
+    LocaleKeys.menuVideoResizeNever: 'Do not resize',
+    LocaleKeys.menuVideoResizeSmaller: 'Resize only when smaller than target',
+    LocaleKeys.menuVideoResizeLarger: 'Resize only when larger than target',
+    LocaleKeys.menuVideoResizeAlways: 'Always resize to target',
+    LocaleKeys.menuVideoResizeSettings: 'Video resizing settings...',
+    LocaleKeys.menuVideoResizeSettingsTitle: 'Video resizing settings',
+    LocaleKeys.menuVideoResizeWidth: 'Target width (px)',
+    LocaleKeys.menuVideoResizeHeight: 'Target height (px)',
+    LocaleKeys.menuVideoResizeDimensionsInvalid:
+        'Enter a whole number from 16 to 8192.',
+    LocaleKeys.menuVideoResizer: 'Resize method',
+    LocaleKeys.menuVideoResizerBackendDefault: 'Backend default',
+    LocaleKeys.menuVideoResizerFastBilinear: 'Fast Bilinear',
+    LocaleKeys.menuVideoResizerBilinear: 'Bilinear',
+    LocaleKeys.menuVideoResizerBicubic: 'Bicubic',
+    LocaleKeys.menuVideoResizerGauss: 'Gauss',
+    LocaleKeys.menuVideoResizerLanczos: 'Lanczos',
+    LocaleKeys.menuVideoResizerSpline: 'Spline',
     LocaleKeys.menuVideoEffects: 'Video Effects',
     LocaleKeys.menuVideoGamma: 'Gamma correction: @value',
     LocaleKeys.menuVideoEffectStrength: 'Blur / sharpen',
@@ -447,18 +536,40 @@ class EnTranslations {
     LocaleKeys.menuVideoEffectSharpenHigh: 'Strong sharpen',
     LocaleKeys.menuVideoStereoConversion: '3D source to 2D view',
     LocaleKeys.menuVideoStereoLayout: 'Source layout',
+    LocaleKeys.menuVideoStereoDetectMetadata:
+        'Detect and select input layout (mpv)',
+    LocaleKeys.videoStereoMetadataUnavailable:
+        'No supported side-by-side or top/bottom stereo metadata is available.',
+    LocaleKeys.videoStereoMetadataMpvOnly:
+        'Stereo metadata detection is only available with the mpv backend.',
     LocaleKeys.menuVideoStereoEye: 'Eye used for 2D view',
     LocaleKeys.menuVideoStereoDisabled: 'Disabled',
     LocaleKeys.menuVideoStereoSideBySide: 'Side by side (SBS)',
     LocaleKeys.menuVideoStereoTopBottom: 'Top and bottom (TAB)',
+    LocaleKeys.menuVideoStereoSwapEyes: 'Swap left/right eyes',
     LocaleKeys.menuVideoStereoLeftEye: 'Left eye',
     LocaleKeys.menuVideoStereoRightEye: 'Right eye',
     LocaleKeys.menuMpvStereoOutput: 'Stereo output (mpv)',
     LocaleKeys.menuMpvStereoMono: '2D (selected eye)',
     LocaleKeys.menuMpvStereoSideBySide: 'Side by side (full width)',
     LocaleKeys.menuMpvStereoTopBottom: 'Top and bottom (full height)',
-    LocaleKeys.menuMpvStereoRedCyan: 'Red / cyan anaglyph',
+    LocaleKeys.menuMpvStereoRedCyan: 'Red / cyan (Dubois)',
+    LocaleKeys.menuMpvStereoRedCyanGray: 'Red / cyan (gray)',
+    LocaleKeys.menuMpvStereoRedCyanHalfColor: 'Red / cyan (half color)',
+    LocaleKeys.menuMpvStereoRedCyanColor: 'Red / cyan (color)',
+    LocaleKeys.menuMpvStereoGreenMagentaGray: 'Green / magenta (gray)',
+    LocaleKeys.menuMpvStereoGreenMagentaHalfColor:
+        'Green / magenta (half color)',
+    LocaleKeys.menuMpvStereoGreenMagentaColor: 'Green / magenta (color)',
+    LocaleKeys.menuMpvStereoGreenMagentaDubois: 'Green / magenta (Dubois)',
+    LocaleKeys.menuMpvStereoYellowBlueGray: 'Yellow / blue (gray)',
+    LocaleKeys.menuMpvStereoYellowBlueHalfColor: 'Yellow / blue (half color)',
+    LocaleKeys.menuMpvStereoYellowBlueColor: 'Yellow / blue (color)',
+    LocaleKeys.menuMpvStereoYellowBlueDubois: 'Yellow / blue (Dubois)',
+    LocaleKeys.menuMpvStereoRedGreenGray: 'Red / green (gray)',
     LocaleKeys.menuMpvStereoRowInterleaved: 'Row interleaved',
+    LocaleKeys.menuMpvStereoColumnInterleaved: 'Column interleaved',
+    LocaleKeys.menuMpvStereoCheckerboard: 'Checkerboard',
     LocaleKeys.menuVideo360: '360° Projection (mpv)',
     LocaleKeys.menuVideo360Enable: 'Enable 360° view',
     LocaleKeys.menuVideo360AutoDetect:
@@ -476,7 +587,8 @@ class EnTranslations {
     LocaleKeys.menuVideo360Reset: 'Reset view',
     LocaleKeys.menuMpvVideoProcessing: 'Video Processing (mpv)',
     LocaleKeys.menuHdrToneMapping: 'HDR to SDR tone mapping (CPU)',
-    LocaleKeys.menuMpvSoftwareEffect: 'Software effect (libavfilter)',
+    LocaleKeys.menuMpvHdrAutoDetect: 'Auto-detect HDR and tone map (mpv, CPU)',
+    LocaleKeys.menuMpvSoftwareEffect: 'Software effect stack (libavfilter)',
     LocaleKeys.menuMpvEffectNone: 'Off',
     LocaleKeys.menuMpvEffectGrayscale: 'Grayscale',
     LocaleKeys.menuMpvEffectInvert: 'Invert colors',
@@ -486,6 +598,17 @@ class EnTranslations {
     LocaleKeys.menuMpvEffectDeband: 'Deband',
     LocaleKeys.menuMpvEffectSoften: 'Soften',
     LocaleKeys.menuMpvEffectAutoLevels: 'Auto levels (smoothed)',
+    LocaleKeys.menuMpvEffectStackTitle: 'Video effect stack',
+    LocaleKeys.menuMpvEffectStackHelp:
+        'Select effects and drag to set their processing order. Software effects can increase CPU use.',
+    LocaleKeys.menuMpvEffectCas: 'CAS edge-aware sharpening (not WarpSharp)',
+    LocaleKeys.menuMpvEffectCasHelp:
+        'Contrast Adaptive Sharpen is a separate sharpening alternative; it does not reproduce WarpSharp.',
+    LocaleKeys.menuMpvEffectFrameDoubler: 'Frame doubler (2× source FPS)',
+    LocaleKeys.menuMpvEffectFrameDoublerHelp:
+        'Uses motion-compensated interpolation and can be CPU-intensive. Requires a reported source rate up to 60 fps; variable-frame-rate results are approximate.',
+    LocaleKeys.menuMpvFrameDoublerFpsUnavailable:
+        'Frame doubling needs a valid source rate of 60 fps or less. This media does not report one.',
     LocaleKeys.menuMpvVapourSynth: 'Load VapourSynth script (.vpy)',
     LocaleKeys.menuMpvVapourSynthDisable: 'Disable VapourSynth script',
     LocaleKeys.menuMpvVapourSynthWarningTitle: 'Run VapourSynth script?',
@@ -510,6 +633,8 @@ class EnTranslations {
     LocaleKeys.menuVideoBottomMargin20: '20%',
     LocaleKeys.menuVideoBottomMargin25: '25%',
     LocaleKeys.menuVideoBottomMargin30: '30%',
+    LocaleKeys.menuVideoBottomMarginSubtitleOnly:
+        'Subtitle only (no video crop)',
     LocaleKeys.menuVideoBottomMarginInvalid:
         'Choose a bottom margin from 0% to 30% in 5% steps.',
     LocaleKeys.menuVideoBottomMarginSelected: 'Bottom margin: @percent%',
@@ -768,11 +893,17 @@ class EnTranslations {
     LocaleKeys.subtitlePreferredLanguagesHint: 'e.g. eng,en,ja',
     LocaleKeys.subtitlePreferredLanguagesHelp:
         'Comma-separated language codes, tried in order. Leave empty for automatic selection.',
+    LocaleKeys.subtitleSearchPaths: 'Additional subtitle folders',
+    LocaleKeys.subtitleAddSearchPath: 'Add folder',
+    LocaleKeys.subtitleRemoveSearchPath: 'Remove folder',
+    LocaleKeys.subtitleAutoReload: 'Reload selected subtitle when changed',
+    LocaleKeys.subtitleAutoReloadHelp:
+        'Watches manually loaded subtitle files while they are selected.',
     LocaleKeys.subtitleLoadingSave: 'Save',
     LocaleKeys.subtitleLoadingSaved: 'Subtitle loading preferences saved.',
     LocaleKeys.subtitleLoadingInvalidLanguages: 'Invalid language list: @error',
     LocaleKeys.subtitleLoadingApplyOnNextOpen:
-        'Changes apply when the next media item is opened.',
+        'Matching and search folders apply when the next media item is opened. File watching applies now.',
     LocaleKeys.subtitleLoadingBackendRequired:
         'These loading preferences are currently supported by the mpv backend only.',
     LocaleKeys.subtitleResetToDefaults: 'Reset subtitle style to defaults',

@@ -15,16 +15,23 @@ void main() {
     expect(SubtitleAutoLoadMode.fuzzy.mpvValue, 'fuzzy');
     expect(SubtitleAutoLoadMode.all.mpvValue, 'all');
     expect(defaults.subtitlePreferredLanguages, isEmpty);
+    expect(defaults.subtitleSearchPaths, isEmpty);
+    expect(defaults.subtitleAutoReload, isFalse);
 
     final restored = Settings.fromJson(
       Settings(
         subtitleAutoLoadMode: SubtitleAutoLoadMode.exact,
         subtitlePreferredLanguages: 'eng,en,ja',
+        subtitleSearchPaths: ['/media/subtitles', '/home/user/subs'],
+        subtitleAutoReload: true,
       ).toJson(),
     );
 
     expect(restored.subtitleAutoLoadMode, SubtitleAutoLoadMode.exact);
     expect(restored.subtitlePreferredLanguages, 'eng,en,ja');
+    expect(
+        restored.subtitleSearchPaths, ['/media/subtitles', '/home/user/subs']);
+    expect(restored.subtitleAutoReload, isTrue);
   });
 
   test('subtitle preferred language codes are normalized and validated', () {

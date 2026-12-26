@@ -60,11 +60,7 @@ class OpenSubtitlesApi {
     if (trimmedQuery.isEmpty) {
       throw const FormatException('Enter a title to search.');
     }
-    if (!RegExp(r'^[A-Za-z]{3}$').hasMatch(trimmedLanguage)) {
-      throw const FormatException(
-        'Use a three-letter OpenSubtitles language code, such as eng or spa.',
-      );
-    }
+    _validateLanguage(trimmedLanguage);
     _requireApiKey();
     final uri = Uri.parse('$baseUri/subtitles').replace(
       queryParameters: {
@@ -73,6 +69,41 @@ class OpenSubtitlesApi {
       },
     );
     final response = await _client.get(uri, headers: _headers);
+    return _parseSearchResults(response, trimmedLanguage);
+  }
+
+  Future<List<OpenSubtitleSearchResult>> searchByHash({
+    required String movieHash,
+    required int movieByteSize,
+    required String language,
+  }) async {
+    final trimmedHash = movieHash.trim().toLowerCase();
+    final trimmedLanguage = language.trim();
+    if (!RegExp(r'^[0-9a-f]{16}$').hasMatch(trimmedHash)) {
+      throw const FormatException(
+        'The media file hash must be 16 hexadecimal characters.',
+      );
+    }
+    if (movieByteSize < 1) {
+      throw const FormatException('The media file size must be positive.');
+    }
+    _validateLanguage(trimmedLanguage);
+    _requireApiKey();
+    final uri = Uri.parse('$baseUri/subtitles').replace(
+      queryParameters: {
+        'moviehash': trimmedHash,
+        'moviebytesize': movieByteSize.toString(),
+        'languages': trimmedLanguage.toLowerCase(),
+      },
+    );
+    final response = await _client.get(uri, headers: _headers);
+    return _parseSearchResults(response, trimmedLanguage);
+  }
+
+  List<OpenSubtitleSearchResult> _parseSearchResults(
+    http.Response response,
+    String fallbackLanguage,
+  ) {
     _requireSuccess(response);
     final body = _decodeObject(response.bodyBytes);
     final data = body['data'];
@@ -94,7 +125,7 @@ class OpenSubtitlesApi {
       results.add(
         OpenSubtitleSearchResult(
           release: _stringValue(attributes['release'], 'Unknown release'),
-          language: _stringValue(attributes['language'], trimmedLanguage),
+          language: _stringValue(attributes['language'], fallbackLanguage),
           format: _stringValue(attributes['format'], 'srt'),
           downloadCount: _intValue(attributes['download_count']) ?? 0,
           fileId: fileId,
@@ -103,6 +134,14 @@ class OpenSubtitlesApi {
       );
     }
     return results;
+  }
+
+  static void _validateLanguage(String language) {
+    if (!RegExp(r'^[A-Za-z]{3}$').hasMatch(language)) {
+      throw const FormatException(
+        'Use a three-letter OpenSubtitles language code, such as eng or spa.',
+      );
+    }
   }
 
   Future<OpenSubtitleDownload> download({

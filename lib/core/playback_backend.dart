@@ -15,6 +15,7 @@ enum GStreamerVideoShader {
   grayscale,
   invert,
   custom,
+  stack,
 }
 
 enum VideoTransform {
@@ -44,6 +45,23 @@ enum VideoDisplayScalingQuality {
   high,
 }
 
+enum VideoResizeCondition {
+  never,
+  smallerThanTarget,
+  largerThanTarget,
+  always,
+}
+
+enum VideoResizer {
+  backendDefault,
+  fastBilinear,
+  bilinear,
+  bicubic,
+  gauss,
+  lanczos,
+  spline,
+}
+
 enum FfmpegVideoRecordingCodec {
   streamCopy,
   mpeg4,
@@ -71,7 +89,21 @@ enum MpvStereoOutput {
   sideBySide,
   topBottom,
   redCyanAnaglyph,
+  redCyanGray,
+  redCyanHalfColor,
+  redCyanColor,
+  greenMagentaGray,
+  greenMagentaHalfColor,
+  greenMagentaColor,
+  greenMagentaDubois,
+  yellowBlueGray,
+  yellowBlueHalfColor,
+  yellowBlueColor,
+  yellowBlueDubois,
+  redGreenGray,
   rowInterleaved,
+  columnInterleaved,
+  checkerboard,
 }
 
 enum Video360Projection {
@@ -87,9 +119,11 @@ enum MpvVideoEffect {
   grayscale,
   invert,
   sharpen,
+  contrastAdaptiveSharpen,
   denoise,
   deblock,
   deband,
   soften,
   autoLevels,
+  frameDoubler,
 }

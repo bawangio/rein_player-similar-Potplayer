@@ -16,6 +16,8 @@ class RpKeysConstants {
   static const String subtitleAutoLoadModeKey = "subtitleAutoLoadMode";
   static const String subtitlePreferredLanguagesKey =
       "subtitlePreferredLanguages";
+  static const String subtitleSearchPathsKey = "subtitleSearchPaths";
+  static const String subtitleAutoReloadKey = "subtitleAutoReload";
   static const String subtitleFontFamilyKey = "subtitleFontFamily";
   static const String subtitleFontSizeKey = "subtitleFontSize";
   static const String subtitleVerticalPositionKey = "subtitleVerticalPosition";
@@ -40,6 +42,8 @@ class RpKeysConstants {
   static const String playlistEndBehaviorKey = "playlistEndBehaviorKey";
 
   /// playback behavior
+  static const String mpvHardwareDecodingEnabledKey =
+      "mpvHardwareDecodingEnabledKey";
   static const String playbackRepeatModeKey = "playbackRepeatModeKey";
   static const String shufflePlaybackKey = "shufflePlaybackKey";
   static const String skipIntroSecondsKey = "skipIntroSecondsKey";
@@ -62,6 +66,8 @@ class RpKeysConstants {
   static const String gstreamerVideoShaderKey = "gstreamerVideoShaderKey";
   static const String gstreamerVideoShaderPathKey =
       "gstreamerVideoShaderPathKey";
+  static const String gstreamerVideoShaderStackPathsKey =
+      "gstreamerVideoShaderStackPathsKey";
 
   /// Open menu
   static const String openFileFilterKey = "openFileFilterKey";
@@ -91,7 +97,29 @@ class RpKeysConstants {
   static const String videoFrameSequenceCountKey = "videoFrameSequenceCountKey";
   static const String videoFrameSequenceIntervalMsKey =
       "videoFrameSequenceIntervalMsKey";
+  static const String videoFrameSequenceIntervalModeKey =
+      "videoFrameSequenceIntervalModeKey";
+  static const String videoFrameSequenceIntervalFramesKey =
+      "videoFrameSequenceIntervalFramesKey";
+  static const String videoFrameSequenceFilenameTemplateKey =
+      "videoFrameSequenceFilenameTemplateKey";
   static const String videoFrameImageFormatKey = "videoFrameImageFormatKey";
+  static const String videoThumbnailSheetWidthKey =
+      "videoThumbnailSheetWidthKey";
+  static const String videoThumbnailSheetColumnsKey =
+      "videoThumbnailSheetColumnsKey";
+  static const String videoThumbnailSheetMarginKey =
+      "videoThumbnailSheetMarginKey";
+  static const String videoThumbnailSheetShowTimestampsKey =
+      "videoThumbnailSheetShowTimestampsKey";
+  static const String videoThumbnailSheetShowMediaNameKey =
+      "videoThumbnailSheetShowMediaNameKey";
+  static const String videoThumbnailSheetLabelFontSizeKey =
+      "videoThumbnailSheetLabelFontSizeKey";
+  static const String videoThumbnailSheetBoldLabelsKey =
+      "videoThumbnailSheetBoldLabelsKey";
+  static const String videoThumbnailSheetShowPlayerMarkKey =
+      "videoThumbnailSheetShowPlayerMarkKey";
 
   /// video processing
   static const String videoBrightnessKey = "videoBrightnessKey";
@@ -109,17 +137,29 @@ class RpKeysConstants {
   static const String videoCropBottomKey = "videoCropBottomKey";
   static const String videoBottomMarginPercentKey =
       "videoBottomMarginPercentKey";
+  static const String videoBottomMarginSubtitleOnlyKey =
+      "videoBottomMarginSubtitleOnlyKey";
   static const String videoDisplayScalingQualityKey =
       "videoDisplayScalingQualityKey";
+  static const String videoResizeConditionKey = "videoResizeConditionKey";
+  static const String videoResizeWidthKey = "videoResizeWidthKey";
+  static const String videoResizeHeightKey = "videoResizeHeightKey";
+  static const String videoResizerKey = "videoResizerKey";
+  static const String videoPanScanZoomKey = "videoPanScanZoomKey";
+  static const String videoPanScanXKey = "videoPanScanXKey";
+  static const String videoPanScanYKey = "videoPanScanYKey";
   static const String ffmpegVideoRecordingCodecKey =
       "ffmpegVideoRecordingCodecKey";
   static const String ffmpegRecordingSegmentDurationKey =
       "ffmpegRecordingSegmentDurationKey";
+  static const String ffmpegAudioOnlyRecordingKey =
+      "ffmpegAudioOnlyRecordingKey";
   static const String videoGammaKey = "videoGammaKey";
   static const String videoEffectSigmaKey = "videoEffectSigmaKey";
   static const String videoStereoLayoutKey = "videoStereoLayoutKey";
   static const String videoStereoEyeKey = "videoStereoEyeKey";
   static const String mpvStereoOutputKey = "mpvStereoOutputKey";
+  static const String videoStereoSwapEyesKey = "videoStereoSwapEyesKey";
   static const String video360EnabledKey = "video360EnabledKey";
   static const String video360AutoDetectKey = "video360AutoDetectKey";
   static const String video360ProjectionKey = "video360ProjectionKey";
@@ -127,9 +167,13 @@ class RpKeysConstants {
   static const String video360PitchKey = "video360PitchKey";
   static const String videoHdrToneMappingEnabledKey =
       "videoHdrToneMappingEnabledKey";
+  static const String videoHdrToneMappingAutoDetectKey =
+      "videoHdrToneMappingAutoDetectKey";
   static const String mpvVideoEffectKey = "mpvVideoEffectKey";
+  static const String mpvVideoEffectStackKey = "mpvVideoEffectStackKey";
   static const String mpvVapourSynthScriptPathKey =
       "mpvVapourSynthScriptPathKey";
+  static const String mpvIccProfilePathKey = "mpvIccProfilePathKey";
 
   /// keyboard bindings
   static const String keyboardBindingsKey = "keyboardBindingsKey";

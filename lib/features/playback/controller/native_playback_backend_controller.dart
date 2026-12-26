@@ -223,6 +223,9 @@ class NativePlaybackBackendController extends GetxController {
     if (!Platform.isLinux) {
       throw UnsupportedError('GStreamer GLSL shaders are available on Linux.');
     }
+    if (shader == GStreamerVideoShader.stack) {
+      throw ArgumentError.value(shader, 'shader', 'Use the shader stack API.');
+    }
     if (_backend == PlaybackBackendKind.gstreamer && hasOpenedMedia) {
       throw StateError('Stop GStreamer playback before changing its shader.');
     }
@@ -230,6 +233,66 @@ class NativePlaybackBackendController extends GetxController {
       'setVideoShader',
       {'shader': shader.name},
     );
+  }
+
+  Future<void> selectGStreamerShaderStack(List<String> fragments) async {
+    if (!Platform.isLinux) {
+      throw UnsupportedError('GStreamer GLSL shaders are available on Linux.');
+    }
+    if (_backend == PlaybackBackendKind.gstreamer && hasOpenedMedia) {
+      throw StateError(
+        'Stop GStreamer playback before changing its shader stack.',
+      );
+    }
+    if (fragments.isEmpty || fragments.length > 16) {
+      throw ArgumentError.value(
+        fragments.length,
+        'fragments',
+        'A shader stack must contain between 1 and 16 fragments.',
+      );
+    }
+    if (fragments.any(
+      (fragment) => fragment.trim().isEmpty || fragment.length > 262144,
+    )) {
+      throw ArgumentError(
+        'Every shader must be nonempty and at most 256 KiB.',
+      );
+    }
+    await _channel.invokeMethod<void>('setVideoShaderStack', {
+      'fragments': fragments,
+    });
+  }
+
+  Future<void> reloadGStreamerShaderStack() async {
+    final settings = SettingsController.to.settings;
+    if (settings.gstreamerVideoShader != GStreamerVideoShader.stack) {
+      throw StateError('No GStreamer shader stack is configured.');
+    }
+    await _applyConfiguredGStreamerShader();
+  }
+
+  Future<void> selectGStreamerShaderStackFromPaths(List<String> paths) async {
+    if (paths.isEmpty || paths.length > 16) {
+      throw ArgumentError.value(
+        paths.length,
+        'paths',
+        'A shader stack must contain between 1 and 16 files.',
+      );
+    }
+    final fragments = <String>[];
+    for (final path in paths) {
+      final shaderFile = File(path);
+      if (!await shaderFile.exists() || await shaderFile.length() > 262144) {
+        throw StateError(
+            'A GStreamer shader file is unavailable or too large.');
+      }
+      final fragment = await shaderFile.readAsString();
+      if (fragment.trim().isEmpty) {
+        throw StateError('A GStreamer shader file is empty.');
+      }
+      fragments.add(fragment);
+    }
+    await selectGStreamerShaderStack(fragments);
   }
 
   Future<void> selectGStreamerCustomShader(String fragment) async {
@@ -254,6 +317,11 @@ class NativePlaybackBackendController extends GetxController {
 
   Future<void> _applyConfiguredGStreamerShader() async {
     final settings = SettingsController.to.settings;
+    if (settings.gstreamerVideoShader == GStreamerVideoShader.stack) {
+      final paths = settings.gstreamerVideoShaderStackPaths;
+      await selectGStreamerShaderStackFromPaths(paths);
+      return;
+    }
     if (settings.gstreamerVideoShader != GStreamerVideoShader.custom) {
       await _channel.invokeMethod<void>('setVideoShader', {
         'shader': settings.gstreamerVideoShader.name,

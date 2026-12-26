@@ -3,6 +3,7 @@ import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/settings/models/settings.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/local_storage/rp_local_storage.dart';
+import 'package:rein_player/utils/helpers/video_frame_sequence_filename.dart';
 import 'package:rein_player/utils/localization/app_languages.dart';
 
 import '../../../utils/constants/rp_keys.dart';
@@ -99,6 +100,12 @@ class SettingsController extends GetxController {
     update();
   }
 
+  Future<void> updateMpvHardwareDecodingEnabled(bool enabled) async {
+    settings.mpvHardwareDecodingEnabled = enabled;
+    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
+    update();
+  }
+
   Future<void> updateGStreamerVideoSink(GStreamerVideoSink sink) async {
     settings.gstreamerVideoSink = sink;
     await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
@@ -111,6 +118,26 @@ class SettingsController extends GetxController {
   }) async {
     settings.gstreamerVideoShader = shader;
     settings.gstreamerVideoShaderPath = customShaderPath;
+    if (shader != GStreamerVideoShader.stack) {
+      settings.gstreamerVideoShaderStackPaths = [];
+    }
+    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
+    update();
+  }
+
+  Future<void> updateGStreamerVideoShaderStack(List<String> paths) async {
+    if (paths.isEmpty ||
+        paths.length > 16 ||
+        paths.any((path) => path.isEmpty) ||
+        paths.toSet().length != paths.length) {
+      throw ArgumentError.value(
+        paths,
+        'paths',
+        'A shader stack must contain 1 to 16 unique file paths.',
+      );
+    }
+    settings.gstreamerVideoShader = GStreamerVideoShader.stack;
+    settings.gstreamerVideoShaderStackPaths = List.of(paths);
     await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
     update();
   }
@@ -123,6 +150,7 @@ class SettingsController extends GetxController {
     required int cropTop,
     required int cropBottom,
     required int bottomMarginPercent,
+    required bool subtitleOnlyBottomMargin,
     required bool deinterlaceEnabled,
   }) async {
     settings.videoTransform = transform;
@@ -132,6 +160,7 @@ class SettingsController extends GetxController {
     settings.videoCropTop = cropTop;
     settings.videoCropBottom = cropBottom;
     settings.videoBottomMarginPercent = bottomMarginPercent;
+    settings.videoBottomMarginSubtitleOnly = subtitleOnlyBottomMargin;
     settings.videoDeinterlaceEnabled = deinterlaceEnabled;
     await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
     update();
@@ -141,6 +170,61 @@ class SettingsController extends GetxController {
     VideoDisplayScalingQuality quality,
   ) async {
     settings.videoDisplayScalingQuality = quality;
+    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
+    update();
+  }
+
+  Future<void> updateVideoResize({
+    required VideoResizeCondition condition,
+    required int width,
+    required int height,
+    required VideoResizer resizer,
+  }) async {
+    if (width < Settings.minVideoResizeDimension ||
+        width > Settings.maxVideoResizeDimension) {
+      throw RangeError.range(
+        width,
+        Settings.minVideoResizeDimension,
+        Settings.maxVideoResizeDimension,
+        'width',
+      );
+    }
+    if (height < Settings.minVideoResizeDimension ||
+        height > Settings.maxVideoResizeDimension) {
+      throw RangeError.range(
+        height,
+        Settings.minVideoResizeDimension,
+        Settings.maxVideoResizeDimension,
+        'height',
+      );
+    }
+    settings.videoResizeCondition = condition;
+    settings.videoResizeWidth = width;
+    settings.videoResizeHeight = height;
+    settings.videoResizer = resizer;
+    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
+    update();
+  }
+
+  Future<void> updateVideoPanScan({
+    required double zoom,
+    required double panX,
+    required double panY,
+  }) async {
+    if (!zoom.isFinite ||
+        zoom < Settings.minVideoPanScanZoom ||
+        zoom > Settings.maxVideoPanScanZoom ||
+        !panX.isFinite ||
+        panX < Settings.minVideoPanScanOffset ||
+        panX > Settings.maxVideoPanScanOffset ||
+        !panY.isFinite ||
+        panY < Settings.minVideoPanScanOffset ||
+        panY > Settings.maxVideoPanScanOffset) {
+      throw RangeError('Pan & Scan values are outside the supported range.');
+    }
+    settings.videoPanScanZoom = zoom;
+    settings.videoPanScanX = panX;
+    settings.videoPanScanY = panY;
     await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
     update();
   }
@@ -161,6 +245,12 @@ class SettingsController extends GetxController {
     update();
   }
 
+  Future<void> updateFfmpegAudioOnlyRecording(bool enabled) async {
+    settings.ffmpegAudioOnlyRecording = enabled;
+    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
+    update();
+  }
+
   Future<void> updateVideoEffects({
     required double gamma,
     required double sigma,
@@ -175,10 +265,12 @@ class SettingsController extends GetxController {
     required VideoStereoLayout layout,
     required VideoStereoEye eye,
     MpvStereoOutput? mpvOutput,
+    bool? swapEyes,
   }) async {
     settings.videoStereoLayout = layout;
     settings.videoStereoEye = eye;
     if (mpvOutput != null) settings.mpvStereoOutput = mpvOutput;
+    if (swapEyes != null) settings.videoStereoSwapEyes = swapEyes;
     await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
     update();
   }
@@ -205,10 +297,14 @@ class SettingsController extends GetxController {
 
   Future<void> updateMpvVideoProcessing({
     required bool hdrToneMappingEnabled,
+    required bool hdrToneMappingAutoDetectEnabled,
     required MpvVideoEffect effect,
+    required List<MpvVideoEffect> effectStack,
   }) async {
     settings.videoHdrToneMappingEnabled = hdrToneMappingEnabled;
+    settings.videoHdrToneMappingAutoDetect = hdrToneMappingAutoDetectEnabled;
     settings.mpvVideoEffect = effect;
+    settings.mpvVideoEffectStack = List.of(effectStack);
     await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
     update();
   }
@@ -219,12 +315,22 @@ class SettingsController extends GetxController {
     update();
   }
 
+  Future<void> updateMpvIccProfilePath(String path) async {
+    settings.mpvIccProfilePath = path;
+    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
+    update();
+  }
+
   Future<void> updateSubtitleLoadingPreferences({
     required SubtitleAutoLoadMode autoLoadMode,
     required String preferredLanguages,
+    required List<String> searchPaths,
+    required bool autoReload,
   }) async {
     settings.subtitleAutoLoadMode = autoLoadMode;
     settings.subtitlePreferredLanguages = preferredLanguages;
+    settings.subtitleSearchPaths = List.of(searchPaths);
+    settings.subtitleAutoReload = autoReload;
     await _saveSettings();
   }
 
@@ -329,6 +435,9 @@ class SettingsController extends GetxController {
   Future<void> updateVideoFrameSequenceSettings({
     required int count,
     required int intervalMs,
+    VideoFrameSequenceIntervalMode? intervalMode,
+    int? intervalFrames,
+    String? filenameTemplate,
   }) async {
     if (count < Settings.minVideoFrameSequenceCount ||
         count > Settings.maxVideoFrameSequenceCount) {
@@ -348,8 +457,98 @@ class SettingsController extends GetxController {
         'intervalMs',
       );
     }
+    final nextIntervalFrames =
+        intervalFrames ?? settings.videoFrameSequenceIntervalFrames;
+    if (nextIntervalFrames < Settings.minVideoFrameSequenceIntervalFrames ||
+        nextIntervalFrames > Settings.maxVideoFrameSequenceIntervalFrames) {
+      throw RangeError.range(
+        nextIntervalFrames,
+        Settings.minVideoFrameSequenceIntervalFrames,
+        Settings.maxVideoFrameSequenceIntervalFrames,
+        'intervalFrames',
+      );
+    }
+    final nextFilenameTemplate =
+        filenameTemplate ?? settings.videoFrameSequenceFilenameTemplate;
+    final templateError =
+        videoFrameSequenceFilenameTemplateError(nextFilenameTemplate);
+    if (templateError != null) {
+      throw ArgumentError.value(
+        nextFilenameTemplate,
+        'filenameTemplate',
+        templateError,
+      );
+    }
     settings.videoFrameSequenceCount = count;
     settings.videoFrameSequenceIntervalMs = intervalMs;
+    settings.videoFrameSequenceIntervalMode =
+        intervalMode ?? settings.videoFrameSequenceIntervalMode;
+    settings.videoFrameSequenceIntervalFrames = nextIntervalFrames;
+    settings.videoFrameSequenceFilenameTemplate = nextFilenameTemplate;
+    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
+    update();
+  }
+
+  Future<void> updateVideoThumbnailSheetSettings({
+    required int width,
+    required int columns,
+    required int margin,
+    required bool showTimestamps,
+    required bool showMediaName,
+    required int labelFontSize,
+    required bool boldLabels,
+    required bool showPlayerMark,
+  }) async {
+    if (width < Settings.minVideoThumbnailSheetWidth ||
+        width > Settings.maxVideoThumbnailSheetWidth) {
+      throw RangeError.range(
+        width,
+        Settings.minVideoThumbnailSheetWidth,
+        Settings.maxVideoThumbnailSheetWidth,
+        'width',
+      );
+    }
+    if (columns < Settings.minVideoThumbnailSheetColumns ||
+        columns > Settings.maxVideoThumbnailSheetColumns) {
+      throw RangeError.range(
+        columns,
+        Settings.minVideoThumbnailSheetColumns,
+        Settings.maxVideoThumbnailSheetColumns,
+        'columns',
+      );
+    }
+    if (margin < Settings.minVideoThumbnailSheetMargin ||
+        margin > Settings.maxVideoThumbnailSheetMargin) {
+      throw RangeError.range(
+        margin,
+        Settings.minVideoThumbnailSheetMargin,
+        Settings.maxVideoThumbnailSheetMargin,
+        'margin',
+      );
+    }
+    if (labelFontSize < Settings.minVideoThumbnailSheetFontSize ||
+        labelFontSize > Settings.maxVideoThumbnailSheetFontSize) {
+      throw RangeError.range(
+        labelFontSize,
+        Settings.minVideoThumbnailSheetFontSize,
+        Settings.maxVideoThumbnailSheetFontSize,
+        'labelFontSize',
+      );
+    }
+    if (width - (columns + 1) * margin <
+        columns * Settings.minVideoThumbnailFrameWidth) {
+      throw ArgumentError(
+        'The selected width, columns and margin leave frames too narrow.',
+      );
+    }
+    settings.videoThumbnailSheetWidth = width;
+    settings.videoThumbnailSheetColumns = columns;
+    settings.videoThumbnailSheetMargin = margin;
+    settings.videoThumbnailSheetShowTimestamps = showTimestamps;
+    settings.videoThumbnailSheetShowMediaName = showMediaName;
+    settings.videoThumbnailSheetLabelFontSize = labelFontSize;
+    settings.videoThumbnailSheetBoldLabels = boldLabels;
+    settings.videoThumbnailSheetShowPlayerMark = showPlayerMark;
     await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
     update();
   }

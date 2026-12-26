@@ -15,6 +15,17 @@ class FfmpegStreamRecorder {
 
   String get errorOutput => _stderrLines.join('\n');
 
+  static bool shouldUseFfmpegForVideoRecording({
+    required PlaybackBackendKind backend,
+    required FfmpegVideoRecordingCodec videoCodec,
+    required FfmpegRecordingSegmentDuration segmentDuration,
+    required bool audioOnly,
+  }) =>
+      backend != PlaybackBackendKind.mpv ||
+      audioOnly ||
+      videoCodec != FfmpegVideoRecordingCodec.streamCopy ||
+      segmentDuration != FfmpegRecordingSegmentDuration.off;
+
   Future<void> start({
     required String source,
     required String outputPath,
@@ -22,6 +33,7 @@ class FfmpegStreamRecorder {
     FfmpegVideoRecordingCodec videoCodec = FfmpegVideoRecordingCodec.streamCopy,
     FfmpegRecordingSegmentDuration segmentDuration =
         FfmpegRecordingSegmentDuration.off,
+    bool audioOnly = false,
   }) async {
     if (_process != null) {
       throw StateError('An FFmpeg source recording is already active.');
@@ -40,6 +52,7 @@ class FfmpegStreamRecorder {
         position: position,
         videoCodec: videoCodec,
         segmentDuration: segmentDuration,
+        audioOnly: audioOnly,
       ),
       runInShell: false,
     );
@@ -69,6 +82,7 @@ class FfmpegStreamRecorder {
           position: position,
           videoCodec: videoCodec,
           segmentDuration: segmentDuration,
+          audioOnly: audioOnly,
         ),
         details.isEmpty
             ? 'FFmpeg exited with status $startupExitCode.'
@@ -156,6 +170,7 @@ class FfmpegStreamRecorder {
     FfmpegVideoRecordingCodec videoCodec = FfmpegVideoRecordingCodec.streamCopy,
     FfmpegRecordingSegmentDuration segmentDuration =
         FfmpegRecordingSegmentDuration.off,
+    bool audioOnly = false,
   }) {
     final uri = Uri.tryParse(source);
     final isLocalSource = uri == null || !uri.hasScheme || uri.scheme == 'file';
@@ -174,40 +189,49 @@ class FfmpegStreamRecorder {
           ..add((position.inMilliseconds / 1000).toStringAsFixed(3));
       }
     }
-    arguments.addAll([
-      '-i',
-      source,
-      '-map',
-      '0:v:0?',
-      '-map',
-      '0:a?',
-    ]);
-    switch (videoCodec) {
-      case FfmpegVideoRecordingCodec.streamCopy:
-        arguments.addAll(['-c', 'copy']);
-      case FfmpegVideoRecordingCodec.mpeg4:
-        arguments.addAll([
-          '-c:v',
-          'mpeg4',
-          '-b:v',
-          '2000k',
-          '-c:a',
-          'copy',
-        ]);
-      case FfmpegVideoRecordingCodec.h264:
-        arguments.addAll([
-          '-c:v',
-          'libx264',
-          '-preset',
-          'veryfast',
-          '-crf',
-          '23',
-          '-c:a',
-          'copy',
-        ]);
+    arguments.addAll(['-i', source]);
+    if (audioOnly) {
+      arguments.addAll([
+        '-map',
+        '0:a:0?',
+        '-vn',
+        '-c:a',
+        'copy',
+      ]);
+    } else {
+      arguments.addAll([
+        '-map',
+        '0:v:0?',
+        '-map',
+        '0:a?',
+      ]);
+      switch (videoCodec) {
+        case FfmpegVideoRecordingCodec.streamCopy:
+          arguments.addAll(['-c', 'copy']);
+        case FfmpegVideoRecordingCodec.mpeg4:
+          arguments.addAll([
+            '-c:v',
+            'mpeg4',
+            '-b:v',
+            '2000k',
+            '-c:a',
+            'copy',
+          ]);
+        case FfmpegVideoRecordingCodec.h264:
+          arguments.addAll([
+            '-c:v',
+            'libx264',
+            '-preset',
+            'veryfast',
+            '-crf',
+            '23',
+            '-c:a',
+            'copy',
+          ]);
+      }
     }
     if (segmentDuration == FfmpegRecordingSegmentDuration.oneHour) {
-      if (videoCodec != FfmpegVideoRecordingCodec.streamCopy) {
+      if (!audioOnly && videoCodec != FfmpegVideoRecordingCodec.streamCopy) {
         arguments.addAll([
           '-force_key_frames',
           'expr:gte(t,n_forced*3600)',

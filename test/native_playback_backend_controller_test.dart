@@ -110,6 +110,26 @@ void main() {
     controller.onClose();
   });
 
+  test('sends an ordered GStreamer GLSL stack to native code', () async {
+    final controller = NativePlaybackBackendController();
+    await controller.setBackend(PlaybackBackendKind.gstreamer);
+    const fragments = [
+      'void main() { gl_FragColor = vec4(0.5); }',
+      'void main() { gl_FragColor = vec4(1.0); }',
+    ];
+    await controller.selectGStreamerShaderStack(fragments);
+
+    expect(
+      calls.lastWhere((call) => call.method == 'setVideoShaderStack').arguments,
+      {'fragments': fragments},
+    );
+    await expectLater(
+      controller.selectGStreamerShaderStack(const []),
+      throwsArgumentError,
+    );
+    controller.onClose();
+  });
+
   test('sends GStreamer geometry and deinterlace settings to native backend',
       () async {
     final controller = NativePlaybackBackendController();

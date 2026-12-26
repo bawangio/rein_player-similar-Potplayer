@@ -8,7 +8,9 @@ class VideoPlayer {
 
   VideoPlayer._internal();
 
-  Future<void> ensureInitialized() async {
+  Future<void> ensureInitialized({
+    bool enableHardwareDecoding = false,
+  }) async {
     try {
       await _player?.dispose();
       _player = null;
@@ -22,23 +24,23 @@ class VideoPlayer {
             'yes',
           );
 
-          // Disable hardware video decoding (most important)
           await (_player!.platform as dynamic).setProperty(
             'hwdec',
-            'no',
+            enableHardwareDecoding ? 'auto-safe' : 'no',
           );
 
-          // Use software video output instead of GPU
+          // Use media_kit's libmpv video output.
           await (_player!.platform as dynamic).setProperty(
             'vo',
             'libmpv',
           );
 
-          // Disable all hardware decode codecs
-          await (_player!.platform as dynamic).setProperty(
-            'hwdec-codecs',
-            'no',
-          );
+          if (!enableHardwareDecoding) {
+            await (_player!.platform as dynamic).setProperty(
+              'hwdec-codecs',
+              'no',
+            );
+          }
 
           // Force software fallback for video decoding
           await (_player!.platform as dynamic).setProperty(
@@ -46,11 +48,12 @@ class VideoPlayer {
             'yes',
           );
 
-          // Disable OpenGL/GPU contexts that might use CUDA
-          await (_player!.platform as dynamic).setProperty(
-            'gpu-api',
-            'no',
-          );
+          if (!enableHardwareDecoding) {
+            await (_player!.platform as dynamic).setProperty(
+              'gpu-api',
+              'no',
+            );
+          }
 
           // Additional safety options for stability
           await (_player!.platform as dynamic).setProperty(

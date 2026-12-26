@@ -16,6 +16,8 @@ import 'package:rein_player/utils/local_storage/rp_local_storage.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
 import 'package:rein_player/utils/localization/tr_args.dart';
 import 'package:rein_player/utils/helpers/subtitle_combiner.dart';
+import 'package:rein_player/utils/helpers/subtitle_file_auto_reloader.dart';
+import 'package:rein_player/utils/helpers/subtitle_search_paths.dart';
 
 import '../../settings/models/settings.dart';
 
@@ -32,6 +34,13 @@ class SubtitleController extends GetxController {
   String currentSubtitleContent = "";
   String? _lastLoadedSubtitlePath;
   List<String>? _lastLoadedCombinedSubtitlePaths;
+  String? _baseMpvSubtitleSearchPaths;
+  List<String> _activeExternalSubtitlePaths = const [];
+  late final SubtitleFileAutoReloader _subtitleFileAutoReloader =
+      SubtitleFileAutoReloader(
+    onFileChanged: _reloadActiveExternalSubtitles,
+    onError: _showSubtitleOperationError,
+  );
   StreamSubscription<Tracks>? _tracksSubscription;
   StreamSubscription<Track>? _trackSubscription;
   StreamSubscription<List<SubtitleTrack>>? _nativeTracksSubscription;
@@ -141,6 +150,67 @@ class SubtitleController extends GetxController {
       'slang',
       settings.subtitlePreferredLanguages,
     );
+    if (settings.subtitleSearchPaths.isNotEmpty &&
+        _baseMpvSubtitleSearchPaths == null) {
+      _baseMpvSubtitleSearchPaths =
+          await VideoPlayer.getInstance.getProperty('sub-file-paths');
+    }
+    if (_baseMpvSubtitleSearchPaths != null ||
+        settings.subtitleSearchPaths.isNotEmpty) {
+      await VideoPlayer.getInstance.setProperty(
+        'sub-file-paths',
+        mergeMpvSubtitleSearchPaths(
+          _baseMpvSubtitleSearchPaths ?? '',
+          settings.subtitleSearchPaths,
+        ),
+      );
+    }
+    await refreshSubtitleFileAutoReload();
+  }
+
+  Future<void> refreshSubtitleFileAutoReload() async {
+    final settings = SettingsController.to.settings;
+    if (settings.playbackBackend != PlaybackBackendKind.mpv ||
+        !settings.subtitleAutoReload) {
+      await _subtitleFileAutoReloader.watch(const []);
+      return;
+    }
+    await _subtitleFileAutoReloader.watch(_activeExternalSubtitlePaths);
+  }
+
+  Future<void> resetExternalSubtitleForMediaChange() async {
+    _activeExternalSubtitlePaths = const [];
+    _lastLoadedSubtitlePath = null;
+    _lastLoadedCombinedSubtitlePaths = null;
+    currentSubtitleContent = '';
+    await _subtitleFileAutoReloader.watch(const []);
+  }
+
+  Future<void> _reloadActiveExternalSubtitles() async {
+    final paths = List<String>.of(_activeExternalSubtitlePaths);
+    if (paths.isEmpty) return;
+
+    try {
+      final contents = await Future.wait(
+        paths.map((filePath) => File(filePath).readAsString()),
+      );
+      if (paths.length != _activeExternalSubtitlePaths.length) {
+        return;
+      }
+      for (var index = 0; index < paths.length; index++) {
+        if (paths[index] != _activeExternalSubtitlePaths[index]) return;
+      }
+
+      final updatedContent = contents.length == 1
+          ? contents.single
+          : RpSubtitleCombiner.combine(contents);
+      currentSubtitleContent = updatedContent;
+      if (isSubtitleEnabled.value) {
+        await player.setSubtitleTrack(SubtitleTrack.data(updatedContent));
+      }
+    } catch (error) {
+      _showSubtitleOperationError(error);
+    }
   }
 
   Future<void> selectSubtitleTrack(SubtitleTrack track) async {
@@ -155,6 +225,8 @@ class SubtitleController extends GetxController {
       currentSubtitleTrack.value = track;
       final enabled = track.id != SubtitleTrack.no().id;
       isSubtitleEnabled.value = enabled;
+      _activeExternalSubtitlePaths = const [];
+      await _subtitleFileAutoReloader.watch(const []);
       if (enabled && !track.data) {
         currentSubtitleContent = '';
         _lastLoadedSubtitlePath = null;
@@ -315,7 +387,9 @@ class SubtitleController extends GetxController {
       currentSubtitleContent = combined;
       _lastLoadedSubtitlePath = null;
       _lastLoadedCombinedSubtitlePaths = List.unmodifiable(paths);
+      _activeExternalSubtitlePaths = List.unmodifiable(paths);
       isSubtitleEnabled.value = true;
+      await refreshSubtitleFileAutoReload();
       RpSnackbar.success(
         title: LocaleKeys.snackSubtitleLoaded.tr,
         message: LocaleKeys.snackSubtitleCombined.tr,
@@ -354,7 +428,9 @@ class SubtitleController extends GetxController {
       currentSubtitleContent = content;
       _lastLoadedSubtitlePath = filePath;
       _lastLoadedCombinedSubtitlePaths = null;
+      _activeExternalSubtitlePaths = [filePath];
       isSubtitleEnabled.value = true;
+      await refreshSubtitleFileAutoReload();
       RpSnackbar.success(
         title: LocaleKeys.snackSubtitleLoaded.tr,
         message: LocaleKeys.snackSubtitleLoadedMsg.tr,
@@ -417,6 +493,10 @@ class SubtitleController extends GetxController {
       RpSnackbar.info(message: LocaleKeys.menuNoAdditionalTracks.tr);
       return;
     }
+    if (SettingsController.to.settings.playbackBackend ==
+        PlaybackBackendKind.mpv) {
+      await refreshSubtitleFileAutoReload();
+    }
     await _saveSubtitleEnabled(isSubtitleEnabled.value);
   }
 
@@ -434,6 +514,7 @@ class SubtitleController extends GetxController {
     if (nativeTrackSubscription != null) {
       unawaited(nativeTrackSubscription.cancel());
     }
+    unawaited(_subtitleFileAutoReloader.dispose());
     super.onClose();
   }
 }

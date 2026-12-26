@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/features/playback/controller/live_subtitle_transcription_controller.dart';
+import 'package:rein_player/features/playback/controller/video_processing_controller.dart';
 import 'package:rein_player/features/settings/controller/subtitle_styling_controller.dart';
 
 class LiveSubtitleOverlay extends StatelessWidget {
@@ -10,11 +11,15 @@ class LiveSubtitleOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = LiveSubtitleTranscriptionController.to;
     final stylingController = SubtitleStylingController.to;
+    final videoProcessing = VideoProcessingController.to;
     return Obx(() {
       final caption = controller.currentCaption.value;
       if (caption.isEmpty) return const SizedBox.shrink();
 
       final settings = stylingController.settings.value;
+      final viewportHeight = MediaQuery.sizeOf(context).width * 9 / 16;
+      final extraSubtitlePadding =
+          videoProcessing.subtitleOnlyMarginPixels(viewportHeight);
       return Positioned(
         left: 0,
         right: 0,
@@ -22,7 +27,9 @@ class LiveSubtitleOverlay extends StatelessWidget {
         child: IgnorePointer(
           child: Padding(
             padding: stylingController
-                .getSubtitlePadding()
+                .getSubtitlePadding(
+                  additionalBottomPadding: extraSubtitlePadding,
+                )
                 .add(const EdgeInsets.symmetric(horizontal: 20)),
             child: Text(
               caption,

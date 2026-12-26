@@ -107,27 +107,41 @@ class RpVideoScreen extends StatelessWidget {
                         // Get subtitle styling controller
                         final subtitleController = SubtitleStylingController.to;
 
-                        return Obx(() => Video(
-                              key: ValueKey(
-                                  VideoAndControlController.to.currentVideoUrl),
-                              controller: videoController.videoPlayerController,
-                              controls: NoVideoControls,
-                              filterQuality: VideoProcessingController
-                                  .displayFilterQuality(
-                                VideoProcessingController
-                                    .to.videoDisplayScalingQuality.value,
-                                nativeTexture: false,
-                              ),
-                              subtitleViewConfiguration:
-                                  SubtitleViewConfiguration(
-                                padding:
-                                    subtitleController.getSubtitlePadding(),
-                                style:
-                                    subtitleController.getSubtitleTextStyle(),
-                                textAlign:
-                                    subtitleController.settings.value.textAlign,
-                              ),
-                            ));
+                        return LayoutBuilder(
+                          builder: (context, constraints) {
+                            return Obx(() {
+                              final processing = VideoProcessingController.to;
+                              final extraSubtitlePadding =
+                                  processing.subtitleOnlyMarginPixels(
+                                constraints.maxHeight,
+                              );
+                              return Video(
+                                key: ValueKey(VideoAndControlController
+                                    .to.currentVideoUrl),
+                                controller:
+                                    videoController.videoPlayerController,
+                                controls: NoVideoControls,
+                                filterQuality: VideoProcessingController
+                                    .displayFilterQuality(
+                                  processing.videoDisplayScalingQuality.value,
+                                  nativeTexture: false,
+                                ),
+                                subtitleViewConfiguration:
+                                    SubtitleViewConfiguration(
+                                  padding:
+                                      subtitleController.getSubtitlePadding(
+                                    additionalBottomPadding:
+                                        extraSubtitlePadding,
+                                  ),
+                                  style:
+                                      subtitleController.getSubtitleTextStyle(),
+                                  textAlign: subtitleController
+                                      .settings.value.textAlign,
+                                ),
+                              );
+                            });
+                          },
+                        );
                       }),
                     ),
 

@@ -67,35 +67,70 @@ configurable shortcut dialog for these actions.
   exposes persisted gamma and Gaussian blur/sharpen presets; mpv has explicit
   HDR-to-SDR tone mapping and software filter presets for grayscale, invert,
   sharpen, denoise, deblock, deband, soften, and smoothed auto levels. The
-  presets use built-in libavfilter filters and require the mpv backend; they do
-  not provide PotPlayer's adjustable effect stack. GStreamer also has
-  opt-in built-in GLSL grayscale/invert shaders and can load one user-selected
-  `.glsl`/`.frag` fragment, but not a pre/post-resize shader stack. Automatic
-  HDR detection is not implemented.
+  mpv presets now compose in an ordered, persisted Video Effects stack; the
+  legacy single-effect setting migrates to a one-item stack. CAS
+  (Contrast Adaptive Sharpen) is available as a separately labeled
+  edge-aware sharpening alternative, not a WarpSharp implementation. Frame
+  doubling uses FFmpeg `minterpolate` at twice mpv's reported container FPS,
+  only for a valid source rate up to 60 fps; it is opt-in and variable-frame
+  rate results are approximate. These software effects use built-in
+  libavfilter and require mpv. Exact WarpSharp, adjustable PotPlayer effect
+  parameters, and all specialized denoise variants are still absent.
+  GStreamer also has opt-in built-in GLSL grayscale/invert shaders and can
+  load, persist, order, and reload a stack of up to 16 user-selected
+  `.glsl`/`.frag` fragments (256 KiB each, 4 MiB total). Stacks are applied
+  before display scaling; post-resize shader stages are not available. On mpv,
+  optional HDR auto-detection uses reported `pq`/`hlg` transfer or a signal
+  peak above 1.0 to enable the existing CPU tone-mapping filter. It is
+  disabled by default and depends on source metadata. Video > Color Adjustments
+  can load and clear a manually selected `.icc`/`.icm` display profile through
+  mpv's `icc-profile` option; the default is no selected profile. The profile
+  path persists across launches. Automatic display-profile detection and
+  YCgCo conversion remain unavailable; ICC rendering depends on an mpv renderer
+  built with Little CMS. Visual validation with a known profile remains
+  required.
 - The PDF's current-screen-frame capture and the desktop screen-capture
   workflow in `Tools.pdf` are different operations. Rein Player has desktop
   screenshot capture via the Linux desktop portal, configured screen regions,
   and PIP composition. Tools > Capture Video Frame now saves the latest
   decoded video frame through mpv's screenshot API or the GStreamer/VLC
   playback texture. Tools also provides a configurable frame sequence
-  (1–30 images, default 5; 100–5000 ms interval, default 700 ms), a six-sample
-  thumbnail contact sheet, a selectable PNG/JPEG/BMP/WebP output format
+  (1–30 images, default 5; 100–5000 ms interval, default 700 ms, or paused
+  mpv-only frame-step interval of 1–300 frames, default 30), a custom filename
+  template with `{date}`, `{time}`, `{media}`, and `{index}` tokens, a
+  six-sample thumbnail contact sheet with output width (default 1472), columns
+  (default 3), margin (default 8), timestamp visibility, optional media
+  filename, label font size (8–32 px, default 14), bold labels, and an optional
+  generic Rein Player mark. New overlays default off to preserve the previous
+  sheet output; the mark is not PotPlayer's logo. Custom font family/color and
+  further metadata overlays remain absent. It also provides a
+  selectable PNG/JPEG/BMP/WebP output format
   (default PNG; JPEG quality 100; WebP uses the packaged FFmpeg), copying the
   current video frame to the Linux image clipboard, and Matroska recording.
   Clipboard support uses GTK/GDK and can paste into compatible desktop
   applications; it is separate from the desktop screenshot portal. mpv uses
-  `stream-record`;
-  GStreamer/VLC use FFmpeg to remux audio/video from the source at the current
-  position. The latter does not include player filters or overlays and rejects
-  device/disc inputs. Clipboard export, the PDF's full thumbnail
-  layout/customization dialog and size-based recording splits remain absent.
+  `stream-record` by default; choosing a non-default codec or hourly split
+  switches mpv to FFmpeg source recording. GStreamer/VLC also use FFmpeg to
+  record audio/video from the source at the current position. FFmpeg source
+  recording does not include player filters, subtitles, or overlays and rejects
+  device/disc inputs. Additional thumbnail metadata fields and custom font
+  family/color remain absent. Size-based recording splits also remain absent.
+  Tools can optionally record source audio only through FFmpeg as Matroska
+  Audio (`.mka`) on any
+  backend; on mpv this uses the FFmpeg source path instead of `stream-record`.
+  It copies the first audio stream and excludes video, effects, subtitles, and
+  overlays. Hourly splitting is available for this mode, but file-size splits
+  are not. Audio uses source stream-copy (no re-encoding); no additional apt
+  dependency is needed because the `.deb` already depends on `ffmpeg`.
   For GStreamer/VLC, Tools > FFmpeg recording video codec offers stream-copy
   (default), MPEG-4 Part 2 at 2000 kb/s, and H.264 via libx264 at CRF 23; audio
   remains copied. GStreamer/VLC can optionally split hourly to numbered MKV
   files; stream-copy splits on source keyframes, so a boundary may be later
-  than 60 minutes. mpv's `stream-record` path is unchanged and does not expose
-  these codec or split settings. The chosen FFmpeg build must provide the
-  selected encoder; failures are reported rather than silently falling back.
+  than 60 minutes. mpv exposes the same codec and hourly split choices, while
+  retaining `stream-record` when stream-copy and split-off defaults are
+  selected. The audio-only opt-in uses FFmpeg on all backends and exposes the
+  hourly split setting. The chosen FFmpeg build must provide the selected
+  encoder; failures are reported rather than silently falling back.
 - Video > Geometry provides a custom pixel crop dialog on mpv and GStreamer.
   Left/right/top/bottom each accept whole numbers from 0 to 4096, persist
   across launches, and default to 0; oversized combined crops are clamped to
@@ -104,10 +139,16 @@ configurable shortcut dialog for these actions.
   defaulting to 0%; the selected percentage crops the bottom of the active
   image area on mpv and GStreamer and persists across launches. It composes
   with pixel crop margins and selected GStreamer stereo-eye extraction.
+  mpv also offers **Subtitle only (no video crop)**; when enabled, the chosen
+  percentage adds padding to mpv subtitles and live transcription captions
+  without cropping video. GStreamer and VLC keep the video-crop behavior and
+  do not offer subtitle-only mode.
   `Ctrl+Alt+B` cycles through the available percentages; it does not open a
   separate dialog.
-  Subtitle-only and Pan&Scan fallback toggles are not implemented, and VLC
-  does not expose these geometry controls.
+  Video > Geometry > Pan & Scan (mpv only) persists viewport zoom and
+  horizontal/vertical pan; it leaves source dimensions unchanged and does not
+  independently position stereo eyes or decode MVC. VLC does not expose the
+  geometry controls.
   PotPlayer's screenshot shows zero pixel offsets in its Extend/Crop dialog
   (pp. 55–59); it does not show a shortcut for the Rein Player dialog.
 - Video > Texture Scaling Quality selects Flutter interpolation (Backend
@@ -115,8 +156,22 @@ configurable shortcut dialog for these actions.
   existing mpv `FilterQuality.low` and native texture `FilterQuality.medium`.
   This changes presentation interpolation only, not decoded frame size, and
   does not affect direct GStreamer GL/Vulkan overlay output. It is a Linux UI
-  alternative, not a match for the PDF's decoder resize algorithms or
-  resize-condition rules (pp. 37–43).
+  alternative, not a match for the PDF's decoder resize algorithms.
+- Video > Video resize (mpv only) now offers Do not resize, resize only when
+  the source is smaller than the target, resize only when it is larger, and
+  always resize. The editable target defaults to `1280 × 720` and accepts
+  dimensions from 16 to 8192; the resize method is Backend default unless
+  the user chooses Fast Bilinear, Bilinear, Bicubic, Gauss, Lanczos, or Spline.
+  mpv applies FFmpeg's `scale` filter after decode, preserves the source aspect
+  ratio inside the target box, and makes output dimensions divisible by two.
+  The smaller-than-target condition activates only when both source dimensions
+  are below the target; the larger-than-target condition limits either
+  dimension that exceeds it. This is software post-decode resizing, not a
+  decoder/hardware target-size control. GStreamer and VLC do not expose this
+  menu.
+  It reuses existing `.deb` runtime packages `libmpv2` and `ffmpeg`; the
+  Linux build host uses the existing build-only `libmpv-dev` package. No new
+  apt dependency is introduced.
 - The selected playback backend is mpv, GStreamer, or VLC. Backend selection
   is not the same as PotPlayer's renderer selection. Linux does not have exact
   VMR/EVR/Direct3D equivalents: VapourSynth, GStreamer elements, or FFmpeg
@@ -127,6 +182,11 @@ configurable shortcut dialog for these actions.
   `glimagesink` and `vulkansink` as native-overlay alternatives in the same
   player viewport. They require visual validation with overlays and controls
   on X11 and Wayland.
+- On Linux, **Video > Hardware decoding (mpv; restart required)** persists an
+  opt-in `hwdec=auto-safe` choice for mpv. Off remains the default; the normal
+  software-decoding path is unchanged, and mpv can fall back to software if a
+  compatible decoder is unavailable. GPU drivers and codec support are
+  system-specific, so no additional runtime apt package is declared.
 - GStreamer currently supports rotation/flip, aspect crop, deinterlacing,
   user-configurable left/right/top/bottom pixel crop margins (0–4096, default
   zero; shared geometry dialog with mpv), gamma, Gaussian blur/sharpen, opt-in
@@ -134,11 +194,27 @@ configurable shortcut dialog for these actions.
   SBS/TAB single-eye extraction to a 2D view. mpv uses FFmpeg/libavfilter for
   rotation/flip, aspect crop, BWDIF deinterlacing, software effects, and stereo
   output. The mpv path uses FFmpeg's
-  `stereo3d` filter for mono, SBS, TAB, red/cyan anaglyph and row-interleaved
-  output from manually selected SBS/TAB input. Its `v360` filter supports
+  `stereo3d` filter for mono, full SBS/TAB, red/cyan (Dubois/gray/half-color/
+  color), green/magenta and yellow/blue (gray/half-color/color/Dubois), red/
+  green gray anaglyph, and row/column/checkerboard interleaved output from
+  manually selected SBS/TAB input. These methods are Linux software output
+  formats; interleaving requires a compatible display, and anaglyph requires
+  matching glasses. The filter does not provide NVIDIA 3D Vision, shutter-glass
+  synchronization, MVC decoding, or guaranteed HDMI frame-packing signaling.
+  mpv's **Swap left/right eyes** option reverses the eye-order tag before
+  converting the selected SBS/TAB source and is off by default; it does not
+  swap the eyes in GStreamer.
+  Its `v360` filter supports
   projection, yaw/pitch and pointer-drag mouse-look. Opt-in aspect-ratio
   heuristics guess equirectangular, cubemap 3×2 and cubemap 6×1 from high
   resolution media; dual-fisheye and equi-angular formats remain manual.
+  Video > Stereo input layout also offers a one-shot mpv metadata detection
+  action for explicit `sbs2l`/`sbs2r` and `ab2l`/`ab2r` source tags. It saves
+  that selection like the manual layout choice, preserves right-first ordering
+  in FFmpeg `stereo3d`, does not guess when metadata is absent/unsupported,
+  and leaves manual selection available. The
+  current media_kit `VideoParams` exposes stereo input metadata but no spherical
+  projection field, so it cannot make 360 detection metadata-based.
   SBS/TAB extraction to one eye is not stereoscopic output.
 - mpv/libavfilter additionally provides opt-in CPU HDR-to-SDR tone mapping and
   grayscale, invert, sharpen, denoise, deblock, deband, soften, and auto-levels

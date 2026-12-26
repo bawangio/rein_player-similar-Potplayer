@@ -1,5 +1,6 @@
 import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
+import 'package:rein_player/utils/helpers/video_frame_sequence_filename.dart';
 import 'package:rein_player/utils/localization/app_languages.dart';
 import 'package:rein_player/core/playback_backend.dart';
 
@@ -10,10 +11,38 @@ class Settings {
   static const minVideoFrameSequenceIntervalMs = 100;
   static const maxVideoFrameSequenceIntervalMs = 5000;
   static const defaultVideoFrameSequenceIntervalMs = 700;
+  static const minVideoFrameSequenceIntervalFrames = 1;
+  static const maxVideoFrameSequenceIntervalFrames = 300;
+  static const defaultVideoFrameSequenceIntervalFrames = 30;
+  static const defaultVideoThumbnailSheetWidth = 1472;
+  static const minVideoThumbnailSheetWidth = 320;
+  static const maxVideoThumbnailSheetWidth = 4096;
+  static const defaultVideoThumbnailSheetColumns = 3;
+  static const minVideoThumbnailSheetColumns = 1;
+  static const maxVideoThumbnailSheetColumns = 6;
+  static const defaultVideoThumbnailSheetMargin = 8;
+  static const minVideoThumbnailSheetMargin = 0;
+  static const maxVideoThumbnailSheetMargin = 64;
+  static const minVideoThumbnailFrameWidth = 80;
+  static const minVideoThumbnailSheetFontSize = 8;
+  static const maxVideoThumbnailSheetFontSize = 32;
+  static const defaultVideoThumbnailSheetFontSize = 14;
+  static const minVideoResizeDimension = 16;
+  static const maxVideoResizeDimension = 8192;
+  static const defaultVideoResizeWidth = 1280;
+  static const defaultVideoResizeHeight = 720;
+  static const minVideoPanScanZoom = 0.0;
+  static const maxVideoPanScanZoom = 1.0;
+  static const defaultVideoPanScanZoom = 0.0;
+  static const minVideoPanScanOffset = -1.0;
+  static const maxVideoPanScanOffset = 1.0;
+  static const defaultVideoPanScanOffset = 0.0;
 
   bool isSubtitleEnabled;
   SubtitleAutoLoadMode subtitleAutoLoadMode;
   String subtitlePreferredLanguages;
+  List<String> subtitleSearchPaths;
+  bool subtitleAutoReload;
   PlaylistType playlistType;
   DoubleClickAction doubleClickAction;
   PlaylistLoadBehavior playlistLoadBehavior;
@@ -25,9 +54,11 @@ class Settings {
   bool hideMouseCursorDuringPlayback;
   bool seamlessPlayback;
   PlaybackBackendKind playbackBackend;
+  bool mpvHardwareDecodingEnabled;
   GStreamerVideoSink gstreamerVideoSink;
   GStreamerVideoShader gstreamerVideoShader;
   String gstreamerVideoShaderPath;
+  List<String> gstreamerVideoShaderStackPaths;
   VideoTransform videoTransform;
   VideoCropAspect videoCropAspect;
   int videoCropLeft;
@@ -35,23 +66,36 @@ class Settings {
   int videoCropTop;
   int videoCropBottom;
   int videoBottomMarginPercent;
+  bool videoBottomMarginSubtitleOnly;
   VideoDisplayScalingQuality videoDisplayScalingQuality;
+  VideoResizeCondition videoResizeCondition;
+  int videoResizeWidth;
+  int videoResizeHeight;
+  VideoResizer videoResizer;
+  double videoPanScanZoom;
+  double videoPanScanX;
+  double videoPanScanY;
   FfmpegVideoRecordingCodec ffmpegVideoRecordingCodec;
   FfmpegRecordingSegmentDuration ffmpegRecordingSegmentDuration;
+  bool ffmpegAudioOnlyRecording;
   bool videoDeinterlaceEnabled;
   double videoGamma;
   double videoEffectSigma;
   VideoStereoLayout videoStereoLayout;
   VideoStereoEye videoStereoEye;
   MpvStereoOutput mpvStereoOutput;
+  bool videoStereoSwapEyes;
   bool video360Enabled;
   bool video360AutoDetect;
   Video360Projection video360Projection;
   int video360Yaw;
   int video360Pitch;
   bool videoHdrToneMappingEnabled;
+  bool videoHdrToneMappingAutoDetect;
   MpvVideoEffect mpvVideoEffect;
+  List<MpvVideoEffect> mpvVideoEffectStack;
   String mpvVapourSynthScriptPath;
+  String mpvIccProfilePath;
   double videoBrightness;
   double videoContrast;
   double videoSaturation;
@@ -73,7 +117,18 @@ class Settings {
   int capturePipVerticalPosition;
   int videoFrameSequenceCount;
   int videoFrameSequenceIntervalMs;
+  VideoFrameSequenceIntervalMode videoFrameSequenceIntervalMode;
+  int videoFrameSequenceIntervalFrames;
+  String videoFrameSequenceFilenameTemplate;
   VideoFrameImageFormat videoFrameImageFormat;
+  int videoThumbnailSheetWidth;
+  int videoThumbnailSheetColumns;
+  int videoThumbnailSheetMargin;
+  bool videoThumbnailSheetShowTimestamps;
+  bool videoThumbnailSheetShowMediaName;
+  int videoThumbnailSheetLabelFontSize;
+  bool videoThumbnailSheetBoldLabels;
+  bool videoThumbnailSheetShowPlayerMark;
   AppLanguage language;
   OpenFileFilter openFileFilter;
   DefaultOpenAction defaultOpenAction;
@@ -85,6 +140,8 @@ class Settings {
     this.isSubtitleEnabled = true,
     this.subtitleAutoLoadMode = SubtitleAutoLoadMode.fuzzy,
     this.subtitlePreferredLanguages = '',
+    this.subtitleSearchPaths = const [],
+    this.subtitleAutoReload = false,
     this.playlistType = PlaylistType.defaultPlaylistType,
     this.doubleClickAction = DoubleClickAction.toggleWindowSize,
     this.playlistLoadBehavior = PlaylistLoadBehavior.clearAndReplace,
@@ -96,9 +153,11 @@ class Settings {
     this.hideMouseCursorDuringPlayback = false,
     this.seamlessPlayback = false,
     this.playbackBackend = PlaybackBackendKind.mpv,
+    this.mpvHardwareDecodingEnabled = false,
     this.gstreamerVideoSink = GStreamerVideoSink.flutterTexture,
     this.gstreamerVideoShader = GStreamerVideoShader.off,
     this.gstreamerVideoShaderPath = '',
+    this.gstreamerVideoShaderStackPaths = const [],
     this.videoTransform = VideoTransform.identity,
     this.videoCropAspect = VideoCropAspect.original,
     this.videoCropLeft = 0,
@@ -106,23 +165,36 @@ class Settings {
     this.videoCropTop = 0,
     this.videoCropBottom = 0,
     this.videoBottomMarginPercent = 0,
+    this.videoBottomMarginSubtitleOnly = false,
     this.videoDisplayScalingQuality = VideoDisplayScalingQuality.backendDefault,
+    this.videoResizeCondition = VideoResizeCondition.never,
+    this.videoResizeWidth = defaultVideoResizeWidth,
+    this.videoResizeHeight = defaultVideoResizeHeight,
+    this.videoResizer = VideoResizer.backendDefault,
+    this.videoPanScanZoom = defaultVideoPanScanZoom,
+    this.videoPanScanX = defaultVideoPanScanOffset,
+    this.videoPanScanY = defaultVideoPanScanOffset,
     this.ffmpegVideoRecordingCodec = FfmpegVideoRecordingCodec.streamCopy,
     this.ffmpegRecordingSegmentDuration = FfmpegRecordingSegmentDuration.off,
+    this.ffmpegAudioOnlyRecording = false,
     this.videoDeinterlaceEnabled = false,
     this.videoGamma = 1,
     this.videoEffectSigma = 0,
     this.videoStereoLayout = VideoStereoLayout.disabled,
     this.videoStereoEye = VideoStereoEye.left,
     this.mpvStereoOutput = MpvStereoOutput.mono,
+    this.videoStereoSwapEyes = false,
     this.video360Enabled = false,
     this.video360AutoDetect = false,
     this.video360Projection = Video360Projection.equirectangular,
     this.video360Yaw = 0,
     this.video360Pitch = 0,
     this.videoHdrToneMappingEnabled = false,
+    this.videoHdrToneMappingAutoDetect = false,
     this.mpvVideoEffect = MpvVideoEffect.none,
+    this.mpvVideoEffectStack = const [],
     this.mpvVapourSynthScriptPath = '',
+    this.mpvIccProfilePath = '',
     this.videoBrightness = 0,
     this.videoContrast = 0,
     this.videoSaturation = 0,
@@ -144,7 +216,20 @@ class Settings {
     this.capturePipVerticalPosition = 50,
     this.videoFrameSequenceCount = defaultVideoFrameSequenceCount,
     this.videoFrameSequenceIntervalMs = defaultVideoFrameSequenceIntervalMs,
+    this.videoFrameSequenceIntervalMode =
+        VideoFrameSequenceIntervalMode.milliseconds,
+    this.videoFrameSequenceIntervalFrames =
+        defaultVideoFrameSequenceIntervalFrames,
+    this.videoFrameSequenceFilenameTemplate = '',
     this.videoFrameImageFormat = VideoFrameImageFormat.png,
+    this.videoThumbnailSheetWidth = defaultVideoThumbnailSheetWidth,
+    this.videoThumbnailSheetColumns = defaultVideoThumbnailSheetColumns,
+    this.videoThumbnailSheetMargin = defaultVideoThumbnailSheetMargin,
+    this.videoThumbnailSheetShowTimestamps = true,
+    this.videoThumbnailSheetShowMediaName = false,
+    this.videoThumbnailSheetLabelFontSize = defaultVideoThumbnailSheetFontSize,
+    this.videoThumbnailSheetBoldLabels = false,
+    this.videoThumbnailSheetShowPlayerMark = false,
     this.language = AppLanguage.english,
     this.openFileFilter = OpenFileFilter.supported,
     this.defaultOpenAction = DefaultOpenAction.files,
@@ -179,6 +264,34 @@ class Settings {
     PlaybackBackendKind savedPlaybackBackend = PlaybackBackendKind.values
         .byName(json[RpKeysConstants.playbackBackendKey] ??
             PlaybackBackendKind.mpv.name);
+    final savedMpvVideoEffect = _enumSetting(
+      MpvVideoEffect.values,
+      json[RpKeysConstants.mpvVideoEffectKey],
+      MpvVideoEffect.none,
+    );
+    final thumbnailWidth = _boundedIntegerSetting(
+      json[RpKeysConstants.videoThumbnailSheetWidthKey],
+      min: minVideoThumbnailSheetWidth,
+      max: maxVideoThumbnailSheetWidth,
+      fallback: defaultVideoThumbnailSheetWidth,
+    );
+    final thumbnailColumns = _boundedIntegerSetting(
+      json[RpKeysConstants.videoThumbnailSheetColumnsKey],
+      min: minVideoThumbnailSheetColumns,
+      max: maxVideoThumbnailSheetColumns,
+      fallback: defaultVideoThumbnailSheetColumns,
+    );
+    final thumbnailMargin = _boundedIntegerSetting(
+      json[RpKeysConstants.videoThumbnailSheetMarginKey],
+      min: minVideoThumbnailSheetMargin,
+      max: maxVideoThumbnailSheetMargin,
+      fallback: defaultVideoThumbnailSheetMargin,
+    );
+    final thumbnailLayoutIsValid =
+        thumbnailWidth - (thumbnailColumns + 1) * thumbnailMargin >=
+            thumbnailColumns * minVideoThumbnailFrameWidth;
+    final savedSequenceFilenameTemplate =
+        json[RpKeysConstants.videoFrameSequenceFilenameTemplateKey];
 
     return Settings(
       isSubtitleEnabled:
@@ -190,6 +303,13 @@ class Settings {
       ),
       subtitlePreferredLanguages:
           json[RpKeysConstants.subtitlePreferredLanguagesKey] as String? ?? '',
+      subtitleSearchPaths:
+          (json[RpKeysConstants.subtitleSearchPathsKey] as List<dynamic>?)
+                  ?.whereType<String>()
+                  .toList() ??
+              const [],
+      subtitleAutoReload:
+          json[RpKeysConstants.subtitleAutoReloadKey] as bool? ?? false,
       playlistType: savedPlaylistType,
       doubleClickAction: savedDoubleClickAction,
       playlistLoadBehavior: savedPlaylistLoadBehavior,
@@ -209,6 +329,8 @@ class Settings {
       seamlessPlayback:
           json[RpKeysConstants.seamlessPlaybackKey] as bool? ?? false,
       playbackBackend: savedPlaybackBackend,
+      mpvHardwareDecodingEnabled:
+          json[RpKeysConstants.mpvHardwareDecodingEnabledKey] as bool? ?? false,
       gstreamerVideoSink: _enumSetting(
         GStreamerVideoSink.values,
         json[RpKeysConstants.gstreamerVideoSinkKey],
@@ -221,6 +343,10 @@ class Settings {
       ),
       gstreamerVideoShaderPath:
           json[RpKeysConstants.gstreamerVideoShaderPathKey] as String? ?? '',
+      gstreamerVideoShaderStackPaths: _stringListSetting(
+        json[RpKeysConstants.gstreamerVideoShaderStackPathsKey],
+        maxLength: 16,
+      ),
       videoTransform: _enumSetting(
         VideoTransform.values,
         json[RpKeysConstants.videoTransformKey],
@@ -246,10 +372,53 @@ class Settings {
       videoBottomMarginPercent: _videoBottomMarginPercent(
         json[RpKeysConstants.videoBottomMarginPercentKey],
       ),
+      videoBottomMarginSubtitleOnly:
+          json[RpKeysConstants.videoBottomMarginSubtitleOnlyKey] as bool? ??
+              false,
       videoDisplayScalingQuality: _enumSetting(
         VideoDisplayScalingQuality.values,
         json[RpKeysConstants.videoDisplayScalingQualityKey],
         VideoDisplayScalingQuality.backendDefault,
+      ),
+      videoResizeCondition: _enumSetting(
+        VideoResizeCondition.values,
+        json[RpKeysConstants.videoResizeConditionKey],
+        VideoResizeCondition.never,
+      ),
+      videoResizeWidth: _boundedIntegerSetting(
+        json[RpKeysConstants.videoResizeWidthKey],
+        min: minVideoResizeDimension,
+        max: maxVideoResizeDimension,
+        fallback: defaultVideoResizeWidth,
+      ),
+      videoResizeHeight: _boundedIntegerSetting(
+        json[RpKeysConstants.videoResizeHeightKey],
+        min: minVideoResizeDimension,
+        max: maxVideoResizeDimension,
+        fallback: defaultVideoResizeHeight,
+      ),
+      videoResizer: _enumSetting(
+        VideoResizer.values,
+        json[RpKeysConstants.videoResizerKey],
+        VideoResizer.backendDefault,
+      ),
+      videoPanScanZoom: _boundedDoubleSetting(
+        json[RpKeysConstants.videoPanScanZoomKey],
+        min: minVideoPanScanZoom,
+        max: maxVideoPanScanZoom,
+        fallback: defaultVideoPanScanZoom,
+      ),
+      videoPanScanX: _boundedDoubleSetting(
+        json[RpKeysConstants.videoPanScanXKey],
+        min: minVideoPanScanOffset,
+        max: maxVideoPanScanOffset,
+        fallback: defaultVideoPanScanOffset,
+      ),
+      videoPanScanY: _boundedDoubleSetting(
+        json[RpKeysConstants.videoPanScanYKey],
+        min: minVideoPanScanOffset,
+        max: maxVideoPanScanOffset,
+        fallback: defaultVideoPanScanOffset,
       ),
       ffmpegVideoRecordingCodec: _enumSetting(
         FfmpegVideoRecordingCodec.values,
@@ -261,6 +430,8 @@ class Settings {
         json[RpKeysConstants.ffmpegRecordingSegmentDurationKey],
         FfmpegRecordingSegmentDuration.off,
       ),
+      ffmpegAudioOnlyRecording:
+          json[RpKeysConstants.ffmpegAudioOnlyRecordingKey] as bool? ?? false,
       videoDeinterlaceEnabled:
           json[RpKeysConstants.videoDeinterlaceEnabledKey] as bool? ?? false,
       videoGamma: _videoGammaSetting(json[RpKeysConstants.videoGammaKey]),
@@ -281,6 +452,8 @@ class Settings {
         json[RpKeysConstants.mpvStereoOutputKey],
         MpvStereoOutput.mono,
       ),
+      videoStereoSwapEyes:
+          json[RpKeysConstants.videoStereoSwapEyesKey] as bool? ?? false,
       video360Enabled: json[RpKeysConstants.video360EnabledKey] is bool
           ? json[RpKeysConstants.video360EnabledKey] as bool
           : false,
@@ -298,13 +471,19 @@ class Settings {
           json[RpKeysConstants.videoHdrToneMappingEnabledKey] is bool
               ? json[RpKeysConstants.videoHdrToneMappingEnabledKey] as bool
               : false,
-      mpvVideoEffect: _enumSetting(
-        MpvVideoEffect.values,
-        json[RpKeysConstants.mpvVideoEffectKey],
-        MpvVideoEffect.none,
+      videoHdrToneMappingAutoDetect:
+          json[RpKeysConstants.videoHdrToneMappingAutoDetectKey] is bool
+              ? json[RpKeysConstants.videoHdrToneMappingAutoDetectKey] as bool
+              : false,
+      mpvVideoEffect: savedMpvVideoEffect,
+      mpvVideoEffectStack: _videoEffectStackSetting(
+        json[RpKeysConstants.mpvVideoEffectStackKey],
+        savedMpvVideoEffect,
       ),
       mpvVapourSynthScriptPath:
           json[RpKeysConstants.mpvVapourSynthScriptPathKey] as String? ?? '',
+      mpvIccProfilePath:
+          json[RpKeysConstants.mpvIccProfilePathKey] as String? ?? '',
       videoBrightness:
           (json[RpKeysConstants.videoBrightnessKey] as num?)?.toDouble() ?? 0,
       videoContrast:
@@ -360,11 +539,64 @@ class Settings {
         max: maxVideoFrameSequenceIntervalMs,
         fallback: defaultVideoFrameSequenceIntervalMs,
       ),
+      videoFrameSequenceIntervalMode: _enumSetting(
+        VideoFrameSequenceIntervalMode.values,
+        json[RpKeysConstants.videoFrameSequenceIntervalModeKey],
+        VideoFrameSequenceIntervalMode.milliseconds,
+      ),
+      videoFrameSequenceIntervalFrames: _boundedIntegerSetting(
+        json[RpKeysConstants.videoFrameSequenceIntervalFramesKey],
+        min: minVideoFrameSequenceIntervalFrames,
+        max: maxVideoFrameSequenceIntervalFrames,
+        fallback: defaultVideoFrameSequenceIntervalFrames,
+      ),
+      videoFrameSequenceFilenameTemplate:
+          savedSequenceFilenameTemplate is String &&
+                  videoFrameSequenceFilenameTemplateError(
+                        savedSequenceFilenameTemplate,
+                      ) ==
+                      null
+              ? savedSequenceFilenameTemplate
+              : '',
       videoFrameImageFormat: _enumSetting(
         VideoFrameImageFormat.values,
         json[RpKeysConstants.videoFrameImageFormatKey],
         VideoFrameImageFormat.png,
       ),
+      videoThumbnailSheetWidth: thumbnailLayoutIsValid
+          ? thumbnailWidth
+          : defaultVideoThumbnailSheetWidth,
+      videoThumbnailSheetColumns: thumbnailLayoutIsValid
+          ? thumbnailColumns
+          : defaultVideoThumbnailSheetColumns,
+      videoThumbnailSheetMargin: thumbnailLayoutIsValid
+          ? thumbnailMargin
+          : defaultVideoThumbnailSheetMargin,
+      videoThumbnailSheetShowTimestamps:
+          json[RpKeysConstants.videoThumbnailSheetShowTimestampsKey] is bool
+              ? json[RpKeysConstants.videoThumbnailSheetShowTimestampsKey]
+                  as bool
+              : true,
+      videoThumbnailSheetShowMediaName:
+          json[RpKeysConstants.videoThumbnailSheetShowMediaNameKey] is bool
+              ? json[RpKeysConstants.videoThumbnailSheetShowMediaNameKey]
+                  as bool
+              : false,
+      videoThumbnailSheetLabelFontSize: _boundedIntegerSetting(
+        json[RpKeysConstants.videoThumbnailSheetLabelFontSizeKey],
+        min: minVideoThumbnailSheetFontSize,
+        max: maxVideoThumbnailSheetFontSize,
+        fallback: defaultVideoThumbnailSheetFontSize,
+      ),
+      videoThumbnailSheetBoldLabels:
+          json[RpKeysConstants.videoThumbnailSheetBoldLabelsKey] is bool
+              ? json[RpKeysConstants.videoThumbnailSheetBoldLabelsKey] as bool
+              : false,
+      videoThumbnailSheetShowPlayerMark:
+          json[RpKeysConstants.videoThumbnailSheetShowPlayerMarkKey] is bool
+              ? json[RpKeysConstants.videoThumbnailSheetShowPlayerMarkKey]
+                  as bool
+              : false,
       language:
           AppLanguage.fromCode(json[RpKeysConstants.languageKey] as String?),
       openFileFilter: _enumSetting(
@@ -393,6 +625,8 @@ class Settings {
       RpKeysConstants.subtitleEnabledStorageKey: isSubtitleEnabled,
       RpKeysConstants.subtitleAutoLoadModeKey: subtitleAutoLoadMode.name,
       RpKeysConstants.subtitlePreferredLanguagesKey: subtitlePreferredLanguages,
+      RpKeysConstants.subtitleSearchPathsKey: subtitleSearchPaths,
+      RpKeysConstants.subtitleAutoReloadKey: subtitleAutoReload,
       RpKeysConstants.playlistTypeStorageKey: playlistType.name,
       RpKeysConstants.doubleClickActionKey: doubleClickAction.name,
       RpKeysConstants.playlistLoadBehaviorKey: playlistLoadBehavior.name,
@@ -405,9 +639,12 @@ class Settings {
           hideMouseCursorDuringPlayback,
       RpKeysConstants.seamlessPlaybackKey: seamlessPlayback,
       RpKeysConstants.playbackBackendKey: playbackBackend.name,
+      RpKeysConstants.mpvHardwareDecodingEnabledKey: mpvHardwareDecodingEnabled,
       RpKeysConstants.gstreamerVideoSinkKey: gstreamerVideoSink.name,
       RpKeysConstants.gstreamerVideoShaderKey: gstreamerVideoShader.name,
       RpKeysConstants.gstreamerVideoShaderPathKey: gstreamerVideoShaderPath,
+      RpKeysConstants.gstreamerVideoShaderStackPathsKey:
+          gstreamerVideoShaderStackPaths,
       RpKeysConstants.videoTransformKey: videoTransform.name,
       RpKeysConstants.videoCropAspectKey: videoCropAspect.name,
       RpKeysConstants.videoCropLeftKey: videoCropLeft,
@@ -415,26 +652,42 @@ class Settings {
       RpKeysConstants.videoCropTopKey: videoCropTop,
       RpKeysConstants.videoCropBottomKey: videoCropBottom,
       RpKeysConstants.videoBottomMarginPercentKey: videoBottomMarginPercent,
+      RpKeysConstants.videoBottomMarginSubtitleOnlyKey:
+          videoBottomMarginSubtitleOnly,
       RpKeysConstants.videoDisplayScalingQualityKey:
           videoDisplayScalingQuality.name,
+      RpKeysConstants.videoResizeConditionKey: videoResizeCondition.name,
+      RpKeysConstants.videoResizeWidthKey: videoResizeWidth,
+      RpKeysConstants.videoResizeHeightKey: videoResizeHeight,
+      RpKeysConstants.videoResizerKey: videoResizer.name,
+      RpKeysConstants.videoPanScanZoomKey: videoPanScanZoom,
+      RpKeysConstants.videoPanScanXKey: videoPanScanX,
+      RpKeysConstants.videoPanScanYKey: videoPanScanY,
       RpKeysConstants.ffmpegVideoRecordingCodecKey:
           ffmpegVideoRecordingCodec.name,
       RpKeysConstants.ffmpegRecordingSegmentDurationKey:
           ffmpegRecordingSegmentDuration.name,
+      RpKeysConstants.ffmpegAudioOnlyRecordingKey: ffmpegAudioOnlyRecording,
       RpKeysConstants.videoDeinterlaceEnabledKey: videoDeinterlaceEnabled,
       RpKeysConstants.videoGammaKey: videoGamma,
       RpKeysConstants.videoEffectSigmaKey: videoEffectSigma,
       RpKeysConstants.videoStereoLayoutKey: videoStereoLayout.name,
       RpKeysConstants.videoStereoEyeKey: videoStereoEye.name,
       RpKeysConstants.mpvStereoOutputKey: mpvStereoOutput.name,
+      RpKeysConstants.videoStereoSwapEyesKey: videoStereoSwapEyes,
       RpKeysConstants.video360EnabledKey: video360Enabled,
       RpKeysConstants.video360AutoDetectKey: video360AutoDetect,
       RpKeysConstants.video360ProjectionKey: video360Projection.name,
       RpKeysConstants.video360YawKey: video360Yaw,
       RpKeysConstants.video360PitchKey: video360Pitch,
       RpKeysConstants.videoHdrToneMappingEnabledKey: videoHdrToneMappingEnabled,
+      RpKeysConstants.videoHdrToneMappingAutoDetectKey:
+          videoHdrToneMappingAutoDetect,
       RpKeysConstants.mpvVideoEffectKey: mpvVideoEffect.name,
+      RpKeysConstants.mpvVideoEffectStackKey:
+          effectiveMpvVideoEffectStack.map((effect) => effect.name).toList(),
       RpKeysConstants.mpvVapourSynthScriptPathKey: mpvVapourSynthScriptPath,
+      RpKeysConstants.mpvIccProfilePathKey: mpvIccProfilePath,
       RpKeysConstants.videoBrightnessKey: videoBrightness,
       RpKeysConstants.videoContrastKey: videoContrast,
       RpKeysConstants.videoSaturationKey: videoSaturation,
@@ -458,7 +711,26 @@ class Settings {
       RpKeysConstants.videoFrameSequenceCountKey: videoFrameSequenceCount,
       RpKeysConstants.videoFrameSequenceIntervalMsKey:
           videoFrameSequenceIntervalMs,
+      RpKeysConstants.videoFrameSequenceIntervalModeKey:
+          videoFrameSequenceIntervalMode.name,
+      RpKeysConstants.videoFrameSequenceIntervalFramesKey:
+          videoFrameSequenceIntervalFrames,
+      RpKeysConstants.videoFrameSequenceFilenameTemplateKey:
+          videoFrameSequenceFilenameTemplate,
       RpKeysConstants.videoFrameImageFormatKey: videoFrameImageFormat.name,
+      RpKeysConstants.videoThumbnailSheetWidthKey: videoThumbnailSheetWidth,
+      RpKeysConstants.videoThumbnailSheetColumnsKey: videoThumbnailSheetColumns,
+      RpKeysConstants.videoThumbnailSheetMarginKey: videoThumbnailSheetMargin,
+      RpKeysConstants.videoThumbnailSheetShowTimestampsKey:
+          videoThumbnailSheetShowTimestamps,
+      RpKeysConstants.videoThumbnailSheetShowMediaNameKey:
+          videoThumbnailSheetShowMediaName,
+      RpKeysConstants.videoThumbnailSheetLabelFontSizeKey:
+          videoThumbnailSheetLabelFontSize,
+      RpKeysConstants.videoThumbnailSheetBoldLabelsKey:
+          videoThumbnailSheetBoldLabels,
+      RpKeysConstants.videoThumbnailSheetShowPlayerMarkKey:
+          videoThumbnailSheetShowPlayerMark,
       RpKeysConstants.languageKey: language.code,
       RpKeysConstants.openFileFilterKey: openFileFilter.name,
       RpKeysConstants.defaultOpenActionKey: defaultOpenAction.name,
@@ -471,6 +743,13 @@ class Settings {
   Map<String, dynamic> defaultSettings() {
     return toJson();
   }
+
+  List<MpvVideoEffect> get effectiveMpvVideoEffectStack {
+    if (mpvVideoEffectStack.isNotEmpty) {
+      return List.unmodifiable(mpvVideoEffectStack);
+    }
+    return mpvVideoEffect == MpvVideoEffect.none ? const [] : [mpvVideoEffect];
+  }
 }
 
 T _enumSetting<T extends Enum>(List<T> values, dynamic value, T fallback) {
@@ -478,6 +757,42 @@ T _enumSetting<T extends Enum>(List<T> values, dynamic value, T fallback) {
     if (item.name == value) return item;
   }
   return fallback;
+}
+
+List<MpvVideoEffect> _videoEffectStackSetting(
+  dynamic value,
+  MpvVideoEffect legacyEffect,
+) {
+  final effects = <MpvVideoEffect>[];
+  if (value is List) {
+    for (final item in value) {
+      if (item is! String) continue;
+      final effect = _enumSetting(
+        MpvVideoEffect.values,
+        item,
+        MpvVideoEffect.none,
+      );
+      if (effect != MpvVideoEffect.none && !effects.contains(effect)) {
+        effects.add(effect);
+      }
+    }
+  }
+  if (effects.isEmpty && legacyEffect != MpvVideoEffect.none) {
+    return [legacyEffect];
+  }
+  return effects;
+}
+
+List<String> _stringListSetting(dynamic value, {required int maxLength}) {
+  if (value is! List) return const [];
+  final items = <String>[];
+  for (final item in value) {
+    if (item is String && item.isNotEmpty && !items.contains(item)) {
+      items.add(item);
+      if (items.length == maxLength) break;
+    }
+  }
+  return items;
 }
 
 int _nonNegativeSeconds(dynamic value) {
@@ -488,6 +803,16 @@ int _nonNegativeSeconds(dynamic value) {
 double _videoGammaSetting(dynamic value) {
   if (value is! num || !value.isFinite) return 1;
   return value.toDouble().clamp(0.1, 4).toDouble();
+}
+
+double _boundedDoubleSetting(
+  dynamic value, {
+  required double min,
+  required double max,
+  required double fallback,
+}) {
+  if (value is! num || !value.isFinite) return fallback;
+  return value.toDouble().clamp(min, max).toDouble();
 }
 
 double _videoEffectSigmaSetting(dynamic value) {

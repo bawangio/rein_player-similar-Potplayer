@@ -27,6 +27,7 @@ import 'package:rein_player/features/settings/views/keyboard_bindings_modal.dart
 import 'package:rein_player/features/settings/views/about_dialog.dart';
 import 'package:rein_player/features/settings/views/subtitle_settings_modal.dart';
 import 'package:rein_player/features/settings/views/subtitle_editor_dialog.dart';
+import 'package:rein_player/features/settings/views/subtitle_browser_dialog.dart';
 import 'package:rein_player/features/settings/views/open_subtitles_dialog.dart';
 import 'package:rein_player/features/settings/views/subtitle_translation_dialog.dart';
 import 'package:rein_player/features/settings/views/subtitle_transcription_dialog.dart';
@@ -43,6 +44,11 @@ import 'package:rein_player/features/playlist/controller/album_controller.dart';
 import 'package:rein_player/features/playlist/views/edit_favorites_modal.dart';
 import 'package:rein_player/features/settings/views/screen_capture_settings_modal.dart';
 import 'package:rein_player/features/settings/views/video_crop_margins_dialog.dart';
+import 'package:rein_player/features/settings/views/video_effects_settings_dialog.dart';
+import 'package:rein_player/features/settings/views/gstreamer_shader_stack_dialog.dart';
+import 'package:rein_player/features/settings/views/video_resize_settings_dialog.dart';
+import 'package:rein_player/features/settings/views/video_pan_scan_dialog.dart';
+import 'package:rein_player/features/settings/views/video_thumbnail_settings_dialog.dart';
 import 'package:rein_player/features/tools/controller/tools_controller.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
@@ -78,6 +84,17 @@ Future<void> _selectMpvVapourSynthScript() async {
   await VideoProcessingController.to.setMpvVapourSynthScript(scriptPath);
 }
 
+Future<void> _selectMpvIccProfile() async {
+  final selection = await FilePicker.platform.pickFiles(
+    type: FileType.custom,
+    allowedExtensions: const ['icc', 'icm'],
+    lockParentWindow: true,
+  );
+  final profilePath = selection?.files.single.path;
+  if (profilePath == null) return;
+  await VideoProcessingController.to.setMpvIccProfile(profilePath);
+}
+
 Future<void> _selectCustomGStreamerShader() async {
   final selection = await FilePicker.platform.pickFiles(
     type: FileType.custom,
@@ -105,6 +122,48 @@ Future<void> _selectCustomGStreamerShader() async {
   }
 }
 
+Future<void> _selectGStreamerShaderStack() async {
+  final selection = await FilePicker.platform.pickFiles(
+    type: FileType.custom,
+    allowedExtensions: const ['glsl', 'frag'],
+    allowMultiple: true,
+    lockParentWindow: true,
+  );
+  final paths = selection?.files
+          .map((file) => file.path)
+          .whereType<String>()
+          .toSet()
+          .toList() ??
+      const <String>[];
+  if (paths.isEmpty) return;
+  if (paths.length > 16) {
+    RpSnackbar.error(message: LocaleKeys.menuShaderStackTooMany.tr);
+    return;
+  }
+  final orderedPaths = await Get.dialog<List<String>>(
+    GStreamerShaderStackDialog(paths: paths),
+  );
+  if (orderedPaths == null) return;
+
+  try {
+    await NativePlaybackBackendController.to
+        .selectGStreamerShaderStackFromPaths(orderedPaths);
+    await SettingsController.to.updateGStreamerVideoShaderStack(orderedPaths);
+    RpSnackbar.success(message: LocaleKeys.menuGStreamerShaderStackSaved.tr);
+  } catch (error) {
+    RpSnackbar.error(message: '${LocaleKeys.menuShaderLoadFailed.tr}: $error');
+  }
+}
+
+Future<void> _reloadGStreamerShaderStack() async {
+  try {
+    await NativePlaybackBackendController.to.reloadGStreamerShaderStack();
+    RpSnackbar.success(message: LocaleKeys.menuGStreamerShaderStackSaved.tr);
+  } catch (error) {
+    RpSnackbar.error(message: '${LocaleKeys.menuShaderLoadFailed.tr}: $error');
+  }
+}
+
 Future<void> _editVideoCropMargins(
   VideoProcessingController videoProcessing,
 ) async {
@@ -123,6 +182,41 @@ Future<void> _editVideoCropMargins(
     cropRight: margins.right,
     cropTop: margins.top,
     cropBottom: margins.bottom,
+  );
+}
+
+Future<void> _editMpvVideoResizeTarget(
+  VideoProcessingController videoProcessing,
+) async {
+  final settings = SettingsController.to.settings;
+  final target = await Get.dialog<VideoResizeTargetValues>(
+    VideoResizeSettingsDialog(
+      width: settings.videoResizeWidth,
+      height: settings.videoResizeHeight,
+    ),
+  );
+  if (target == null) return;
+  await videoProcessing.updateMpvVideoResize(
+    width: target.width,
+    height: target.height,
+  );
+}
+
+Future<void> _editMpvVideoPanScan(
+  VideoProcessingController videoProcessing,
+) async {
+  final values = await Get.dialog<VideoPanScanValues>(
+    VideoPanScanDialog(
+      zoom: videoProcessing.videoPanScanZoom.value,
+      panX: videoProcessing.videoPanScanX.value,
+      panY: videoProcessing.videoPanScanY.value,
+    ),
+  );
+  if (values == null) return;
+  await videoProcessing.updateMpvVideoPanScan(
+    zoom: values.zoom,
+    panX: values.panX,
+    panY: values.panY,
   );
 }
 
@@ -185,6 +279,27 @@ List<RpMenuItem> get defaultMenuData {
         VideoDisplayScalingQuality.medium =>
           LocaleKeys.menuVideoScalingMedium.tr,
         VideoDisplayScalingQuality.high => LocaleKeys.menuVideoScalingHigh.tr,
+      };
+
+  String videoResizeConditionName(VideoResizeCondition condition) =>
+      switch (condition) {
+        VideoResizeCondition.never => LocaleKeys.menuVideoResizeNever.tr,
+        VideoResizeCondition.smallerThanTarget =>
+          LocaleKeys.menuVideoResizeSmaller.tr,
+        VideoResizeCondition.largerThanTarget =>
+          LocaleKeys.menuVideoResizeLarger.tr,
+        VideoResizeCondition.always => LocaleKeys.menuVideoResizeAlways.tr,
+      };
+
+  String videoResizerName(VideoResizer resizer) => switch (resizer) {
+        VideoResizer.backendDefault =>
+          LocaleKeys.menuVideoResizerBackendDefault.tr,
+        VideoResizer.fastBilinear => LocaleKeys.menuVideoResizerFastBilinear.tr,
+        VideoResizer.bilinear => LocaleKeys.menuVideoResizerBilinear.tr,
+        VideoResizer.bicubic => LocaleKeys.menuVideoResizerBicubic.tr,
+        VideoResizer.gauss => LocaleKeys.menuVideoResizerGauss.tr,
+        VideoResizer.lanczos => LocaleKeys.menuVideoResizerLanczos.tr,
+        VideoResizer.spline => LocaleKeys.menuVideoResizerSpline.tr,
       };
 
   String ffmpegVideoRecordingCodecName(
@@ -481,6 +596,11 @@ List<RpMenuItem> get defaultMenuData {
           onTap: SubtitleController.to.combineSubtitles,
         ),
         RpMenuItem(
+          icon: Icons.list_alt,
+          text: LocaleKeys.subtitleBrowserTitle.tr,
+          onTap: () => Get.dialog(const SubtitleBrowserDialog()),
+        ),
+        RpMenuItem(
           icon: Icons.edit_note,
           text: LocaleKeys.subtitleEditorTitle.tr,
           onTap: () => Get.dialog(const SubtitleEditorDialog()),
@@ -644,9 +764,24 @@ List<RpMenuItem> get defaultMenuData {
           text: LocaleKeys.menuCreateVideoThumbnailSheet.tr,
           onTap: ToolsController.to.createVideoThumbnailSheet,
         ),
-        if (!ToolsController.to.isStreamRecording.value &&
-            SettingsController.to.settings.playbackBackend !=
-                PlaybackBackendKind.mpv)
+        RpMenuItem(
+          icon: Icons.tune,
+          text: LocaleKeys.menuVideoThumbnailSettings.tr,
+          onTap: () => Get.dialog(
+            const VideoThumbnailSettingsDialog(),
+          ),
+        ),
+        if (!ToolsController.to.isStreamRecording.value)
+          RpMenuItem(
+            icon: SettingsController.to.settings.ffmpegAudioOnlyRecording
+                ? Icons.check
+                : Icons.audiotrack,
+            text: LocaleKeys.menuVideoRecordingAudioOnly.tr,
+            onTap: () => SettingsController.to.updateFfmpegAudioOnlyRecording(
+              !SettingsController.to.settings.ffmpegAudioOnlyRecording,
+            ),
+          ),
+        if (!ToolsController.to.isStreamRecording.value)
           RpMenuItem(
             icon: Icons.timer_outlined,
             text: LocaleKeys.menuVideoRecordingSegments.tr,
@@ -665,8 +800,7 @@ List<RpMenuItem> get defaultMenuData {
             ],
           ),
         if (!ToolsController.to.isStreamRecording.value &&
-            SettingsController.to.settings.playbackBackend !=
-                PlaybackBackendKind.mpv)
+            !SettingsController.to.settings.ffmpegAudioOnlyRecording)
           RpMenuItem(
             icon: Icons.video_settings,
             text: LocaleKeys.menuVideoRecordingCodec.tr,
@@ -690,7 +824,9 @@ List<RpMenuItem> get defaultMenuData {
               : Icons.fiber_manual_record,
           text: ToolsController.to.isStreamRecording.value
               ? LocaleKeys.menuStopStreamRecording.tr
-              : LocaleKeys.menuStartStreamRecording.tr,
+              : SettingsController.to.settings.ffmpegAudioOnlyRecording
+                  ? LocaleKeys.menuStartAudioOnlyRecording.tr
+                  : LocaleKeys.menuStartStreamRecording.tr,
           onTap: ToolsController.to.toggleStreamRecording,
         ),
         RpMenuItem(
@@ -834,6 +970,29 @@ List<RpMenuItem> get defaultMenuData {
       text: LocaleKeys.menuVideo.tr,
       icon: Icons.videocam,
       subMenuItems: [
+        if (Platform.isLinux &&
+            SettingsController.to.settings.playbackBackend ==
+                PlaybackBackendKind.mpv)
+          RpMenuItem(
+            icon: Icons.memory,
+            text: LocaleKeys.menuMpvHardwareDecoding.tr,
+            subMenuItems: [
+              for (final (enabled, key) in [
+                (false, LocaleKeys.menuMpvHardwareDecodingOff),
+                (true, LocaleKeys.menuMpvHardwareDecodingAutoSafe),
+              ])
+                RpMenuItem(
+                  icon: SettingsController
+                              .to.settings.mpvHardwareDecodingEnabled ==
+                          enabled
+                      ? Icons.check
+                      : null,
+                  text: key.tr,
+                  onTap: () => SettingsController.to
+                      .updateMpvHardwareDecodingEnabled(enabled),
+                ),
+            ],
+          ),
         if (Platform.isLinux)
           RpMenuItem(
             icon: Icons.display_settings,
@@ -908,6 +1067,22 @@ List<RpMenuItem> get defaultMenuData {
                       text: LocaleKeys.menuGStreamerShaderCustom.tr,
                       onTap: _selectCustomGStreamerShader,
                     ),
+                    RpMenuItem(
+                      icon:
+                          SettingsController.to.settings.gstreamerVideoShader ==
+                                  GStreamerVideoShader.stack
+                              ? Icons.check
+                              : Icons.layers,
+                      text: LocaleKeys.menuGStreamerShaderStack.tr,
+                      onTap: _selectGStreamerShaderStack,
+                    ),
+                    if (SettingsController.to.settings.gstreamerVideoShader ==
+                        GStreamerVideoShader.stack)
+                      RpMenuItem(
+                        icon: Icons.refresh,
+                        text: LocaleKeys.menuGStreamerShaderStackReload.tr,
+                        onTap: _reloadGStreamerShaderStack,
+                      ),
                   ],
                 ),
             ],
@@ -1025,36 +1200,32 @@ List<RpMenuItem> get defaultMenuData {
                 ),
               ),
               RpMenuItem(
-                icon: Icons.tune,
+                icon: videoProcessing.videoHdrToneMappingAutoDetect.value
+                    ? Icons.check
+                    : null,
+                text: LocaleKeys.menuMpvHdrAutoDetect.tr,
+                onTap: () => videoProcessing.updateMpvVideoProcessing(
+                  hdrToneMappingAutoDetectEnabled:
+                      !videoProcessing.videoHdrToneMappingAutoDetect.value,
+                ),
+              ),
+              RpMenuItem(
+                icon: videoProcessing.mpvVideoEffectStack.isEmpty
+                    ? Icons.tune
+                    : Icons.check,
                 text: LocaleKeys.menuMpvSoftwareEffect.tr,
-                subMenuItems: [
-                  for (final (effect, key) in [
-                    (MpvVideoEffect.none, LocaleKeys.menuMpvEffectNone),
-                    (
-                      MpvVideoEffect.grayscale,
-                      LocaleKeys.menuMpvEffectGrayscale,
+                onTap: () async {
+                  final effects = await Get.dialog<List<MpvVideoEffect>>(
+                    VideoEffectsSettingsDialog(
+                      effects: videoProcessing.mpvVideoEffectStack.toList(),
                     ),
-                    (MpvVideoEffect.invert, LocaleKeys.menuMpvEffectInvert),
-                    (MpvVideoEffect.sharpen, LocaleKeys.menuMpvEffectSharpen),
-                    (MpvVideoEffect.denoise, LocaleKeys.menuMpvEffectDenoise),
-                    (MpvVideoEffect.deblock, LocaleKeys.menuMpvEffectDeblock),
-                    (MpvVideoEffect.deband, LocaleKeys.menuMpvEffectDeband),
-                    (MpvVideoEffect.soften, LocaleKeys.menuMpvEffectSoften),
-                    (
-                      MpvVideoEffect.autoLevels,
-                      LocaleKeys.menuMpvEffectAutoLevels,
-                    ),
-                  ])
-                    RpMenuItem(
-                      icon: videoProcessing.mpvVideoEffect.value == effect
-                          ? Icons.check
-                          : null,
-                      text: key.tr,
-                      onTap: () => videoProcessing.updateMpvVideoProcessing(
-                        effect: effect,
-                      ),
-                    ),
-                ],
+                  );
+                  if (effects != null) {
+                    await videoProcessing.updateMpvVideoProcessing(
+                      effectStack: effects,
+                    );
+                  }
+                },
               ),
               RpMenuItem(
                 icon: videoProcessing.mpvVapourSynthScriptPath.value.isEmpty
@@ -1069,6 +1240,52 @@ List<RpMenuItem> get defaultMenuData {
                   text: LocaleKeys.menuMpvVapourSynthDisable.tr,
                   onTap: () => videoProcessing.setMpvVapourSynthScript(null),
                 ),
+            ],
+          ),
+        if (SettingsController.to.settings.playbackBackend ==
+            PlaybackBackendKind.mpv)
+          RpMenuItem(
+            icon: Icons.aspect_ratio,
+            text: LocaleKeys.menuVideoResize.tr,
+            subMenuItems: [
+              RpMenuItem(
+                icon: Icons.tune,
+                text: LocaleKeys.menuVideoResizeCondition.tr,
+                subMenuItems: [
+                  for (final condition in VideoResizeCondition.values)
+                    RpMenuItem(
+                      icon: videoProcessing.videoResizeCondition.value ==
+                              condition
+                          ? Icons.check
+                          : null,
+                      text: videoResizeConditionName(condition),
+                      onTap: () => videoProcessing.updateMpvVideoResize(
+                        condition: condition,
+                      ),
+                    ),
+                ],
+              ),
+              RpMenuItem(
+                icon: Icons.settings,
+                text: LocaleKeys.menuVideoResizeSettings.tr,
+                onTap: () => _editMpvVideoResizeTarget(videoProcessing),
+              ),
+              RpMenuItem(
+                icon: Icons.high_quality,
+                text: LocaleKeys.menuVideoResizer.tr,
+                subMenuItems: [
+                  for (final resizer in VideoResizer.values)
+                    RpMenuItem(
+                      icon: videoProcessing.videoResizer.value == resizer
+                          ? Icons.check
+                          : null,
+                      text: videoResizerName(resizer),
+                      onTap: () => videoProcessing.updateMpvVideoResize(
+                        resizer: resizer,
+                      ),
+                    ),
+                ],
+              ),
             ],
           ),
         RpMenuItem(
@@ -1095,6 +1312,13 @@ List<RpMenuItem> get defaultMenuData {
             icon: Icons.transform,
             text: LocaleKeys.menuVideoGeometry.tr,
             subMenuItems: [
+              if (SettingsController.to.settings.playbackBackend ==
+                  PlaybackBackendKind.mpv)
+                RpMenuItem(
+                  icon: Icons.zoom_out_map,
+                  text: LocaleKeys.menuVideoPanScan.tr,
+                  onTap: () => _editMpvVideoPanScan(videoProcessing),
+                ),
               for (final transform in VideoTransform.values)
                 RpMenuItem(
                   icon: videoProcessing.videoTransform.value == transform
@@ -1153,6 +1377,18 @@ List<RpMenuItem> get defaultMenuData {
                 ],
               ),
               if (SettingsController.to.settings.playbackBackend ==
+                  PlaybackBackendKind.mpv)
+                RpMenuItem(
+                  icon: videoProcessing.videoBottomMarginSubtitleOnly.value
+                      ? Icons.check
+                      : Icons.subtitles,
+                  text: LocaleKeys.menuVideoBottomMarginSubtitleOnly.tr,
+                  onTap: () => videoProcessing.updateVideoTransform(
+                    subtitleOnlyBottomMargin:
+                        !videoProcessing.videoBottomMarginSubtitleOnly.value,
+                  ),
+                ),
+              if (SettingsController.to.settings.playbackBackend ==
                       PlaybackBackendKind.gstreamer ||
                   SettingsController.to.settings.playbackBackend ==
                       PlaybackBackendKind.mpv)
@@ -1167,6 +1403,14 @@ List<RpMenuItem> get defaultMenuData {
                       icon: Icons.view_carousel,
                       text: LocaleKeys.menuVideoStereoLayout.tr,
                       subMenuItems: [
+                        if (SettingsController.to.settings.playbackBackend ==
+                            PlaybackBackendKind.mpv)
+                          RpMenuItem(
+                            icon: Icons.auto_fix_high,
+                            text: LocaleKeys.menuVideoStereoDetectMetadata.tr,
+                            onTap: videoProcessing
+                                .detectVideoStereoLayoutFromMetadata,
+                          ),
                         for (final (layout, key) in [
                           (
                             VideoStereoLayout.disabled,
@@ -1193,6 +1437,17 @@ List<RpMenuItem> get defaultMenuData {
                         if (SettingsController.to.settings.playbackBackend ==
                             PlaybackBackendKind.mpv)
                           RpMenuItem(
+                            icon: videoProcessing.stereoSwapEyes.value
+                                ? Icons.check
+                                : Icons.swap_horiz,
+                            text: LocaleKeys.menuVideoStereoSwapEyes.tr,
+                            onTap: () => videoProcessing.updateVideoStereoMode(
+                              swapEyes: !videoProcessing.stereoSwapEyes.value,
+                            ),
+                          ),
+                        if (SettingsController.to.settings.playbackBackend ==
+                            PlaybackBackendKind.mpv)
+                          RpMenuItem(
                             icon: Icons.view_in_ar,
                             text: LocaleKeys.menuMpvStereoOutput.tr,
                             subMenuItems: [
@@ -1214,8 +1469,64 @@ List<RpMenuItem> get defaultMenuData {
                                   LocaleKeys.menuMpvStereoRedCyan,
                                 ),
                                 (
+                                  MpvStereoOutput.redCyanGray,
+                                  LocaleKeys.menuMpvStereoRedCyanGray,
+                                ),
+                                (
+                                  MpvStereoOutput.redCyanHalfColor,
+                                  LocaleKeys.menuMpvStereoRedCyanHalfColor,
+                                ),
+                                (
+                                  MpvStereoOutput.redCyanColor,
+                                  LocaleKeys.menuMpvStereoRedCyanColor,
+                                ),
+                                (
+                                  MpvStereoOutput.greenMagentaGray,
+                                  LocaleKeys.menuMpvStereoGreenMagentaGray,
+                                ),
+                                (
+                                  MpvStereoOutput.greenMagentaHalfColor,
+                                  LocaleKeys.menuMpvStereoGreenMagentaHalfColor,
+                                ),
+                                (
+                                  MpvStereoOutput.greenMagentaColor,
+                                  LocaleKeys.menuMpvStereoGreenMagentaColor,
+                                ),
+                                (
+                                  MpvStereoOutput.greenMagentaDubois,
+                                  LocaleKeys.menuMpvStereoGreenMagentaDubois,
+                                ),
+                                (
+                                  MpvStereoOutput.yellowBlueGray,
+                                  LocaleKeys.menuMpvStereoYellowBlueGray,
+                                ),
+                                (
+                                  MpvStereoOutput.yellowBlueHalfColor,
+                                  LocaleKeys.menuMpvStereoYellowBlueHalfColor,
+                                ),
+                                (
+                                  MpvStereoOutput.yellowBlueColor,
+                                  LocaleKeys.menuMpvStereoYellowBlueColor,
+                                ),
+                                (
+                                  MpvStereoOutput.yellowBlueDubois,
+                                  LocaleKeys.menuMpvStereoYellowBlueDubois,
+                                ),
+                                (
+                                  MpvStereoOutput.redGreenGray,
+                                  LocaleKeys.menuMpvStereoRedGreenGray,
+                                ),
+                                (
                                   MpvStereoOutput.rowInterleaved,
                                   LocaleKeys.menuMpvStereoRowInterleaved,
+                                ),
+                                (
+                                  MpvStereoOutput.columnInterleaved,
+                                  LocaleKeys.menuMpvStereoColumnInterleaved,
+                                ),
+                                (
+                                  MpvStereoOutput.checkerboard,
+                                  LocaleKeys.menuMpvStereoCheckerboard,
                                 ),
                               ])
                                 RpMenuItem(
@@ -1393,6 +1704,23 @@ List<RpMenuItem> get defaultMenuData {
                 1,
               ),
             ),
+            if (SettingsController.to.settings.playbackBackend ==
+                PlaybackBackendKind.mpv)
+              RpMenuItem(
+                icon: videoProcessing.mpvIccProfilePath.value.isEmpty
+                    ? Icons.color_lens
+                    : Icons.check,
+                text: LocaleKeys.menuMpvIccProfile.tr,
+                onTap: _selectMpvIccProfile,
+              ),
+            if (SettingsController.to.settings.playbackBackend ==
+                    PlaybackBackendKind.mpv &&
+                videoProcessing.mpvIccProfilePath.value.isNotEmpty)
+              RpMenuItem(
+                icon: Icons.clear,
+                text: LocaleKeys.menuMpvIccProfileClear.tr,
+                onTap: () => videoProcessing.setMpvIccProfile(null),
+              ),
           ],
         ),
         RpMenuItem(

@@ -85,6 +85,8 @@ class ControlsController extends GetxController {
 
   Future<void> seekToStart() => _seek(Duration.zero);
 
+  Future<void> seekTo(Duration position) => _seek(position);
+
   void play() async {
     final currentVideoUrl = VideoAndControlController.to.currentVideoUrl;
     if (currentVideoUrl.isEmpty) {

@@ -68,6 +68,7 @@ struct Plugin {
   std::string stereo_eye = "left";
   std::string gstreamer_video_shader = "off";
   std::string gstreamer_video_shader_fragment;
+  std::vector<std::string> gstreamer_video_shader_fragments;
   bool video_deinterlace_enabled = false;
   std::string gstreamer_video_sink = "flutterTexture";
   std::string source_device;
@@ -885,13 +886,35 @@ gboolean initialize_gstreamer(Plugin* plugin, std::string* error) {
       gst_element_factory_make("videoconvert", nullptr);
   GstElement* gl_upload = nullptr;
   GstElement* gl_color_convert = nullptr;
-  GstElement* gl_shader = nullptr;
+  std::vector<GstElement*> gl_shaders;
   GstElement* gl_download = nullptr;
   GstElement* post_shader_convert = nullptr;
-  if (plugin->gstreamer_video_shader != "off") {
+  const bool shader_enabled = plugin->gstreamer_video_shader != "off";
+  std::vector<std::string> shader_fragments;
+  if (plugin->gstreamer_video_shader == "stack") {
+    shader_fragments = plugin->gstreamer_video_shader_fragments;
+  } else if (plugin->gstreamer_video_shader == "custom") {
+    shader_fragments.push_back(plugin->gstreamer_video_shader_fragment);
+  } else if (plugin->gstreamer_video_shader == "grayscale") {
+    shader_fragments.push_back(
+        "precision mediump float;\n"
+        "varying vec2 v_texcoord; uniform sampler2D tex;\n"
+        "void main(){ vec4 c=texture2D(tex,v_texcoord); "
+        "float y=dot(c.rgb,vec3(0.2126,0.7152,0.0722)); "
+        "gl_FragColor=vec4(vec3(y),c.a); }");
+  } else if (plugin->gstreamer_video_shader == "invert") {
+    shader_fragments.push_back(
+        "precision mediump float;\n"
+        "varying vec2 v_texcoord; uniform sampler2D tex;\n"
+        "void main(){ vec4 c=texture2D(tex,v_texcoord); "
+        "gl_FragColor=vec4(vec3(1.0)-c.rgb,c.a); }");
+  }
+  if (shader_enabled) {
     gl_upload = gst_element_factory_make("glupload", nullptr);
     gl_color_convert = gst_element_factory_make("glcolorconvert", nullptr);
-    gl_shader = gst_element_factory_make("glshader", nullptr);
+    for (size_t index = 0; index < shader_fragments.size(); ++index) {
+      gl_shaders.push_back(gst_element_factory_make("glshader", nullptr));
+    }
     gl_download = gst_element_factory_make("gldownload", nullptr);
     post_shader_convert = gst_element_factory_make("videoconvert", nullptr);
   }
@@ -907,10 +930,12 @@ gboolean initialize_gstreamer(Plugin* plugin, std::string* error) {
       video_crop == nullptr ||
       video_flip == nullptr ||
       deinterlace == nullptr ||
-      (plugin->gstreamer_video_shader != "off" &&
+      (shader_enabled &&
        (gl_upload == nullptr || gl_color_convert == nullptr ||
-        gl_shader == nullptr || gl_download == nullptr ||
-        post_shader_convert == nullptr))) {
+        gl_shaders.empty() ||
+        std::any_of(gl_shaders.begin(), gl_shaders.end(),
+                    [](GstElement* shader) { return shader == nullptr; }) ||
+        gl_download == nullptr || post_shader_convert == nullptr))) {
     if (pipeline != nullptr) {
       gst_object_unref(pipeline);
     }
@@ -950,8 +975,10 @@ gboolean initialize_gstreamer(Plugin* plugin, std::string* error) {
     if (gl_color_convert != nullptr) {
       gst_object_unref(gl_color_convert);
     }
-    if (gl_shader != nullptr) {
-      gst_object_unref(gl_shader);
+    for (GstElement* shader : gl_shaders) {
+      if (shader != nullptr) {
+        gst_object_unref(shader);
+      }
     }
     if (gl_download != nullptr) {
       gst_object_unref(gl_download);
@@ -973,36 +1000,33 @@ gboolean initialize_gstreamer(Plugin* plugin, std::string* error) {
                    pre_blur_convert, gaussian_blur, post_blur_convert,
                    video_crop, aspect_crop, video_flip, deinterlace, nullptr);
   gboolean filter_linked = FALSE;
-  if (plugin->gstreamer_video_shader == "off") {
+  if (!shader_enabled) {
     filter_linked =
         gst_element_link_many(video_balance, gamma, pre_blur_convert,
                               gaussian_blur, post_blur_convert, video_crop,
                               aspect_crop, video_flip, deinterlace, nullptr);
   } else {
     gst_bin_add_many(GST_BIN(video_filter), gl_upload, gl_color_convert,
-                     gl_shader, gl_download, post_shader_convert, nullptr);
-    const char* fragment = nullptr;
-    if (plugin->gstreamer_video_shader == "custom") {
-      fragment = plugin->gstreamer_video_shader_fragment.c_str();
-    } else if (plugin->gstreamer_video_shader == "grayscale") {
-      fragment =
-          "precision mediump float;\n"
-          "varying vec2 v_texcoord; uniform sampler2D tex;\n"
-          "void main(){ vec4 c=texture2D(tex,v_texcoord); "
-          "float y=dot(c.rgb,vec3(0.2126,0.7152,0.0722)); "
-          "gl_FragColor=vec4(vec3(y),c.a); }";
-    } else {
-      fragment =
-          "precision mediump float;\n"
-          "varying vec2 v_texcoord; uniform sampler2D tex;\n"
-          "void main(){ vec4 c=texture2D(tex,v_texcoord); "
-          "gl_FragColor=vec4(vec3(1.0)-c.rgb,c.a); }";
+                     nullptr);
+    for (size_t index = 0; index < gl_shaders.size(); ++index) {
+      g_object_set(gl_shaders[index], "fragment",
+                   shader_fragments[index].c_str(), nullptr);
+      gst_bin_add(GST_BIN(video_filter), gl_shaders[index]);
     }
-    g_object_set(gl_shader, "fragment", fragment, nullptr);
+    gst_bin_add_many(GST_BIN(video_filter), gl_download, post_shader_convert,
+                     nullptr);
     filter_linked =
         gst_element_link_many(video_balance, gamma, pre_blur_convert,
                               gaussian_blur, post_blur_convert, gl_upload,
-                              gl_color_convert, gl_shader, gl_download,
+                              gl_color_convert, nullptr);
+    GstElement* previous_shader = gl_color_convert;
+    for (GstElement* shader : gl_shaders) {
+      filter_linked = filter_linked && gst_element_link(previous_shader, shader);
+      previous_shader = shader;
+    }
+    filter_linked =
+        filter_linked &&
+        gst_element_link_many(previous_shader, gl_download,
                               post_shader_convert, video_crop, aspect_crop,
                               video_flip, deinterlace, nullptr);
   }
@@ -1864,6 +1888,58 @@ void on_method_call(FlMethodChannel* channel,
     capture_screen(call, arguments);
     return;
   }
+  if (g_strcmp0(method, "setVideoShaderStack") == 0) {
+    FlValue* fragments_value =
+        arguments == nullptr
+            ? nullptr
+            : fl_value_lookup_string(arguments, "fragments");
+    if (fragments_value == nullptr ||
+        fl_value_get_type(fragments_value) != FL_VALUE_TYPE_LIST) {
+      respond_error(call, "invalid_video_shader_stack",
+                    "A list of GLSL fragments is required.");
+      return;
+    }
+    const size_t count = fl_value_get_length(fragments_value);
+    if (count == 0 || count > 16) {
+      respond_error(call, "invalid_video_shader_stack",
+                    "A shader stack must contain between 1 and 16 fragments.");
+      return;
+    }
+    std::vector<std::string> fragments;
+    size_t total_bytes = 0;
+    for (size_t index = 0; index < count; ++index) {
+      FlValue* fragment_value =
+          fl_value_get_list_value(fragments_value, index);
+      if (fragment_value == nullptr ||
+          fl_value_get_type(fragment_value) != FL_VALUE_TYPE_STRING) {
+        respond_error(call, "invalid_video_shader_stack",
+                      "Every shader stack item must be a GLSL string.");
+        return;
+      }
+      const gchar* fragment = fl_value_get_string(fragment_value);
+      const size_t fragment_length =
+          fragment == nullptr ? 0 : std::strlen(fragment);
+      if (fragment_length == 0 || fragment_length > 262144 ||
+          fragment_length > 4194304 - total_bytes) {
+        respond_error(call, "invalid_video_shader_stack",
+                      "Each GLSL fragment is limited to 256 KiB and the "
+                      "stack to 4 MiB.");
+        return;
+      }
+      total_bytes += fragment_length;
+      fragments.emplace_back(fragment);
+    }
+    if (plugin->pipeline != nullptr) {
+      respond_error(call, "video_shader_in_use",
+                    "Stop playback before changing the GLSL shader stack.");
+    } else {
+      plugin->gstreamer_video_shader = "stack";
+      plugin->gstreamer_video_shader_fragment.clear();
+      plugin->gstreamer_video_shader_fragments = std::move(fragments);
+      respond(call, fl_value_new_bool(true));
+    }
+    return;
+  }
   if (g_strcmp0(method, "setVideoShader") == 0) {
     const gchar* shader = get_string_argument(arguments, "shader");
     const gchar* fragment = get_string_argument(arguments, "fragment");
@@ -1886,6 +1962,7 @@ void on_method_call(FlMethodChannel* channel,
       plugin->gstreamer_video_shader = shader;
       plugin->gstreamer_video_shader_fragment =
           g_strcmp0(shader, "custom") == 0 ? fragment : "";
+      plugin->gstreamer_video_shader_fragments.clear();
       respond(call, fl_value_new_bool(true));
     }
     return;

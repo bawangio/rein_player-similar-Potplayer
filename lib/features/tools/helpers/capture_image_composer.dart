@@ -3,8 +3,14 @@ import 'dart:ui' as ui;
 
 import 'package:rein_player/features/tools/models/capture_region.dart';
 
-Future<Uint8List> resizeVideoThumbnailFramePng(Uint8List frameBytes) async {
-  final codec = await ui.instantiateImageCodec(frameBytes, targetWidth: 480);
+Future<Uint8List> resizeVideoThumbnailFramePng(
+  Uint8List frameBytes, {
+  int targetWidth = 480,
+}) async {
+  final codec = await ui.instantiateImageCodec(
+    frameBytes,
+    targetWidth: targetWidth,
+  );
   try {
     final frame = await codec.getNextFrame();
     try {
@@ -117,6 +123,15 @@ Future<Uint8List> composePictureInPicturePng({
 Future<Uint8List> composeVideoThumbnailSheetPng({
   required List<Uint8List> frameBytes,
   required List<Duration> positions,
+  int sheetWidth = 1472,
+  int columns = 3,
+  int margin = 8,
+  bool includeTimestamps = true,
+  String? mediaName,
+  bool showMediaName = false,
+  int labelFontSize = 14,
+  bool boldLabels = false,
+  bool showPlayerMark = false,
 }) async {
   if (frameBytes.isEmpty ||
       frameBytes.length != positions.length ||
@@ -126,19 +141,42 @@ Future<Uint8List> composeVideoThumbnailSheetPng({
     );
   }
 
-  const columns = 3;
-  const frameWidth = 480.0;
-  const frameHeight = 270.0;
-  const labelHeight = 30.0;
-  const gutter = 8.0;
+  if (sheetWidth < 320 ||
+      sheetWidth > 4096 ||
+      columns < 1 ||
+      columns > 6 ||
+      margin < 0 ||
+      margin > 64 ||
+      labelFontSize < 8 ||
+      labelFontSize > 32) {
+    throw ArgumentError('The selected video thumbnail layout is invalid.');
+  }
+  final frameWidth = videoThumbnailSheetFrameWidth(sheetWidth, columns, margin);
+  if (frameWidth < 80) {
+    throw ArgumentError(
+        'The selected layout leaves thumbnail frames too narrow.');
+  }
+  final frameHeight = frameWidth * 9 / 16;
+  final labelHeight = includeTimestamps ? labelFontSize + 16.0 : 0.0;
+  final mediaLabel = showMediaName
+      ? mediaName?.trim().replaceAll(RegExp(r'[\r\n]+'), ' ')
+      : '';
+  final hasHeader = (mediaLabel?.isNotEmpty ?? false) || showPlayerMark;
+  final headerHeight =
+      hasHeader ? (labelFontSize + 16).clamp(36, 48).toDouble() : 0.0;
+  final gutter = margin.toDouble();
   final rows = (frameBytes.length / columns).ceil();
-  const width = columns * frameWidth + (columns + 1) * gutter;
-  final height = rows * (frameHeight + labelHeight) + (rows + 1) * gutter;
+  final width = sheetWidth.toDouble();
+  final height =
+      headerHeight + rows * (frameHeight + labelHeight) + (rows + 1) * gutter;
   final decodedFrames = <ui.Image>[];
 
   try {
     for (final bytes in frameBytes) {
-      final codec = await ui.instantiateImageCodec(bytes, targetWidth: 480);
+      final codec = await ui.instantiateImageCodec(
+        bytes,
+        targetWidth: frameWidth.round(),
+      );
       try {
         decodedFrames.add((await codec.getNextFrame()).image);
       } finally {
@@ -151,11 +189,55 @@ Future<Uint8List> composeVideoThumbnailSheetPng({
       ..drawColor(const ui.Color(0xFF101010), ui.BlendMode.src);
     final paint = ui.Paint()..filterQuality = ui.FilterQuality.high;
 
+    if (headerHeight > 0) {
+      const horizontalPadding = 8.0;
+      final markDiameter = (headerHeight - 8).clamp(20.0, 32.0).toDouble();
+      final markSpace = showPlayerMark ? markDiameter + horizontalPadding : 0.0;
+      if (mediaLabel?.isNotEmpty ?? false) {
+        final paragraph = _buildThumbnailLabel(
+          mediaLabel!,
+          fontSize: labelFontSize,
+          bold: boldLabels,
+          maxWidth: width - gutter * 2 - horizontalPadding - markSpace,
+        );
+        canvas.drawParagraph(
+          paragraph,
+          ui.Offset(
+            gutter + horizontalPadding,
+            (headerHeight - paragraph.height) / 2,
+          ),
+        );
+      }
+      if (showPlayerMark) {
+        final center = ui.Offset(
+          width - gutter - markDiameter / 2,
+          headerHeight / 2,
+        );
+        canvas.drawCircle(
+          center,
+          markDiameter / 2,
+          ui.Paint()..color = const ui.Color(0xFF4C8BF5),
+        );
+        final play = ui.Path()
+          ..moveTo(
+              center.dx - markDiameter * 0.12, center.dy - markDiameter * 0.23)
+          ..lineTo(center.dx + markDiameter * 0.22, center.dy)
+          ..lineTo(
+              center.dx - markDiameter * 0.12, center.dy + markDiameter * 0.23)
+          ..close();
+        canvas.drawPath(
+          play,
+          ui.Paint()..color = const ui.Color(0xFFFFFFFF),
+        );
+      }
+    }
+
     for (var index = 0; index < decodedFrames.length; index++) {
       final column = index % columns;
       final row = index ~/ columns;
       final left = gutter + column * (frameWidth + gutter);
-      final top = gutter + row * (frameHeight + labelHeight + gutter);
+      final top =
+          headerHeight + gutter + row * (frameHeight + labelHeight + gutter);
       final image = decodedFrames[index];
       final source = ui.Rect.fromLTWH(
         0,
@@ -176,21 +258,20 @@ Future<Uint8List> composeVideoThumbnailSheetPng({
       );
       canvas.drawImageRect(image, source, fittedRect, paint);
 
-      final label = positions[index].toString().split('.').first;
-      final paragraphBuilder = ui.ParagraphBuilder(
-        ui.ParagraphStyle(
-          fontSize: 14,
-          textDirection: ui.TextDirection.ltr,
-        ),
-      )
-        ..pushStyle(ui.TextStyle(color: const ui.Color(0xFFFFFFFF)))
-        ..addText(label);
-      final paragraph = paragraphBuilder.build()
-        ..layout(const ui.ParagraphConstraints(width: frameWidth));
-      canvas.drawParagraph(
-        paragraph,
-        ui.Offset(left + 8, top + frameHeight + 6),
-      );
+      if (includeTimestamps) {
+        final label = positions[index].toString().split('.').first;
+        final paragraph = _buildThumbnailLabel(
+          label,
+          fontSize: labelFontSize,
+          bold: boldLabels,
+          maxWidth: frameWidth,
+        );
+        canvas.drawParagraph(
+          paragraph,
+          ui.Offset(left + 8,
+              top + frameHeight + (labelHeight - paragraph.height) / 2),
+        );
+      }
     }
 
     final picture = recorder.endRecording();
@@ -216,4 +297,36 @@ Future<Uint8List> composeVideoThumbnailSheetPng({
       image.dispose();
     }
   }
+}
+
+double videoThumbnailSheetFrameWidth(
+  int sheetWidth,
+  int columns,
+  int margin,
+) =>
+    (sheetWidth - (columns + 1) * margin) / columns;
+
+ui.Paragraph _buildThumbnailLabel(
+  String text, {
+  required int fontSize,
+  required bool bold,
+  required double maxWidth,
+}) {
+  final paragraphBuilder = ui.ParagraphBuilder(
+    ui.ParagraphStyle(
+      fontSize: fontSize.toDouble(),
+      textDirection: ui.TextDirection.ltr,
+      maxLines: 1,
+      ellipsis: '…',
+    ),
+  )
+    ..pushStyle(
+      ui.TextStyle(
+        color: const ui.Color(0xFFFFFFFF),
+        fontWeight: bold ? ui.FontWeight.bold : ui.FontWeight.normal,
+      ),
+    )
+    ..addText(text);
+  return paragraphBuilder.build()
+    ..layout(ui.ParagraphConstraints(width: maxWidth));
 }

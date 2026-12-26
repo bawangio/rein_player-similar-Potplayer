@@ -157,6 +157,12 @@ class IdTranslations {
       LocaleKeys.subtitleTrackFallback: 'Track subtitle %s',
       LocaleKeys.subtitleSyncUpdated: 'Jeda subtitle: @delay dtk',
       LocaleKeys.subtitleEditorTitle: 'Editor Subtitle',
+      LocaleKeys.subtitleBrowserTitle: 'Penjelajah Subtitle',
+      LocaleKeys.subtitleBrowserOpen: 'Buka file subtitle',
+      LocaleKeys.subtitleBrowserSearch: 'Cari cue subtitle',
+      LocaleKeys.subtitleBrowserHelp:
+          'Pilih cue untuk memindahkan playback. Membuka file di sini tidak mengubah track subtitle aktif.',
+      LocaleKeys.subtitleBrowserNoFile: 'Buka file subtitle untuk melihat cue.',
       LocaleKeys.subtitleEditorOpen: 'Buka subtitle',
       LocaleKeys.subtitleEditorAddCue: 'Tambah cue',
       LocaleKeys.subtitleEditorDeleteCue: 'Hapus cue',
@@ -181,6 +187,8 @@ class IdTranslations {
       LocaleKeys.subtitleOnlineLanguage: 'Kode bahasa',
       LocaleKeys.subtitleOnlineLanguageHint: 'Kode tiga huruf, mis. eng',
       LocaleKeys.subtitleOnlineSearch: 'Cari',
+      LocaleKeys.subtitleOnlineHashSearchHelp:
+          'Cari file lokal saat ini berdasarkan hash. Hanya hash, ukuran, dan bahasa yang dipilih yang dikirim, bukan isi media.',
       LocaleKeys.subtitleOnlineNoResults: 'Subtitle tidak ditemukan.',
       LocaleKeys.subtitleOnlineDownload: 'Unduh dan muat',
       LocaleKeys.subtitleOnlineSettings: 'Pengaturan API',
@@ -279,12 +287,18 @@ class IdTranslations {
       LocaleKeys.subtitlePreferredLanguagesHint: 'mis. eng,en,ja',
       LocaleKeys.subtitlePreferredLanguagesHelp:
           'Kode bahasa dipisahkan koma dan dicoba berurutan. Kosongkan untuk pemilihan otomatis.',
+      LocaleKeys.subtitleSearchPaths: 'Folder subtitle tambahan',
+      LocaleKeys.subtitleAddSearchPath: 'Tambah folder',
+      LocaleKeys.subtitleRemoveSearchPath: 'Hapus folder',
+      LocaleKeys.subtitleAutoReload: 'Muat ulang subtitle saat berubah',
+      LocaleKeys.subtitleAutoReloadHelp:
+          'Memantau file subtitle yang dimuat manual selama dipilih.',
       LocaleKeys.subtitleLoadingSave: 'Simpan',
       LocaleKeys.subtitleLoadingSaved: 'Preferensi pemuatan subtitle disimpan.',
       LocaleKeys.subtitleLoadingInvalidLanguages:
           'Daftar bahasa tidak valid: @error',
       LocaleKeys.subtitleLoadingApplyOnNextOpen:
-          'Perubahan diterapkan saat media berikutnya dibuka.',
+          'Pencocokan dan folder pencarian berlaku saat media berikutnya dibuka. Pemantauan file berlaku sekarang.',
       LocaleKeys.subtitleLoadingBackendRequired:
           'Preferensi pemuatan ini saat ini hanya didukung oleh backend mpv.',
       LocaleKeys.subtitleResetToDefaults: 'Atur ulang gaya subtitle ke default',
@@ -456,10 +470,24 @@ class IdTranslations {
           'Pengaturan Urutan Bingkai Video',
       LocaleKeys.videoFrameSequenceCount: 'Jumlah bingkai',
       LocaleKeys.videoFrameSequenceInterval: 'Jeda pengambilan',
+      LocaleKeys.videoFrameSequenceIntervalMode: 'Satuan jeda',
+      LocaleKeys.videoFrameSequenceIntervalMilliseconds: 'Milidetik',
+      LocaleKeys.videoFrameSequenceIntervalFrames: 'Bingkai video (mpv)',
+      LocaleKeys.videoFrameSequenceFrameModeMpvOnly:
+          'Jeda berdasarkan jumlah bingkai memerlukan backend mpv.',
+      LocaleKeys.videoFrameSequenceFilenameConflict:
+          'Pola nama menghasilkan nama tangkapan yang sama atau sudah ada. Sertakan {index} atau pilih pola lain.',
+      LocaleKeys.videoFrameSequenceFilenameTemplate: 'Pola nama berkas',
+      LocaleKeys.videoFrameSequenceFilenameTemplateHelp:
+          'Token: {date}, {time}, {media}, {index}. Ekstensi gambar ditambahkan otomatis.',
+      LocaleKeys.videoFrameSequenceFilenameTemplateValidation:
+          'Gunakan maksimal 120 karakter dan hanya token nama berkas yang didukung.',
       LocaleKeys.videoFrameSequenceCountValidation:
           'Masukkan bilangan bulat dari 1 sampai 30.',
       LocaleKeys.videoFrameSequenceIntervalValidation:
           'Masukkan bilangan bulat dari 100 sampai 5000 ms.',
+      LocaleKeys.videoFrameSequenceFrameIntervalValidation:
+          'Masukkan bilangan bulat dari 1 sampai 300 bingkai.',
       LocaleKeys.videoFrameSequenceSettingsSaved:
           'Pengaturan urutan bingkai disimpan.',
       LocaleKeys.videoFrameSequenceSettingsFailed:
@@ -468,6 +496,25 @@ class IdTranslations {
           'Lembar thumbnail video disimpan ke @path',
       LocaleKeys.videoThumbnailSheetFailed:
           'Tidak dapat membuat lembar thumbnail video: @error',
+      LocaleKeys.menuVideoThumbnailSettings: 'Pengaturan Lembar Thumbnail...',
+      LocaleKeys.videoThumbnailSettingsTitle:
+          'Pengaturan Lembar Thumbnail Video',
+      LocaleKeys.videoThumbnailSheetWidth: 'Lebar keluaran (320-4096 px)',
+      LocaleKeys.videoThumbnailSheetColumns: 'Kolom (1–6)',
+      LocaleKeys.videoThumbnailSheetMargin: 'Margin (0-64 px)',
+      LocaleKeys.videoThumbnailSheetShowTimestamps: 'Tampilkan waktu bingkai',
+      LocaleKeys.videoThumbnailSheetShowMediaName: 'Tampilkan nama file media',
+      LocaleKeys.videoThumbnailSheetLabelFontSize:
+          'Ukuran font label (8-32 px)',
+      LocaleKeys.videoThumbnailSheetBoldLabels: 'Gunakan label tebal',
+      LocaleKeys.videoThumbnailSheetShowPlayerMark:
+          'Tampilkan tanda Rein Player',
+      LocaleKeys.videoThumbnailSettingsValidation:
+          'Masukkan tata letak yang valid; lebar setiap bingkai minimal 80 px.',
+      LocaleKeys.videoThumbnailSettingsSaved:
+          'Pengaturan lembar thumbnail disimpan.',
+      LocaleKeys.videoThumbnailSettingsFailed:
+          'Gagal menyimpan pengaturan lembar thumbnail: @error',
       LocaleKeys.videoThumbnailRestoreFailed:
           'Tidak dapat memulihkan pemutaran setelah mengambil thumbnail: @error',
       LocaleKeys.videoRecordingUnsupported:
@@ -480,7 +527,9 @@ class IdTranslations {
       LocaleKeys.videoRecordingCaution:
           'Hindari mencari posisi atau mengganti stream selama perekaman.',
       LocaleKeys.videoRecordingSourceCaution:
-          'GStreamer/VLC membuka ulang sumber (berkas lokal mencari posisi saat ini); filter dan overlay tidak direkam.',
+          'Perekaman sumber FFmpeg membuka ulang input (berkas lokal dimulai dari posisi saat ini); efek, subtitle, dan overlay player tidak disertakan.',
+      LocaleKeys.videoRecordingAudioOnlyCaution:
+          'FFmpeg membuka ulang sumber dan menyalin audionya saja; berkas lokal dimulai dari posisi saat ini. Video, filter, subtitle, dan overlay tidak disertakan.',
       LocaleKeys.videoRecordingNotStarted: 'Tidak ada perekaman stream aktif.',
       LocaleKeys.videoRecordingStartFailed:
           'Gagal memulai perekaman stream: @error',
@@ -491,6 +540,9 @@ class IdTranslations {
           'Salin sumber (tanpa enkode ulang)',
       LocaleKeys.menuVideoRecordingCodecMpeg4: 'MPEG-4 Part 2 (2000 kb/s)',
       LocaleKeys.menuVideoRecordingCodecH264: 'H.264 / AVC (x264, CRF 23)',
+      LocaleKeys.menuVideoRecordingAudioOnly:
+          'Rekam audio saja (sumber FFmpeg)',
+      LocaleKeys.menuStartAudioOnlyRecording: 'Mulai rekam audio saja',
       LocaleKeys.menuVideoRecordingSegments: 'Pisahkan rekaman',
       LocaleKeys.menuVideoRecordingSegmentsOff: 'Mati (satu file Matroska)',
       LocaleKeys.menuVideoRecordingSegmentsHour: 'Setiap 60 menit',
@@ -519,22 +571,71 @@ class IdTranslations {
       LocaleKeys.playbackSettingsSaved: 'Pengaturan pemutaran disimpan.',
       LocaleKeys.menuSubtitles: 'Subtitle',
       LocaleKeys.menuVideo: 'Video',
+      LocaleKeys.menuMpvHardwareDecoding:
+          'Dekode perangkat keras (mpv; perlu dimulai ulang)',
+      LocaleKeys.menuMpvHardwareDecodingOff: 'Mati (dekode perangkat lunak)',
+      LocaleKeys.menuMpvHardwareDecodingAutoSafe:
+          'Auto-safe (gunakan dekoder perangkat keras yang tersedia)',
       LocaleKeys.menuGStreamerVideoOutput: 'Keluaran video GStreamer',
       LocaleKeys.menuGStreamerGlslShader: 'Shader piksel GLSL',
       LocaleKeys.menuGStreamerShaderOff: 'Nonaktif',
       LocaleKeys.menuGStreamerShaderGrayscale: 'Skala abu-abu',
       LocaleKeys.menuGStreamerShaderInvert: 'Balik warna',
       LocaleKeys.menuGStreamerShaderCustom: 'Muat shader GLSL kustom...',
+      LocaleKeys.menuGStreamerShaderStack: 'Muat stack shader berurutan...',
+      LocaleKeys.menuGStreamerShaderStackTitle: 'Stack shader GStreamer',
+      LocaleKeys.menuGStreamerShaderStackHelp:
+          'Fragmen dijalankan sesuai urutan sebelum frame diubah ukurannya untuk layar. Renderer ini tidak mendukung shader setelah resize. Hentikan pemutaran sebelum menerapkan perubahan.',
+      LocaleKeys.menuGStreamerShaderStackReload: 'Muat ulang berkas shader',
+      LocaleKeys.menuGStreamerShaderStackSaved:
+          'Stack shader GStreamer dimuat.',
+      LocaleKeys.menuGStreamerShaderRemove: 'Hapus shader',
+      LocaleKeys.menuShaderStackTooMany: 'Pilih maksimal 16 fragmen shader.',
       LocaleKeys.menuShaderFileTooLarge:
           'Ukuran berkas shader melebihi batas 256 KiB.',
       LocaleKeys.menuShaderLoadFailed: 'Gagal memuat shader GLSL kustom',
       LocaleKeys.menuVideoGeometry: 'Geometri dan deinterlace',
+      LocaleKeys.menuVideoPanScan: 'Pan & Scan (mpv)...',
+      LocaleKeys.menuVideoPanScanTitle: 'Pan & Scan',
+      LocaleKeys.menuVideoPanScanZoom: 'Zoom',
+      LocaleKeys.menuVideoPanScanHorizontal: 'Geser horizontal',
+      LocaleKeys.menuVideoPanScanVertical: 'Geser vertikal',
+      LocaleKeys.menuVideoPanScanReset: 'Atur ulang',
+      LocaleKeys.menuMpvIccProfile: 'Muat profil layar ICC...',
+      LocaleKeys.menuMpvIccProfileClear: 'Hapus profil layar ICC',
+      LocaleKeys.menuMpvIccProfileMissing:
+          'Profil ICC yang dipilih tidak ditemukan.',
+      LocaleKeys.menuMpvIccProfileFailed: 'Tidak dapat menerapkan profil ICC',
+      LocaleKeys.menuMpvIccProfileMpvOnly:
+          'Kontrol profil ICC saat ini memerlukan mpv.',
       LocaleKeys.menuVideoDisplayScalingQuality: 'Kualitas scaling tekstur',
       LocaleKeys.menuVideoScalingBackendDefault: 'Default backend',
       LocaleKeys.menuVideoScalingNearest: 'Tetangga terdekat',
       LocaleKeys.menuVideoScalingLow: 'Rendah',
       LocaleKeys.menuVideoScalingMedium: 'Sedang',
       LocaleKeys.menuVideoScalingHigh: 'Tinggi',
+      LocaleKeys.menuVideoResize: 'Ubah ukuran video (mpv)',
+      LocaleKeys.menuVideoResizeCondition: 'Kondisi pengubahan ukuran',
+      LocaleKeys.menuVideoResizeNever: 'Jangan ubah ukuran',
+      LocaleKeys.menuVideoResizeSmaller:
+          'Ubah hanya jika lebih kecil dari target',
+      LocaleKeys.menuVideoResizeLarger:
+          'Ubah hanya jika lebih besar dari target',
+      LocaleKeys.menuVideoResizeAlways: 'Selalu ubah ke ukuran target',
+      LocaleKeys.menuVideoResizeSettings: 'Pengaturan ukuran video...',
+      LocaleKeys.menuVideoResizeSettingsTitle: 'Pengaturan ukuran video',
+      LocaleKeys.menuVideoResizeWidth: 'Lebar target (px)',
+      LocaleKeys.menuVideoResizeHeight: 'Tinggi target (px)',
+      LocaleKeys.menuVideoResizeDimensionsInvalid:
+          'Masukkan bilangan bulat dari 16 sampai 8192.',
+      LocaleKeys.menuVideoResizer: 'Metode pengubahan ukuran',
+      LocaleKeys.menuVideoResizerBackendDefault: 'Bawaan backend',
+      LocaleKeys.menuVideoResizerFastBilinear: 'Bilinear cepat',
+      LocaleKeys.menuVideoResizerBilinear: 'Bilinear',
+      LocaleKeys.menuVideoResizerBicubic: 'Bicubic',
+      LocaleKeys.menuVideoResizerGauss: 'Gauss',
+      LocaleKeys.menuVideoResizerLanczos: 'Lanczos',
+      LocaleKeys.menuVideoResizerSpline: 'Spline',
       LocaleKeys.menuVideoEffects: 'Efek Video',
       LocaleKeys.menuVideoGamma: 'Koreksi gamma: @value',
       LocaleKeys.menuVideoEffectStrength: 'Buram / tajam',
@@ -545,18 +646,41 @@ class IdTranslations {
       LocaleKeys.menuVideoEffectSharpenHigh: 'Tajamkan kuat',
       LocaleKeys.menuVideoStereoConversion: 'Sumber 3D ke tampilan 2D',
       LocaleKeys.menuVideoStereoLayout: 'Tata letak sumber',
+      LocaleKeys.menuVideoStereoDetectMetadata:
+          'Deteksi dan pilih tata letak input (mpv)',
+      LocaleKeys.videoStereoMetadataUnavailable:
+          'Metadata stereo side-by-side atau atas-bawah yang didukung tidak tersedia.',
+      LocaleKeys.videoStereoMetadataMpvOnly:
+          'Deteksi metadata stereo hanya tersedia pada backend mpv.',
       LocaleKeys.menuVideoStereoEye: 'Mata untuk tampilan 2D',
       LocaleKeys.menuVideoStereoDisabled: 'Nonaktif',
       LocaleKeys.menuVideoStereoSideBySide: 'Berdampingan (SBS)',
       LocaleKeys.menuVideoStereoTopBottom: 'Atas dan bawah (TAB)',
+      LocaleKeys.menuVideoStereoSwapEyes: 'Tukar mata kiri/kanan',
       LocaleKeys.menuVideoStereoLeftEye: 'Mata kiri',
       LocaleKeys.menuVideoStereoRightEye: 'Mata kanan',
       LocaleKeys.menuMpvStereoOutput: 'Keluaran stereo (mpv)',
       LocaleKeys.menuMpvStereoMono: '2D (mata terpilih)',
       LocaleKeys.menuMpvStereoSideBySide: 'Berdampingan (lebar penuh)',
       LocaleKeys.menuMpvStereoTopBottom: 'Atas dan bawah (tinggi penuh)',
-      LocaleKeys.menuMpvStereoRedCyan: 'Anaglif merah / sian',
+      LocaleKeys.menuMpvStereoRedCyan: 'Merah / sian (Dubois)',
+      LocaleKeys.menuMpvStereoRedCyanGray: 'Merah / sian (abu-abu)',
+      LocaleKeys.menuMpvStereoRedCyanHalfColor: 'Merah / sian (warna parsial)',
+      LocaleKeys.menuMpvStereoRedCyanColor: 'Merah / sian (warna)',
+      LocaleKeys.menuMpvStereoGreenMagentaGray: 'Hijau / magenta (abu-abu)',
+      LocaleKeys.menuMpvStereoGreenMagentaHalfColor:
+          'Hijau / magenta (warna parsial)',
+      LocaleKeys.menuMpvStereoGreenMagentaColor: 'Hijau / magenta (warna)',
+      LocaleKeys.menuMpvStereoGreenMagentaDubois: 'Hijau / magenta (Dubois)',
+      LocaleKeys.menuMpvStereoYellowBlueGray: 'Kuning / biru (abu-abu)',
+      LocaleKeys.menuMpvStereoYellowBlueHalfColor:
+          'Kuning / biru (warna parsial)',
+      LocaleKeys.menuMpvStereoYellowBlueColor: 'Kuning / biru (warna)',
+      LocaleKeys.menuMpvStereoYellowBlueDubois: 'Kuning / biru (Dubois)',
+      LocaleKeys.menuMpvStereoRedGreenGray: 'Merah / hijau (abu-abu)',
       LocaleKeys.menuMpvStereoRowInterleaved: 'Selang-seling per baris',
+      LocaleKeys.menuMpvStereoColumnInterleaved: 'Selang-seling per kolom',
+      LocaleKeys.menuMpvStereoCheckerboard: 'Papan catur',
       LocaleKeys.menuVideo360: 'Proyeksi 360° (mpv)',
       LocaleKeys.menuVideo360Enable: 'Aktifkan tampilan 360°',
       LocaleKeys.menuVideo360AutoDetect:
@@ -574,7 +698,10 @@ class IdTranslations {
       LocaleKeys.menuVideo360Reset: 'Atur ulang tampilan',
       LocaleKeys.menuMpvVideoProcessing: 'Pemrosesan Video (mpv)',
       LocaleKeys.menuHdrToneMapping: 'Pemetaan HDR ke SDR (CPU)',
-      LocaleKeys.menuMpvSoftwareEffect: 'Efek perangkat lunak (libavfilter)',
+      LocaleKeys.menuMpvHdrAutoDetect:
+          'Deteksi HDR otomatis dan pemetaan warna (mpv, CPU)',
+      LocaleKeys.menuMpvSoftwareEffect:
+          'Stack efek perangkat lunak (libavfilter)',
       LocaleKeys.menuMpvEffectNone: 'Nonaktif',
       LocaleKeys.menuMpvEffectGrayscale: 'Skala abu-abu',
       LocaleKeys.menuMpvEffectInvert: 'Balik warna',
@@ -584,6 +711,17 @@ class IdTranslations {
       LocaleKeys.menuMpvEffectDeband: 'Hilangkan banding',
       LocaleKeys.menuMpvEffectSoften: 'Lembutkan',
       LocaleKeys.menuMpvEffectAutoLevels: 'Level otomatis (dihaluskan)',
+      LocaleKeys.menuMpvEffectStackTitle: 'Stack efek video',
+      LocaleKeys.menuMpvEffectStackHelp:
+          'Pilih efek dan seret untuk mengatur urutan pemrosesan. Efek perangkat lunak dapat meningkatkan penggunaan CPU.',
+      LocaleKeys.menuMpvEffectCas: 'Penajaman adaptif CAS (bukan WarpSharp)',
+      LocaleKeys.menuMpvEffectCasHelp:
+          'Contrast Adaptive Sharpen adalah alternatif penajaman terpisah; efek ini tidak meniru WarpSharp.',
+      LocaleKeys.menuMpvEffectFrameDoubler: 'Pengganda frame (2× FPS sumber)',
+      LocaleKeys.menuMpvEffectFrameDoublerHelp:
+          'Menggunakan interpolasi kompensasi gerak dan dapat membebani CPU. Memerlukan FPS sumber hingga 60; hasil untuk frame rate variabel bersifat perkiraan.',
+      LocaleKeys.menuMpvFrameDoublerFpsUnavailable:
+          'Pengganda frame memerlukan FPS sumber valid maksimal 60. Media ini tidak melaporkan FPS tersebut.',
       LocaleKeys.menuMpvVapourSynth: 'Muat skrip VapourSynth (.vpy)',
       LocaleKeys.menuMpvVapourSynthDisable: 'Nonaktifkan skrip VapourSynth',
       LocaleKeys.menuMpvVapourSynthWarningTitle: 'Jalankan skrip VapourSynth?',
@@ -608,6 +746,8 @@ class IdTranslations {
       LocaleKeys.menuVideoBottomMargin20: '20%',
       LocaleKeys.menuVideoBottomMargin25: '25%',
       LocaleKeys.menuVideoBottomMargin30: '30%',
+      LocaleKeys.menuVideoBottomMarginSubtitleOnly:
+          'Hanya subtitle (tanpa memotong video)',
       LocaleKeys.menuVideoBottomMarginInvalid:
           'Pilih margin bawah dari 0% sampai 30% dengan langkah 5%.',
       LocaleKeys.menuVideoBottomMarginSelected: 'Margin bawah: @percent%',

@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:media_kit/media_kit.dart';
+import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/core/video_player.dart';
+import 'package:rein_player/utils/constants/rp_keys.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:rein_player/utils/constants/rp_sizes.dart';
 import 'package:rein_player/utils/constants/app_info.dart';
@@ -25,7 +27,15 @@ void main(List<String> args) async {
   await GetStorage.init();
   await windowManager.ensureInitialized();
 
-  await VideoPlayer.getInstance.ensureInitialized();
+  final persistedSettings = GetStorage().read(RpKeysConstants.settingsKey);
+  final enableHardwareDecoding = Platform.isLinux &&
+      persistedSettings is Map &&
+      persistedSettings[RpKeysConstants.playbackBackendKey] ==
+          PlaybackBackendKind.mpv.name &&
+      persistedSettings[RpKeysConstants.mpvHardwareDecodingEnabledKey] == true;
+  await VideoPlayer.getInstance.ensureInitialized(
+    enableHardwareDecoding: enableHardwareDecoding,
+  );
 
   doWhenWindowReady(() {
     windowManager.setSize(RpSizes.initialAppWindowSize);

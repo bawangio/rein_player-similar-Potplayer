@@ -18,6 +18,34 @@ void main() {
     expect(settings.seamlessPlayback, isFalse);
   });
 
+  test('thumbnail overlay settings default off and persist', () {
+    final defaults = Settings.fromJson({});
+    expect(defaults.videoThumbnailSheetShowMediaName, isFalse);
+    expect(defaults.videoThumbnailSheetLabelFontSize, 14);
+    expect(defaults.videoThumbnailSheetBoldLabels, isFalse);
+    expect(defaults.videoThumbnailSheetShowPlayerMark, isFalse);
+
+    final restored = Settings.fromJson(
+      Settings(
+        videoThumbnailSheetShowMediaName: true,
+        videoThumbnailSheetLabelFontSize: 22,
+        videoThumbnailSheetBoldLabels: true,
+        videoThumbnailSheetShowPlayerMark: true,
+      ).toJson(),
+    );
+    expect(restored.videoThumbnailSheetShowMediaName, isTrue);
+    expect(restored.videoThumbnailSheetLabelFontSize, 22);
+    expect(restored.videoThumbnailSheetBoldLabels, isTrue);
+    expect(restored.videoThumbnailSheetShowPlayerMark, isTrue);
+
+    expect(
+      Settings.fromJson({
+        RpKeysConstants.videoThumbnailSheetLabelFontSizeKey: 100,
+      }).videoThumbnailSheetLabelFontSize,
+      32,
+    );
+  });
+
   test('playback preferences survive settings serialization', () {
     final settings = Settings(
       playbackRepeatMode: PlaybackRepeatMode.playlist,
@@ -78,6 +106,7 @@ void main() {
       GStreamerVideoSink.flutterTexture,
     );
     expect(settings.gstreamerVideoShader, GStreamerVideoShader.off);
+    expect(settings.gstreamerVideoShaderStackPaths, isEmpty);
 
     final restored = Settings.fromJson({
       ...settings.toJson(),
@@ -101,6 +130,31 @@ void main() {
     );
   });
 
+  test('ordered GStreamer shader stack paths persist with a 16-file limit', () {
+    final paths = [
+      '/home/user/shaders/levels.frag',
+      '/home/user/shaders/grain.frag',
+    ];
+    final restored = Settings.fromJson(
+      Settings(
+        gstreamerVideoShader: GStreamerVideoShader.stack,
+        gstreamerVideoShaderStackPaths: paths,
+      ).toJson(),
+    );
+
+    expect(restored.gstreamerVideoShader, GStreamerVideoShader.stack);
+    expect(restored.gstreamerVideoShaderStackPaths, paths);
+    expect(
+      Settings.fromJson({
+        RpKeysConstants.gstreamerVideoShaderStackPathsKey: [
+          ...List.generate(16, (index) => '/shader-$index.frag'),
+          '/shader-over-limit.frag',
+        ],
+      }).gstreamerVideoShaderStackPaths,
+      hasLength(16),
+    );
+  });
+
   test('video geometry and deinterlacing default safely and persist', () {
     final defaults = Settings.fromJson({});
     expect(defaults.videoTransform, VideoTransform.identity);
@@ -110,6 +164,7 @@ void main() {
     expect(defaults.videoCropTop, 0);
     expect(defaults.videoCropBottom, 0);
     expect(defaults.videoBottomMarginPercent, 0);
+    expect(defaults.videoBottomMarginSubtitleOnly, isFalse);
     expect(
       defaults.videoDisplayScalingQuality,
       VideoDisplayScalingQuality.backendDefault,
@@ -125,6 +180,7 @@ void main() {
         videoCropTop: 14,
         videoCropBottom: 15,
         videoBottomMarginPercent: 20,
+        videoBottomMarginSubtitleOnly: true,
         videoDisplayScalingQuality: VideoDisplayScalingQuality.high,
         videoDeinterlaceEnabled: true,
       ).toJson(),
@@ -136,6 +192,7 @@ void main() {
     expect(restored.videoCropTop, 14);
     expect(restored.videoCropBottom, 15);
     expect(restored.videoBottomMarginPercent, 20);
+    expect(restored.videoBottomMarginSubtitleOnly, isTrue);
     expect(
       restored.videoDisplayScalingQuality,
       VideoDisplayScalingQuality.high,
@@ -189,6 +246,118 @@ void main() {
     );
   });
 
+  test('mpv video resize settings default safely and persist', () {
+    final defaults = Settings.fromJson({});
+    expect(defaults.videoResizeCondition, VideoResizeCondition.never);
+    expect(defaults.videoResizeWidth, Settings.defaultVideoResizeWidth);
+    expect(defaults.videoResizeHeight, Settings.defaultVideoResizeHeight);
+    expect(defaults.videoResizer, VideoResizer.backendDefault);
+
+    final restored = Settings.fromJson(
+      Settings(
+        videoResizeCondition: VideoResizeCondition.largerThanTarget,
+        videoResizeWidth: 1920,
+        videoResizeHeight: 1080,
+        videoResizer: VideoResizer.lanczos,
+      ).toJson(),
+    );
+    expect(
+        restored.videoResizeCondition, VideoResizeCondition.largerThanTarget);
+    expect(restored.videoResizeWidth, 1920);
+    expect(restored.videoResizeHeight, 1080);
+    expect(restored.videoResizer, VideoResizer.lanczos);
+
+    final bounded = Settings.fromJson({
+      RpKeysConstants.videoResizeWidthKey: 1,
+      RpKeysConstants.videoResizeHeightKey: 90000,
+      RpKeysConstants.videoResizerKey: 'not-a-resizer',
+    });
+    expect(bounded.videoResizeWidth, Settings.minVideoResizeDimension);
+    expect(bounded.videoResizeHeight, Settings.maxVideoResizeDimension);
+    expect(bounded.videoResizer, VideoResizer.backendDefault);
+  });
+
+  test('mpv ICC display profile defaults empty and persists', () {
+    expect(Settings.fromJson({}).mpvIccProfilePath, isEmpty);
+
+    final restored = Settings.fromJson(
+      Settings(mpvIccProfilePath: '/home/user/display.icc').toJson(),
+    );
+    expect(restored.mpvIccProfilePath, '/home/user/display.icc');
+  });
+
+  test('mpv Pan & Scan settings default, persist, and clamp', () {
+    final defaults = Settings.fromJson({});
+    expect(defaults.videoPanScanZoom, 0);
+    expect(defaults.videoPanScanX, 0);
+    expect(defaults.videoPanScanY, 0);
+
+    final restored = Settings.fromJson(
+      Settings(
+        videoPanScanZoom: 0.5,
+        videoPanScanX: -0.25,
+        videoPanScanY: 0.75,
+      ).toJson(),
+    );
+    expect(restored.videoPanScanZoom, 0.5);
+    expect(restored.videoPanScanX, -0.25);
+    expect(restored.videoPanScanY, 0.75);
+
+    final bounded = Settings.fromJson({
+      RpKeysConstants.videoPanScanZoomKey: 3,
+      RpKeysConstants.videoPanScanXKey: -4,
+      RpKeysConstants.videoPanScanYKey: double.nan,
+    });
+    expect(bounded.videoPanScanZoom, Settings.maxVideoPanScanZoom);
+    expect(bounded.videoPanScanX, Settings.minVideoPanScanOffset);
+    expect(bounded.videoPanScanY, Settings.defaultVideoPanScanOffset);
+  });
+
+  test('mpv resize graph gates resize by source and target dimensions', () {
+    String graph(VideoResizeCondition condition) =>
+        VideoProcessingController.mpvVideoResizeFilterGraph(
+          condition: condition,
+          width: 1280,
+          height: 720,
+          resizer: VideoResizer.lanczos,
+        )!;
+
+    expect(
+      VideoProcessingController.mpvVideoResizeFilterGraph(
+        condition: VideoResizeCondition.never,
+        width: 1280,
+        height: 720,
+        resizer: VideoResizer.backendDefault,
+      ),
+      isNull,
+    );
+    expect(
+      graph(VideoResizeCondition.smallerThanTarget),
+      contains("and(lt(iw,1280),lt(ih,720))"),
+    );
+    expect(
+      graph(VideoResizeCondition.largerThanTarget),
+      contains("if(gt(iw,1280),1280,iw)"),
+    );
+    expect(
+      graph(VideoResizeCondition.always),
+      contains('scale=w=1280:h=720'),
+    );
+    expect(graph(VideoResizeCondition.always), contains('flags=lanczos'));
+  });
+
+  test('mpv resize graph rejects invalid target dimensions', () {
+    expect(
+      () => VideoProcessingController.mpvVideoResizeFilterGraph(
+        condition: VideoResizeCondition.always,
+        width: 1,
+        height: 720,
+        resizer: VideoResizer.backendDefault,
+      ),
+      throwsRangeError,
+    );
+  });
+
   test('FFmpeg recording codec defaults to stream copy and persists choices',
       () {
     expect(
@@ -199,11 +368,13 @@ void main() {
       Settings.fromJson({}).ffmpegRecordingSegmentDuration,
       FfmpegRecordingSegmentDuration.off,
     );
+    expect(Settings.fromJson({}).ffmpegAudioOnlyRecording, isFalse);
 
     final restored = Settings.fromJson(
       Settings(
         ffmpegVideoRecordingCodec: FfmpegVideoRecordingCodec.h264,
         ffmpegRecordingSegmentDuration: FfmpegRecordingSegmentDuration.oneHour,
+        ffmpegAudioOnlyRecording: true,
       ).toJson(),
     );
     expect(
@@ -214,6 +385,7 @@ void main() {
       restored.ffmpegRecordingSegmentDuration,
       FfmpegRecordingSegmentDuration.oneHour,
     );
+    expect(restored.ffmpegAudioOnlyRecording, isTrue);
     expect(
       Settings.fromJson({
         RpKeysConstants.ffmpegVideoRecordingCodecKey: 'not-a-codec',
@@ -256,17 +428,28 @@ void main() {
     expect(defaults.videoStereoLayout, VideoStereoLayout.disabled);
     expect(defaults.videoStereoEye, VideoStereoEye.left);
     expect(defaults.mpvStereoOutput, MpvStereoOutput.mono);
+    expect(defaults.videoStereoSwapEyes, isFalse);
 
     final restored = Settings.fromJson(
       Settings(
         videoStereoLayout: VideoStereoLayout.topBottom,
         videoStereoEye: VideoStereoEye.right,
         mpvStereoOutput: MpvStereoOutput.redCyanAnaglyph,
+        videoStereoSwapEyes: true,
       ).toJson(),
     );
     expect(restored.videoStereoLayout, VideoStereoLayout.topBottom);
     expect(restored.videoStereoEye, VideoStereoEye.right);
     expect(restored.mpvStereoOutput, MpvStereoOutput.redCyanAnaglyph);
+    expect(restored.videoStereoSwapEyes, isTrue);
+  });
+
+  test('mpv hardware decoding stays off by default and persists opt-in', () {
+    expect(Settings.fromJson({}).mpvHardwareDecodingEnabled, isFalse);
+    final restored = Settings.fromJson(
+      Settings(mpvHardwareDecodingEnabled: true).toJson(),
+    );
+    expect(restored.mpvHardwareDecodingEnabled, isTrue);
   });
 
   test('360 projection settings default safely and persist', () {
@@ -308,16 +491,129 @@ void main() {
   test('mpv HDR and software video effects default and persist', () {
     final defaults = Settings.fromJson({});
     expect(defaults.videoHdrToneMappingEnabled, isFalse);
+    expect(defaults.videoHdrToneMappingAutoDetect, isFalse);
+    expect(
+      Settings.fromJson({
+        RpKeysConstants.videoHdrToneMappingAutoDetectKey: 'invalid',
+      }).videoHdrToneMappingAutoDetect,
+      isFalse,
+    );
     expect(defaults.mpvVideoEffect, MpvVideoEffect.none);
+    expect(defaults.effectiveMpvVideoEffectStack, isEmpty);
 
     final restored = Settings.fromJson(
       Settings(
         videoHdrToneMappingEnabled: true,
+        videoHdrToneMappingAutoDetect: true,
         mpvVideoEffect: MpvVideoEffect.deblock,
       ).toJson(),
     );
     expect(restored.videoHdrToneMappingEnabled, isTrue);
+    expect(restored.videoHdrToneMappingAutoDetect, isTrue);
     expect(restored.mpvVideoEffect, MpvVideoEffect.deblock);
+    expect(
+      restored.effectiveMpvVideoEffectStack,
+      [MpvVideoEffect.deblock],
+    );
+  });
+
+  test('automatic HDR detection uses transfer or tagged signal peak', () {
+    expect(
+      VideoProcessingController.isHdrVideoSignal(transfer: 'pq'),
+      isTrue,
+    );
+    expect(
+      VideoProcessingController.isHdrVideoSignal(transfer: 'HLG'),
+      isTrue,
+    );
+    expect(
+      VideoProcessingController.isHdrVideoSignal(signalPeak: 1.25),
+      isTrue,
+    );
+    expect(
+      VideoProcessingController.isHdrVideoSignal(
+        transfer: 'bt.2020',
+        signalPeak: 1.0,
+      ),
+      isFalse,
+    );
+    expect(
+      VideoProcessingController.isHdrVideoSignal(signalPeak: double.nan),
+      isFalse,
+    );
+  });
+
+  test('ordered mpv effect stack persists and migrates legacy effect setting',
+      () {
+    final oldSettings = Settings.fromJson({
+      RpKeysConstants.mpvVideoEffectKey: MpvVideoEffect.soften.name,
+    });
+    expect(
+      oldSettings.effectiveMpvVideoEffectStack,
+      [MpvVideoEffect.soften],
+    );
+
+    final settings = Settings(
+      mpvVideoEffect: MpvVideoEffect.grayscale,
+      mpvVideoEffectStack: [
+        MpvVideoEffect.deband,
+        MpvVideoEffect.grayscale,
+        MpvVideoEffect.contrastAdaptiveSharpen,
+      ],
+    );
+    final restored = Settings.fromJson(settings.toJson());
+    expect(
+      restored.effectiveMpvVideoEffectStack,
+      [
+        MpvVideoEffect.deband,
+        MpvVideoEffect.grayscale,
+        MpvVideoEffect.contrastAdaptiveSharpen,
+      ],
+    );
+  });
+
+  test('mpv ordered effect stack builds the selected filter order', () {
+    expect(
+      VideoProcessingController.mpvVideoEffectStackFilterGraph([
+        MpvVideoEffect.grayscale,
+        MpvVideoEffect.contrastAdaptiveSharpen,
+        MpvVideoEffect.frameDoubler,
+      ], sourceFrameRate: 23.976),
+      'lavfi=[hue=s=0,cas=0.8,minterpolate=fps=47.952:mi_mode=mci]',
+    );
+    expect(
+      VideoProcessingController.mpvVideoEffectStackFilterGraph([
+        MpvVideoEffect.deband,
+        MpvVideoEffect.deband,
+        MpvVideoEffect.none,
+      ]),
+      'lavfi=[deband=1thr=0.02:2thr=0.02:3thr=0.02:range=16:blur=1]',
+    );
+    expect(
+      () => VideoProcessingController.mpvVideoEffectStackFilterGraph(
+        [MpvVideoEffect.frameDoubler],
+      ),
+      throwsArgumentError,
+    );
+  });
+
+  test('mpv source frame rates are bounded for 2x interpolation', () {
+    expect(
+      VideoProcessingController.parseMpvSourceFrameRate('29.970'),
+      29.970,
+    );
+    expect(
+      VideoProcessingController.parseMpvSourceFrameRate('0'),
+      isNull,
+    );
+    expect(
+      VideoProcessingController.parseMpvSourceFrameRate('60.01'),
+      isNull,
+    );
+    expect(
+      VideoProcessingController.parseMpvSourceFrameRate('N/A'),
+      isNull,
+    );
   });
 
   test('VapourSynth script path defaults empty and persists', () {
@@ -423,6 +719,97 @@ void main() {
       ),
       'lavfi=[stereo3d=in=tb2l:out=mr]',
     );
+    expect(
+      VideoProcessingController.mpvStereoFilterGraph(
+        layout: VideoStereoLayout.sideBySide,
+        eye: VideoStereoEye.left,
+        output: MpvStereoOutput.sideBySide,
+        stereoIn: 'sbs2r',
+      ),
+      'lavfi=[stereo3d=in=sbs2r:out=sbsl]',
+    );
+    expect(
+      VideoProcessingController.mpvStereoFilterGraph(
+        layout: VideoStereoLayout.topBottom,
+        eye: VideoStereoEye.left,
+        output: MpvStereoOutput.redCyanAnaglyph,
+        stereoIn: 'ab2r',
+      ),
+      'lavfi=[stereo3d=in=ab2r:out=arcd]',
+    );
+    expect(
+      VideoProcessingController.mpvStereoFilterGraph(
+        layout: VideoStereoLayout.sideBySide,
+        eye: VideoStereoEye.left,
+        output: MpvStereoOutput.sideBySide,
+        swapEyes: true,
+        stereoIn: 'sbs2r',
+      ),
+      'lavfi=[stereo3d=in=sbs2l:out=sbsl]',
+    );
+    expect(
+      VideoProcessingController.mpvStereoFilterGraph(
+        layout: VideoStereoLayout.topBottom,
+        eye: VideoStereoEye.left,
+        output: MpvStereoOutput.redCyanAnaglyph,
+        swapEyes: true,
+        stereoIn: 'tb2l',
+      ),
+      'lavfi=[stereo3d=in=tb2r:out=arcd]',
+    );
+    for (final (output, format) in [
+      (MpvStereoOutput.redCyanGray, 'arcg'),
+      (MpvStereoOutput.redCyanHalfColor, 'arch'),
+      (MpvStereoOutput.redCyanColor, 'arcc'),
+      (MpvStereoOutput.greenMagentaGray, 'agmg'),
+      (MpvStereoOutput.greenMagentaHalfColor, 'agmh'),
+      (MpvStereoOutput.greenMagentaColor, 'agmc'),
+      (MpvStereoOutput.greenMagentaDubois, 'agmd'),
+      (MpvStereoOutput.yellowBlueGray, 'aybg'),
+      (MpvStereoOutput.yellowBlueHalfColor, 'aybh'),
+      (MpvStereoOutput.yellowBlueColor, 'aybc'),
+      (MpvStereoOutput.yellowBlueDubois, 'aybd'),
+      (MpvStereoOutput.redGreenGray, 'argg'),
+      (MpvStereoOutput.rowInterleaved, 'irl'),
+      (MpvStereoOutput.columnInterleaved, 'icl'),
+      (MpvStereoOutput.checkerboard, 'chl'),
+    ]) {
+      expect(
+        VideoProcessingController.mpvStereoFilterGraph(
+          layout: VideoStereoLayout.sideBySide,
+          eye: VideoStereoEye.left,
+          output: output,
+        ),
+        'lavfi=[stereo3d=in=sbs2l:out=$format]',
+      );
+    }
+  });
+
+  test('stereo layout detection only accepts explicit packed 3D metadata', () {
+    expect(
+      VideoProcessingController.detectVideoStereoLayout(stereoIn: 'sbs2l'),
+      VideoStereoLayout.sideBySide,
+    );
+    expect(
+      VideoProcessingController.detectVideoStereoLayout(stereoIn: 'sbs2r'),
+      VideoStereoLayout.sideBySide,
+    );
+    expect(
+      VideoProcessingController.detectVideoStereoLayout(stereoIn: 'ab2l'),
+      VideoStereoLayout.topBottom,
+    );
+    expect(
+      VideoProcessingController.detectVideoStereoLayout(stereoIn: 'ab2r'),
+      VideoStereoLayout.topBottom,
+    );
+    expect(
+      VideoProcessingController.detectVideoStereoLayout(stereoIn: 'mono'),
+      isNull,
+    );
+    expect(
+      VideoProcessingController.detectVideoStereoLayout(stereoIn: null),
+      isNull,
+    );
   });
 
   test('mpv tone mapping and video effects map to tested libavfilter graphs',
@@ -524,6 +911,20 @@ void main() {
       "lavfi=[crop=w='max(2,iw-0-0)':"
       "h='max(2,ih-0-0-ih*10/100)':"
       "x='min(0,iw-2)':y='min(0,ih-2)']",
+    );
+    expect(
+      VideoProcessingController.mpvVideoGeometryFilterGraph(
+        transform: VideoTransform.identity,
+        cropAspect: VideoCropAspect.original,
+        cropLeft: 0,
+        cropRight: 0,
+        cropTop: 0,
+        cropBottom: 0,
+        bottomMarginPercent: 10,
+        subtitleOnlyBottomMargin: true,
+        deinterlaceEnabled: false,
+      ),
+      isNull,
     );
   });
 

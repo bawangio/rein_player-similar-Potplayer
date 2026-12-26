@@ -7,6 +7,7 @@ import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/core/video_player.dart';
 import 'package:rein_player/features/playback/controller/native_playback_backend_controller.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
+import 'package:rein_player/features/settings/models/settings.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
 
@@ -27,22 +28,34 @@ class VideoProcessingController extends GetxController {
   final videoCropTop = 0.obs;
   final videoCropBottom = 0.obs;
   final videoBottomMarginPercent = 0.obs;
+  final videoBottomMarginSubtitleOnly = false.obs;
   final videoDisplayScalingQuality =
       VideoDisplayScalingQuality.backendDefault.obs;
+  final videoResizeCondition = VideoResizeCondition.never.obs;
+  final videoResizeWidth = Settings.defaultVideoResizeWidth.obs;
+  final videoResizeHeight = Settings.defaultVideoResizeHeight.obs;
+  final videoResizer = VideoResizer.backendDefault.obs;
+  final videoPanScanZoom = Settings.defaultVideoPanScanZoom.obs;
+  final videoPanScanX = Settings.defaultVideoPanScanOffset.obs;
+  final videoPanScanY = Settings.defaultVideoPanScanOffset.obs;
   final deinterlaceEnabled = false.obs;
   final gamma = 1.0.obs;
   final effectSigma = 0.0.obs;
   final stereoLayout = VideoStereoLayout.disabled.obs;
   final stereoEye = VideoStereoEye.left.obs;
   final mpvStereoOutput = MpvStereoOutput.mono.obs;
+  final stereoSwapEyes = false.obs;
   final video360Enabled = false.obs;
   final video360AutoDetect = false.obs;
   final video360Projection = Video360Projection.equirectangular.obs;
   final video360Yaw = 0.obs;
   final video360Pitch = 0.obs;
   final videoHdrToneMappingEnabled = false.obs;
+  final videoHdrToneMappingAutoDetect = false.obs;
   final mpvVideoEffect = MpvVideoEffect.none.obs;
+  final mpvVideoEffectStack = <MpvVideoEffect>[].obs;
   final mpvVapourSynthScriptPath = ''.obs;
+  final mpvIccProfilePath = ''.obs;
 
   Timer? _applyTimer;
   Timer? _video360DragTimer;
@@ -52,6 +65,16 @@ class VideoProcessingController extends GetxController {
   double _video360YawRemainder = 0;
   double _video360PitchRemainder = 0;
   bool _video360DragChanged = false;
+
+  bool get isSubtitleOnlyBottomMarginActive =>
+      SettingsController.to.settings.playbackBackend ==
+          PlaybackBackendKind.mpv &&
+      videoBottomMarginSubtitleOnly.value;
+
+  double subtitleOnlyMarginPixels(double videoHeight) =>
+      isSubtitleOnlyBottomMarginActive
+          ? videoHeight * videoBottomMarginPercent.value / 100
+          : 0;
 
   @override
   void onInit() {
@@ -69,22 +92,36 @@ class VideoProcessingController extends GetxController {
     videoCropTop.value = settings.videoCropTop;
     videoCropBottom.value = settings.videoCropBottom;
     videoBottomMarginPercent.value = settings.videoBottomMarginPercent;
+    videoBottomMarginSubtitleOnly.value =
+        settings.videoBottomMarginSubtitleOnly;
     videoDisplayScalingQuality.value = settings.videoDisplayScalingQuality;
+    videoResizeCondition.value = settings.videoResizeCondition;
+    videoResizeWidth.value = settings.videoResizeWidth;
+    videoResizeHeight.value = settings.videoResizeHeight;
+    videoResizer.value = settings.videoResizer;
+    videoPanScanZoom.value = settings.videoPanScanZoom;
+    videoPanScanX.value = settings.videoPanScanX;
+    videoPanScanY.value = settings.videoPanScanY;
     deinterlaceEnabled.value = settings.videoDeinterlaceEnabled;
     gamma.value = settings.videoGamma;
     effectSigma.value = settings.videoEffectSigma;
     stereoLayout.value = settings.videoStereoLayout;
     stereoEye.value = settings.videoStereoEye;
     mpvStereoOutput.value = settings.mpvStereoOutput;
+    stereoSwapEyes.value = settings.videoStereoSwapEyes;
     video360Enabled.value = settings.video360Enabled;
     video360AutoDetect.value = settings.video360AutoDetect;
     video360Projection.value = settings.video360Projection;
     video360Yaw.value = settings.video360Yaw;
     video360Pitch.value = settings.video360Pitch;
     videoHdrToneMappingEnabled.value = settings.videoHdrToneMappingEnabled;
+    videoHdrToneMappingAutoDetect.value =
+        settings.videoHdrToneMappingAutoDetect;
     mpvVideoEffect.value = settings.mpvVideoEffect;
+    mpvVideoEffectStack.assignAll(settings.effectiveMpvVideoEffectStack);
     mpvVapourSynthScriptPath.value = settings.mpvVapourSynthScriptPath;
-    if (video360AutoDetect.value) _startVideo360AutoDetect();
+    mpvIccProfilePath.value = settings.mpvIccProfilePath;
+    if (video360AutoDetect.value) _startVideoParamsListener();
   }
 
   void updateValues({
@@ -181,6 +218,7 @@ class VideoProcessingController extends GetxController {
     int? cropTop,
     int? cropBottom,
     int? bottomMarginPercent,
+    bool? subtitleOnlyBottomMargin,
     bool? deinterlace,
   }) async {
     final nextTransform = transform ?? videoTransform.value;
@@ -191,6 +229,8 @@ class VideoProcessingController extends GetxController {
     final nextCropBottom = cropBottom ?? videoCropBottom.value;
     final nextBottomMarginPercent =
         bottomMarginPercent ?? videoBottomMarginPercent.value;
+    final nextSubtitleOnlyBottomMargin =
+        subtitleOnlyBottomMargin ?? videoBottomMarginSubtitleOnly.value;
     final nextDeinterlace = deinterlace ?? deinterlaceEnabled.value;
     final margins = [
       nextCropLeft,
@@ -219,6 +259,7 @@ class VideoProcessingController extends GetxController {
           cropTop: nextCropTop,
           cropBottom: nextCropBottom,
           bottomMarginPercent: nextBottomMarginPercent,
+          subtitleOnlyBottomMargin: nextSubtitleOnlyBottomMargin,
           deinterlaceEnabled: nextDeinterlace,
         );
         await _applyMpvFilter(
@@ -245,6 +286,7 @@ class VideoProcessingController extends GetxController {
       videoCropTop.value = nextCropTop;
       videoCropBottom.value = nextCropBottom;
       videoBottomMarginPercent.value = nextBottomMarginPercent;
+      videoBottomMarginSubtitleOnly.value = nextSubtitleOnlyBottomMargin;
       deinterlaceEnabled.value = nextDeinterlace;
       await SettingsController.to.updateVideoTransform(
         transform: nextTransform,
@@ -254,6 +296,7 @@ class VideoProcessingController extends GetxController {
         cropTop: nextCropTop,
         cropBottom: nextCropBottom,
         bottomMarginPercent: nextBottomMarginPercent,
+        subtitleOnlyBottomMargin: nextSubtitleOnlyBottomMargin,
         deinterlaceEnabled: nextDeinterlace,
       );
     } catch (error) {
@@ -266,6 +309,147 @@ class VideoProcessingController extends GetxController {
   ) async {
     await SettingsController.to.updateVideoDisplayScalingQuality(quality);
     videoDisplayScalingQuality.value = quality;
+  }
+
+  Future<void> updateMpvVideoResize({
+    VideoResizeCondition? condition,
+    int? width,
+    int? height,
+    VideoResizer? resizer,
+  }) async {
+    if (SettingsController.to.settings.playbackBackend !=
+        PlaybackBackendKind.mpv) {
+      RpSnackbar.error(message: 'Video resizing currently requires mpv.');
+      return;
+    }
+
+    final nextCondition = condition ?? videoResizeCondition.value;
+    final nextWidth = width ?? videoResizeWidth.value;
+    final nextHeight = height ?? videoResizeHeight.value;
+    final nextResizer = resizer ?? videoResizer.value;
+    try {
+      final graph = mpvVideoResizeFilterGraph(
+        condition: nextCondition,
+        width: nextWidth,
+        height: nextHeight,
+        resizer: nextResizer,
+      );
+      await _applyMpvFilter(
+        name: 'reinplayer-resize',
+        graph: graph ?? '',
+        enabled: graph != null,
+      );
+      await SettingsController.to.updateVideoResize(
+        condition: nextCondition,
+        width: nextWidth,
+        height: nextHeight,
+        resizer: nextResizer,
+      );
+      videoResizeCondition.value = nextCondition;
+      videoResizeWidth.value = nextWidth;
+      videoResizeHeight.value = nextHeight;
+      videoResizer.value = nextResizer;
+    } catch (error) {
+      RpSnackbar.error(message: 'Could not apply video resizing: $error');
+    }
+  }
+
+  Future<void> updateMpvVideoPanScan({
+    required double zoom,
+    required double panX,
+    required double panY,
+  }) async {
+    if (SettingsController.to.settings.playbackBackend !=
+        PlaybackBackendKind.mpv) {
+      RpSnackbar.error(message: 'Pan & Scan currently requires mpv.');
+      return;
+    }
+    if (!zoom.isFinite ||
+        zoom < Settings.minVideoPanScanZoom ||
+        zoom > Settings.maxVideoPanScanZoom ||
+        !panX.isFinite ||
+        panX < Settings.minVideoPanScanOffset ||
+        panX > Settings.maxVideoPanScanOffset ||
+        !panY.isFinite ||
+        panY < Settings.minVideoPanScanOffset ||
+        panY > Settings.maxVideoPanScanOffset) {
+      RpSnackbar.error(
+        message: 'Pan & Scan values are outside the supported range.',
+      );
+      return;
+    }
+
+    try {
+      final player = VideoPlayer.getInstance;
+      await player.setProperty('video-zoom', zoom.toStringAsFixed(2));
+      await player.setProperty('video-pan-x', panX.toStringAsFixed(2));
+      await player.setProperty('video-pan-y', panY.toStringAsFixed(2));
+      await SettingsController.to.updateVideoPanScan(
+        zoom: zoom,
+        panX: panX,
+        panY: panY,
+      );
+      videoPanScanZoom.value = zoom;
+      videoPanScanX.value = panX;
+      videoPanScanY.value = panY;
+    } catch (error) {
+      RpSnackbar.error(message: 'Could not apply Pan & Scan: $error');
+    }
+  }
+
+  static String? mpvVideoResizeFilterGraph({
+    required VideoResizeCondition condition,
+    required int width,
+    required int height,
+    required VideoResizer resizer,
+  }) {
+    if (width < Settings.minVideoResizeDimension ||
+        width > Settings.maxVideoResizeDimension) {
+      throw RangeError.range(
+        width,
+        Settings.minVideoResizeDimension,
+        Settings.maxVideoResizeDimension,
+        'width',
+      );
+    }
+    if (height < Settings.minVideoResizeDimension ||
+        height > Settings.maxVideoResizeDimension) {
+      throw RangeError.range(
+        height,
+        Settings.minVideoResizeDimension,
+        Settings.maxVideoResizeDimension,
+        'height',
+      );
+    }
+    if (condition == VideoResizeCondition.never) return null;
+
+    final scaleWidth = switch (condition) {
+      VideoResizeCondition.never => '',
+      VideoResizeCondition.smallerThanTarget =>
+        "'if(and(lt(iw,$width),lt(ih,$height)),$width,iw)'",
+      VideoResizeCondition.largerThanTarget => "'if(gt(iw,$width),$width,iw)'",
+      VideoResizeCondition.always => '$width',
+    };
+    final scaleHeight = switch (condition) {
+      VideoResizeCondition.never => '',
+      VideoResizeCondition.smallerThanTarget =>
+        "'if(and(lt(iw,$width),lt(ih,$height)),$height,ih)'",
+      VideoResizeCondition.largerThanTarget =>
+        "'if(gt(ih,$height),$height,ih)'",
+      VideoResizeCondition.always => '$height',
+    };
+    final flags = switch (resizer) {
+      VideoResizer.backendDefault => null,
+      VideoResizer.fastBilinear => 'fast_bilinear',
+      VideoResizer.bilinear => 'bilinear',
+      VideoResizer.bicubic => 'bicubic',
+      VideoResizer.gauss => 'gauss',
+      VideoResizer.lanczos => 'lanczos',
+      VideoResizer.spline => 'spline',
+    };
+    return 'lavfi=[scale=w=$scaleWidth:h=$scaleHeight:'
+        'force_original_aspect_ratio=decrease:force_divisible_by=2'
+        '${flags == null ? '' : ':flags=$flags'}]';
   }
 
   static FilterQuality displayFilterQuality(
@@ -317,9 +501,11 @@ class VideoProcessingController extends GetxController {
     VideoStereoLayout? layout,
     VideoStereoEye? eye,
     MpvStereoOutput? output,
+    bool? swapEyes,
   }) async {
     final nextLayout = layout ?? stereoLayout.value;
     final nextEye = eye ?? stereoEye.value;
+    final nextSwapEyes = swapEyes ?? stereoSwapEyes.value;
     try {
       final backend = SettingsController.to.settings.playbackBackend;
       final nextOutput = output ?? mpvStereoOutput.value;
@@ -328,6 +514,8 @@ class VideoProcessingController extends GetxController {
           layout: nextLayout,
           eye: nextEye,
           output: nextOutput,
+          swapEyes: nextSwapEyes,
+          stereoIn: VideoPlayer.getInstance.player.state.videoParams.stereoIn,
         );
         await _applyMpvFilter(
           name: 'reinplayer-stereo',
@@ -343,10 +531,12 @@ class VideoProcessingController extends GetxController {
       stereoLayout.value = nextLayout;
       stereoEye.value = nextEye;
       mpvStereoOutput.value = nextOutput;
+      stereoSwapEyes.value = nextSwapEyes;
       await SettingsController.to.updateVideoStereoMode(
         layout: nextLayout,
         eye: nextEye,
         mpvOutput: nextOutput,
+        swapEyes: nextSwapEyes,
       );
     } catch (error) {
       RpSnackbar.error(message: 'Could not apply stereo video mode: $error');
@@ -357,19 +547,57 @@ class VideoProcessingController extends GetxController {
     required VideoStereoLayout layout,
     required VideoStereoEye eye,
     required MpvStereoOutput output,
+    bool swapEyes = false,
+    String? stereoIn,
   }) {
     if (layout == VideoStereoLayout.disabled) return null;
-    final input = switch (layout) {
+    final normalizedStereoIn = stereoIn?.toLowerCase().trim();
+    var input = switch (layout) {
       VideoStereoLayout.disabled => '',
-      VideoStereoLayout.sideBySide => 'sbs2l',
-      VideoStereoLayout.topBottom => 'tb2l',
+      VideoStereoLayout.sideBySide => switch (normalizedStereoIn) {
+          'sbs2l' => 'sbs2l',
+          'sbs2r' => 'sbs2r',
+          _ => 'sbs2l',
+        },
+      VideoStereoLayout.topBottom => switch (normalizedStereoIn) {
+          'ab2l' => 'ab2l',
+          'ab2r' => 'ab2r',
+          'tb2l' => 'tb2l',
+          'tb2r' => 'tb2r',
+          _ => 'tb2l',
+        },
     };
+    if (swapEyes) {
+      input = switch (input) {
+        'sbs2l' => 'sbs2r',
+        'sbs2r' => 'sbs2l',
+        'ab2l' => 'ab2r',
+        'ab2r' => 'ab2l',
+        'tb2l' => 'tb2r',
+        'tb2r' => 'tb2l',
+        _ => input,
+      };
+    }
     final outputFormat = switch (output) {
       MpvStereoOutput.mono => eye == VideoStereoEye.left ? 'ml' : 'mr',
       MpvStereoOutput.sideBySide => 'sbsl',
       MpvStereoOutput.topBottom => 'abl',
       MpvStereoOutput.redCyanAnaglyph => 'arcd',
+      MpvStereoOutput.redCyanGray => 'arcg',
+      MpvStereoOutput.redCyanHalfColor => 'arch',
+      MpvStereoOutput.redCyanColor => 'arcc',
+      MpvStereoOutput.greenMagentaGray => 'agmg',
+      MpvStereoOutput.greenMagentaHalfColor => 'agmh',
+      MpvStereoOutput.greenMagentaColor => 'agmc',
+      MpvStereoOutput.greenMagentaDubois => 'agmd',
+      MpvStereoOutput.yellowBlueGray => 'aybg',
+      MpvStereoOutput.yellowBlueHalfColor => 'aybh',
+      MpvStereoOutput.yellowBlueColor => 'aybc',
+      MpvStereoOutput.yellowBlueDubois => 'aybd',
+      MpvStereoOutput.redGreenGray => 'argg',
       MpvStereoOutput.rowInterleaved => 'irl',
+      MpvStereoOutput.columnInterleaved => 'icl',
+      MpvStereoOutput.checkerboard => 'chl',
     };
     return 'lavfi=[stereo3d=in=$input:out=$outputFormat]';
   }
@@ -434,24 +662,59 @@ class VideoProcessingController extends GetxController {
     return null;
   }
 
+  static VideoStereoLayout? detectVideoStereoLayout({String? stereoIn}) =>
+      switch (stereoIn?.toLowerCase().trim()) {
+        'sbs2l' || 'sbs2r' => VideoStereoLayout.sideBySide,
+        'ab2l' || 'ab2r' => VideoStereoLayout.topBottom,
+        _ => null,
+      };
+
+  Future<void> detectVideoStereoLayoutFromMetadata() async {
+    if (SettingsController.to.settings.playbackBackend !=
+        PlaybackBackendKind.mpv) {
+      RpSnackbar.error(
+        message: LocaleKeys.videoStereoMetadataMpvOnly.tr,
+      );
+      return;
+    }
+    final stereoIn = VideoPlayer.getInstance.player.state.videoParams.stereoIn;
+    final layout = detectVideoStereoLayout(stereoIn: stereoIn);
+    if (layout == null) {
+      RpSnackbar.error(
+        message: LocaleKeys.videoStereoMetadataUnavailable.tr,
+      );
+      return;
+    }
+    await updateVideoStereoMode(layout: layout);
+  }
+
   Future<void> setVideo360AutoDetect(bool enabled) async {
     video360AutoDetect.value = enabled;
     await SettingsController.to.updateVideo360AutoDetect(enabled);
     if (enabled) {
-      _startVideo360AutoDetect();
+      _startVideoParamsListener();
       final params = VideoPlayer.getInstance.player.state.videoParams;
       _applyDetectedVideo360(params.w, params.h);
-    } else {
+    } else if (!mpvVideoEffectStack.contains(MpvVideoEffect.frameDoubler) &&
+        !videoHdrToneMappingAutoDetect.value) {
       await _videoParamsSubscription?.cancel();
       _videoParamsSubscription = null;
     }
   }
 
-  void _startVideo360AutoDetect() {
+  void _startVideoParamsListener() {
     if (_videoParamsSubscription != null) return;
     _videoParamsSubscription =
         VideoPlayer.getInstance.player.stream.videoParams.listen((params) {
-      _applyDetectedVideo360(params.w, params.h);
+      if (video360AutoDetect.value) {
+        _applyDetectedVideo360(params.w, params.h);
+      }
+      if (mpvVideoEffectStack.contains(MpvVideoEffect.frameDoubler)) {
+        unawaited(_applyMpvVideoEffectStack());
+      }
+      if (videoHdrToneMappingAutoDetect.value) {
+        unawaited(_refreshMpvHdrToneMapping());
+      }
     });
   }
 
@@ -551,6 +814,8 @@ class VideoProcessingController extends GetxController {
         layout: stereoLayout.value,
         eye: stereoEye.value,
         output: mpvStereoOutput.value,
+        swapEyes: stereoSwapEyes.value,
+        stereoIn: VideoPlayer.getInstance.player.state.videoParams.stereoIn,
       );
       await _applyMpvFilter(
         name: 'reinplayer-stereo',
@@ -590,21 +855,79 @@ class VideoProcessingController extends GetxController {
       'zscale=transfer=bt709:matrix=bt709:primaries=bt709:range=limited,'
       'format=yuv420p]';
 
-  static String? mpvVideoEffectFilterGraph(MpvVideoEffect effect) {
-    final filter = switch (effect) {
-      MpvVideoEffect.none => null,
-      MpvVideoEffect.grayscale => 'hue=s=0',
-      MpvVideoEffect.invert => 'negate',
-      MpvVideoEffect.sharpen => 'unsharp=5:5:0.8:5:5:0',
-      MpvVideoEffect.denoise => 'hqdn3d=2:1.5:3:3',
-      MpvVideoEffect.deblock => 'deblock=filter=strong:block=8',
-      MpvVideoEffect.deband =>
-        'deband=1thr=0.02:2thr=0.02:3thr=0.02:range=16:blur=1',
-      MpvVideoEffect.soften => 'gblur=sigma=1.5',
-      MpvVideoEffect.autoLevels =>
-        'normalize=blackpt=black:whitept=white:smoothing=10',
-    };
-    return filter == null ? null : 'lavfi=[$filter]';
+  static List<MpvVideoEffect> normalizeMpvVideoEffectStack(
+    Iterable<MpvVideoEffect> effects,
+  ) {
+    final normalized = <MpvVideoEffect>[];
+    for (final effect in effects) {
+      if (effect != MpvVideoEffect.none && !normalized.contains(effect)) {
+        normalized.add(effect);
+      }
+    }
+    return normalized;
+  }
+
+  static double? parseMpvSourceFrameRate(String value) {
+    final frameRate = double.tryParse(value);
+    if (frameRate == null ||
+        !frameRate.isFinite ||
+        frameRate <= 0 ||
+        frameRate > 60) {
+      return null;
+    }
+    return frameRate;
+  }
+
+  static String? mpvVideoEffectFilterGraph(
+    MpvVideoEffect effect, {
+    double? sourceFrameRate,
+  }) {
+    return mpvVideoEffectStackFilterGraph(
+      effect == MpvVideoEffect.none ? const [] : [effect],
+      sourceFrameRate: sourceFrameRate,
+    );
+  }
+
+  static String? mpvVideoEffectStackFilterGraph(
+    Iterable<MpvVideoEffect> effects, {
+    double? sourceFrameRate,
+  }) {
+    final filters = <String>[];
+    for (final effect in normalizeMpvVideoEffectStack(effects)) {
+      final filter = switch (effect) {
+        MpvVideoEffect.none => null,
+        MpvVideoEffect.grayscale => 'hue=s=0',
+        MpvVideoEffect.invert => 'negate',
+        MpvVideoEffect.sharpen => 'unsharp=5:5:0.8:5:5:0',
+        MpvVideoEffect.contrastAdaptiveSharpen => 'cas=0.8',
+        MpvVideoEffect.denoise => 'hqdn3d=2:1.5:3:3',
+        MpvVideoEffect.deblock => 'deblock=filter=strong:block=8',
+        MpvVideoEffect.deband =>
+          'deband=1thr=0.02:2thr=0.02:3thr=0.02:range=16:blur=1',
+        MpvVideoEffect.soften => 'gblur=sigma=1.5',
+        MpvVideoEffect.autoLevels =>
+          'normalize=blackpt=black:whitept=white:smoothing=10',
+        MpvVideoEffect.frameDoubler => _mpvFrameDoublerFilter(sourceFrameRate),
+      };
+      if (filter != null) filters.add(filter);
+    }
+    return filters.isEmpty ? null : 'lavfi=[${filters.join(',')}]';
+  }
+
+  static String _mpvFrameDoublerFilter(double? sourceFrameRate) {
+    if (sourceFrameRate == null ||
+        !sourceFrameRate.isFinite ||
+        sourceFrameRate <= 0 ||
+        sourceFrameRate > 60) {
+      throw ArgumentError(
+        'Frame doubling requires a valid source frame rate up to 60 fps.',
+      );
+    }
+    final outputFrameRate = (sourceFrameRate * 2)
+        .toStringAsFixed(6)
+        .replaceFirst(RegExp(r'0+$'), '')
+        .replaceFirst(RegExp(r'\.$'), '');
+    return 'minterpolate=fps=$outputFrameRate:mi_mode=mci';
   }
 
   static String? mpvVideoGeometryFilterGraph({
@@ -615,6 +938,7 @@ class VideoProcessingController extends GetxController {
     required int cropTop,
     required int cropBottom,
     int bottomMarginPercent = 0,
+    bool subtitleOnlyBottomMargin = false,
     required bool deinterlaceEnabled,
   }) {
     final filters = <String>[
@@ -636,14 +960,17 @@ class VideoProcessingController extends GetxController {
       VideoCropAspect.ratio21x9 => '21/9',
       VideoCropAspect.square => '1',
     };
+    final effectiveBottomMarginPercent =
+        subtitleOnlyBottomMargin ? 0 : bottomMarginPercent;
     if (cropLeft > 0 ||
         cropRight > 0 ||
         cropTop > 0 ||
         cropBottom > 0 ||
-        bottomMarginPercent > 0) {
-      final cropHeight = bottomMarginPercent == 0
+        effectiveBottomMarginPercent > 0) {
+      final cropHeight = effectiveBottomMarginPercent == 0
           ? "max(2,ih-$cropTop-$cropBottom)"
-          : "max(2,ih-$cropTop-$cropBottom-ih*$bottomMarginPercent/100)";
+          : "max(2,ih-$cropTop-$cropBottom-"
+              "ih*$effectiveBottomMarginPercent/100)";
       filters.add(
         "crop=w='max(2,iw-$cropLeft-$cropRight)':"
         "h='$cropHeight':"
@@ -750,9 +1077,122 @@ class VideoProcessingController extends GetxController {
     }
   }
 
+  Future<void> setMpvIccProfile(String? profilePath) async {
+    if (SettingsController.to.settings.playbackBackend !=
+        PlaybackBackendKind.mpv) {
+      RpSnackbar.error(
+        message: LocaleKeys.menuMpvIccProfileMpvOnly.tr,
+      );
+      return;
+    }
+
+    final normalizedPath = profilePath ?? '';
+    if (normalizedPath.isNotEmpty && !await File(normalizedPath).exists()) {
+      RpSnackbar.error(message: LocaleKeys.menuMpvIccProfileMissing.tr);
+      return;
+    }
+
+    try {
+      await VideoPlayer.getInstance.setProperty(
+        'icc-profile',
+        normalizedPath,
+      );
+      await SettingsController.to.updateMpvIccProfilePath(normalizedPath);
+      mpvIccProfilePath.value = normalizedPath;
+    } catch (error) {
+      RpSnackbar.error(
+        message: '${LocaleKeys.menuMpvIccProfileFailed.tr}: $error',
+      );
+    }
+  }
+
+  Future<double> _mpvSourceFrameRate() async {
+    final value = await VideoPlayer.getInstance.getProperty('container-fps');
+    final frameRate = parseMpvSourceFrameRate(value);
+    if (frameRate == null) {
+      throw StateError(LocaleKeys.menuMpvFrameDoublerFpsUnavailable.tr);
+    }
+    return frameRate;
+  }
+
+  Future<void> _applyMpvVideoEffectStack() async {
+    final player = VideoPlayer.getInstance;
+    if (player.player.state.playlist.medias.isEmpty) return;
+    try {
+      final effects = mpvVideoEffectStack.toList();
+      final sourceFrameRate = effects.contains(MpvVideoEffect.frameDoubler)
+          ? await _mpvSourceFrameRate()
+          : null;
+      final graph = mpvVideoEffectStackFilterGraph(
+        effects,
+        sourceFrameRate: sourceFrameRate,
+      );
+      await _applyMpvFilter(
+        name: 'reinplayer-effect',
+        graph: graph ?? '',
+        enabled: graph != null,
+      );
+    } catch (error) {
+      try {
+        await _applyMpvFilter(
+          name: 'reinplayer-effect',
+          graph: '',
+          enabled: false,
+        );
+      } catch (removeError) {
+        RpSnackbar.error(
+          message: 'Could not apply mpv video effects: $error; '
+              'could not clear the previous effect stack: $removeError',
+        );
+        return;
+      }
+      RpSnackbar.error(message: 'Could not apply mpv video effects: $error');
+    }
+  }
+
+  static bool isHdrVideoSignal({
+    String? transfer,
+    double? signalPeak,
+  }) {
+    final normalizedTransfer = transfer?.toLowerCase().trim();
+    return normalizedTransfer == 'pq' ||
+        normalizedTransfer == 'hlg' ||
+        (signalPeak != null && signalPeak.isFinite && signalPeak > 1.0);
+  }
+
+  Future<void> _applyMpvHdrToneMapping({
+    bool? manualEnabled,
+    bool? autoDetectEnabled,
+  }) async {
+    final params = VideoPlayer.getInstance.player.state.videoParams;
+    final toneMappingEnabled =
+        manualEnabled ?? videoHdrToneMappingEnabled.value;
+    final autoDetect = autoDetectEnabled ?? videoHdrToneMappingAutoDetect.value;
+    final detectedHdr = autoDetect &&
+        isHdrVideoSignal(
+          transfer: params.gamma,
+          signalPeak: params.sigPeak,
+        );
+    await _applyMpvFilter(
+      name: 'reinplayer-hdr',
+      graph: hdrToneMappingFilterGraph,
+      enabled: toneMappingEnabled || detectedHdr,
+    );
+  }
+
+  Future<void> _refreshMpvHdrToneMapping() async {
+    try {
+      await _applyMpvHdrToneMapping();
+    } catch (error) {
+      RpSnackbar.error(message: 'Could not auto-detect HDR: $error');
+    }
+  }
+
   Future<void> updateMpvVideoProcessing({
     bool? hdrToneMappingEnabled,
+    bool? hdrToneMappingAutoDetectEnabled,
     MpvVideoEffect? effect,
+    List<MpvVideoEffect>? effectStack,
   }) async {
     if (SettingsController.to.settings.playbackBackend !=
         PlaybackBackendKind.mpv) {
@@ -762,28 +1202,52 @@ class VideoProcessingController extends GetxController {
       return;
     }
     final nextHdr = hdrToneMappingEnabled ?? videoHdrToneMappingEnabled.value;
-    final nextEffect = effect ?? mpvVideoEffect.value;
+    final nextHdrAutoDetect =
+        hdrToneMappingAutoDetectEnabled ?? videoHdrToneMappingAutoDetect.value;
+    final nextEffectStack = normalizeMpvVideoEffectStack(
+      effectStack ??
+          (effect == null
+              ? mpvVideoEffectStack
+              : effect == MpvVideoEffect.none
+                  ? const []
+                  : [effect]),
+    );
+    final nextEffect =
+        nextEffectStack.isEmpty ? MpvVideoEffect.none : nextEffectStack.first;
     try {
-      if (hdrToneMappingEnabled != null) {
-        await _applyMpvFilter(
-          name: 'reinplayer-hdr',
-          graph: hdrToneMappingFilterGraph,
-          enabled: nextHdr,
+      if (hdrToneMappingEnabled != null ||
+          hdrToneMappingAutoDetectEnabled != null) {
+        await _applyMpvHdrToneMapping(
+          manualEnabled: nextHdr,
+          autoDetectEnabled: nextHdrAutoDetect,
         );
         videoHdrToneMappingEnabled.value = nextHdr;
+        videoHdrToneMappingAutoDetect.value = nextHdrAutoDetect;
+        if (nextHdrAutoDetect) {
+          _startVideoParamsListener();
+        } else if (!video360AutoDetect.value &&
+            !mpvVideoEffectStack.contains(MpvVideoEffect.frameDoubler)) {
+          await _videoParamsSubscription?.cancel();
+          _videoParamsSubscription = null;
+        }
       }
-      if (effect != null) {
-        final effectGraph = mpvVideoEffectFilterGraph(nextEffect);
-        await _applyMpvFilter(
-          name: 'reinplayer-effect',
-          graph: effectGraph ?? '',
-          enabled: effectGraph != null,
-        );
+      if (effect != null || effectStack != null) {
         mpvVideoEffect.value = nextEffect;
+        mpvVideoEffectStack.assignAll(nextEffectStack);
+        if (nextEffectStack.contains(MpvVideoEffect.frameDoubler)) {
+          _startVideoParamsListener();
+        } else if (!video360AutoDetect.value &&
+            !videoHdrToneMappingAutoDetect.value) {
+          await _videoParamsSubscription?.cancel();
+          _videoParamsSubscription = null;
+        }
+        await _applyMpvVideoEffectStack();
       }
       await SettingsController.to.updateMpvVideoProcessing(
         hdrToneMappingEnabled: videoHdrToneMappingEnabled.value,
+        hdrToneMappingAutoDetectEnabled: videoHdrToneMappingAutoDetect.value,
         effect: mpvVideoEffect.value,
+        effectStack: mpvVideoEffectStack.toList(),
       );
     } catch (error) {
       RpSnackbar.error(message: 'Could not apply mpv video processing: $error');
@@ -808,6 +1272,12 @@ class VideoProcessingController extends GetxController {
       if (SettingsController.to.settings.playbackBackend ==
           PlaybackBackendKind.mpv) {
         final player = VideoPlayer.getInstance;
+        if (mpvVideoEffectStack.contains(MpvVideoEffect.frameDoubler)) {
+          _startVideoParamsListener();
+        }
+        if (videoHdrToneMappingAutoDetect.value) {
+          _startVideoParamsListener();
+        }
         await player.setProperty(
           'brightness',
           appliedBrightness.round().toString(),
@@ -821,6 +1291,27 @@ class VideoProcessingController extends GetxController {
           appliedSaturation.round().toString(),
         );
         await player.setProperty('hue', appliedHue.round().toString());
+        if (mpvIccProfilePath.value.isNotEmpty) {
+          if (await File(mpvIccProfilePath.value).exists()) {
+            await player.setProperty('icc-profile', mpvIccProfilePath.value);
+          } else {
+            RpSnackbar.error(
+              message: LocaleKeys.menuMpvIccProfileMissing.tr,
+            );
+          }
+        }
+        await player.setProperty(
+          'video-zoom',
+          videoPanScanZoom.value.toStringAsFixed(2),
+        );
+        await player.setProperty(
+          'video-pan-x',
+          videoPanScanX.value.toStringAsFixed(2),
+        );
+        await player.setProperty(
+          'video-pan-y',
+          videoPanScanY.value.toStringAsFixed(2),
+        );
         await _applyVideo360Filter(
           enabled: video360Enabled.value,
           projection: video360Projection.value,
@@ -835,6 +1326,7 @@ class VideoProcessingController extends GetxController {
           cropTop: videoCropTop.value,
           cropBottom: videoCropBottom.value,
           bottomMarginPercent: videoBottomMarginPercent.value,
+          subtitleOnlyBottomMargin: videoBottomMarginSubtitleOnly.value,
           deinterlaceEnabled: deinterlaceEnabled.value,
         );
         await _applyMpvFilter(
@@ -857,16 +1349,18 @@ class VideoProcessingController extends GetxController {
             message: '${LocaleKeys.menuMpvVapourSynthUnavailable.tr}: $error',
           );
         }
-        await _applyMpvFilter(
-          name: 'reinplayer-hdr',
-          graph: hdrToneMappingFilterGraph,
-          enabled: videoHdrToneMappingEnabled.value,
+        await _applyMpvHdrToneMapping();
+        await _applyMpvVideoEffectStack();
+        final resizeGraph = mpvVideoResizeFilterGraph(
+          condition: videoResizeCondition.value,
+          width: videoResizeWidth.value,
+          height: videoResizeHeight.value,
+          resizer: videoResizer.value,
         );
-        final effectGraph = mpvVideoEffectFilterGraph(mpvVideoEffect.value);
         await _applyMpvFilter(
-          name: 'reinplayer-effect',
-          graph: effectGraph ?? '',
-          enabled: effectGraph != null,
+          name: 'reinplayer-resize',
+          graph: resizeGraph ?? '',
+          enabled: resizeGraph != null,
         );
       } else {
         await NativePlaybackBackendController.to.setVideoProperties(

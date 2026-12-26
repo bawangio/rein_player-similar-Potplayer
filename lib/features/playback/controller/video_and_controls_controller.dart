@@ -137,6 +137,7 @@ class VideoAndControlController extends GetxController {
   Future<void> loadVideoFromUrl(VideoOrAudioItem media,
       {bool play = true, bool saveCurrentPosition = true}) async {
     await ControlsController.to.releaseDiscImageForPlayback(media.location);
+    await SubtitleController.to.resetExternalSubtitleForMediaChange();
     // Save position of previous video before switching
     if (saveCurrentPosition) await _saveCurrentPosition();
     _preparedSeamlessNextItem = null;

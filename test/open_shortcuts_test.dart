@@ -151,23 +151,77 @@ void main() {
     final defaults = Settings.fromJson({});
     expect(defaults.videoFrameSequenceCount, 5);
     expect(defaults.videoFrameSequenceIntervalMs, 700);
+    expect(
+      defaults.videoFrameSequenceIntervalMode,
+      VideoFrameSequenceIntervalMode.milliseconds,
+    );
+    expect(defaults.videoFrameSequenceIntervalFrames, 30);
+    expect(defaults.videoFrameSequenceFilenameTemplate, '');
 
     final restored = Settings.fromJson(
       Settings(
         videoFrameSequenceCount: 10,
         videoFrameSequenceIntervalMs: 250,
+        videoFrameSequenceIntervalMode: VideoFrameSequenceIntervalMode.frames,
+        videoFrameSequenceIntervalFrames: 12,
+        videoFrameSequenceFilenameTemplate: '{media}-{index}',
       ).toJson(),
     );
     expect(restored.videoFrameSequenceCount, 10);
     expect(restored.videoFrameSequenceIntervalMs, 250);
+    expect(
+      restored.videoFrameSequenceIntervalMode,
+      VideoFrameSequenceIntervalMode.frames,
+    );
+    expect(restored.videoFrameSequenceIntervalFrames, 12);
+    expect(restored.videoFrameSequenceFilenameTemplate, '{media}-{index}');
 
     final invalid = Settings.fromJson({
       RpKeysConstants.videoFrameSequenceCountKey: 4.5,
       RpKeysConstants.videoFrameSequenceIntervalMsKey: 'invalid',
+      RpKeysConstants.videoFrameSequenceIntervalModeKey: 'unsupported',
+      RpKeysConstants.videoFrameSequenceIntervalFramesKey: 0,
+      RpKeysConstants.videoFrameSequenceFilenameTemplateKey: '{unknown}',
     });
 
     expect(invalid.videoFrameSequenceCount, 5);
     expect(invalid.videoFrameSequenceIntervalMs, 700);
+    expect(
+      invalid.videoFrameSequenceIntervalMode,
+      VideoFrameSequenceIntervalMode.milliseconds,
+    );
+    expect(invalid.videoFrameSequenceIntervalFrames, 1);
+    expect(invalid.videoFrameSequenceFilenameTemplate, '');
+  });
+
+  test('thumbnail sheet layout defaults and persists with validation', () {
+    final defaults = Settings.fromJson({});
+    expect(defaults.videoThumbnailSheetWidth, 1472);
+    expect(defaults.videoThumbnailSheetColumns, 3);
+    expect(defaults.videoThumbnailSheetMargin, 8);
+    expect(defaults.videoThumbnailSheetShowTimestamps, isTrue);
+
+    final restored = Settings.fromJson(
+      Settings(
+        videoThumbnailSheetWidth: 1200,
+        videoThumbnailSheetColumns: 4,
+        videoThumbnailSheetMargin: 12,
+        videoThumbnailSheetShowTimestamps: false,
+      ).toJson(),
+    );
+    expect(restored.videoThumbnailSheetWidth, 1200);
+    expect(restored.videoThumbnailSheetColumns, 4);
+    expect(restored.videoThumbnailSheetMargin, 12);
+    expect(restored.videoThumbnailSheetShowTimestamps, isFalse);
+
+    final invalid = Settings.fromJson({
+      RpKeysConstants.videoThumbnailSheetWidthKey: 320,
+      RpKeysConstants.videoThumbnailSheetColumnsKey: 6,
+      RpKeysConstants.videoThumbnailSheetMarginKey: 64,
+    });
+    expect(invalid.videoThumbnailSheetWidth, 1472);
+    expect(invalid.videoThumbnailSheetColumns, 3);
+    expect(invalid.videoThumbnailSheetMargin, 8);
   });
 
   test('video frame image format defaults and persists safely', () {

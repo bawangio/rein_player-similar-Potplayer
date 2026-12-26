@@ -7,8 +7,10 @@ import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/core/subtitle_credentials_store.dart';
 import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
+import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
 import 'package:rein_player/utils/helpers/open_subtitles_api.dart';
+import 'package:rein_player/utils/helpers/open_subtitles_hash.dart';
 import 'package:rein_player/utils/helpers/subtitle_document.dart';
 import 'package:rein_player/utils/helpers/subtitle_manual_sites.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
@@ -48,6 +50,7 @@ class _OpenSubtitlesDialogState extends State<OpenSubtitlesDialog> {
       );
 
   Future<void> _search() async {
+    if (_isSearching) return;
     setState(() => _isSearching = true);
     OpenSubtitlesApi? api;
     try {
@@ -64,6 +67,59 @@ class _OpenSubtitlesDialogState extends State<OpenSubtitlesDialog> {
         language: _languageController.text,
       );
       if (mounted) setState(() => _results = results);
+    } catch (error) {
+      if (mounted) _showFailure(error);
+    } finally {
+      api?.close();
+      if (mounted) setState(() => _isSearching = false);
+    }
+  }
+
+  Future<void> _searchByCurrentFile() async {
+    if (_isSearching) return;
+    setState(() => _isSearching = true);
+    OpenSubtitlesApi? api;
+    try {
+      final apiKey = await _credentials.readOpenSubtitlesApiKey();
+      if (apiKey == null) {
+        if (mounted) {
+          RpSnackbar.warning(message: LocaleKeys.subtitleOnlineApiKey.tr);
+        }
+        return;
+      }
+
+      final media = VideoAndControlController.to.currentVideo.value;
+      if (media == null) {
+        throw StateError('Load a local media file before searching by hash.');
+      }
+      final mediaUri = Uri.tryParse(media.location);
+      final mediaPath =
+          mediaUri?.scheme == 'file' ? mediaUri!.toFilePath() : media.location;
+      if (mediaUri != null && mediaUri.hasScheme && mediaUri.scheme != 'file') {
+        throw const FormatException(
+          'OpenSubtitles hash search supports local media files only.',
+        );
+      }
+      if (await FileSystemEntity.type(mediaPath, followLinks: true) !=
+          FileSystemEntityType.file) {
+        throw const FormatException(
+          'The current media is not an accessible local file.',
+        );
+      }
+
+      final fileHash = await OpenSubtitlesHash.fromFile(File(mediaPath));
+      api = OpenSubtitlesApi(apiKey: apiKey);
+      final results = await api.searchByHash(
+        movieHash: fileHash.movieHash,
+        movieByteSize: fileHash.byteSize,
+        language: _languageController.text,
+      );
+      if (mounted) {
+        setState(() {
+          _queryController.clear();
+          _results = results;
+        });
+      }
     } catch (error) {
       if (mounted) _showFailure(error);
     } finally {
@@ -206,6 +262,11 @@ class _OpenSubtitlesDialogState extends State<OpenSubtitlesDialog> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : Text(LocaleKeys.subtitleOnlineSearch.tr),
+                  ),
+                  IconButton(
+                    tooltip: LocaleKeys.subtitleOnlineHashSearchHelp.tr,
+                    onPressed: _isSearching ? null : _searchByCurrentFile,
+                    icon: const Icon(Icons.fingerprint),
                   ),
                 ],
               ),

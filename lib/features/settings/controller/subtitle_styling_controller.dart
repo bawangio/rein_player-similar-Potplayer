@@ -128,10 +128,11 @@ class SubtitleStylingController extends GetxController {
   }
 
   /// Get EdgeInsets for subtitle positioning
-  EdgeInsets getSubtitlePadding() {
+  EdgeInsets getSubtitlePadding({double additionalBottomPadding = 0}) {
     // Ensure all padding values are non-negative to prevent layout errors
     final bottomPadding =
-        (50.0 - settings.value.verticalPosition).clamp(0.0, double.infinity);
+        (50.0 - settings.value.verticalPosition + additionalBottomPadding)
+            .clamp(0.0, double.infinity);
     final leftPadding = settings.value.horizontalPosition > 0
         ? settings.value.horizontalPosition.clamp(0.0, double.infinity)
         : 0.0;

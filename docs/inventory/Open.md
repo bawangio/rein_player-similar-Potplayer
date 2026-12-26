@@ -125,5 +125,8 @@ indicates a submenu.
 The app and playback backend do not impose a fixed 720p, 1080p, 2K, 4K, or 8K
 resolution ceiling. Actual playback depends on the file's codec/profile, the
 selected backend, decoder support, available memory, and CPU/GPU performance.
-The mpv setup currently disables hardware decoding, so 4K/8K playback is not
-guaranteed to be smooth; no 8K hardware validation has been performed.
+On Linux, **Video > Hardware decoding (mpv; restart required)** can opt in to
+mpv's `auto-safe` hardware mode; it is off by default and requires compatible
+system GPU drivers. The player retains software decoding as the default/fallback.
+4K/8K playback is not guaranteed to be smooth, and no 8K hardware validation
+has been performed.

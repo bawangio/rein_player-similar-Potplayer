@@ -151,13 +151,18 @@ Subtitle Search Settings...**.
 - Pages 39 dan 54 memperlihatkan folder skrip provider; screenshot tidak
   menetapkan ketersediaan layanan atau kredensial yang berfungsi.
 
-**Status Linux saat ini:** pencarian OpenSubtitles berdasarkan judul/bahasa,
-autentikasi download dengan API key dan akun milik pengguna, simpan hasil, dan
-muat subtitle hasilnya tersedia melalui **Subtitles > Search OpenSubtitles**.
-Kredensial disimpan di keyring Linux. Hash-based search, upload, provider lain,
-dan keseluruhan Browser/settings pada screenshot belum tersedia. Pemutaran file
-subtitle eksternal hasil unduhan tetap dibatasi kemampuan backend; pemuatan
-langsung hanya tersedia di mpv.
+**Status Linux saat ini:** pencarian OpenSubtitles berdasarkan judul/bahasa
+atau hash file lokal, autentikasi download dengan API key dan akun milik
+pengguna, simpan hasil, dan muat subtitle hasilnya tersedia melalui
+**Subtitles > Search OpenSubtitles**. Pencarian hash hanya mengirim hash file,
+ukuran, dan bahasa setelah tindakan eksplisit; isi media tidak diunggah.
+Permintaan hash baru diuji dengan mock API; dokumentasi resmi API tidak
+terakses, sehingga keberhasilan pencarian hash langsung dengan layanan belum
+terkonfirmasi.
+Kredensial disimpan di keyring Linux. Upload, provider lain, dan keseluruhan
+Browser/settings pada screenshot belum tersedia. Pemutaran file subtitle
+eksternal hasil unduhan tetap dibatasi kemampuan backend; pemuatan langsung
+hanya tersedia di mpv.
 
 Pintasan browser manual tersedia untuk Napisy24, Podnapisi, SubDL, Titlovi,
 dan kemungkinan pasangan YSUB/YIFY. Tautan hanya membuka situs eksternal;
@@ -327,8 +332,11 @@ dan toolbar. Tooltip toolbar (pp. 97–104, 108–113) menunjukkan:
   otomatis (off, nama file persis, nama serupa/default, semua subtitle dalam
   folder) dan urutan kode bahasa pilihan, disimpan dalam pengaturan aplikasi
   dan diterapkan ke mpv saat membuka item berikutnya. Backend GStreamer/VLC
-  tidak mendukung kontrol ini. Pemilihan folder pencarian tambahan dan
-  pemantauan auto-reload masih belum tersedia.
+  tidak mendukung kontrol ini. Folder pencarian tambahan disimpan untuk mpv
+  dan ditambahkan ke `sub-file-paths` yang sudah ada; daftar default kosong.
+  Opsi **Reload selected subtitle when changed** default nonaktif dan
+  memantau file subtitle eksternal yang dimuat manual (termasuk file gabungan)
+  selama mpv aktif dan track itu dipilih.
 - Shortcut aplikasi yang terkait: load subtitle `Alt+O`, reload `Ctrl+Alt+Y`,
   dan toggle subtitle `H` (konfigurasi default yang dapat di-remap); berbeda
   dari sebagian shortcut PotPlayer pada p. 1.
@@ -338,11 +346,14 @@ dan toolbar. Tooltip toolbar (pp. 97–104, 108–113) menunjukkan:
 - Menu **Subtitle Editor** kini mengedit dan menyimpan cue SRT, WebVTT, ASS,
   dan SSA: buka, ubah waktu/teks, tambah/hapus cue, Save, serta Save As.
   Serializer mempertahankan metadata dan field format yang tidak diedit.
-  Ini belum menyediakan browser cue yang tersinkron dengan playback, sync
-  per-cue, preview, pilihan encoding, atau save subtitle terjemahan.
-- Pencarian OpenSubtitles by title/language dan download dengan API key/akun
-  pengguna sudah tersedia, tetapi uploader, hash matching, provider lain,
-  dan UI Browser lengkap belum ada.
+  **Subtitle Browser** kini menampilkan cue file secara read-only, mencari teks,
+  melompatkan playback ke cue terpilih, dan menyorot cue yang sesuai posisi
+  playback. Browser tidak mengganti track subtitle aktif. Pemilihan beberapa
+  track, sync per-cue, preview/edit terintegrasi, pilihan encoding, dan save
+  subtitle terjemahan masih belum tersedia.
+- Pencarian OpenSubtitles by title/language dan hash file lokal serta download
+  dengan API key/akun pengguna tersedia, tetapi uploader, provider lain, dan
+  UI Browser lengkap belum ada.
 - Terjemahan subtitle file SRT/VTT sudah mendukung Microsoft Translator,
   DeepL, Google Translate, LibreTranslate, LM Studio, Yandex Cloud, dan endpoint
   LibreTranslate-compatible manual. Papago tidak tersedia karena API-nya
@@ -352,8 +363,10 @@ dan toolbar. Tooltip toolbar (pp. 97–104, 108–113) menunjukkan:
   real-time memakai potongan dari file lokal serta overlay lintas-backend;
   keterbatasannya dan fitur PotPlayer yang masih hilang dijelaskan pada bagian
   di atas. Model/binary lokal harus disediakan sendiri.
-- Auto-load filename mode dan preferensi bahasa kini ada untuk mpv; pencarian
-  di folder tambahan dan auto-reload file yang berubah belum tersedia.
+- Auto-load filename mode, preferensi bahasa, folder pencarian tambahan, dan
+  auto-reload file eksternal yang dimuat manual kini tersedia untuk mpv.
+  Pemuatan ulang otomatis subtitle yang ditemukan mpv sendiri, pilihan
+  encoding, dan dukungan folder/reload untuk GStreamer/VLC belum tersedia.
 - Style aplikasi memiliki font size default 20, posisi 0/0, putih, latar hitam
   semi-transparan, outline hitam 1.5, dan center alignment di model
   [`subtitle_settings.dart`](../../lib/features/settings/models/subtitle_settings.dart).

@@ -1,8 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:get/get.dart';
 import 'package:flex_color_picker/flex_color_picker.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/core/playback_backend.dart';
+import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/features/settings/controller/subtitle_styling_controller.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
@@ -11,6 +15,7 @@ import 'package:rein_player/utils/constants/subtitle_constants.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
 import 'package:rein_player/utils/localization/tr_args.dart';
 import 'package:rein_player/utils/helpers/subtitle_language_preferences.dart';
+import 'package:rein_player/utils/helpers/subtitle_search_paths.dart';
 
 /// Subtitle settings modal
 class SubtitleSettingsModal extends StatelessWidget {
@@ -111,7 +116,8 @@ class SubtitleSettingsModal extends StatelessWidget {
                     onPressed: () => Get.back(),
                     child: Text(
                       LocaleKeys.close.tr,
-                      style: const TextStyle(color: RpColors.accent, fontSize: 12),
+                      style:
+                          const TextStyle(color: RpColors.accent, fontSize: 12),
                     ),
                   ),
                 ],
@@ -133,6 +139,8 @@ class _LoadingTab extends StatefulWidget {
 
 class _LoadingTabState extends State<_LoadingTab> {
   late final TextEditingController _languagesController;
+  late List<String> _searchPaths;
+  late bool _autoReload;
 
   @override
   void initState() {
@@ -140,6 +148,8 @@ class _LoadingTabState extends State<_LoadingTab> {
     _languagesController = TextEditingController(
       text: SettingsController.to.settings.subtitlePreferredLanguages,
     );
+    _searchPaths = List.of(SettingsController.to.settings.subtitleSearchPaths);
+    _autoReload = SettingsController.to.settings.subtitleAutoReload;
   }
 
   @override
@@ -148,16 +158,22 @@ class _LoadingTabState extends State<_LoadingTab> {
     super.dispose();
   }
 
-  Future<void> _savePreferredLanguages(SubtitleAutoLoadMode mode) async {
+  Future<void> _saveLoadingPreferences(SubtitleAutoLoadMode mode) async {
     try {
       final languages = normalizeSubtitlePreferredLanguages(
         _languagesController.text,
       );
+      final searchPaths = normalizeSubtitleSearchPaths(_searchPaths);
       _languagesController.text = languages;
       await SettingsController.to.updateSubtitleLoadingPreferences(
         autoLoadMode: mode,
         preferredLanguages: languages,
+        searchPaths: searchPaths,
+        autoReload: _autoReload,
       );
+      if (Get.isRegistered<SubtitleController>()) {
+        await SubtitleController.to.refreshSubtitleFileAutoReload();
+      }
       if (mounted) {
         RpSnackbar.success(message: LocaleKeys.subtitleLoadingSaved.tr);
       }
@@ -168,6 +184,29 @@ class _LoadingTabState extends State<_LoadingTab> {
             'error': error.message,
           }),
         );
+      }
+    } catch (error) {
+      if (mounted) {
+        RpSnackbar.error(
+          message: LocaleKeys.subtitleOperationFailed.trParams({
+            'error': error.toString(),
+          }),
+        );
+      }
+    }
+  }
+
+  Future<void> _addSearchPath() async {
+    try {
+      final path = await FilePicker.platform.getDirectoryPath();
+      if (path == null || path.isEmpty) return;
+      if (!await Directory(path).exists()) {
+        throw FileSystemException('Subtitle folder does not exist.', path);
+      }
+      if (mounted) {
+        setState(() {
+          _searchPaths = normalizeSubtitleSearchPaths([..._searchPaths, path]);
+        });
       }
     } catch (error) {
       if (mounted) {
@@ -220,7 +259,7 @@ class _LoadingTabState extends State<_LoadingTab> {
                   onChanged: supportsMpv
                       ? (value) {
                           if (value != null) {
-                            _savePreferredLanguages(value);
+                            _saveLoadingPreferences(value);
                           }
                         }
                       : null,
@@ -245,14 +284,63 @@ class _LoadingTabState extends State<_LoadingTab> {
                     fillColor: RpColors.gray_800,
                     border: const OutlineInputBorder(),
                   ),
-                  onSubmitted: (_) => _savePreferredLanguages(mode),
+                  onSubmitted: (_) => _saveLoadingPreferences(mode),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  LocaleKeys.subtitleSearchPaths.tr,
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: RpColors.white,
+                        fontSize: 14,
+                      ),
+                ),
+                const SizedBox(height: 4),
+                ..._searchPaths.map(
+                  (path) => ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      path,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: RpColors.white_300),
+                    ),
+                    trailing: IconButton(
+                      tooltip: LocaleKeys.subtitleRemoveSearchPath.tr,
+                      icon: const Icon(Icons.remove_circle_outline),
+                      onPressed: supportsMpv
+                          ? () => setState(() => _searchPaths.remove(path))
+                          : null,
+                    ),
+                  ),
+                ),
+                OutlinedButton.icon(
+                  onPressed: supportsMpv ? _addSearchPath : null,
+                  icon: const Icon(Icons.create_new_folder_outlined),
+                  label: Text(LocaleKeys.subtitleAddSearchPath.tr),
+                ),
+                const SizedBox(height: 8),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    LocaleKeys.subtitleAutoReload.tr,
+                    style: const TextStyle(color: RpColors.white),
+                  ),
+                  subtitle: Text(
+                    LocaleKeys.subtitleAutoReloadHelp.tr,
+                    style: const TextStyle(color: RpColors.white_300),
+                  ),
+                  value: _autoReload,
+                  onChanged: supportsMpv
+                      ? (value) => setState(() => _autoReload = value)
+                      : null,
                 ),
                 const SizedBox(height: 8),
                 Align(
                   alignment: Alignment.centerRight,
                   child: ElevatedButton(
                     onPressed: supportsMpv
-                        ? () => _savePreferredLanguages(mode)
+                        ? () => _saveLoadingPreferences(mode)
                         : null,
                     child: Text(LocaleKeys.subtitleLoadingSave.tr),
                   ),
