@@ -29,6 +29,7 @@ import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
 import 'package:rein_player/utils/device/rp_device_utils.dart';
 import 'package:rein_player/utils/extensions/media_extensions.dart';
+import 'package:rein_player/utils/helpers/linux_media_input_locations.dart';
 import 'package:rein_player/utils/helpers/media_helper.dart';
 import 'package:rein_player/utils/local_storage/rp_local_storage.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
@@ -111,7 +112,13 @@ class VideoAndControlController extends GetxController {
       final video = currentVideo.value;
       final position = ControlsController.to.videoPosition.value;
 
-      if (video == null || position == null) return;
+      if (video == null ||
+          video.sourceDevice ==
+              LinuxMediaInputLocations.liveScreenCaptureSourceDevice ||
+          video.audioCaptureDevice != null ||
+          position == null) {
+        return;
+      }
       // Don't save if <5 seconds
       if (position.inSeconds < 5) return;
 
@@ -152,6 +159,10 @@ class VideoAndControlController extends GetxController {
   /// load media file from url
   Future<void> loadVideoFromUrl(VideoOrAudioItem media,
       {bool play = true, bool saveCurrentPosition = true}) async {
+    final isLiveScreenCapture = media.sourceDevice ==
+        LinuxMediaInputLocations.liveScreenCaptureSourceDevice;
+    final isLiveAudioCapture = media.audioCaptureDevice != null;
+    final isLiveCapture = isLiveScreenCapture || isLiveAudioCapture;
     await ControlsController.to.releaseDiscImageForPlayback(media.location);
     await SubtitleController.to.resetExternalSubtitleForMediaChange();
     // Save position of previous video before switching
@@ -165,10 +176,14 @@ class VideoAndControlController extends GetxController {
     ControlsController.to.resetVideoProgress();
 
     // Load bookmarks for new video
-    BookmarkController.to.loadBookmarksForVideo(media.location);
+    if (!isLiveCapture) {
+      BookmarkController.to.loadBookmarksForVideo(media.location);
+    }
 
     // Auto-load PBF file if exists
-    await ABLoopController.to.autoLoadPBFForVideo(media.location);
+    if (!isLiveCapture) {
+      await ABLoopController.to.autoLoadPBFForVideo(media.location);
+    }
 
     VolumeController.to.currentVolume.value =
         VolumeController.to.currentVolume.value == 0
@@ -182,9 +197,11 @@ class VideoAndControlController extends GetxController {
           RpSizes.initialVideoLoadedAppWidowSize);
     }
 
-    /// Add media streams to gather info
-    addMediaStreamsForInfo();
     final playbackBackend = SettingsController.to.settings.playbackBackend;
+    // Add media streams to gather info.
+    if (!isLiveCapture || playbackBackend != PlaybackBackendKind.mpv) {
+      addMediaStreamsForInfo();
+    }
     await NativePlaybackBackendController.to.setBackend(
       playbackBackend,
       videoSink: SettingsController.to.settings.gstreamerVideoSink,
@@ -198,23 +215,27 @@ class VideoAndControlController extends GetxController {
       await NativePlaybackBackendController.to.open(
         media.playbackLocation ?? media.location,
         sourceDevice: media.sourceDevice,
+        audioCaptureDevice: media.audioCaptureDevice,
       );
     }
-    _lastSuccessfullyLoadedVideo = media;
-    await SettingsController.to.updateLastOpenedLocalMediaPath(
-      persistableLocalMediaPath(media.location) ?? '',
-    );
-    if (Get.isRegistered<VideoProcessingController>()) {
+    if (!isLiveCapture) {
+      _lastSuccessfullyLoadedVideo = media;
+      await SettingsController.to.updateLastOpenedLocalMediaPath(
+        persistableLocalMediaPath(media.location) ?? '',
+      );
+    }
+    if (!isLiveCapture && Get.isRegistered<VideoProcessingController>()) {
       await VideoProcessingController.to.applyToActiveBackend();
     }
-    if (playbackBackend != PlaybackBackendKind.mpv) {
+    if (!isLiveCapture && playbackBackend != PlaybackBackendKind.mpv) {
       await NativePlaybackBackendController.to
           .setRate(PlaybackSpeedController.to.currentSpeed.value);
     }
-    await VolumeController.to.ensureVolume();
+    if (!isLiveScreenCapture) await VolumeController.to.ensureVolume();
 
     // Restore saved position (wait a bit for player to be ready)
-    final savedPosition = _getSavedPosition(media.location);
+    final savedPosition =
+        isLiveCapture ? null : _getSavedPosition(media.location);
     if (savedPosition != null && savedPosition > 5) {
       // Small delay to ensure player is ready
       await Future.delayed(const Duration(milliseconds: 100));
@@ -225,7 +246,8 @@ class VideoAndControlController extends GetxController {
         await NativePlaybackBackendController.to.seek(savedPosition.toDouble());
       }
     } else {
-      final introSeconds = SettingsController.to.settings.skipIntroSeconds;
+      final introSeconds =
+          isLiveCapture ? 0 : SettingsController.to.settings.skipIntroSeconds;
       if (introSeconds > 0) {
         final duration = ControlsController.to.videoDuration.value;
         final requestedPosition = Duration(seconds: introSeconds);
@@ -246,7 +268,7 @@ class VideoAndControlController extends GetxController {
       }
     }
 
-    if (!SubtitleController.to.isSubtitleEnabled.value) {
+    if (!isLiveCapture && !SubtitleController.to.isSubtitleEnabled.value) {
       await SubtitleController.to.disableSubtitle();
     }
 
@@ -358,7 +380,10 @@ class VideoAndControlController extends GetxController {
     final settings = SettingsController.to.settings;
     final nativeController = NativePlaybackBackendController.to;
     if (settings.playbackBackend != PlaybackBackendKind.gstreamer ||
-        !nativeController.hasOpenedMedia) {
+        !nativeController.hasOpenedMedia ||
+        currentVideo.value?.sourceDevice ==
+            LinuxMediaInputLocations.liveScreenCaptureSourceDevice ||
+        currentVideo.value?.audioCaptureDevice != null) {
       _preparedSeamlessNextItem = null;
       _hasPreparedNextSelection = false;
       return;

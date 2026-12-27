@@ -5,6 +5,9 @@ import 'package:get/get.dart';
 import 'package:path/path.dart' as p;
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
+import 'package:rein_player/features/playback/controller/native_playback_backend_controller.dart';
+import 'package:rein_player/features/settings/controller/settings_controller.dart';
+import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
 import 'package:rein_player/utils/helpers/linux_video_devices.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
@@ -32,6 +35,7 @@ class LinuxMediaInputDialog {
     }
     if (!context.mounted) return;
     var selectedPath = devices.isEmpty ? null : devices.first.path;
+    LinuxAudioCaptureDevice? selectedAudioCaptureDevice;
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
@@ -94,15 +98,20 @@ class LinuxMediaInputDialog {
             TextButton(
               onPressed: selectedPath == null
                   ? null
-                  : () {
+                  : () async {
                       final device = devices.firstWhere(
                         (candidate) => candidate.path == selectedPath,
                       );
-                      _showDeviceControls(
+                      final audioCaptureDevice = await _showDeviceControls(
                         context,
                         device,
                         analogTuner: analogTuner,
                       );
+                      if (dialogContext.mounted) {
+                        setState(
+                          () => selectedAudioCaptureDevice = audioCaptureDevice,
+                        );
+                      }
                     },
               child: Text(LocaleKeys.linuxDeviceSettings.tr),
             ),
@@ -115,8 +124,10 @@ class LinuxMediaInputDialog {
                   ? null
                   : () async {
                       try {
-                        await ControlsController.to
-                            .openLinuxVideoDevice(selectedPath!);
+                        await ControlsController.to.openLinuxVideoDevice(
+                          selectedPath!,
+                          audioCaptureDevice: selectedAudioCaptureDevice?.id,
+                        );
                         if (dialogContext.mounted) {
                           Navigator.pop(dialogContext);
                         }
@@ -138,12 +149,20 @@ class LinuxMediaInputDialog {
   static Future<void> showDeviceSettings(BuildContext context) =>
       showVideoDevices(context, analogTuner: false);
 
-  static Future<void> _showDeviceControls(
+  static Future<LinuxAudioCaptureDevice?> _showDeviceControls(
     BuildContext context,
     LinuxVideoDevice device, {
     required bool analogTuner,
   }) async {
     var controls = LinuxVideoDevice.readControls(device.path);
+    final videoModes = LinuxVideoDevice.readVideoModes(device.path);
+    final backend = SettingsController.to.settings.playbackBackend;
+    final audioCaptureDevices = backend == PlaybackBackendKind.gstreamer
+        ? NativePlaybackBackendController.to.listAudioCaptureDevices()
+        : Future<List<LinuxAudioCaptureDevice>>.value(const []);
+    LinuxV4l2VideoMode? selectedVideoMode;
+    LinuxAudioCaptureDevice? selectedAudioCaptureDevice;
+    var previewAudio = false;
     final frequencyController = TextEditingController();
     try {
       await showDialog<void>(
@@ -191,6 +210,189 @@ class LinuxMediaInputDialog {
                         )}',
                         style: const TextStyle(color: RpColors.white_300),
                       ),
+                      const SizedBox(height: 12),
+                      FutureBuilder<List<LinuxV4l2VideoMode>>(
+                        future: videoModes,
+                        builder: (context, modeSnapshot) {
+                          if (modeSnapshot.hasError) {
+                            return Text(
+                              LocaleKeys.linuxVideoFormatsUnavailable.trParams({
+                                'error': modeSnapshot.error.toString(),
+                              }),
+                              style: const TextStyle(color: RpColors.white_300),
+                            );
+                          }
+                          if (!modeSnapshot.hasData) {
+                            return const LinearProgressIndicator();
+                          }
+                          final modes = modeSnapshot.data!;
+                          if (modes.isEmpty) {
+                            return Text(
+                              LocaleKeys.linuxNoVideoFormats.tr,
+                              style: const TextStyle(color: RpColors.white_300),
+                            );
+                          }
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                LocaleKeys.linuxVideoFormats.tr,
+                                style: const TextStyle(color: RpColors.white),
+                              ),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: DropdownButton<LinuxV4l2VideoMode>(
+                                      isExpanded: true,
+                                      value: selectedVideoMode,
+                                      hint: Text(
+                                        LocaleKeys.linuxSelectVideoFormat.tr,
+                                      ),
+                                      items: modes
+                                          .map(
+                                            (mode) => DropdownMenuItem<
+                                                LinuxV4l2VideoMode>(
+                                              value: mode,
+                                              child: Text(
+                                                mode.label,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          )
+                                          .toList(),
+                                      onChanged: (mode) => setState(
+                                        () => selectedVideoMode = mode,
+                                      ),
+                                    ),
+                                  ),
+                                  TextButton(
+                                    onPressed: selectedVideoMode == null
+                                        ? null
+                                        : () async {
+                                            try {
+                                              await LinuxVideoDevice
+                                                  .setVideoMode(
+                                                devicePath: device.path,
+                                                mode: selectedVideoMode!,
+                                              );
+                                              RpSnackbar.success(
+                                                message: LocaleKeys
+                                                    .linuxVideoFormatApplied
+                                                    .trParams({
+                                                  'mode':
+                                                      selectedVideoMode!.label,
+                                                }),
+                                              );
+                                            } catch (error) {
+                                              RpSnackbar.error(
+                                                message: LocaleKeys
+                                                    .linuxVideoFormatSetFailed
+                                                    .trParams({
+                                                  'error': error.toString(),
+                                                }),
+                                              );
+                                            }
+                                          },
+                                    child: Text(
+                                      LocaleKeys.linuxApplyVideoFormat.tr,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      if (backend != PlaybackBackendKind.gstreamer)
+                        Text(
+                          LocaleKeys.linuxAudioCaptureRequiresGStreamer.tr,
+                          style: const TextStyle(color: RpColors.white_300),
+                        )
+                      else
+                        FutureBuilder<List<LinuxAudioCaptureDevice>>(
+                          future: audioCaptureDevices,
+                          builder: (context, audioSnapshot) {
+                            if (audioSnapshot.hasError) {
+                              return Text(
+                                LocaleKeys.linuxAudioCaptureUnavailable
+                                    .trParams({
+                                  'error': audioSnapshot.error.toString(),
+                                }),
+                                style: const TextStyle(
+                                  color: RpColors.white_300,
+                                ),
+                              );
+                            }
+                            if (!audioSnapshot.hasData) {
+                              return const LinearProgressIndicator();
+                            }
+                            final audioDevices = audioSnapshot.data!;
+                            if (audioDevices.isEmpty) {
+                              return Text(
+                                LocaleKeys.linuxNoAudioCaptureDevices.tr,
+                                style: const TextStyle(
+                                  color: RpColors.white_300,
+                                ),
+                              );
+                            }
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                SwitchListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  title: Text(
+                                    LocaleKeys.linuxPreviewAudio.tr,
+                                    style: const TextStyle(
+                                      color: RpColors.white,
+                                    ),
+                                  ),
+                                  value: previewAudio,
+                                  onChanged: (enabled) => setState(() {
+                                    previewAudio = enabled;
+                                    if (enabled &&
+                                        selectedAudioCaptureDevice == null) {
+                                      selectedAudioCaptureDevice =
+                                          audioDevices.first;
+                                    }
+                                  }),
+                                ),
+                                if (previewAudio)
+                                  DropdownButtonFormField<String>(
+                                    initialValue: audioDevices.any(
+                                      (candidate) =>
+                                          candidate.id ==
+                                          selectedAudioCaptureDevice?.id,
+                                    )
+                                        ? selectedAudioCaptureDevice!.id
+                                        : null,
+                                    decoration: InputDecoration(
+                                      labelText:
+                                          LocaleKeys.linuxAudioCaptureSource.tr,
+                                    ),
+                                    items: audioDevices
+                                        .map(
+                                          (audioDevice) =>
+                                              DropdownMenuItem<String>(
+                                            value: audioDevice.id,
+                                            child: Text(
+                                              audioDevice.name,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        )
+                                        .toList(),
+                                    onChanged: (deviceId) => setState(() {
+                                      selectedAudioCaptureDevice =
+                                          audioDevices.firstWhere(
+                                        (candidate) => candidate.id == deviceId,
+                                      );
+                                    }),
+                                  ),
+                              ],
+                            );
+                          },
+                        ),
                       if (analogTuner) ...[
                         TextField(
                           controller: frequencyController,
@@ -290,6 +492,7 @@ class LinuxMediaInputDialog {
           ),
         ),
       );
+      return previewAudio ? selectedAudioCaptureDevice : null;
     } finally {
       frequencyController.dispose();
     }

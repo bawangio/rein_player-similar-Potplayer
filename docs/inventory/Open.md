@@ -31,10 +31,10 @@ tracks the Open submenu and its related dialogs.
 | Default Open Action > | F12 | Selectable Files, Open URL, Open Folder, and Open File Navigator actions are persisted and invoked by F12. The screenshot shows Open File Navigator selected; the app's factory default is Files. |
 | Navigate > | — | Uses the existing Navigator dialog; see [`Navigate.md`](Navigate.md). |
 | Open Screen Capture | Ctrl+S | Linux screen capture is implemented; also remains available under Tools. |
-| Open Webcam/Other Device | Ctrl+J | Enumerates `/dev/video*`, displays the bound Linux driver, and opens V4L2 through mpv, VLC, or GStreamer's `v4l2src` URI handler. |
+| Open Webcam/Other Device | Ctrl+J | Enumerates `/dev/video*`, displays the bound Linux driver, and opens V4L2 through mpv, VLC, or GStreamer's `v4l2src` URI handler. Device Settings can optionally pair it with a selected GStreamer audio capture source. |
 | Open Analog TV | Ctrl+W | Uses a detected V4L2 tuner; Device Settings exposes supported numeric controls and manual tuner frequency through `v4l2-ctl`. |
 | Open Digital TV (DVB) | Ctrl+K | Lists DVB adapter/frontends, scans with a selected `dvbv5-scan` frequency table, and opens a discovered service through GStreamer. |
-| Device Settings... | Alt+D | Shows the detected Linux driver and adjusts writable V4L2 integer/boolean controls with `v4l2-ctl`; kernel modules are not changed by the app. |
+| Device Settings... | Alt+D | The remappable Alt+D binding opens the Linux V4L2 device/settings dialog, which shows the detected driver and adjusts writable integer/boolean/menu controls with `v4l2-ctl`; kernel modules are not changed by the app. |
 | Open DVD | Ctrl+D | The menu opens a selected optical drive with mpv or VLC; GStreamer also uses its DVD source when the installed plugin supports it. Rein Player does not assign Ctrl+D to DVD because that chord already toggles the developer log. |
 | Open DVD files (*.IFO)... | — | Selects an IFO file, finds its `VIDEO_TS` root, and opens the structure through the chosen backend. |
 | Open Blu-ray | Ctrl+Alt+D | Opens a selected optical drive with mpv or VLC when their Blu-ray support is available. GStreamer Blu-ray input is not supported. |
@@ -68,9 +68,9 @@ additions, not entries inventoried from this PDF.
 | 34, 36, 38, 40 | Screen-capture loading view and missing-device errors for webcam, analog TV, and BDA digital TV | Error screenshots report no video device/audio capture filter or no BDA device; they show no configurable default. |
 | 41–44 | Device Settings tabs and screen-capture method | Tabs: Screen Capture, Webcam, Analog TV, Digital TV, DVD/Blu-ray. Capture shows Fixed Area via DXGI 1.2 selected; methods also include Specific Window, Fixed Area via DirectDraw, and Game Capture (D3D8–12, DirectDraw, OpenGL, Vulkan). These Windows capture modes have no direct implementation in Rein Player's Linux screenshot path. |
 | 45–51 | Screen-capture frame-rate and capture-settings dialogs | Screenshot capture resolution is 1280×720 at 30 FPS (recommended); list includes 1, 5, 10, 15, 20, 24, 25, 29, 30, 35, 40, 45, 50, 55, 60 FPS. Capture options include mouse cursor, split/broadcast frames, keep each capture window on top, translucent windows, hardware mode, and smooth-filter choices (off, Windows basic, Daum low/basic/medium/high). PIP is off; primary area is Capture 1 and size/H/V are each 50%. |
-| 52–53 | Webcam and Analog TV device settings | Device/type/format/audio selectors, audio-capture device/input, Rescan Devices, Preview audio, and Enable timeshift. Analog TV additionally shows tuner input and channel 2. Device lists are empty in the screenshots; Preview audio is checked and timeshift is off. Linux exposes V4L2 devices and driver-supported controls instead; Device Settings displays writable numeric, boolean, and menu controls, but not PotPlayer's format/audio selectors or timeshift control. |
-| 54–56 | Digital TV (BDA/HDTV) device settings | Device; Device Type Auto/ATSC/DVB-C/DVB-S/DVB-T; demuxer; CLSID; Microsoft tuning method; new connection; timeshift (1 minute); background EPG parser. Screenshot selects Auto device type, Custom demuxer, new connection on, and leaves tuning-method/timeshift/EPG options off. Demuxer choices include Microsoft MPEG2 (recommended), CyberLink, Built-in, ArcSoft, and Custom. Linux DVB scanning is implemented using adapter/front-end and frequency-table selection; BDA demuxer/CLSID, tuning-method, background EPG, and timeshift options are not implemented. |
-| 57–65 | DVD/Blu-ray settings and dropdowns | DVD location Default (recommended) or Custom; navigator; CLSID; menu/audio/subtitle language (Default language); Display DVD Subtitles on; Auto Resume Prompt before playback resumes; Auto Skip Normal Playback. Resume choices are start beginning/prompt/resume last scene; skip choices are normal/play menu (skip logo)/play movie (skip logo and menu). Blu-ray Playback method is Seamless Playback (recommended) or Normal Playback; minimum chapter processing is 180 seconds. The language lists include Indonesian, which is highlighted in the captured state. |
+| 52–53 | Webcam and Analog TV device settings | Device/type/format/audio selectors, audio-capture device/input, Rescan Devices, Preview audio, and Enable timeshift. Analog TV additionally shows tuner input and channel 2. Device lists are empty in the screenshots; Preview audio is checked and timeshift is off. Linux exposes V4L2 devices and driver-supported controls instead. Device Settings displays writable numeric, boolean, and menu controls, plus only discrete pixel-format/size/frame-rate modes reported by `v4l2-ctl`; no mode is applied by default, and the user must select and apply one. Optional Preview audio defaults off and is available with the GStreamer backend; it enumerates Audio/Source devices supplied by PipeWire, PulseAudio, or ALSA, with an explicit dropdown selection. On enabling preview, the first enumerated device is initially selected. Audio and video use one GStreamer pipeline. This requires a physical V4L2 source and a working audio input/output for runtime validation; timeshift remains absent. |
+| 54–56 | Digital TV (BDA/HDTV) device settings | Device; Device Type Auto/ATSC/DVB-C/DVB-S/DVB-T; demuxer; CLSID; Microsoft tuning method; new connection; timeshift (1 minute); background EPG parser. Screenshot selects Auto device type, Custom demuxer, new connection on, and leaves tuning-method/timeshift/EPG options off. Demuxer choices include Microsoft MPEG2 (recommended), CyberLink, Built-in, ArcSoft, and Custom. Linux DVB scanning and service playback are implemented using adapter/front-end, frequency tables, and GStreamer. `dvbv5-scan` scans service/NIT data; `dvbv5-zap` supports TS recording, but no managed broadcast EIT/EPG guide or bounded ring-buffer timeshift exists in this app. IPTV XMLTV data is separate. BDA demuxer/CLSID, tuning-method, background EPG, and timeshift options are not implemented. |
+| 57–65 | DVD/Blu-ray settings and dropdowns | DVD location Default (recommended) or Custom; navigator; CLSID; menu/audio/subtitle language (Default language); Display DVD Subtitles on; Auto Resume Prompt before playback resumes; Auto Skip Normal Playback. Resume choices are start beginning/prompt/resume last scene; skip choices are normal/play menu (skip logo)/play movie (skip logo and menu). Blu-ray Playback method is Seamless Playback (recommended) or Normal Playback; minimum chapter processing is 180 seconds. The language lists include Indonesian, which is highlighted in the captured state. In Rein Player, Linux can select/open supported disc paths and use the general audio/subtitle track controls; it has no per-disc navigator, language, resume/skip, or Blu-ray playback-method settings shared by the mpv, VLC, and GStreamer backends. |
 | 66–68 | DVD playback failure and Open DVD menu state | Error says the DVD cannot be found; the screenshot does not establish a Linux behavior/default. |
 | 69–70 | Open DVD files (*.IFO) and file picker | IFO file (*.ifo) and All files filters; IFO is selected. |
 | 71–73 | Open Blu-ray / Open Blu-ray files (*.MPLS) and file picker | MPLS files (*.mpls;*.mpl) and All files filters; MPLS is selected. |
@@ -142,17 +142,41 @@ the URL as media.
   to the mpv backend.
 - V4L2 cameras use mpv, VLC, or GStreamer. Linux chooses the kernel driver;
   the app only reports it and adjusts writable numeric, boolean, and menu
-  controls exposed by the device through `v4l2-ctl`. Analog frequency support
-  depends on tuner/driver capability.
-- Open Screen Capture currently saves a desktop screenshot (through the
-  Wayland desktop portal or the X11 GDK root window); it is not a live desktop
-  video-capture input. PotPlayer's DXGI/DirectDraw/game-capture sources,
-  recording FPS and smooth-filter options are not implemented by this path.
+  controls exposed by the device through `v4l2-ctl`. Device Settings also
+  displays and applies device-reported discrete V4L2 pixel-format, size, and
+  frame-rate modes; no mode is selected or changed until the user explicitly
+  applies it. Continuous size/rate ranges are not expanded into invented
+  choices. Analog frequency support depends on tuner/driver capability.
+- Optional V4L2 audio preview is off by default and requires GStreamer.
+  Device Settings enumerates installed GStreamer `Audio/Source` devices and
+  lets the user choose one; enabling preview initially selects the first
+  detected source. Video and audio are opened in one pipeline with a shared
+  GStreamer clock; audio is sent to the system default output. Seeking and
+  speed changes are disabled for this live input. The `.deb` includes
+  `gstreamer1.0-pipewire`, `gstreamer1.0-pulseaudio`, and
+  `gstreamer1.0-alsa` so the corresponding GStreamer source plugins are
+  available. Physical A/V synchronization and device behavior need manual
+  validation; no sync-accuracy claim is made.
+- The PDF assigns **Alt+D** to Device Settings. Rein Player now binds this as a
+  remappable Linux-only shortcut; the existing Ctrl+D developer-log shortcut
+  and Ctrl+Alt+D Blu-ray shortcut remain unchanged. Alt+D uses a distinct
+  modifier mask and does not collide with either binding.
+- Open Screen Capture still saves a desktop screenshot (through the Wayland
+  Screenshot portal or the X11 GDK root window). A separate Open > Live Screen
+  Capture action now requests a ScreenCast portal stream and displays its
+  PipeWire video through the GStreamer Flutter-texture pipeline. It requires a
+  ScreenCast-capable portal provider; provider behavior on Wayland/X11 needs
+  runtime validation. This does not implement PotPlayer's
+  DXGI/DirectDraw/game-capture sources, recording FPS, or smooth-filter options.
 - DVB scanning uses `dvbv5-scan` with a selected installed or user-provided
-  frequency table. Supported standards and available services depend on the
-  tuner, table, region, permissions, and GStreamer DVB plugin. The app does not
-  install or switch kernel modules. BDA-specific demuxer/CLSID, background
-  EPG, and timeshift controls are not implemented.
+  frequency table, and saved services open through GStreamer's DVB source.
+  Supported standards and available services depend on the tuner, table,
+  region, permissions, and GStreamer DVB plugin. The app does not install or
+  switch kernel modules. `dvbv5-scan` scans services/NIT and `dvbv5-zap` can
+  record transport streams, but neither is integrated as a broadcast EIT/EPG
+  guide or bounded timeshift ring buffer. The existing IPTV XMLTV guide does
+  not represent broadcast DVB EPG. BDA-specific demuxer/CLSID, background EPG,
+  and timeshift controls remain unimplemented.
 - DVD input can use mpv, VLC, or GStreamer when its DVD source plugin exists.
   Blu-ray uses mpv or VLC; GStreamer has no Blu-ray source in this app.
   Selecting an MPLS file locates the BDMV root, but exact playlist selection
@@ -190,6 +214,18 @@ the URL as media.
   `video` group). Disc playback availability depends on the drive, selected
   backend build, and system library support; Windows BDA and drive-letter
   actions have no Linux equivalents.
+- Webcam/Analog TV manual test: with a real V4L2 device, open Device Settings,
+  compare the choices with `v4l2-ctl --device /dev/videoN --list-formats-ext`,
+  apply a supported mode, and confirm the device reports/streams with it.
+  Confirm a device exposing only continuous ranges does not show a fabricated
+  discrete mode. For audio preview, select GStreamer, reopen Device Settings,
+  enable Preview audio, choose a detected source, close the settings, and open
+  the device. Confirm audio and video are both audible/visible, volume changes
+  affect the audio, and live seeking/speed changes are not applied. Turn
+  Preview audio off and reopen to verify the existing video-only path is
+  unchanged. Repeat with available PipeWire, PulseAudio, or ALSA sources;
+  physical A/V synchronization remains unverified. Timeshift is not
+  implemented.
 
 ## Related player note (not shown in `Open.pdf`)
 

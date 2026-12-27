@@ -61,8 +61,8 @@ group and the English (US)/Indonesian language restriction are implemented.
 | Open files, URL, folder, clipboard, and default action | `Main.pdf` p. 2; `Open.pdf` pp. 1–8, 13–16 | Sebagian | [`controls_controller.dart`](../lib/features/playback/controller/controls_controller.dart) opens multiple files/playlists, URLs, folders, clipboard paths/URLs, and the active item; [`open_url_dialog.dart`](../lib/features/settings/views/open_url_dialog.dart) supports validation, file/recent lists, open-file-location, optional clipboard prefill, delete-selected, clear-all, **Store only URLs entered here**, and **Process subtitles**. Process subtitles interprets the entered HTTP(S) URL as a remote SRT/VTT/ASS/SSA subtitle for current mpv playback, limited to 16 MiB; normal URL opening remains unchanged when unchecked. Ctrl+Y reopens the active item, or falls back to the most recently successfully loaded item in the current app session and, after restart, the last successfully loaded local absolute path. URL and other scheme-based sources are never persisted. | Preserve existing open/filter/history behavior. Remote subtitle loading is mpv-only; the persisted Ctrl+Y fallback is local-path-only to avoid saving URL credentials. | Sedang | P1 |
 | Navigate submenu and Navigator settings | `Main.pdf` p. 2; `Open.pdf` pp. 17–32; `Navigate.pdf` p. 1 | Sebagian | [`navigator_dialog.dart`](../lib/features/player_frame/views/navigator_dialog.dart) implements File, Album, URL, and Menu Navigator sections; F3 opens it and Ctrl+F12 opens Menu Navigator directly from [`keyboard_shortcut_controller.dart`](../lib/features/player_frame/controller/keyboard_shortcut_controller.dart). File Navigator lists removable paths under `/media`, `/mnt`, `/run/media` and supported network filesystems from `/proc/self/mountinfo`. Navigator Settings persists a custom home folder, pane width (default 235 px), window opacity (100%), text scale (100%), visibility toggles for Desktop/Downloads/Videos/Music/Pictures/Documents quick locations (visible by default when those directories exist), mounted/network location visibility (enabled by default), file-search visibility (enabled by default), image preview on hover (off by default; local BMP/GIF/JPEG/PNG/WebP only), List/Tiles/Details layouts (List default; Details shows file type, size, and modified time), window sizing (Automatic default, PDF presets, Fullscreen, Custom 40–100%), custom base background color (default `#1D1D1D`), a separate sidebar color (same as the base color by default), primary text color (white by default), and an optional installed system font family (blank uses app default). Quick-location paths follow `user-dirs.dirs` XDG configuration with standard path fallbacks. Secondary text colors, pane types beyond List/Tiles/Details, video thumbnails, rollover previews beyond supported images, other source-category visibility, and a separate Subtitle Navigator remain absent. Chapter-list browsing/title matching are also absent. | Keep portable pane/opacity/text and Linux quick-location/view/size/color/font preferences. A reusable thumbnail pipeline for arbitrary files is not present; implement it only as a separate scoped feature. Avoid Windows drive roots and do not duplicate Subtitle Browser. | Sedang | P1 |
 | Remote storage and IPTV sources | `Open.pdf` pp. 1, 9–12 | Sebagian | [`remote_backend.dart`](../lib/core/remote_backend.dart), the remote navigator, [`iptv_service.dart`](../lib/utils/helpers/iptv_service.dart), and the IPTV dialog implement FTP/FTPS/WebDAV/HTTP(S), S3-compatible and configured rclone browsing, plus IPTV M3U/Xtream live channels and XMLTV current/next programs. S3/rclone/IPTV are Linux additions, not items shown in these Open.pdf screenshots. | Retain curl/keyring/rclone-backed Linux flows. The screenshot's WinInet/FFmpeg FTP access selectors have no direct Linux API equivalent; preserve protocol behavior through the current Linux networking stack. Live remote/provider integration still requires service testing. | Sedang | P2 |
-| Screen capture and Linux camera/TV inputs | `Open.pdf` pp. 1, 33–56; `Tools.pdf` pp. 1–15 | Sebagian | The Linux `captureScreen` method uses the desktop Screenshot portal on Wayland or the GDK root window on X11 and saves still images, not live desktop video. [`linux_video_devices.dart`](../lib/utils/helpers/linux_video_devices.dart) enumerates V4L2 cameras/tuners and exposes writable numeric, boolean, and menu controls through `v4l2-ctl`; [`linux_dvb.dart`](../lib/utils/helpers/linux_dvb.dart) scans DVB frontends with frequency tables. The `.deb` already depends on `v4l-utils` and `dvb-tools`. | Keep the current portal screenshot behavior. Expose only V4L2 controls reported writable by the device; do not emulate DXGI/DirectDraw/game capture, Windows audio selectors, BDA demuxers/CLSID, hardware filters, or timeshift without a supported Linux source API. Validate menu changes with real hardware. | Tinggi | P1 |
-| DVD/Blu-ray input and playback settings | `Open.pdf` pp. 1, 41, 57–73 | Sebagian | [`controls_controller.dart`](../lib/features/playback/controller/controls_controller.dart) opens DVD/Blu-ray drives, IFO/MPLS structures, folders, and ISO images; [`linux_disc_image.dart`](../lib/utils/helpers/linux_disc_image.dart) uses VLC source URIs or read-only UDisks mounts. [`keyboard_preferences_controller.dart`](../lib/features/settings/controller/keyboard_preferences_controller.dart) assigns Ctrl+D to the developer log, so the existing DVD menu action has no shortcut rather than overriding that behavior. Exact MPLS title selection is not guaranteed; GStreamer Blu-ray input and PotPlayer's navigator/CLSID, disc-language, auto-skip/resume, and Blu-ray playback-method settings are not implemented as disc-specific Linux controls. | Keep current disc opening and Ctrl+D behavior. The remaining options do not share a settings API across mpv, VLC, and GStreamer; Windows navigator/CLSID controls have no Linux equivalent. Revisit only with a clearly backend-scoped design and tests for the affected backends. | Tinggi | P2 |
+| Screen capture and Linux camera/TV inputs | `Open.pdf` pp. 1, 33–56; `Tools.pdf` pp. 1–15 | Sebagian (live capture and optional V4L2 A/V added; runtime validation pending) | The existing `captureScreen` method still saves still images through the Screenshot portal on Wayland or GDK on X11. A separate Open > Live Screen Capture source requests ScreenCast permission through the desktop portal, opens its PipeWire stream in a GStreamer `pipewiresrc` pipeline, and displays RGBA frames through the existing Flutter texture. Stopping, changing backend/media, cancelling, and plugin teardown close the portal session. [`linux_video_devices.dart`](../lib/utils/helpers/linux_video_devices.dart) enumerates V4L2 cameras/tuners, exposes writable controls, parses discrete supported pixel-format/size/frame-rate modes, and applies a user-selected mode with `v4l2-ctl`; it does not assume a default mode. Device Settings can optionally pair a V4L2 video device with a selected GStreamer `Audio/Source` discovered from installed PipeWire, PulseAudio, or ALSA providers. Audio preview defaults off; enabling it selects the first enumerated source unless the user chooses another. GStreamer runs both inputs in one synchronized pipeline and directs audio to the system default output. Seeking and speed changes are skipped for this live source. This is a separate path; normal video-only V4L2 opening is unchanged. [`linux_dvb.dart`](../lib/utils/helpers/linux_dvb.dart) scans DVB frontends, saves channel configurations, and those services open through GStreamer. `dvbv5-scan` scans service/NIT data; `dvbv5-zap` can record a transport stream, but neither exposes a managed EIT/EPG guide or bounded ring-buffer timeshift in the current app. IPTV XMLTV metadata is a separate source and is not treated as broadcast DVB EPG. The `.deb` depends on `gstreamer1.0-pipewire`, `gstreamer1.0-pulseaudio`, and `gstreamer1.0-alsa`; native compilation uses `gio-unix-2.0` headers from `libglib2.0-dev`. Direct PipeWire C APIs are not used, so `libpipewire-0.3-0` and `libpipewire-0.3-dev` are not required as direct app dependencies. **Alt+D** opens Device Settings on Linux through a remappable binding; it does not collide with Ctrl+D (developer log) or Ctrl+Alt+D (Blu-ray). V4L2 audio preview requires physical-device validation; capture timeshift and DVB EPG/timeshift remain absent. | Keep screenshot capture separate and unchanged. Live desktop capture requires a ScreenCast-capable desktop portal and PipeWire; validate permission, cancellation, teardown, and both Wayland and X11 portal providers. V4L2 modes are limited to discrete capabilities reported by the device; verify on physical hardware. Validate paired audio/video source selection and synchronization on hardware across available GStreamer providers; do not claim a verified sync tolerance yet. DVB EPG/timeshift need a managed MPEG-TS/EIT integration, not just scan/record commands; do not claim BDA demuxer/CLSID parity or emulate DXGI/DirectDraw/game capture. | Tinggi | P1 |
+| DVD/Blu-ray input and playback settings | `Open.pdf` pp. 1, 41, 57–73 | Sebagian | [`controls_controller.dart`](../lib/features/playback/controller/controls_controller.dart) opens DVD/Blu-ray drives, IFO/MPLS structures, folders, and ISO images; for mpv it sets only the selected `dvd-device`/`bluray-device`. [`linux_disc_image.dart`](../lib/utils/helpers/linux_disc_image.dart) uses VLC source URIs or read-only UDisks mounts. Audio/subtitle track selection is a general playback feature, not a per-disc language preference. [`keyboard_preferences_controller.dart`](../lib/features/settings/controller/keyboard_preferences_controller.dart) assigns Ctrl+D to the developer log, so the existing DVD menu action has no shortcut rather than overriding that behavior. Exact MPLS title selection is not guaranteed; GStreamer Blu-ray input and PotPlayer's navigator/CLSID, disc-language, auto-skip/resume, and Blu-ray playback-method settings are not implemented as disc-specific Linux controls. | Keep current disc opening and Ctrl+D behavior. The remaining options do not share a settings API across mpv, VLC, and GStreamer; Windows navigator/CLSID controls have no Linux equivalent. Do not expose cross-backend options that cannot be honored; revisit only with a backend-scoped design and tests. | Tinggi | P2 |
 | Windows-only Open APIs and devices | `Open.pdf` pp. 1, 9–12, 33–68, 82–84 | Tidak bisa di Linux (exact Windows APIs) | The screenshots use BDA/HDTV APIs, DXGI/DirectDraw/game-capture modes, WinInet, Windows DVD navigators/CLSID, and a `D:` drive-letter action. Linux implementations use V4L2/DVB, desktop portals, curl, Linux disc sources, and filesystem paths instead. | Keep Linux-native alternatives; do not add compatibility shims that claim exact Windows API or driver parity. | Tinggi | P3 |
 | Album and favorites | `Main.pdf` p. 2, 50–63; [`Album or Favorite.pdf`](inventory/Album-or-Favorite.md) pp. 1–7 | Sebagian | [`album_controller.dart`](../lib/features/playlist/controller/album_controller.dart) persists albums and handles favorite selection/removal; [`edit_favorites_modal.dart`](../lib/features/playlist/views/edit_favorites_modal.dart) stages add file/folder/URL, delete, rename, reorder, add-to-playlist, play, OK and Cancel. [`keyboard_shortcut_controller.dart`](../lib/features/player_frame/controller/keyboard_shortcut_controller.dart) handles remappable Alt+Insert and Ctrl+Insert actions. | Preserve album storage and existing selection; native Linux file/folder pickers replace Windows picker chrome. PotPlayer's Windows **This PC** view has no exact Linux equivalent and remains represented by existing local file/album navigation. | Sedang | P2 |
 | Playback transport, speed, and seeking | `Playback.pdf` pp. 1, 7–11 | Sebagian | [`controls_controller.dart`](../lib/features/playback/controller/controls_controller.dart) and keyboard bindings provide play/pause, seek and previous/next. [`playback_speed_controller.dart`](../lib/features/playback/controller/playback_speed_controller.dart) steps through 0.25x–2.0x via backend rate APIs. Seek intervals are configurable; frame/keyframe, subtitle and scene jumps are not implemented as a unified PotPlayer set. | Keep current transport/speed/seek behavior. Add only confirmed Linux-backend navigation and speed options; do not claim Windows audio time-stretch modes where the backend has no equivalent. | Sedang | P1 |
@@ -113,10 +113,25 @@ that script.
 `libgtk-3-0`, `libmpv2`, `libgstreamer1.0-0`,
 `libgstreamer-plugins-base1.0-0`, `gstreamer1.0-plugins-base`,
 `gstreamer1.0-plugins-good`, `gstreamer1.0-plugins-bad`,
-`gstreamer1.0-gl`, `gstreamer1.0-plugins-ugly`, `gstreamer1.0-libav`, `libvlc5`, `vlc`,
+`gstreamer1.0-gl`, `gstreamer1.0-plugins-ugly`, `gstreamer1.0-libav`,
+`gstreamer1.0-alsa`, `gstreamer1.0-pulseaudio`, `libvlc5`, `vlc`,
 `xdg-user-dirs`, `xdg-desktop-portal`, `xdg-desktop-portal-gtk`, `curl`,
 `libsecret-tools`, `libdvdnav4`, `libbluray2`, `v4l-utils`, `dvb-tools`,
 `rclone`, and `udisks2`.
+Live Screen Capture adds the runtime apt package `gstreamer1.0-pipewire`,
+which supplies GStreamer's PipeWire source plugin and pulls in PipeWire
+runtime packages transitively. The checked Ubuntu 22.04 archive uses
+`libpipewire-0.3-0`; Ubuntu 24.04 Noble resolves this as
+`libpipewire-0.3-0t64`. The app does not link PipeWire APIs directly, so
+neither runtime package is a separate direct dependency and
+`libpipewire-0.3-dev` is not needed.
+Optional V4L2 audio preview uses GStreamer device providers and an audio source
+in the paired capture pipeline. `gstreamer1.0-alsa` supplies ALSA capture and
+`gstreamer1.0-pulseaudio` supplies PulseAudio capture; the existing
+`gstreamer1.0-pipewire` provides PipeWire capture. These are runtime plugin
+packages, not C++ link-time dependencies.
+Native compilation also includes `gio-unix-2.0` for portal-provided file
+descriptors, provided by the build package `libglib2.0-dev`.
 The video-processing additions require no new apt packages:
 `gstreamer1.0-plugins-bad` provides `gaussianblur`,
 `gstreamer1.0-plugins-good` provides `videocrop`, and the existing `ffmpeg`
@@ -204,6 +219,16 @@ Debian/Ubuntu apt repositories.
     playback tests, Flutter analysis, Linux release build and `.deb` packaging
     succeeded. Visual subtitle placement needs desktop verification; no apt
     dependency was added.
+12. Optional V4L2 audio preview: all 9 focused Linux video/audio device tests
+    passed and targeted Flutter analysis reported no issues. Linux release and
+    `.deb` builds succeeded after a temporary validation-only correction to the
+    pre-existing missing parenthesis in `navigator_dialog.dart`; that
+    correction was reverted, so a clean build from the current checkout still
+    encounters that unrelated syntax error. The generated package metadata
+    includes `gstreamer1.0-alsa` and `gstreamer1.0-pulseaudio` alongside the
+    existing `gstreamer1.0-pipewire`. This host has no `/dev/video*` or
+    `/dev/snd` devices, so manual capture and A/V synchronization tests remain
+    pending.
 
 ## Current staged plan
 
@@ -248,17 +273,57 @@ dan workflow Linux, bukan README.
 
 | Urutan usulan | Kelompok menu | Rencana dan batasan | Kesulitan / prioritas |
 |---:|---|---|---|
-| 1 | Open > URL dan riwayat item | URL history controls, **Store only URLs entered here**, dan **Process subtitles** sudah diimplementasikan. Ctrl+Y membuka item aktif atau fallback ke item terakhir yang berhasil dimuat dalam sesi aplikasi; tidak disimpan lintas sesi. | Selesai untuk item yang didukung / P1 |
-| 2 | Open > DVD/Blu-ray | Selesai ditinjau: pembukaan drive/IFO/MPLS/folder/ISO sudah ada. Opsi navigator/CLSID Windows tidak berlaku di Linux; opsi bahasa, resume/skip, dan playback mode tidak punya API bersama pada mpv/VLC/GStreamer, jadi tidak ditambahkan tanpa desain yang backend-scoped. Ctrl+D tetap untuk developer log. | Tinggi / P2 |
-| 3 | Open > Screen Capture / Device Settings | Device Settings kini menampilkan kontrol menu V4L2 pilihan diskret, selain kontrol numerik yang sudah tersedia; layar menangkap PNG, bukan video desktop. DXGI/DirectDraw, BDA, capture game, dan timeshift tetap bukan padanan API Linux pada implementasi ini. | Tinggi / P2 |
-| 4 | Navigate > Navigator Settings | Pertimbangkan pengaturan portable untuk tampilan, pencarian, lokasi, dan pane. Pertahankan File/Album/URL/Menu Navigator; jangan menggandakan Subtitle Browser atau meniru drive letter Windows. | Sedang / P2 |
+| 0 | Open > Files, URL, folder, clipboard, remote, subtitle, serta media DVD/Blu-ray yang sudah didukung | Sudah ditinjau; tidak ditulis ulang. Pertahankan filter, riwayat, pemuatan subtitle, pembukaan perangkat/media, dan binding yang berfungsi. Ctrl+Y memakai item aktif, item terakhir yang berhasil dimuat pada sesi berjalan, atau path lokal terakhir yang tersimpan setelah restart; URL tidak disimpan sebagai fallback. | Selesai untuk dukungan yang tersedia |
+| 1 | Open > Screen Capture / Device Settings (pp. 33–51) | **Live desktop video capture diimplementasikan** sebagai sumber terpisah melalui portal ScreenCast/PipeWire dan GStreamer. Alt+D sudah diaudit terhadap modifier mask dan ditambahkan sebagai shortcut Device Settings Linux yang remappable. Pertahankan screenshot PNG; validasi izin, pembatalan, pembersihan sesi, serta portal Wayland dan X11. Jangan meniru DXGI/DirectDraw/Game Capture. DVB EPG/timeshift tetap terpisah. | Tinggi / P1 |
+| 2 | Open > Webcam / Analog TV (pp. 52–53) | **Pilihan format video V4L2 dan preview audio opsional diimplementasikan**: hanya mode diskret dari `v4l2-ctl` ditampilkan dan diterapkan atas pilihan eksplisit. Preview audio off secara default; pengguna memilih sumber `Audio/Source` GStreamer dari PipeWire/PulseAudio/ALSA untuk pipeline A/V yang sama. Seeking dan perubahan kecepatan dilewati untuk input live. Verifikasi sinkronisasi pada perangkat fisik masih diperlukan; timeshift belum ada. Uji manual: pilih backend GStreamer, buka device V4L2, pilih Device Settings, aktifkan Preview audio dan sumber, lalu pastikan audio/video berjalan; ulangi dengan preview mati untuk memastikan video-only tetap berfungsi. | Sedang / P2 |
+| 3 | Open > Digital TV (DVB) (pp. 54–56) | **Dievaluasi; tidak ada perubahan kode.** `dvbv5-scan` memindai service/NIT dan `dvbv5-zap` dapat merekam transport stream, tetapi tidak menyediakan EIT/EPG terpadu atau ring buffer timeshift terkelola di aplikasi. `--record` bukan timeshift terbatas, dan IPTV/XMLTV adalah sumber terpisah. Pertahankan pemindaian serta pemutaran GStreamer; jangan menampilkan kontrol yang tidak bekerja. EPG/timeshift memerlukan integrasi demux/EIT dan buffer playback tersendiri; BDA, CLSID, dan selector Microsoft tetap tidak kompatibel. | Tinggi / P2 |
+| 4 | Open > DVD/Blu-ray Settings (pp. 57–65) | **Dievaluasi; tidak ada perubahan kode.** Jalur Linux saat ini hanya memilih device/path; pengaturan bahasa, resume/skip, dan mode playback tidak memiliki API yang sama pada mpv, VLC, dan GStreamer. Track audio/subtitle yang tersedia tetap memakai kontrol playback umum. Pertahankan pembukaan drive/IFO/MPLS/folder/ISO dan Ctrl+D. Navigator/CLSID Windows tidak punya padanan Linux. | Tinggi / P3 |
+| — | Open > Windows-only capture/device/drive APIs (pp. 41–68, 84) | Tidak diimplementasikan sebagai API Windows. Gunakan alternatif Linux di atas hanya jika perilakunya jelas dan tidak diklaim sebagai parity persis. | Tidak bisa di Linux / tidak diprioritaskan |
 
-Tidak ada dependency apt baru yang diusulkan untuk tahap Open. Runtime `.deb`
-sudah mendeklarasikan `curl`, `libsecret-tools`, `rclone`, `v4l-utils`,
+Runtime `.deb` sekarang menambahkan `gstreamer1.0-pipewire` untuk plugin sumber
+PipeWire GStreamer, `gstreamer1.0-pulseaudio` untuk sumber PulseAudio, dan
+`gstreamer1.0-alsa` untuk sumber ALSA. `gstreamer1.0-pipewire` menarik
+dependency runtime PipeWire secara transitif: Ubuntu 22.04 menggunakan
+`libpipewire-0.3-0`, sedangkan Ubuntu 24.04 Noble menggunakan
+`libpipewire-0.3-0t64`. Karena aplikasi tidak memanggil API PipeWire C, library
+runtime tidak ditambahkan sebagai dependency langsung dan
+`libpipewire-0.3-dev` tidak diperlukan. Build memakai
+`gio-unix-2.0` dari paket apt `libglib2.0-dev` untuk menerima FD portal.
+Runtime `.deb` juga mendeklarasikan `curl`, `libsecret-tools`, `rclone`, `v4l-utils`,
 `dvb-tools`, `libdvdnav4`, `libbluray2`, dan `udisks2` untuk dukungan Open
-Linux yang ada. Jika implementasi yang disetujui membutuhkan paket lain,
-nama paket runtime dan build-only akan diverifikasi dan dilaporkan sebelum
-perubahan metadata.
+Linux yang ada; `ffmpeg`, `xdg-desktop-portal`, dan `xdg-desktop-portal-gtk`
+juga sudah tercantum.
+
+Langkah uji manual live capture:
+1. Pada sesi Wayland dengan portal ScreenCast dan PipeWire, pilih Open > Live
+   Screen Capture, izinkan dan pilih layar, lalu pastikan desktop tampil sebagai
+   video bergerak di Flutter texture.
+2. Ulangi pada sesi X11 yang menyediakan portal ScreenCast; bila penyedia portal
+   tidak menawarkan ScreenCast, pastikan error ditampilkan dan bukan dianggap
+   berhasil.
+3. Batalkan dialog izin dan pastikan pesan pembatalan terlihat; mulai capture
+   lagi lalu Stop, ganti backend, buka berkas biasa, dan tutup aplikasi untuk
+   memeriksa sesi/FD dibersihkan.
+4. Pastikan Open > Screen Capture yang menyimpan PNG tetap berfungsi terpisah.
+5. Tekan Alt+D dan pastikan dialog Device Settings terbuka; periksa Ctrl+D
+   (developer log) dan Ctrl+Alt+D (Blu-ray) tetap memiliki binding masing-masing.
+6. Dengan webcam/tuner V4L2, tekan Alt+D, pilih perangkat, buka Device Settings,
+   dan pastikan dropdown hanya berisi format/ukuran/frame-rate yang dilaporkan
+   perangkat oleh `v4l2-ctl --list-formats-ext`. Pilih satu mode, terapkan,
+   lalu pastikan perangkat menerima format tersebut; juga uji perangkat tanpa
+   mode diskret dan pastikan tidak ada opsi palsu. Audio capture dan timeshift
+   belum tersedia.
+
+Validasi di lingkungan ini: `flutter analyze` untuk file Dart yang berubah dan
+tes terarah `native_playback_backend_controller_test.dart`,
+`linux_video_devices_test.dart`, dan `open_shortcuts_test.dart` lulus. Linux
+release bundle dan paket `.deb` berhasil dibangun setelah sementara menambahkan
+satu tanda kurung penutup pada sintaks yang rusak di
+[`navigator_dialog.dart`](../lib/features/player_frame/views/navigator_dialog.dart);
+perubahan sementara itu sudah dibatalkan karena tidak terkait dengan fitur ini.
+Build normal dari checkout tetap terhalang kesalahan sintaks pre-existing pada
+file tersebut. Uji interaksi portal/PipeWire langsung di Wayland dan X11 belum
+dilakukan.
 
 Tahap URL/riwayat menambahkan penghapusan satu entri riwayat. Test terarah
 memverifikasi bahwa entri lain tetap ada dan daftar tersimpan di storage;
@@ -300,6 +365,14 @@ driver sebelum diterapkan. Tidak ada dependency apt baru (`v4l-utils` sudah
 ada sebagai dependency `.deb`). Verifikasi UI dan perubahan perangkat masih
 memerlukan kamera/tuner V4L2 nyata. Perekaman desktop video dan kontrol BDA/
 timeshift tetap gap.
+
+Tahap Webcam/Analog TV menambahkan parser mode V4L2 dan pemilih format video
+untuk ukuran serta frame-rate diskret yang benar-benar dilaporkan driver.
+Pilihan tidak diterapkan sampai pengguna menekan **Apply format**. `v4l-utils`
+(`v4l2-ctl`) sudah merupakan dependency runtime `.deb`, sehingga tidak ada
+dependency apt baru. Parser memiliki tes untuk banyak format/fps, interval
+kontinu, dan nilai tidak valid; pengaturan terhadap kamera/tuner fisik masih
+perlu diuji manual. Input audio dan timeshift tetap belum diimplementasikan.
 
 Tahap Navigate > Navigator Settings menambahkan pemilihan folder beranda
 Linux, validasi direktori, serta preferensi lebar pane (120–440 px, default
@@ -772,8 +845,9 @@ dependency of the `.deb`. Desktop GUI verification remains outstanding.
    **Ctrl+V**, and **Ctrl+Y**; when a text field is focused, Ctrl+V must paste
    instead of opening the global clipboard action. With media active, Ctrl+Y
    restarts it; after Stop/Close Playback, Ctrl+Y reopens the most recently
-   successfully loaded item. Confirm there is no fallback after restarting the
-   application without opening media.
+   successfully loaded item. After restarting the app, verify Ctrl+Y reopens
+   the last successfully loaded local path; verify URL/scheme sources are not
+   persisted as a fallback.
 6. Use **Open FTP/WebDAV/HTTP** or **Alt+F12** to configure a test server.
    Verify protocol/SSL port defaults, credentials handling, the remote folder
    listing, and that the connection appears in Album Navigator. Do not enter
@@ -857,12 +931,16 @@ dependency of the `.deb`. Desktop GUI verification remains outstanding.
     backend and check device permissions. If a V4L2 analog tuner is present,
     confirm the app detects its driver, opens its controls, displays the
     driver's menu choices as dropdowns, and applies a supported frequency or
-    menu setting. Try a read-only control and confirm the app does not offer
-    it for editing. Open Screen Capture and verify that it saves a PNG; it
-    does not currently provide live desktop video input.
+    menu setting. Open Device Settings and compare available format, size, and
+    frame-rate choices with `v4l2-ctl --list-formats-ext`; apply a supported
+    mode and confirm a read-only control is not offered for editing. Open
+    Screen Capture and verify that it saves a PNG; test Live Screen Capture
+    separately through the ScreenCast portal.
 19. With a supported DVB adapter, choose an installed or custom scan table,
     scan for services, select a saved channel, and confirm GStreamer playback.
     DVB tables, signal, and services are region- and hardware-dependent.
+    Broadcast EPG and timeshift controls are intentionally absent; the current
+    implementation does not provide an EIT guide or a bounded TS ring buffer.
 20. Try DVD/Blu-ray drives and VIDEO_TS/BDMV folders or IFO/MPLS files only
     with backend support present. Confirm DVD playback separately on GStreamer,
     mpv, and VLC; Blu-ray and exact MPLS playlist selection remain backend

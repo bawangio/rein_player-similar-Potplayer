@@ -4,7 +4,10 @@
 
 #include <flutter_linux/flutter_linux.h>
 #include <gio/gio.h>
+#include <gio/gunixfdlist.h>
 #include <gst/app/gstappsink.h>
+#include <gst/gstdevice.h>
+#include <gst/gstdevicemonitor.h>
 #include <gst/video/video.h>
 #include <gst/video/videooverlay.h>
 #include <gdk-pixbuf/gdk-pixbuf.h>
@@ -23,11 +26,13 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include <unistd.h>
 
 namespace {
 
 constexpr char kChannelName[] = "rein_player/native_playback";
 constexpr char kPluginDataKey[] = "rein-player-native-playback-plugin";
+constexpr char kLiveScreenCaptureSourceDevice[] = "live-screen-capture";
 
 struct FrameUpdate {
   FlTextureRegistrar* registrar;
@@ -36,6 +41,8 @@ struct FrameUpdate {
   uint32_t width;
   uint32_t height;
 };
+
+struct PortalCaptureRequest;
 
 enum class Backend { kMpv, kGStreamer, kVlc };
 
@@ -52,6 +59,7 @@ struct Plugin {
   GstElement* deinterlace = nullptr;
   GstElement* video_filter = nullptr;
   GstElement* video_balance = nullptr;
+  GstElement* audio_volume = nullptr;
   GstElement* gaussian_blur = nullptr;
   GstElement* gamma = nullptr;
   GstElement* video_crop = nullptr;
@@ -72,6 +80,7 @@ struct Plugin {
   bool video_deinterlace_enabled = false;
   std::string gstreamer_video_sink = "flutterTexture";
   std::string source_device;
+  std::string audio_capture_device;
   guint bus_watch_id = 0;
   gulong about_to_finish_handler = 0;
   std::mutex transition_mutex;
@@ -92,6 +101,11 @@ struct Plugin {
   double hue = 0;
   bool completed = false;
   std::string error;
+  GDBusConnection* live_capture_connection = nullptr;
+  gchar* live_capture_session_handle = nullptr;
+  bool live_screen_capture = false;
+  bool live_v4l2_audio_capture = false;
+  PortalCaptureRequest* active_portal_capture_request = nullptr;
 };
 
 struct CaptureRequest {
@@ -117,8 +131,50 @@ struct BrowserTab {
   GtkWidget* title_label;
 };
 
+enum class PortalCapturePhase {
+  kCreateSession,
+  kSelectSources,
+  kStart,
+  kOpenPipeWireRemote,
+};
+
+struct PortalCaptureRequest {
+  Plugin* plugin;
+  FlMethodCall* call;
+  GDBusConnection* connection;
+  gchar* expected_request_path = nullptr;
+  gchar* session_handle = nullptr;
+  guint signal_subscription = 0;
+  guint node_id = 0;
+  PortalCapturePhase phase = PortalCapturePhase::kCreateSession;
+  int references = 1;
+  bool finished = false;
+};
+
+struct PortalCaptureMethodCall {
+  PortalCaptureRequest* request;
+  PortalCapturePhase phase;
+};
+
 GtkWidget* browser_window = nullptr;
 GtkWidget* browser_notebook = nullptr;
+
+bool create_live_screen_capture_pipeline(Plugin* plugin,
+                                         int pipewire_fd,
+                                         guint node_id,
+                                         std::string* error);
+void finish_portal_capture_request(PortalCaptureRequest* request,
+                                  const gchar* error_message,
+                                  bool interrupted = false);
+void send_portal_capture_request(PortalCaptureRequest* request,
+                                 PortalCapturePhase phase,
+                                 const gchar* interface_name,
+                                 const gchar* method_name,
+                                 GVariant* parameters,
+                                 const gchar* handle_token);
+void on_live_capture_pipewire_remote_opened(GObject* object,
+                                            GAsyncResult* result,
+                                            gpointer user_data);
 
 void respond(FlMethodCall* call, FlValue* value) {
   g_autoptr(FlMethodResponse) response =
@@ -481,8 +537,26 @@ void publish_frame(Plugin* plugin,
   g_source_unref(source);
 }
 
+void close_live_screen_capture_session(Plugin* plugin) {
+  if (plugin->live_capture_connection != nullptr &&
+      plugin->live_capture_session_handle != nullptr) {
+    g_dbus_connection_call(
+        plugin->live_capture_connection, "org.freedesktop.portal.Desktop",
+        plugin->live_capture_session_handle, "org.freedesktop.portal.Session",
+        "Close", g_variant_new("()"), nullptr, G_DBUS_CALL_FLAGS_NONE, -1,
+        nullptr, nullptr, nullptr);
+  }
+  g_clear_object(&plugin->live_capture_connection);
+  g_clear_pointer(&plugin->live_capture_session_handle, g_free);
+  plugin->live_screen_capture = false;
+}
+
 void destroy_gstreamer_pipeline(Plugin* plugin) {
   if (plugin->pipeline == nullptr) {
+    close_live_screen_capture_session(plugin);
+    plugin->live_v4l2_audio_capture = false;
+    plugin->audio_volume = nullptr;
+    plugin->audio_capture_device.clear();
     return;
   }
   if (plugin->about_to_finish_handler != 0) {
@@ -503,6 +577,7 @@ void destroy_gstreamer_pipeline(Plugin* plugin) {
   gst_object_unref(plugin->pipeline);
   plugin->pipeline = nullptr;
   plugin->video_sink = nullptr;
+  plugin->audio_volume = nullptr;
   plugin->aspect_crop = nullptr;
   plugin->video_balance = nullptr;
   plugin->gaussian_blur = nullptr;
@@ -511,6 +586,9 @@ void destroy_gstreamer_pipeline(Plugin* plugin) {
   plugin->video_flip = nullptr;
   plugin->deinterlace = nullptr;
   plugin->video_filter = nullptr;
+  close_live_screen_capture_session(plugin);
+  plugin->live_v4l2_audio_capture = false;
+  plugin->audio_capture_device.clear();
 }
 
 void on_gstreamer_about_to_finish(GstElement* playbin, gpointer user_data) {
@@ -1157,6 +1235,314 @@ GstStateChangeReturn open_gstreamer_media(Plugin* plugin,
   return result;
 }
 
+bool create_live_screen_capture_pipeline(Plugin* plugin,
+                                         int pipewire_fd,
+                                         guint node_id,
+                                         std::string* error) {
+  if (!gst_is_initialized()) {
+    gst_init(nullptr, nullptr);
+  }
+
+  GstElement* pipeline = gst_pipeline_new("rein-player-screen-capture");
+  GstElement* source = gst_element_factory_make("pipewiresrc", nullptr);
+  GstElement* convert = gst_element_factory_make("videoconvert", nullptr);
+  GstElement* caps_filter = gst_element_factory_make("capsfilter", nullptr);
+  GstElement* sink = gst_element_factory_make("appsink", nullptr);
+  if (pipeline == nullptr || source == nullptr || convert == nullptr ||
+      caps_filter == nullptr || sink == nullptr) {
+    if (pipeline != nullptr) gst_object_unref(pipeline);
+    if (source != nullptr) gst_object_unref(source);
+    if (convert != nullptr) gst_object_unref(convert);
+    if (caps_filter != nullptr) gst_object_unref(caps_filter);
+    if (sink != nullptr) gst_object_unref(sink);
+    *error = "Live screen capture requires the GStreamer PipeWire plugin "
+             "(apt package gstreamer1.0-pipewire).";
+    return false;
+  }
+
+  GParamSpec* fd_property =
+      g_object_class_find_property(G_OBJECT_GET_CLASS(source), "fd");
+  GParamSpec* path_property =
+      g_object_class_find_property(G_OBJECT_GET_CLASS(source), "path");
+  if (fd_property == nullptr || path_property == nullptr ||
+      G_PARAM_SPEC_VALUE_TYPE(fd_property) != G_TYPE_INT ||
+      G_PARAM_SPEC_VALUE_TYPE(path_property) != G_TYPE_STRING) {
+    gst_object_unref(pipeline);
+    gst_object_unref(source);
+    gst_object_unref(convert);
+    gst_object_unref(caps_filter);
+    gst_object_unref(sink);
+    *error = "The installed GStreamer PipeWire source does not support "
+             "portal-provided streams.";
+    return false;
+  }
+
+  const int source_fd = dup(pipewire_fd);
+  if (source_fd < 0) {
+    gst_object_unref(pipeline);
+    gst_object_unref(source);
+    gst_object_unref(convert);
+    gst_object_unref(caps_filter);
+    gst_object_unref(sink);
+    *error = "Could not duplicate the desktop portal PipeWire connection.";
+    return false;
+  }
+
+  const std::string node_path = std::to_string(node_id);
+  g_object_set(source, "fd", source_fd, "path", node_path.c_str(),
+               "do-timestamp", TRUE, nullptr);
+  GstCaps* caps = gst_caps_new_simple(
+      "video/x-raw", "format", G_TYPE_STRING, "RGBA", nullptr);
+  g_object_set(caps_filter, "caps", caps, nullptr);
+  gst_app_sink_set_caps(GST_APP_SINK(sink), caps);
+  gst_caps_unref(caps);
+  gst_app_sink_set_max_buffers(GST_APP_SINK(sink), 2);
+  gst_app_sink_set_drop(GST_APP_SINK(sink), TRUE);
+  g_object_set(sink, "sync", FALSE, nullptr);
+
+  gst_bin_add_many(GST_BIN(pipeline), source, convert, caps_filter, sink,
+                   nullptr);
+  if (!gst_element_link_many(source, convert, caps_filter, sink, nullptr)) {
+    gst_object_unref(pipeline);
+    *error = "Could not link the PipeWire screen capture pipeline.";
+    return false;
+  }
+
+  GstAppSinkCallbacks callbacks = {};
+  callbacks.new_sample = on_gstreamer_new_sample;
+  gst_app_sink_set_callbacks(GST_APP_SINK(sink), &callbacks, plugin, nullptr);
+
+  GstBus* bus = gst_element_get_bus(pipeline);
+  plugin->bus_watch_id =
+      gst_bus_add_watch(bus, on_gstreamer_bus_message, plugin);
+  gst_object_unref(bus);
+  plugin->pipeline = pipeline;
+  plugin->video_sink = sink;
+  plugin->aspect_crop = nullptr;
+  plugin->video_balance = nullptr;
+  plugin->gaussian_blur = nullptr;
+  plugin->gamma = nullptr;
+  plugin->video_crop = nullptr;
+  plugin->video_flip = nullptr;
+  plugin->deinterlace = nullptr;
+  plugin->video_filter = nullptr;
+  plugin->about_to_finish_handler = 0;
+  plugin->chapter_starts.clear();
+  plugin->completed = false;
+  plugin->error.clear();
+
+  if (gst_element_set_state(pipeline, GST_STATE_PAUSED) ==
+      GST_STATE_CHANGE_FAILURE) {
+    *error = "The desktop portal PipeWire stream could not be opened.";
+    destroy_gstreamer_pipeline(plugin);
+    return false;
+  }
+  plugin->live_screen_capture = true;
+  return true;
+}
+
+std::string audio_capture_device_identifier(GstDevice* device) {
+  const gchar* device_class = gst_device_get_device_class(device);
+  const gchar* display_name = gst_device_get_display_name(device);
+  GstStructure* properties = gst_device_get_properties(device);
+  gchar* serialized_properties =
+      properties == nullptr ? nullptr : gst_structure_to_string(properties);
+  const std::string identifier =
+      std::string(device_class == nullptr ? "" : device_class) + "|" +
+      (display_name == nullptr ? "" : display_name) + "|" +
+      (serialized_properties == nullptr ? "" : serialized_properties);
+  g_free(serialized_properties);
+  if (properties != nullptr) gst_structure_free(properties);
+  return identifier;
+}
+
+GstDeviceMonitor* start_audio_capture_device_monitor(std::string* error) {
+  GstDeviceMonitor* monitor = gst_device_monitor_new();
+  if (monitor == nullptr) {
+    *error = "Could not create the GStreamer audio device monitor.";
+    return nullptr;
+  }
+  gst_device_monitor_add_filter(monitor, "Audio/Source", nullptr);
+  if (!gst_device_monitor_start(monitor)) {
+    *error = "Could not enumerate GStreamer audio capture sources.";
+    gst_object_unref(monitor);
+    return nullptr;
+  }
+  return monitor;
+}
+
+FlValue* list_audio_capture_devices(std::string* error) {
+  if (!gst_is_initialized()) gst_init(nullptr, nullptr);
+  GstDeviceMonitor* monitor = start_audio_capture_device_monitor(error);
+  if (monitor == nullptr) return nullptr;
+
+  FlValue* result = fl_value_new_list();
+  GList* devices = gst_device_monitor_get_devices(monitor);
+  for (GList* item = devices; item != nullptr; item = item->next) {
+    auto* device = GST_DEVICE(item->data);
+    FlValue* entry = fl_value_new_map();
+    fl_value_set_string_take(
+        entry, "id",
+        fl_value_new_string(
+            audio_capture_device_identifier(device).c_str()));
+    const gchar* display_name = gst_device_get_display_name(device);
+    fl_value_set_string_take(
+        entry, "name",
+        fl_value_new_string(display_name == nullptr ? "" : display_name));
+    fl_value_append_take(result, entry);
+    gst_object_unref(device);
+  }
+  g_list_free(devices);
+  gst_device_monitor_stop(monitor);
+  gst_object_unref(monitor);
+  return result;
+}
+
+GstDevice* find_audio_capture_device(const std::string& identifier,
+                                     std::string* error) {
+  GstDeviceMonitor* monitor = start_audio_capture_device_monitor(error);
+  if (monitor == nullptr) return nullptr;
+  GstDevice* selected = nullptr;
+  GList* devices = gst_device_monitor_get_devices(monitor);
+  for (GList* item = devices; item != nullptr; item = item->next) {
+    auto* device = GST_DEVICE(item->data);
+    if (audio_capture_device_identifier(device) == identifier) {
+      selected = GST_DEVICE(gst_object_ref(device));
+    }
+    gst_object_unref(device);
+  }
+  g_list_free(devices);
+  gst_device_monitor_stop(monitor);
+  gst_object_unref(monitor);
+  if (selected == nullptr) {
+    *error = "The selected audio capture device is no longer available.";
+  }
+  return selected;
+}
+
+bool create_live_v4l2_audio_capture_pipeline(Plugin* plugin,
+                                            const std::string& audio_device_id,
+                                            std::string* error) {
+  if (!gst_is_initialized()) gst_init(nullptr, nullptr);
+  GstDevice* audio_device =
+      find_audio_capture_device(audio_device_id, error);
+  if (audio_device == nullptr) return false;
+
+  GstElement* pipeline = gst_pipeline_new("rein-player-v4l2-audio-capture");
+  GstElement* video_source = gst_element_factory_make("v4l2src", nullptr);
+  GstElement* video_convert = gst_element_factory_make("videoconvert", nullptr);
+  GstElement* caps_filter = gst_element_factory_make("capsfilter", nullptr);
+  GstElement* video_sink = gst_element_factory_make("appsink", nullptr);
+  GstElement* audio_source =
+      gst_device_create_element(audio_device, "audio-capture-source");
+  gst_object_unref(audio_device);
+  GstElement* audio_queue = gst_element_factory_make("queue", nullptr);
+  GstElement* audio_convert = gst_element_factory_make("audioconvert", nullptr);
+  GstElement* audio_resample = gst_element_factory_make("audioresample", nullptr);
+  GstElement* audio_volume = gst_element_factory_make("volume", nullptr);
+  GstElement* audio_sink = gst_element_factory_make("autoaudiosink", nullptr);
+  if (pipeline == nullptr || video_source == nullptr ||
+      video_convert == nullptr || caps_filter == nullptr ||
+      video_sink == nullptr || audio_source == nullptr ||
+      audio_queue == nullptr || audio_convert == nullptr ||
+      audio_resample == nullptr || audio_volume == nullptr ||
+      audio_sink == nullptr) {
+    if (pipeline != nullptr) gst_object_unref(pipeline);
+    if (video_source != nullptr) gst_object_unref(video_source);
+    if (video_convert != nullptr) gst_object_unref(video_convert);
+    if (caps_filter != nullptr) gst_object_unref(caps_filter);
+    if (video_sink != nullptr) gst_object_unref(video_sink);
+    if (audio_source != nullptr) gst_object_unref(audio_source);
+    if (audio_queue != nullptr) gst_object_unref(audio_queue);
+    if (audio_convert != nullptr) gst_object_unref(audio_convert);
+    if (audio_resample != nullptr) gst_object_unref(audio_resample);
+    if (audio_volume != nullptr) gst_object_unref(audio_volume);
+    if (audio_sink != nullptr) gst_object_unref(audio_sink);
+    *error = "Synchronized V4L2 audio capture requires GStreamer video, "
+             "audio, and output sink plugins (apt packages "
+             "gstreamer1.0-plugins-good, gstreamer1.0-alsa, and "
+             "gstreamer1.0-pipewire).";
+    return false;
+  }
+
+  GParamSpec* device_property =
+      g_object_class_find_property(G_OBJECT_GET_CLASS(video_source), "device");
+  if (device_property == nullptr ||
+      (device_property->flags & G_PARAM_WRITABLE) == 0 ||
+      G_PARAM_SPEC_VALUE_TYPE(device_property) != G_TYPE_STRING) {
+    gst_object_unref(pipeline);
+    gst_object_unref(video_source);
+    gst_object_unref(video_convert);
+    gst_object_unref(caps_filter);
+    gst_object_unref(video_sink);
+    gst_object_unref(audio_source);
+    gst_object_unref(audio_queue);
+    gst_object_unref(audio_convert);
+    gst_object_unref(audio_resample);
+    gst_object_unref(audio_volume);
+    gst_object_unref(audio_sink);
+    *error = "The V4L2 source does not accept a capture device path.";
+    return false;
+  }
+
+  g_object_set(video_source, "device", plugin->source_device.c_str(), nullptr);
+  GstCaps* caps = gst_caps_new_simple(
+      "video/x-raw", "format", G_TYPE_STRING, "RGBA", nullptr);
+  g_object_set(caps_filter, "caps", caps, nullptr);
+  gst_app_sink_set_caps(GST_APP_SINK(video_sink), caps);
+  gst_caps_unref(caps);
+  gst_app_sink_set_max_buffers(GST_APP_SINK(video_sink), 2);
+  gst_app_sink_set_drop(GST_APP_SINK(video_sink), TRUE);
+  g_object_set(video_sink, "sync", TRUE, nullptr);
+
+  gst_bin_add_many(
+      GST_BIN(pipeline), video_source, video_convert, caps_filter, video_sink,
+      audio_source, audio_queue, audio_convert, audio_resample, audio_volume,
+      audio_sink, nullptr);
+  if (!gst_element_link_many(video_source, video_convert, caps_filter,
+                             video_sink, nullptr) ||
+      !gst_element_link_many(audio_source, audio_queue, audio_convert,
+                             audio_resample, audio_volume, audio_sink,
+                             nullptr)) {
+    gst_object_unref(pipeline);
+    *error = "Could not link the synchronized V4L2 audio capture pipeline.";
+    return false;
+  }
+
+  GstAppSinkCallbacks callbacks = {};
+  callbacks.new_sample = on_gstreamer_new_sample;
+  gst_app_sink_set_callbacks(GST_APP_SINK(video_sink), &callbacks, plugin,
+                             nullptr);
+  GstBus* bus = gst_element_get_bus(pipeline);
+  plugin->bus_watch_id =
+      gst_bus_add_watch(bus, on_gstreamer_bus_message, plugin);
+  gst_object_unref(bus);
+  plugin->pipeline = pipeline;
+  plugin->video_sink = video_sink;
+  plugin->audio_volume = audio_volume;
+  plugin->aspect_crop = nullptr;
+  plugin->video_balance = nullptr;
+  plugin->gaussian_blur = nullptr;
+  plugin->gamma = nullptr;
+  plugin->video_crop = nullptr;
+  plugin->video_flip = nullptr;
+  plugin->deinterlace = nullptr;
+  plugin->video_filter = nullptr;
+  plugin->about_to_finish_handler = 0;
+  plugin->chapter_starts.clear();
+  plugin->completed = false;
+  plugin->error.clear();
+
+  if (gst_element_set_state(pipeline, GST_STATE_PAUSED) ==
+      GST_STATE_CHANGE_FAILURE) {
+    *error = "The V4L2 audio/video capture sources could not be opened.";
+    destroy_gstreamer_pipeline(plugin);
+    return false;
+  }
+  plugin->live_v4l2_audio_capture = true;
+  return true;
+}
+
 unsigned vlc_video_setup(void** opaque,
                         char* chroma,
                         unsigned* width,
@@ -1345,7 +1731,8 @@ FlValue* get_player_state(Plugin* plugin) {
   FlValue* subtitle_tracks = fl_value_new_list();
   int current_subtitle_track = -1;
   if (plugin->backend == Backend::kGStreamer &&
-      plugin->pipeline != nullptr) {
+      plugin->pipeline != nullptr && !plugin->live_screen_capture &&
+      !plugin->live_v4l2_audio_capture) {
     gint subtitle_track_count = 0;
     gint64 subtitle_delay = 0;
     g_object_get(plugin->pipeline, "n-text", &subtitle_track_count,
@@ -1392,6 +1779,11 @@ FlValue* get_player_state(Plugin* plugin) {
 }
 
 void stop_native_player(Plugin* plugin) {
+  if (plugin->active_portal_capture_request != nullptr) {
+    finish_portal_capture_request(
+        plugin->active_portal_capture_request,
+        "Live screen capture was interrupted.", true);
+  }
   destroy_gstreamer_pipeline(plugin);
   if (plugin->vlc_player != nullptr) {
     libvlc_media_player_stop(plugin->vlc_player);
@@ -1780,6 +2172,385 @@ void capture_with_portal(FlMethodCall* call,
       g_variant_new("(s@a{sv})", "", g_variant_builder_end(&options)),
       G_VARIANT_TYPE("(o)"), G_DBUS_CALL_FLAGS_NONE, -1, nullptr,
       on_portal_request_created, request);
+}
+
+PortalCaptureRequest* ref_portal_capture_request(
+    PortalCaptureRequest* request) {
+  ++request->references;
+  return request;
+}
+
+void unref_portal_capture_request(gpointer user_data) {
+  auto* request = static_cast<PortalCaptureRequest*>(user_data);
+  --request->references;
+  if (request->references != 0) {
+    return;
+  }
+  if (request->call != nullptr) {
+    g_object_unref(request->call);
+  }
+  g_clear_object(&request->connection);
+  g_free(request->expected_request_path);
+  g_free(request->session_handle);
+  delete request;
+}
+
+gchar* portal_request_path(GDBusConnection* connection,
+                           const gchar* token) {
+  const gchar* unique_name = g_dbus_connection_get_unique_name(connection);
+  gchar* sender_component =
+      g_strdup(unique_name == nullptr ? "" : unique_name);
+  for (gchar* character = sender_component; *character != '\0'; ++character) {
+    if (*character == ':' || *character == '.') {
+      *character = '_';
+    }
+  }
+  gchar* request_path =
+      g_strdup_printf("/org/freedesktop/portal/desktop/request/%s/%s",
+                      sender_component, token);
+  g_free(sender_component);
+  return request_path;
+}
+
+std::string next_portal_capture_token() {
+  static std::atomic<uint64_t> next_token{1};
+  return "reinplayer_capture_" + std::to_string(next_token.fetch_add(1));
+}
+
+void finish_portal_capture_request(PortalCaptureRequest* request,
+                                  const gchar* error_message,
+                                  bool interrupted) {
+  if (request->finished) {
+    return;
+  }
+  request->finished = true;
+  if (request->plugin->active_portal_capture_request == request) {
+    request->plugin->active_portal_capture_request = nullptr;
+  }
+  if (request->signal_subscription != 0) {
+    const guint subscription = request->signal_subscription;
+    request->signal_subscription = 0;
+    g_dbus_connection_signal_unsubscribe(request->connection, subscription);
+  }
+  if (error_message != nullptr) {
+    if (request->session_handle != nullptr) {
+      g_dbus_connection_call(
+          request->connection, "org.freedesktop.portal.Desktop",
+          request->session_handle, "org.freedesktop.portal.Session", "Close",
+          g_variant_new("()"), nullptr, G_DBUS_CALL_FLAGS_NONE, -1, nullptr,
+          nullptr, nullptr);
+    } else if (request->expected_request_path != nullptr &&
+               request->phase != PortalCapturePhase::kOpenPipeWireRemote) {
+      g_dbus_connection_call(
+          request->connection, "org.freedesktop.portal.Desktop",
+          request->expected_request_path, "org.freedesktop.portal.Request",
+          "Close", g_variant_new("()"), nullptr, G_DBUS_CALL_FLAGS_NONE, -1,
+          nullptr, nullptr, nullptr);
+    }
+    respond_error(request->call,
+                  interrupted ? "capture_interrupted" : "capture_failed",
+                  error_message);
+  } else {
+    respond(request->call, fl_value_new_bool(true));
+  }
+  unref_portal_capture_request(request);
+}
+
+void on_live_capture_portal_response(GDBusConnection* connection,
+                                     const gchar* sender_name,
+                                     const gchar* object_path,
+                                     const gchar* interface_name,
+                                     const gchar* signal_name,
+                                     GVariant* parameters,
+                                     gpointer user_data) {
+  static_cast<void>(sender_name);
+  static_cast<void>(object_path);
+  static_cast<void>(interface_name);
+  static_cast<void>(signal_name);
+  auto* request = ref_portal_capture_request(
+      static_cast<PortalCaptureRequest*>(user_data));
+  if (request->finished) {
+    unref_portal_capture_request(request);
+    return;
+  }
+
+  const PortalCapturePhase phase = request->phase;
+  const guint subscription = request->signal_subscription;
+  request->signal_subscription = 0;
+  if (subscription != 0) {
+    g_dbus_connection_signal_unsubscribe(connection, subscription);
+  }
+
+  guint response_code = 2;
+  GVariant* results = nullptr;
+  g_variant_get(parameters, "(u@a{sv})", &response_code, &results);
+  if (response_code != 0) {
+    const gchar* message =
+        response_code == 1
+            ? "Live screen capture was cancelled."
+            : "The desktop portal could not start live screen capture.";
+    g_variant_unref(results);
+    finish_portal_capture_request(request, message);
+    unref_portal_capture_request(request);
+    return;
+  }
+
+  if (phase == PortalCapturePhase::kCreateSession) {
+    const gchar* session_handle = nullptr;
+    if (!g_variant_lookup(results, "session_handle", "&o",
+                          &session_handle) ||
+        session_handle == nullptr) {
+      g_variant_unref(results);
+      finish_portal_capture_request(
+          request, "The desktop portal did not create a screen capture session.");
+      unref_portal_capture_request(request);
+      return;
+    }
+    request->session_handle = g_strdup(session_handle);
+    g_variant_unref(results);
+
+    GVariantBuilder options;
+    g_variant_builder_init(&options, G_VARIANT_TYPE_VARDICT);
+    g_variant_builder_add(&options, "{sv}", "types",
+                          g_variant_new_uint32(3));
+    g_variant_builder_add(&options, "{sv}", "multiple",
+                          g_variant_new_boolean(FALSE));
+    g_variant_builder_add(&options, "{sv}", "cursor_mode",
+                          g_variant_new_uint32(2));
+    const std::string handle_token = next_portal_capture_token();
+    g_variant_builder_add(&options, "{sv}", "handle_token",
+                          g_variant_new_string(handle_token.c_str()));
+    send_portal_capture_request(
+        request, PortalCapturePhase::kSelectSources,
+        "org.freedesktop.portal.ScreenCast", "SelectSources",
+        g_variant_new("(o@a{sv})", request->session_handle,
+                      g_variant_builder_end(&options)),
+        handle_token.c_str());
+  } else if (phase == PortalCapturePhase::kSelectSources) {
+    g_variant_unref(results);
+    GVariantBuilder options;
+    g_variant_builder_init(&options, G_VARIANT_TYPE_VARDICT);
+    const std::string handle_token = next_portal_capture_token();
+    g_variant_builder_add(&options, "{sv}", "handle_token",
+                          g_variant_new_string(handle_token.c_str()));
+    send_portal_capture_request(
+        request, PortalCapturePhase::kStart,
+        "org.freedesktop.portal.ScreenCast", "Start",
+        g_variant_new("(os@a{sv})", request->session_handle, "",
+                      g_variant_builder_end(&options)),
+        handle_token.c_str());
+  } else if (phase == PortalCapturePhase::kStart) {
+    GVariant* streams = g_variant_lookup_value(
+        results, "streams", G_VARIANT_TYPE("a(ua{sv})"));
+    g_variant_unref(results);
+    if (streams == nullptr) {
+      finish_portal_capture_request(
+          request, "The desktop portal returned no PipeWire screen stream.");
+      unref_portal_capture_request(request);
+      return;
+    }
+    GVariantIter iterator;
+    GVariant* properties = nullptr;
+    g_variant_iter_init(&iterator, streams);
+    const gboolean has_stream =
+        g_variant_iter_next(&iterator, "(u@a{sv})", &request->node_id,
+                            &properties);
+    if (properties != nullptr) {
+      g_variant_unref(properties);
+    }
+    g_variant_unref(streams);
+    if (!has_stream || request->node_id == 0) {
+      finish_portal_capture_request(
+          request, "The desktop portal returned an invalid PipeWire node.");
+      unref_portal_capture_request(request);
+      return;
+    }
+
+    request->phase = PortalCapturePhase::kOpenPipeWireRemote;
+    auto* method_call = new PortalCaptureMethodCall{
+        ref_portal_capture_request(request),
+        PortalCapturePhase::kOpenPipeWireRemote,
+    };
+    GVariantBuilder options;
+    g_variant_builder_init(&options, G_VARIANT_TYPE_VARDICT);
+    g_dbus_connection_call_with_unix_fd_list(
+        request->connection, "org.freedesktop.portal.Desktop",
+        "/org/freedesktop/portal/desktop",
+        "org.freedesktop.portal.ScreenCast", "OpenPipeWireRemote",
+        g_variant_new("(o@a{sv})", request->session_handle,
+                      g_variant_builder_end(&options)),
+        G_VARIANT_TYPE("(h)"), G_DBUS_CALL_FLAGS_NONE, -1, nullptr, nullptr,
+        on_live_capture_pipewire_remote_opened, method_call);
+  }
+  unref_portal_capture_request(request);
+}
+
+void subscribe_live_capture_portal_response(
+    PortalCaptureRequest* request,
+    const gchar* request_path) {
+  g_free(request->expected_request_path);
+  request->expected_request_path = g_strdup(request_path);
+  request->signal_subscription = g_dbus_connection_signal_subscribe(
+      request->connection, "org.freedesktop.portal.Desktop",
+      "org.freedesktop.portal.Request", "Response", request_path, nullptr,
+      G_DBUS_SIGNAL_FLAGS_NONE, on_live_capture_portal_response,
+      ref_portal_capture_request(request), unref_portal_capture_request);
+}
+
+void on_live_capture_portal_request_created(GObject* object,
+                                            GAsyncResult* result,
+                                            gpointer user_data) {
+  auto* method_call = static_cast<PortalCaptureMethodCall*>(user_data);
+  auto* request = method_call->request;
+  GError* error = nullptr;
+  GVariant* response =
+      g_dbus_connection_call_finish(G_DBUS_CONNECTION(object), result, &error);
+  if (!request->finished && request->phase == method_call->phase) {
+    if (response == nullptr) {
+      const std::string message =
+          error == nullptr
+              ? "Could not start the desktop screen capture portal."
+              : error->message;
+      finish_portal_capture_request(request, message.c_str());
+    } else {
+      const gchar* request_path = nullptr;
+      g_variant_get(response, "(&o)", &request_path);
+      if (g_strcmp0(request_path, request->expected_request_path) != 0) {
+        const guint subscription = request->signal_subscription;
+        request->signal_subscription = 0;
+        if (subscription != 0) {
+          g_dbus_connection_signal_unsubscribe(request->connection,
+                                               subscription);
+        }
+        subscribe_live_capture_portal_response(request, request_path);
+      }
+    }
+  }
+  if (response != nullptr) {
+    g_variant_unref(response);
+  }
+  g_clear_error(&error);
+  unref_portal_capture_request(request);
+  delete method_call;
+}
+
+void send_portal_capture_request(PortalCaptureRequest* request,
+                                 PortalCapturePhase phase,
+                                 const gchar* interface_name,
+                                 const gchar* method_name,
+                                 GVariant* parameters,
+                                 const gchar* handle_token) {
+  request->phase = phase;
+  gchar* request_path =
+      portal_request_path(request->connection, handle_token);
+  subscribe_live_capture_portal_response(request, request_path);
+  g_free(request_path);
+
+  auto* method_call = new PortalCaptureMethodCall{
+      ref_portal_capture_request(request), phase};
+  g_dbus_connection_call(
+      request->connection, "org.freedesktop.portal.Desktop",
+      "/org/freedesktop/portal/desktop", interface_name, method_name,
+      parameters, G_VARIANT_TYPE("(o)"), G_DBUS_CALL_FLAGS_NONE, -1, nullptr,
+      on_live_capture_portal_request_created, method_call);
+}
+
+void on_live_capture_pipewire_remote_opened(GObject* object,
+                                            GAsyncResult* result,
+                                            gpointer user_data) {
+  auto* method_call = static_cast<PortalCaptureMethodCall*>(user_data);
+  auto* request = method_call->request;
+  GUnixFDList* output_fds = nullptr;
+  GError* error = nullptr;
+  GVariant* response = g_dbus_connection_call_with_unix_fd_list_finish(
+      G_DBUS_CONNECTION(object), &output_fds, result, &error);
+  if (request->finished) {
+    if (response != nullptr) g_variant_unref(response);
+    if (output_fds != nullptr) g_object_unref(output_fds);
+    g_clear_error(&error);
+    unref_portal_capture_request(request);
+    delete method_call;
+    return;
+  }
+  if (response == nullptr || output_fds == nullptr) {
+    const std::string message =
+        error == nullptr
+            ? "The desktop portal did not provide a PipeWire connection."
+            : error->message;
+    finish_portal_capture_request(request, message.c_str());
+  } else {
+    gint handle = -1;
+    g_variant_get(response, "(h)", &handle);
+    const gint pipewire_fd = g_unix_fd_list_get(output_fds, handle, &error);
+    if (pipewire_fd < 0) {
+      const std::string message =
+          error == nullptr
+              ? "Could not access the portal PipeWire connection."
+              : error->message;
+      finish_portal_capture_request(request, message.c_str());
+    } else {
+      std::string pipeline_error;
+      const bool pipeline_created = create_live_screen_capture_pipeline(
+          request->plugin, pipewire_fd, request->node_id, &pipeline_error);
+      close(pipewire_fd);
+      if (!pipeline_created) {
+        finish_portal_capture_request(request, pipeline_error.c_str());
+      } else {
+        request->plugin->live_capture_connection =
+            G_DBUS_CONNECTION(g_object_ref(request->connection));
+        request->plugin->live_capture_session_handle =
+            g_strdup(request->session_handle);
+        finish_portal_capture_request(request, nullptr);
+      }
+    }
+  }
+  if (response != nullptr) g_variant_unref(response);
+  if (output_fds != nullptr) g_object_unref(output_fds);
+  g_clear_error(&error);
+  unref_portal_capture_request(request);
+  delete method_call;
+}
+
+void start_live_screen_capture(FlMethodCall* call, Plugin* plugin) {
+  if (plugin->backend != Backend::kGStreamer) {
+    respond_error(call, "unsupported_backend",
+                  "Live desktop capture requires the GStreamer backend.");
+    return;
+  }
+  stop_native_player(plugin);
+
+  GError* error = nullptr;
+  GDBusConnection* connection =
+      g_bus_get_sync(G_BUS_TYPE_SESSION, nullptr, &error);
+  if (connection == nullptr) {
+    const std::string message =
+        error == nullptr ? "Could not connect to the desktop session bus."
+                         : error->message;
+    g_clear_error(&error);
+    respond_capture_error(call, message);
+    return;
+  }
+
+  auto* request = new PortalCaptureRequest{
+      plugin, FL_METHOD_CALL(g_object_ref(call)), connection};
+  plugin->active_portal_capture_request = request;
+  static std::atomic<uint64_t> next_session_token{1};
+  gchar session_token[64];
+  g_snprintf(session_token, sizeof(session_token), "reinplayer_session_%llu",
+             static_cast<unsigned long long>(
+                 next_session_token.fetch_add(1)));
+  GVariantBuilder options;
+  g_variant_builder_init(&options, G_VARIANT_TYPE_VARDICT);
+  const std::string handle_token = next_portal_capture_token();
+  g_variant_builder_add(&options, "{sv}", "session_handle_token",
+                        g_variant_new_string(session_token));
+  g_variant_builder_add(&options, "{sv}", "handle_token",
+                        g_variant_new_string(handle_token.c_str()));
+  send_portal_capture_request(
+      request, PortalCapturePhase::kCreateSession,
+      "org.freedesktop.portal.ScreenCast", "CreateSession",
+      g_variant_new("(@a{sv})", g_variant_builder_end(&options)),
+      handle_token.c_str());
 }
 
 void capture_screen(FlMethodCall* call, FlValue* arguments) {
@@ -2196,6 +2967,16 @@ void on_method_call(FlMethodChannel* channel,
     respond(call, get_player_state(plugin));
     return;
   }
+  if (g_strcmp0(method, "listAudioCaptureDevices") == 0) {
+    std::string error;
+    FlValue* devices = list_audio_capture_devices(&error);
+    if (devices == nullptr) {
+      respond_error(call, "audio_devices_unavailable", error);
+    } else {
+      respond(call, devices);
+    }
+    return;
+  }
   if (g_strcmp0(method, "setDvbChannelsFile") == 0) {
     const gchar* path = get_string_argument(arguments, "path");
     if (path == nullptr || *path == '\0') {
@@ -2261,7 +3042,10 @@ void on_method_call(FlMethodChannel* channel,
     const int track_id = static_cast<int>(track_id_value);
     bool success = false;
     if (plugin->backend == Backend::kGStreamer &&
-        plugin->pipeline != nullptr) {
+        (plugin->live_screen_capture || plugin->live_v4l2_audio_capture)) {
+      success = track_id == -1;
+    } else if (plugin->backend == Backend::kGStreamer &&
+               plugin->pipeline != nullptr) {
       gint track_count = 0;
       g_object_get(plugin->pipeline, "n-text", &track_count, nullptr);
       if (track_id < track_count) {
@@ -2301,7 +3085,8 @@ void on_method_call(FlMethodChannel* channel,
     }
     bool success = false;
     if (plugin->backend == Backend::kGStreamer &&
-        plugin->pipeline != nullptr) {
+        plugin->pipeline != nullptr && !plugin->live_screen_capture &&
+        !plugin->live_v4l2_audio_capture) {
       const auto delay = static_cast<gint64>(std::llround(
           delay_seconds * static_cast<double>(GST_SECOND)));
       g_object_set(plugin->pipeline, "subtitle-offset", delay, nullptr);
@@ -2343,16 +3128,49 @@ void on_method_call(FlMethodChannel* channel,
     const gchar* location = get_string_argument(arguments, "location");
     const gchar* source_device =
         get_string_argument(arguments, "sourceDevice");
+    const gchar* audio_capture_device =
+        get_string_argument(arguments, "audioCaptureDevice");
+    if (g_strcmp0(source_device, kLiveScreenCaptureSourceDevice) == 0) {
+      start_live_screen_capture(call, plugin);
+      return;
+    }
+    if (plugin->active_portal_capture_request != nullptr) {
+      finish_portal_capture_request(
+          plugin->active_portal_capture_request,
+          "Live screen capture was interrupted.", true);
+    }
+    if (plugin->live_screen_capture || plugin->live_v4l2_audio_capture) {
+      destroy_gstreamer_pipeline(plugin);
+    }
     plugin->source_device = source_device == nullptr ? "" : source_device;
+    plugin->audio_capture_device =
+        audio_capture_device == nullptr ? "" : audio_capture_device;
     std::string error;
     bool success = false;
     if (plugin->backend == Backend::kGStreamer) {
-      success = open_gstreamer_media(plugin, location, &error) !=
-                GST_STATE_CHANGE_FAILURE;
+      if (!plugin->audio_capture_device.empty()) {
+        if (plugin->source_device.empty()) {
+          error = "A V4L2 video device is required for audio capture.";
+        } else {
+          success = create_live_v4l2_audio_capture_pipeline(
+              plugin, plugin->audio_capture_device, &error);
+        }
+      } else {
+        success = open_gstreamer_media(plugin, location, &error) !=
+                  GST_STATE_CHANGE_FAILURE;
+      }
     } else if (plugin->backend == Backend::kVlc) {
-      success = open_vlc_media(plugin, location, &error);
+      if (!plugin->audio_capture_device.empty()) {
+        error = "Synchronized V4L2 audio capture requires the GStreamer "
+                "backend.";
+      } else {
+        success = open_vlc_media(plugin, location, &error);
+      }
     } else {
-      error = "The mpv backend is managed by media_kit.";
+      error = plugin->audio_capture_device.empty()
+                  ? "The mpv backend is managed by media_kit."
+                  : "Synchronized V4L2 audio capture requires the GStreamer "
+                    "backend.";
     }
     if (success) {
       respond(call, fl_value_new_bool(true));
@@ -2424,7 +3242,12 @@ void on_method_call(FlMethodChannel* channel,
     const double volume = std::max(
         0.0, std::min(2.0, get_number_argument(arguments, "volume", 1.0)));
     if (plugin->backend == Backend::kGStreamer &&
-        plugin->pipeline != nullptr) {
+        plugin->live_v4l2_audio_capture &&
+        plugin->audio_volume != nullptr) {
+      g_object_set(plugin->audio_volume, "volume", volume, nullptr);
+    } else if (plugin->backend == Backend::kGStreamer &&
+               plugin->pipeline != nullptr &&
+               !plugin->live_screen_capture) {
       g_object_set(plugin->pipeline, "volume", volume, nullptr);
     } else if (plugin->backend == Backend::kVlc &&
                plugin->vlc_player != nullptr) {

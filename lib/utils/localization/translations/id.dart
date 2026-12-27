@@ -25,6 +25,7 @@ class IdTranslations {
       LocaleKeys.menuLoadSubtitle: 'Muat Subtitle',
       LocaleKeys.menuReloadSubtitle: 'Muat Ulang Subtitle',
       LocaleKeys.menuOpenScreenCapture: 'Buka Tangkapan Layar',
+      LocaleKeys.menuOpenLiveScreenCapture: 'Buka Tangkapan Layar Langsung...',
       LocaleKeys.menuConnect: 'Hubungkan',
       LocaleKeys.remoteConnectionName: 'Nama koneksi',
       LocaleKeys.remoteHostRootPath: 'Host / Jalur akar',
@@ -125,6 +126,24 @@ class IdTranslations {
       LocaleKeys.linuxDeviceDriver: 'Driver Linux: @driver',
       LocaleKeys.linuxNoAdjustableControls:
           'Perangkat ini tidak menyediakan kontrol integer yang dapat diubah.',
+      LocaleKeys.linuxVideoFormats: 'Format tangkapan yang didukung',
+      LocaleKeys.linuxNoVideoFormats:
+          'Perangkat ini tidak menyediakan format video diskret.',
+      LocaleKeys.linuxVideoFormatsUnavailable:
+          'Tidak dapat membaca format video V4L2: @error',
+      LocaleKeys.linuxSelectVideoFormat: 'Pilih format terlebih dahulu.',
+      LocaleKeys.linuxApplyVideoFormat: 'Terapkan format',
+      LocaleKeys.linuxVideoFormatApplied: 'Format video diterapkan: @mode',
+      LocaleKeys.linuxVideoFormatSetFailed:
+          'Tidak dapat menerapkan format video: @error',
+      LocaleKeys.linuxPreviewAudio: 'Pratinjau audio',
+      LocaleKeys.linuxAudioCaptureSource: 'Sumber tangkapan audio',
+      LocaleKeys.linuxNoAudioCaptureDevices:
+          'Sumber tangkapan audio GStreamer tidak ditemukan.',
+      LocaleKeys.linuxAudioCaptureUnavailable:
+          'Tidak dapat mendeteksi sumber tangkapan audio: @error',
+      LocaleKeys.linuxAudioCaptureRequiresGStreamer:
+          'Pratinjau audio memerlukan backend GStreamer. Pilih GStreamer di Pengaturan Pemutaran.',
       LocaleKeys.linuxDeviceControlsUnavailable:
           'Tidak dapat membaca kontrol V4L2. Pastikan v4l-utils terpasang dan perangkat dapat diakses: @error',
       LocaleKeys.linuxControlSetFailed: 'Tidak dapat mengubah @control: @error',
@@ -331,6 +350,7 @@ class IdTranslations {
       LocaleKeys.kbdOpenVideoDevice: 'Buka Webcam/Perangkat Video',
       LocaleKeys.kbdOpenAnalogTv: 'Buka TV Analog',
       LocaleKeys.kbdOpenDigitalTv: 'Buka TV Digital (DVB)',
+      LocaleKeys.kbdOpenDeviceSettings: 'Buka Pengaturan Perangkat',
       LocaleKeys.kbdOpenBluRay: 'Buka Blu-ray',
       LocaleKeys.kbdToggleVideoColorControls:
           'Nonaktifkan/Pulihkan Kontrol Warna',
@@ -815,8 +835,8 @@ class IdTranslations {
       LocaleKeys.navigatorDownloads: 'Unduhan',
       LocaleKeys.navigatorVideos: 'Video',
       LocaleKeys.navigatorMusic: 'Musik',
-    LocaleKeys.navigatorPictures: 'Gambar',
-    LocaleKeys.navigatorDocuments: 'Dokumen',
+      LocaleKeys.navigatorPictures: 'Gambar',
+      LocaleKeys.navigatorDocuments: 'Dokumen',
       LocaleKeys.navigatorParentFolder: 'Folder induk',
       LocaleKeys.navigatorLocation: 'Lokasi',
       LocaleKeys.navigatorGoToLocation: 'Buka lokasi',
@@ -848,24 +868,24 @@ class IdTranslations {
       LocaleKeys.navigatorOpacity: 'Opasitas jendela',
       LocaleKeys.navigatorFontScale: 'Ukuran teks',
       LocaleKeys.navigatorQuickLocations: 'Lokasi cepat',
-    LocaleKeys.navigatorShowSearch: 'Tampilkan pencarian file',
-    LocaleKeys.navigatorMountedLocations: 'Lokasi terpasang dan jaringan',
-    LocaleKeys.navigatorSections: 'Bagian Navigator',
+      LocaleKeys.navigatorShowSearch: 'Tampilkan pencarian file',
+      LocaleKeys.navigatorMountedLocations: 'Lokasi terpasang dan jaringan',
+      LocaleKeys.navigatorSections: 'Bagian Navigator',
       LocaleKeys.navigatorImagePreviewOnHover:
           'Pratinjau gambar saat diarahkan',
       LocaleKeys.navigatorListView: 'Daftar',
       LocaleKeys.navigatorTileView: 'Ubin',
-    LocaleKeys.navigatorDetailsView: 'Detail',
+      LocaleKeys.navigatorDetailsView: 'Detail',
       LocaleKeys.navigatorView: 'Tampilan file',
-    LocaleKeys.navigatorFolderItem: 'Folder',
+      LocaleKeys.navigatorFolderItem: 'Folder',
       LocaleKeys.navigatorWindowSize: 'Ukuran jendela',
       LocaleKeys.navigatorWindowSizeAutomatic: 'Otomatis',
       LocaleKeys.navigatorWindowSizeFullscreen: 'Layar penuh',
       LocaleKeys.navigatorWindowSizeCustom: 'Kustom',
       LocaleKeys.navigatorCustomSizePercent: 'Ukuran kustom',
       LocaleKeys.navigatorBackgroundColor: 'Warna latar Navigator',
-    LocaleKeys.navigatorSidebarColor: 'Warna panel navigasi',
-    LocaleKeys.navigatorTextColor: 'Warna teks Navigator',
+      LocaleKeys.navigatorSidebarColor: 'Warna panel navigasi',
+      LocaleKeys.navigatorTextColor: 'Warna teks Navigator',
       LocaleKeys.navigatorFontFamily: 'Keluarga font',
       LocaleKeys.navigatorFontFamilyHint:
           'Kosongkan untuk font default aplikasi; masukkan font yang terpasang di sistem.',

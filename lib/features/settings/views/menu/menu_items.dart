@@ -474,6 +474,7 @@ List<RpMenuItem> get defaultMenuData {
         RpMenuItem(
           icon: Icons.settings_input_component,
           text: LocaleKeys.linuxDeviceSettings.tr,
+          shortcut: 'Alt+D',
           onTap: () {
             final context = Get.context;
             if (context != null) {
@@ -577,6 +578,11 @@ List<RpMenuItem> get defaultMenuData {
           text: LocaleKeys.menuOpenClipboard.tr,
           shortcut: 'Ctrl+V',
           onTap: ControlsController.to.openFromClipboard,
+        ),
+        RpMenuItem(
+          icon: Icons.photo_camera,
+          text: LocaleKeys.menuOpenLiveScreenCapture.tr,
+          onTap: ControlsController.to.openLinuxScreenCapture,
         ),
         RpMenuItem(
           icon: Icons.photo_camera,

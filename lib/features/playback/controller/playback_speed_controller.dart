@@ -42,6 +42,11 @@ class PlaybackSpeedController extends GetxController {
   }
 
   void updateSpeed(double speed) {
+    if (SettingsController.to.settings.playbackBackend !=
+            PlaybackBackendKind.mpv &&
+        NativePlaybackBackendController.to.hasLiveAudioCapture) {
+      return;
+    }
     currentSpeed.value = speed;
     if (SettingsController.to.settings.playbackBackend ==
         PlaybackBackendKind.mpv) {

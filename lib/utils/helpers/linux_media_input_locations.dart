@@ -3,6 +3,8 @@ import 'package:rein_player/core/playback_backend.dart';
 class LinuxMediaInputLocations {
   LinuxMediaInputLocations._();
 
+  static const liveScreenCaptureSourceDevice = 'live-screen-capture';
+
   static String videoDevice({
     required PlaybackBackendKind backend,
     required String devicePath,

@@ -7,6 +7,7 @@ class VideoOrAudioItem {
     this.size = 0,
     this.playbackLocation,
     this.sourceDevice,
+    this.audioCaptureDevice,
   }) : extension = path.extension(location);
 
   final String name;
@@ -14,5 +15,6 @@ class VideoOrAudioItem {
   final String extension;
   final String? playbackLocation;
   final String? sourceDevice;
+  final String? audioCaptureDevice;
   int size;
 }

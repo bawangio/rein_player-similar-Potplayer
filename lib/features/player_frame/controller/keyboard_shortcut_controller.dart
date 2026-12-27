@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -233,6 +235,17 @@ class KeyboardController extends GetxController {
           final context = Get.context;
           if (context != null) {
             LinuxDvbDialog.show(context);
+          }
+          return;
+        }
+        if (Platform.isLinux &&
+            isAltPressed &&
+            !isCtrlPressed &&
+            !isShiftPressed &&
+            currentKey == keyBindings['open_device_settings']) {
+          final context = Get.context;
+          if (context != null) {
+            LinuxMediaInputDialog.showDeviceSettings(context);
           }
           return;
         }

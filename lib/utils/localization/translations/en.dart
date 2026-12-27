@@ -28,6 +28,7 @@ class EnTranslations {
     LocaleKeys.menuLoadSubtitle: 'Load Subtitle',
     LocaleKeys.menuReloadSubtitle: 'Reload Subtitle',
     LocaleKeys.menuOpenScreenCapture: 'Open Screen Capture',
+    LocaleKeys.menuOpenLiveScreenCapture: 'Open Live Screen Capture...',
     LocaleKeys.menuConnect: 'Connect',
     LocaleKeys.remoteConnectionName: 'Connection name',
     LocaleKeys.remoteHostRootPath: 'Host / Root path',
@@ -124,6 +125,24 @@ class EnTranslations {
     LocaleKeys.linuxDeviceDriver: 'Linux driver: @driver',
     LocaleKeys.linuxNoAdjustableControls:
         'This device exposes no adjustable integer controls.',
+    LocaleKeys.linuxVideoFormats: 'Supported capture formats',
+    LocaleKeys.linuxNoVideoFormats:
+        'This device exposes no discrete video formats.',
+    LocaleKeys.linuxVideoFormatsUnavailable:
+        'Could not read V4L2 video formats: @error',
+    LocaleKeys.linuxSelectVideoFormat: 'Select a format first.',
+    LocaleKeys.linuxApplyVideoFormat: 'Apply format',
+    LocaleKeys.linuxVideoFormatApplied: 'Applied video format: @mode',
+    LocaleKeys.linuxVideoFormatSetFailed:
+        'Could not apply video format: @error',
+    LocaleKeys.linuxPreviewAudio: 'Preview audio',
+    LocaleKeys.linuxAudioCaptureSource: 'Audio capture source',
+    LocaleKeys.linuxNoAudioCaptureDevices:
+        'No GStreamer audio capture sources were detected.',
+    LocaleKeys.linuxAudioCaptureUnavailable:
+        'Could not enumerate audio capture sources: @error',
+    LocaleKeys.linuxAudioCaptureRequiresGStreamer:
+        'Audio capture preview requires the GStreamer backend. Select GStreamer in Playback Settings.',
     LocaleKeys.linuxDeviceControlsUnavailable:
         'Could not read V4L2 controls. Check that v4l-utils is installed and the device is accessible: @error',
     LocaleKeys.linuxControlSetFailed: 'Could not change @control: @error',
@@ -1036,6 +1055,7 @@ class EnTranslations {
     LocaleKeys.kbdOpenVideoDevice: 'Open Webcam/Video Device',
     LocaleKeys.kbdOpenAnalogTv: 'Open Analog TV Tuner',
     LocaleKeys.kbdOpenDigitalTv: 'Open Digital TV (DVB)',
+    LocaleKeys.kbdOpenDeviceSettings: 'Open Device Settings',
     LocaleKeys.kbdOpenBluRay: 'Open Blu-ray',
     LocaleKeys.kbdToggleVideoColorControls: 'Disable/Restore Color Controls',
     LocaleKeys.kbdDecreaseVideoBrightness: 'Decrease Brightness by 1%',

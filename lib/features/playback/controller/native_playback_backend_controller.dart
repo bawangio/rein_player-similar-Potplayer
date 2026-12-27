@@ -7,6 +7,29 @@ import 'package:get/get.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
+import 'package:rein_player/utils/helpers/linux_media_input_locations.dart';
+
+class LinuxAudioCaptureDevice {
+  const LinuxAudioCaptureDevice({
+    required this.id,
+    required this.name,
+  });
+
+  final String id;
+  final String name;
+
+  static LinuxAudioCaptureDevice fromPlatformValue(Object? value) {
+    if (value is! Map) {
+      throw const FormatException('Invalid native audio capture device.');
+    }
+    final id = value['id'];
+    final name = value['name'];
+    if (id is! String || id.isEmpty || name is! String || name.isEmpty) {
+      throw const FormatException('Invalid native audio capture device.');
+    }
+    return LinuxAudioCaptureDevice(id: id, name: name);
+  }
+}
 
 class NativePlaybackBackendController extends GetxController {
   static NativePlaybackBackendController get to => Get.find();
@@ -31,6 +54,7 @@ class NativePlaybackBackendController extends GetxController {
   PlaybackBackendKind? _backend;
   Map<String, int>? _videoOutputRect;
   bool hasOpenedMedia = false;
+  bool hasLiveAudioCapture = false;
   Future<int>? _initialization;
   Timer? _stateTimer;
 
@@ -77,6 +101,7 @@ class NativePlaybackBackendController extends GetxController {
         gstreamerVideoSink.value = GStreamerVideoSink.flutterTexture;
         externalVideoSinkActive.value = false;
         hasOpenedMedia = false;
+        hasLiveAudioCapture = false;
         return;
       }
       await _ensureInitialized();
@@ -100,6 +125,7 @@ class NativePlaybackBackendController extends GetxController {
       gstreamerVideoSink.value = selectedSink;
       externalVideoSinkActive.value = false;
       hasOpenedMedia = false;
+      hasLiveAudioCapture = false;
       lastError.value = '';
       if (backend == PlaybackBackendKind.gstreamer &&
           Get.isRegistered<SettingsController>()) {
@@ -130,23 +156,47 @@ class NativePlaybackBackendController extends GetxController {
     }
   }
 
-  Future<void> open(String location, {String? sourceDevice}) async {
+  Future<List<LinuxAudioCaptureDevice>> listAudioCaptureDevices() async {
+    await _ensureInitialized();
+    final devices =
+        await _channel.invokeMethod<List<Object?>>('listAudioCaptureDevices');
+    if (devices == null) {
+      throw StateError(
+          'The native audio capture device list was not returned.');
+    }
+    return devices
+        .map(LinuxAudioCaptureDevice.fromPlatformValue)
+        .toList(growable: false);
+  }
+
+  Future<void> open(
+    String location, {
+    String? sourceDevice,
+    String? audioCaptureDevice,
+  }) async {
     try {
       await _ensureInitialized();
       await _channel.invokeMethod<void>('open', {
         'location': location,
         if (sourceDevice != null) 'sourceDevice': sourceDevice,
+        if (audioCaptureDevice != null)
+          'audioCaptureDevice': audioCaptureDevice,
       });
       hasOpenedMedia = true;
+      hasLiveAudioCapture = audioCaptureDevice != null;
       externalVideoSinkActive.value =
           _backend == PlaybackBackendKind.gstreamer &&
-              gstreamerVideoSink.value != GStreamerVideoSink.flutterTexture;
+              gstreamerVideoSink.value != GStreamerVideoSink.flutterTexture &&
+              sourceDevice !=
+                  LinuxMediaInputLocations.liveScreenCaptureSourceDevice &&
+              audioCaptureDevice == null;
       await _applyVideoOutputRect();
       completed.value = false;
       lastError.value = '';
       await _refreshState();
     } catch (error) {
       hasOpenedMedia = false;
+      hasLiveAudioCapture = false;
       lastError.value = error.toString();
       rethrow;
     }
@@ -351,6 +401,7 @@ class NativePlaybackBackendController extends GetxController {
   Future<void> stop() async {
     await _invokePlayerCommand('stop');
     hasOpenedMedia = false;
+    hasLiveAudioCapture = false;
     externalVideoSinkActive.value = false;
     isPlaying.value = false;
     completed.value = false;
@@ -358,6 +409,7 @@ class NativePlaybackBackendController extends GetxController {
   }
 
   Future<void> seek(double seconds) async {
+    if (hasLiveAudioCapture) return;
     await _invokePlayerCommand('seek', {'seconds': seconds});
   }
 
@@ -368,6 +420,7 @@ class NativePlaybackBackendController extends GetxController {
   }
 
   Future<void> setRate(double rate) async {
+    if (hasLiveAudioCapture) return;
     if (_backend == PlaybackBackendKind.mpv) return;
     if (!hasOpenedMedia) return;
     await _invokePlayerCommand('setRate', {'rate': rate});

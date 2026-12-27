@@ -73,6 +73,49 @@ class LinuxVideoDevice {
     return LinuxV4l2Control.parseControls(result.stdout.toString());
   }
 
+  static Future<List<LinuxV4l2VideoMode>> readVideoModes(
+    String devicePath,
+  ) async {
+    final result = await Process.run(
+      'v4l2-ctl',
+      ['--device', devicePath, '--list-formats-ext'],
+    );
+    if (result.exitCode != 0) {
+      throw ProcessException(
+        'v4l2-ctl',
+        ['--device', devicePath, '--list-formats-ext'],
+        result.stderr.toString(),
+        result.exitCode,
+      );
+    }
+    return LinuxV4l2VideoMode.parseModes(result.stdout.toString());
+  }
+
+  static Future<void> setVideoMode({
+    required String devicePath,
+    required LinuxV4l2VideoMode mode,
+  }) async {
+    if (!mode.isValid) {
+      throw ArgumentError.value(mode, 'mode', 'Invalid V4L2 video mode.');
+    }
+    final formatArgument =
+        '--set-fmt-video=width=${mode.width},height=${mode.height},'
+        'pixelformat=${mode.pixelFormat}';
+    final arguments = ['--device', devicePath, formatArgument];
+    if (mode.framesPerSecond != null) {
+      arguments.add('--set-parm=${mode.framesPerSecond}');
+    }
+    final result = await Process.run('v4l2-ctl', arguments);
+    if (result.exitCode != 0) {
+      throw ProcessException(
+        'v4l2-ctl',
+        arguments,
+        result.stderr.toString(),
+        result.exitCode,
+      );
+    }
+  }
+
   static Future<void> setControl({
     required String devicePath,
     required LinuxV4l2Control control,
@@ -131,6 +174,104 @@ class LinuxVideoDevice {
 
   static String _basename(String filePath) =>
       filePath.split(Platform.pathSeparator).last;
+}
+
+class LinuxV4l2VideoMode {
+  const LinuxV4l2VideoMode({
+    required this.pixelFormat,
+    required this.width,
+    required this.height,
+    this.framesPerSecond,
+  });
+
+  static final _formatPattern = RegExp(r"^\s*\[\d+\]:\s+'([^']+)'");
+  static final _sizePattern = RegExp(r'^\s*Size:\s+Discrete\s+(\d+)x(\d+)');
+  static final _intervalPattern = RegExp(
+    r'^\s*Interval:\s+Discrete\s+[\d.]+s\s+\(([\d.]+)\s+fps\)',
+  );
+
+  final String pixelFormat;
+  final int width;
+  final int height;
+  final double? framesPerSecond;
+
+  bool get isValid =>
+      RegExp(r'^[A-Za-z0-9]{4}$').hasMatch(pixelFormat) &&
+      width > 0 &&
+      height > 0 &&
+      (framesPerSecond == null ||
+          (framesPerSecond!.isFinite && framesPerSecond! > 0));
+
+  String get label => '$pixelFormat, $width x $height'
+      '${framesPerSecond == null ? '' : ', $framesPerSecond fps'}';
+
+  static List<LinuxV4l2VideoMode> parseModes(String output) {
+    final modes = <LinuxV4l2VideoMode>[];
+    String? pixelFormat;
+    int? width;
+    int? height;
+    var hasDiscreteInterval = false;
+
+    void saveSizeWithoutFrameRate() {
+      final format = pixelFormat;
+      final sizeWidth = width;
+      final sizeHeight = height;
+      if (!hasDiscreteInterval &&
+          format != null &&
+          sizeWidth != null &&
+          sizeHeight != null) {
+        modes.add(
+          LinuxV4l2VideoMode(
+            pixelFormat: format,
+            width: sizeWidth,
+            height: sizeHeight,
+          ),
+        );
+      }
+    }
+
+    for (final line in output.split(RegExp(r'\r?\n'))) {
+      final formatMatch = _formatPattern.firstMatch(line);
+      if (formatMatch != null) {
+        saveSizeWithoutFrameRate();
+        pixelFormat = formatMatch.group(1);
+        width = null;
+        height = null;
+        hasDiscreteInterval = false;
+        continue;
+      }
+
+      final sizeMatch = _sizePattern.firstMatch(line);
+      if (sizeMatch != null) {
+        saveSizeWithoutFrameRate();
+        width = int.tryParse(sizeMatch.group(1)!);
+        height = int.tryParse(sizeMatch.group(2)!);
+        hasDiscreteInterval = false;
+        continue;
+      }
+
+      final intervalMatch = _intervalPattern.firstMatch(line);
+      if (intervalMatch == null ||
+          pixelFormat == null ||
+          width == null ||
+          height == null) {
+        continue;
+      }
+      final framesPerSecond = double.tryParse(intervalMatch.group(1)!);
+      if (framesPerSecond == null || !framesPerSecond.isFinite) continue;
+      modes.add(
+        LinuxV4l2VideoMode(
+          pixelFormat: pixelFormat,
+          width: width,
+          height: height,
+          framesPerSecond: framesPerSecond,
+        ),
+      );
+      hasDiscreteInterval = true;
+    }
+    saveSizeWithoutFrameRate();
+    return modes.where((mode) => mode.isValid).toList();
+  }
 }
 
 class LinuxV4l2Control {

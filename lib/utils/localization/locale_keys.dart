@@ -25,6 +25,7 @@ class LocaleKeys {
   static const menuLoadSubtitle = 'menu.loadSubtitle';
   static const menuReloadSubtitle = 'menu.reloadSubtitle';
   static const menuOpenScreenCapture = 'menu.openScreenCapture';
+  static const menuOpenLiveScreenCapture = 'menu.openLiveScreenCapture';
   static const menuConnect = 'menu.connect';
   static const remoteConnectionName = 'remote.connectionName';
   static const remoteHostRootPath = 'remote.hostRootPath';
@@ -109,6 +110,23 @@ class LocaleKeys {
   static const linuxDeviceDriver = 'linuxMediaInput.deviceDriver';
   static const linuxNoAdjustableControls =
       'linuxMediaInput.noAdjustableControls';
+  static const linuxVideoFormats = 'linuxMediaInput.videoFormats';
+  static const linuxNoVideoFormats = 'linuxMediaInput.noVideoFormats';
+  static const linuxVideoFormatsUnavailable =
+      'linuxMediaInput.videoFormatsUnavailable';
+  static const linuxSelectVideoFormat = 'linuxMediaInput.selectVideoFormat';
+  static const linuxApplyVideoFormat = 'linuxMediaInput.applyVideoFormat';
+  static const linuxVideoFormatApplied = 'linuxMediaInput.videoFormatApplied';
+  static const linuxVideoFormatSetFailed =
+      'linuxMediaInput.videoFormatSetFailed';
+  static const linuxPreviewAudio = 'linuxMediaInput.previewAudio';
+  static const linuxAudioCaptureSource = 'linuxMediaInput.audioCaptureSource';
+  static const linuxNoAudioCaptureDevices =
+      'linuxMediaInput.noAudioCaptureDevices';
+  static const linuxAudioCaptureUnavailable =
+      'linuxMediaInput.audioCaptureUnavailable';
+  static const linuxAudioCaptureRequiresGStreamer =
+      'linuxMediaInput.audioCaptureRequiresGStreamer';
   static const linuxDeviceControlsUnavailable =
       'linuxMediaInput.deviceControlsUnavailable';
   static const linuxControlSetFailed = 'linuxMediaInput.controlSetFailed';
@@ -716,8 +734,8 @@ class LocaleKeys {
   static const navigatorDownloads = 'navigator.downloads';
   static const navigatorVideos = 'navigator.videos';
   static const navigatorMusic = 'navigator.music';
-    static const navigatorPictures = 'navigator.pictures';
-    static const navigatorDocuments = 'navigator.documents';
+  static const navigatorPictures = 'navigator.pictures';
+  static const navigatorDocuments = 'navigator.documents';
   static const navigatorParentFolder = 'navigator.parentFolder';
   static const navigatorLocation = 'navigator.location';
   static const navigatorGoToLocation = 'navigator.goToLocation';
@@ -742,24 +760,23 @@ class LocaleKeys {
   static const navigatorOpacity = 'navigator.opacity';
   static const navigatorFontScale = 'navigator.fontScale';
   static const navigatorQuickLocations = 'navigator.quickLocations';
-    static const navigatorShowSearch = 'navigator.showSearch';
-    static const navigatorMountedLocations = 'navigator.mountedLocations';
-    static const navigatorSections = 'navigator.sections';
-    static const navigatorImagePreviewOnHover =
-            'navigator.imagePreviewOnHover';
+  static const navigatorShowSearch = 'navigator.showSearch';
+  static const navigatorMountedLocations = 'navigator.mountedLocations';
+  static const navigatorSections = 'navigator.sections';
+  static const navigatorImagePreviewOnHover = 'navigator.imagePreviewOnHover';
   static const navigatorListView = 'navigator.listView';
   static const navigatorTileView = 'navigator.tileView';
-    static const navigatorDetailsView = 'navigator.detailsView';
+  static const navigatorDetailsView = 'navigator.detailsView';
   static const navigatorView = 'navigator.view';
-    static const navigatorFolderItem = 'navigator.folderItem';
+  static const navigatorFolderItem = 'navigator.folderItem';
   static const navigatorWindowSize = 'navigator.windowSize';
   static const navigatorWindowSizeAutomatic = 'navigator.windowSizeAutomatic';
   static const navigatorWindowSizeFullscreen = 'navigator.windowSizeFullscreen';
   static const navigatorWindowSizeCustom = 'navigator.windowSizeCustom';
   static const navigatorCustomSizePercent = 'navigator.customSizePercent';
   static const navigatorBackgroundColor = 'navigator.backgroundColor';
-    static const navigatorSidebarColor = 'navigator.sidebarColor';
-    static const navigatorTextColor = 'navigator.textColor';
+  static const navigatorSidebarColor = 'navigator.sidebarColor';
+  static const navigatorTextColor = 'navigator.textColor';
   static const navigatorFontFamily = 'navigator.fontFamily';
   static const navigatorFontFamilyHint = 'navigator.fontFamilyHint';
   static const navigatorChooseHomeFolder = 'navigator.chooseHomeFolder';
@@ -973,6 +990,7 @@ class LocaleKeys {
   static const kbdOpenVideoDevice = 'kbd.openVideoDevice';
   static const kbdOpenAnalogTv = 'kbd.openAnalogTv';
   static const kbdOpenDigitalTv = 'kbd.openDigitalTv';
+  static const kbdOpenDeviceSettings = 'kbd.openDeviceSettings';
   static const kbdOpenBluRay = 'kbd.openBluRay';
   static const kbdToggleVideoColorControls = 'kbd.toggleVideoColorControls';
   static const kbdDecreaseVideoBrightness = 'kbd.decreaseVideoBrightness';

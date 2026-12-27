@@ -76,6 +76,7 @@ class ControlsController extends GetxController {
 
   Future<void> _seek(Duration position) async {
     if (_usesNativeBackend) {
+      if (NativePlaybackBackendController.to.hasLiveAudioCapture) return;
       await NativePlaybackBackendController.to
           .seek(position.inMilliseconds / 1000);
     } else {
@@ -136,6 +137,7 @@ class ControlsController extends GetxController {
     String url, {
     bool recordInHistory = true,
     String? sourceDevice,
+    String? audioCaptureDevice,
     bool preserveMountedDiscImage = false,
   }) async {
     final uri = Uri.tryParse(url);
@@ -152,6 +154,7 @@ class ControlsController extends GetxController {
       name,
       uri.toString(),
       sourceDevice: sourceDevice,
+      audioCaptureDevice: audioCaptureDevice,
     );
     await _loadSourceAndAddToPlaylist(item);
     if (!preserveMountedDiscImage) await _unmountDiscImage();
@@ -244,7 +247,10 @@ class ControlsController extends GetxController {
     return items;
   }
 
-  Future<void> openLinuxVideoDevice(String devicePath) async {
+  Future<void> openLinuxVideoDevice(
+    String devicePath, {
+    String? audioCaptureDevice,
+  }) async {
     if (!Platform.isLinux ||
         !RegExp(r'^/dev/video\d+$').hasMatch(devicePath) ||
         FileSystemEntity.typeSync(devicePath) ==
@@ -253,13 +259,68 @@ class ControlsController extends GetxController {
           devicePath, 'devicePath', 'Invalid V4L2 device');
     }
     final backend = SettingsController.to.settings.playbackBackend;
+    if (audioCaptureDevice != null &&
+        backend != PlaybackBackendKind.gstreamer) {
+      throw UnsupportedError(
+        'Synchronized V4L2 audio capture requires the GStreamer backend.',
+      );
+    }
     await openUrl(
       LinuxMediaInputLocations.videoDevice(
         backend: backend,
         devicePath: devicePath,
       ),
       recordInHistory: false,
+      sourceDevice: audioCaptureDevice == null ? null : devicePath,
+      audioCaptureDevice: audioCaptureDevice,
     );
+  }
+
+  Future<void> openLinuxScreenCapture() async {
+    if (!Platform.isLinux) {
+      throw UnsupportedError('Live screen capture is supported on Linux only.');
+    }
+
+    final settings = SettingsController.to;
+    final previousBackend = settings.settings.playbackBackend;
+    final previousMedia = VideoAndControlController.to.currentVideo.value;
+    if (previousBackend != PlaybackBackendKind.gstreamer) {
+      await settings.updatePlaybackBackend(PlaybackBackendKind.gstreamer);
+    }
+
+    try {
+      await VideoAndControlController.to.loadVideoFromUrl(
+        VideoOrAudioItem(
+          LocaleKeys.menuOpenLiveScreenCapture.tr,
+          'screen-capture://desktop',
+          sourceDevice: LinuxMediaInputLocations.liveScreenCaptureSourceDevice,
+        ),
+      );
+    } catch (error) {
+      if (error is PlatformException && error.code == 'capture_interrupted') {
+        return;
+      }
+      try {
+        if (previousBackend != PlaybackBackendKind.gstreamer) {
+          await settings.updatePlaybackBackend(previousBackend);
+        }
+        if (previousMedia != null) {
+          await VideoAndControlController.to.loadVideoFromUrl(previousMedia);
+        } else {
+          await NativePlaybackBackendController.to.setBackend(
+            previousBackend,
+            videoSink: settings.settings.gstreamerVideoSink,
+          );
+          resetPlayer();
+        }
+      } catch (restoreError) {
+        throw StateError(
+          'Live screen capture failed ($error), and the previous playback '
+          'state could not be restored ($restoreError).',
+        );
+      }
+      rethrow;
+    }
   }
 
   Future<void> openDvbChannel({

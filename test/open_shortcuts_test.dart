@@ -72,6 +72,7 @@ void main() {
     expect(bindings['open_video_device'], LogicalKeyboardKey.keyJ);
     expect(bindings['open_analog_tv'], LogicalKeyboardKey.keyW);
     expect(bindings['open_dvb'], LogicalKeyboardKey.keyK);
+    expect(bindings['open_device_settings'], LogicalKeyboardKey.keyD);
     expect(bindings['open_bluray'], LogicalKeyboardKey.keyD);
     expect(bindings['toggle_video_color_controls'], LogicalKeyboardKey.keyQ);
     expect(bindings['decrease_video_brightness'], LogicalKeyboardKey.keyW);
@@ -444,6 +445,14 @@ void main() {
         action: 'open_analog_tv',
       ),
       'open_analog_tv',
+    );
+    controller.keyBindings.remove('open_device_settings');
+    expect(
+      controller.getActionForKey(
+        LogicalKeyboardKey.keyD,
+        action: 'open_device_settings',
+      ),
+      isNull,
     );
   });
 

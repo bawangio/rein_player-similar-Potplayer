@@ -71,6 +71,7 @@ class KeyboardPreferencesController extends GetxController {
     'open_video_device': LogicalKeyboardKey.keyJ, // With Ctrl
     'open_analog_tv': LogicalKeyboardKey.keyW, // With Ctrl
     'open_dvb': LogicalKeyboardKey.keyK, // With Ctrl
+    'open_device_settings': LogicalKeyboardKey.keyD, // With Alt
     'open_bluray': LogicalKeyboardKey.keyD, // With Ctrl+Alt
     'toggle_video_color_controls': LogicalKeyboardKey.keyQ,
     'decrease_video_brightness': LogicalKeyboardKey.keyW,
@@ -142,6 +143,7 @@ class KeyboardPreferencesController extends GetxController {
         'open_video_device': LocaleKeys.kbdOpenVideoDevice.tr,
         'open_analog_tv': LocaleKeys.kbdOpenAnalogTv.tr,
         'open_dvb': LocaleKeys.kbdOpenDigitalTv.tr,
+        'open_device_settings': LocaleKeys.kbdOpenDeviceSettings.tr,
         'open_bluray': LocaleKeys.kbdOpenBluRay.tr,
         'toggle_video_color_controls':
             LocaleKeys.kbdToggleVideoColorControls.tr,
@@ -274,6 +276,7 @@ class KeyboardPreferencesController extends GetxController {
     'open_video_device': 1,
     'open_analog_tv': 1,
     'open_dvb': 1,
+    'open_device_settings': 4,
     'delete_and_skip': 2,
     'previous_bookmark': 2,
     'toggle_bookmark_list': 3,
