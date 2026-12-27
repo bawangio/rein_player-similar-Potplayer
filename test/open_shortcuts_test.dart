@@ -57,6 +57,7 @@ void main() {
     expect(bindings['reload_subtitle'], LogicalKeyboardKey.keyY);
     expect(bindings['open_screen_capture'], LogicalKeyboardKey.keyS);
     expect(bindings['open_browser_window'], LogicalKeyboardKey.f9);
+    expect(bindings['open_control_panel'], LogicalKeyboardKey.f7);
     expect(
       bindings['open_screen_capture_settings'],
       LogicalKeyboardKey.f5,
@@ -263,9 +264,25 @@ void main() {
     expect(controller.remotePort.value, 8443);
   });
 
-  test('Open and Tools actions have English and Indonesian labels', () {
+  test('Open, Tools, and Control Panel labels are localized', () {
     final translations = AppTranslations().keys;
 
+    expect(
+      translations['en_US']![LocaleKeys.menuControlPanel],
+      'Control Panel',
+    );
+    expect(
+      translations['id']![LocaleKeys.menuControlPanel],
+      'Panel Kontrol',
+    );
+    expect(
+      translations['en_US']![LocaleKeys.controlPanelVolume],
+      'Volume',
+    );
+    expect(
+      translations['id']![LocaleKeys.controlPanelPlaybackSpeed],
+      'Kecepatan pemutaran',
+    );
     expect(
       translations['en_US']![LocaleKeys.menuCopyVideoFrameToClipboard],
       'Copy Video Frame to Clipboard',
@@ -305,6 +322,14 @@ void main() {
     expect(
       translations['en_US']![LocaleKeys.kbdBrowserWindow],
       'Browser Window',
+    );
+    expect(
+      translations['en_US']![LocaleKeys.kbdOpenControlPanel],
+      'Open Control Panel',
+    );
+    expect(
+      translations['id']![LocaleKeys.kbdOpenControlPanel],
+      'Buka Panel Kontrol',
     );
     expect(
       translations['en_US']![LocaleKeys.kbdAddCurrentItemToFavorites],

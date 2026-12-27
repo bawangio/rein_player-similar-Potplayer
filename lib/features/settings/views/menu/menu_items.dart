@@ -1726,6 +1726,7 @@ List<RpMenuItem> get defaultMenuData {
         RpMenuItem(
           icon: Icons.tune,
           text: LocaleKeys.menuControlPanel.tr,
+          shortcut: videoShortcut('open_control_panel'),
           onTap: () => Get.dialog(const ControlPanelModal()),
         ),
       ],
@@ -1977,6 +1978,7 @@ List<RpMenuItem> get defaultMenuData {
         RpMenuItem(
           text: LocaleKeys.menuControlPanel.tr,
           icon: Icons.tune,
+          shortcut: videoShortcut('open_control_panel'),
           onTap: () {
             Get.dialog(const ControlPanelModal());
           },

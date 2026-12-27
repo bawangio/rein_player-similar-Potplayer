@@ -18,6 +18,7 @@ import 'package:rein_player/features/playlist/controller/album_content_controlle
 import 'package:rein_player/features/playlist/controller/album_controller.dart';
 import 'package:rein_player/features/playlist/controller/playlist_controller.dart';
 import 'package:rein_player/features/settings/controller/keyboard_preferences_controller.dart';
+import 'package:rein_player/features/settings/views/control_panel_modal.dart';
 import 'package:rein_player/features/settings/views/keyboard_bindings_modal.dart';
 import 'package:rein_player/features/settings/views/open_url_dialog.dart';
 import 'package:rein_player/features/settings/views/screen_capture_settings_modal.dart';
@@ -51,6 +52,16 @@ class KeyboardController extends GetxController {
           !isShiftPressed) {
         if (Get.isDialogOpen != true) {
           Get.dialog(const NavigatorDialog());
+        }
+        return;
+      }
+
+      if (currentKey == keyBindings['open_control_panel'] &&
+          !isCtrlPressed &&
+          !isAltPressed &&
+          !isShiftPressed) {
+        if (Get.isDialogOpen != true) {
+          Get.dialog(const ControlPanelModal());
         }
         return;
       }

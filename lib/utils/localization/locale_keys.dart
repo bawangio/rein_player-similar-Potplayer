@@ -430,6 +430,13 @@ class LocaleKeys {
   static const menuFullscreen = 'menu.fullscreen';
   static const menuExitFullscreen = 'menu.exitFullscreen';
   static const menuControlPanel = 'menu.controlPanel';
+  static const controlPanelVolume = 'controlPanel.volume';
+  static const controlPanelBrightness = 'controlPanel.brightness';
+  static const controlPanelContrast = 'controlPanel.contrast';
+  static const controlPanelSaturation = 'controlPanel.saturation';
+  static const controlPanelHue = 'controlPanel.hue';
+  static const controlPanelReset = 'controlPanel.reset';
+  static const controlPanelPlaybackSpeed = 'controlPanel.playbackSpeed';
   static const menuVideo = 'menu.video';
   static const menuMpvHardwareDecoding = 'menu.mpvHardwareDecoding';
   static const menuMpvHardwareDecodingOff = 'menu.mpvHardwareDecodingOff';
@@ -947,6 +954,7 @@ class LocaleKeys {
   static const kbdReloadSubtitle = 'kbd.reloadSubtitle';
   static const kbdOpenScreenCapture = 'kbd.openScreenCapture';
   static const kbdBrowserWindow = 'kbd.browserWindow';
+  static const kbdOpenControlPanel = 'kbd.openControlPanel';
   static const kbdScreenCaptureSettings = 'kbd.screenCaptureSettings';
   static const kbdSelectCaptureArea1 = 'kbd.selectCaptureArea1';
   static const kbdSelectCaptureArea2 = 'kbd.selectCaptureArea2';

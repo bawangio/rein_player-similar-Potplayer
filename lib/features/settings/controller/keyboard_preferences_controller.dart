@@ -60,6 +60,7 @@ class KeyboardPreferencesController extends GetxController {
     'reload_subtitle': LogicalKeyboardKey.keyY, // With Ctrl+Alt
     'open_screen_capture': LogicalKeyboardKey.keyS, // With Ctrl
     'open_browser_window': LogicalKeyboardKey.f9,
+    'open_control_panel': LogicalKeyboardKey.f7,
     'open_screen_capture_settings': LogicalKeyboardKey.f5, // With Ctrl+Alt
     'select_capture_area1': LogicalKeyboardKey.f1, // With Ctrl+Alt
     'select_capture_area2': LogicalKeyboardKey.f2, // With Ctrl+Alt
@@ -129,6 +130,7 @@ class KeyboardPreferencesController extends GetxController {
         'reload_subtitle': LocaleKeys.kbdReloadSubtitle.tr,
         'open_screen_capture': LocaleKeys.kbdOpenScreenCapture.tr,
         'open_browser_window': LocaleKeys.kbdBrowserWindow.tr,
+        'open_control_panel': LocaleKeys.kbdOpenControlPanel.tr,
         'open_screen_capture_settings': LocaleKeys.kbdScreenCaptureSettings.tr,
         'select_capture_area1': LocaleKeys.kbdSelectCaptureArea1.tr,
         'select_capture_area2': LocaleKeys.kbdSelectCaptureArea2.tr,

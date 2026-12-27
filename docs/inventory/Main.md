@@ -1,83 +1,128 @@
-# PotPlayer `Main.pdf` inventory
+# Inventaris PotPlayer `Main.pdf`
 
-## Source and scope
+## Sumber dan cara membaca
 
-The requested path `docs/potplayer/Main.pdf` is not present in this checkout.
-The supplied file is [`PotPlayer/Main.pdf`](../../PotPlayer/Main.pdf), a
-screen-capture PDF with 81 pages and no searchable text layer. The other
-PotPlayer menu PDFs are in the same `PotPlayer/` directory. This inventory
-records the main menu and the visible related screens; detailed submenus are
-also captured in the separately named PDFs.
+Sumber: [`PotPlayer/Main.pdf`](../../PotPlayer/Main.pdf), 81 halaman
+screenshot. PDF tidak menyediakan lapisan teks yang dapat dicari. Inventaris
+ini merangkum halaman berurutan; halaman menu/fitur yang juga punya PDF
+tersendiri dirujuk ke inventaris itu agar opsi tidak diduplikasi atau
+dianggap sebagai fitur terpisah.
 
-## Main menu and visible shortcuts
+Tanda centang, radio aktif, sorotan, dan angka pada screenshot hanya
+menyatakan keadaan saat gambar diambil. Itu bukan bukti nilai default
+instalasi PotPlayer atau Rein Player. Nilai yang tidak terlihat dicatat
+sebagai tidak diketahui.
 
-The menu is shown in the main-menu screenshots (including page 2 and the
-category screenshots in the companion PDFs). `>` indicates a submenu. Items
-without a displayed shortcut have no shortcut legible in the screenshot.
+## Menu utama (p. 2)
 
-| Menu item | Submenu / dialog | Displayed shortcut |
+`>` berarti submenu. Shortcut dicatat hanya bila terbaca di screenshot.
+Menu-menu yang memiliki PDF sendiri dirinci pada inventaris terkait.
+
+| Menu/perintah | Tujuan yang terlihat/rujukan | Shortcut |
+|---|---|---:|
+| Navigate `>` | Navigator; lihat [`Navigate.md`](Navigate.md) | F3 |
+| Open `>` | Membuka file, URL, folder, perangkat, dan sumber lain; lihat [`Open.md`](Open.md) | — |
+| Tools `>` | Browser dan capture; lihat [`Tools.md`](Tools.md) | — |
+| Album/Favorites `>` | Album dan favorit; lihat [`Album-or-Favorite.md`](Album-or-Favorite.md) | — |
+| Close Playback | Menghentikan/menutup playback | F4 |
+| Playback `>` | Transport, seek, speed, repeat, playlist; lihat [`Playback.md`](Playback.md) | — |
+| Subtitles `>` | Track, gaya, sync, dan pemrosesan subtitle; lihat [`Subtitles.md`](Subtitles.md) | — |
+| Video `>` | Output dan pemrosesan video; lihat [`Video.md`](Video.md) | — |
+| Audio `>` | Track dan pemrosesan audio; lihat [`Audio.pdf`](../../PotPlayer/Audio.pdf) | — |
+| Filters `>` | Decoder/filter; lihat [`Filters.pdf`](../../PotPlayer/Filters.pdf) | — |
+| Skins `>` | Pilihan skin; lihat [`Skins.pdf`](../../PotPlayer/Skins.pdf) | — |
+| Misc `>` | Opsi perilaku lain; lihat [`Misc.pdf`](../../PotPlayer/Misc.pdf) | — |
+| Frame Size `>` | Ukuran frame; lihat [`Frame Size.pdf`](../../PotPlayer/Frame%20Size.pdf) | — |
+| Aspect Ratio `>` | Rasio aspek; lihat [`Aspect Ratio.pdf`](../../PotPlayer/Aspect%20Ratio.pdf) | — |
+| Window Size `>` | Ukuran/jendela; lihat [`Window Size.pdf`](../../PotPlayer/Window%20Size.pdf) | — |
+| Fullscreen (Keep AR) | Fullscreen dengan rasio aspek dipertahankan | Enter |
+| Fullscreen (Stretch) | Fullscreen dengan gambar diregangkan | Ctrl+Enter |
+| Preferences... | Dialog preferensi; lihat [`Preferences.pdf`](../../PotPlayer/Preferences.pdf) | F5 |
+| Playlist... | Jendela playlist; lihat [`Playlist.pdf`](../../PotPlayer/Playlist.pdf) | F6 |
+| Control Panel... | Panel audio, video, subtitle, dan playback | F7 |
+| Playback/System Info... | Informasi playback/sistem; lihat [`System Info.pdf`](../../PotPlayer/System%20Info.pdf) | Ctrl+F1 |
+| About... | Dialog informasi aplikasi | F1 |
+| Exit | Keluar dari aplikasi | Alt+F4 |
+
+## Rangkaian screenshot dan nilai yang terlihat
+
+| Halaman | Isi screenshot | Opsi/nilai/keadaan yang dapat dibaca |
 |---|---|---|
-| Navigate | Navigation actions; see `Navigate.pdf` | F3 |
-| Open | File, URL and other source-opening actions; see `Open.pdf` | — |
-| Tools | Browser and capture actions; see [`Tools.md`](Tools.md) | — |
-| Album/Favorites | Favorite album and folder actions; see `Album or Favorite.pdf` | — |
-| Close Playback | — | F4 |
-| Playback | Transport, seek, speed, repeat and playlist actions; see `Playback.pdf` | — |
-| Subtitles | Subtitle selection, appearance and processing; see `Subtitles.pdf` | — |
-| Video | Video output and processing; see `Video.pdf` | — |
-| Audio | Audio tracks and processing; see `Audio.pdf` | — |
-| Filters | Decoder/filter actions; see `Filters.pdf` | — |
-| Skins | Skin selection and UI options; see `Skins.pdf` | — |
-| Misc | Miscellaneous player behavior; see `Misc.pdf` | — |
-| Frame Size | Frame scaling and margins; see `Frame Size.pdf` | — |
-| Aspect Ratio | Aspect-ratio modes; see `Aspect Ratio.pdf` | — |
-| Window Size | Window dimensions and display modes; see `Window Size.pdf` | — |
-| Fullscreen (Keep AR) | Fullscreen while preserving aspect ratio | Enter |
-| Fullscreen (Stretch) | Fullscreen with stretched output | Ctrl+Enter |
-| Preferences... | Preferences dialog; see `Preferences.pdf` | F5 |
-| Playlist... | Playlist window; see `Playlist.pdf` | F6 |
-| Control Panel... | Audio, video, subtitle and playback controls | F7 |
-| Playback/System Info... | Playback/system information; see `System Info.pdf` | Ctrl+F1 |
-| About... | About dialog | F1 |
-| Exit | — | Alt+F4 |
+| 1 | Jendela player saat idle | Tidak menetapkan default global. |
+| 2 | Menu utama dan daftar kelompok menu | Shortcut di atas; item bersarang ditandai `>`. |
+| 3 | Menu Subtitle Translation | Submenu berisi pilihan provider/bahasa; rincian provider dan keadaan pemilih ada di [`Subtitles.md`](Subtitles.md). Pilihan yang tersorot bukan default terverifikasi. |
+| 4 | Submenu 2nd Subtitle | Pilihan subtitle kedua; lihat [`Subtitles.md`](Subtitles.md) untuk perilaku dan pilihan subtitle yang tumpang tindih. |
+| 5–10 | Menu Charset dan Subtitle Style | Pilihan encoding/charset serta gaya subtitle; pilihan spesifik yang juga ada pada screenshot Subtitles dirinci di [`Subtitles.md`](Subtitles.md). Sorotan/centang hanya keadaan capture. |
+| 11 | Menu 360° | Pilihan mode/proyeksi 360°; lihat [`Video.md`](Video.md) untuk opsi yang terbaca dan batas implementasi. |
+| 12 | Menu 3D/stereoscopic | Pilihan mode video stereo; lihat [`Video.md`](Video.md). |
+| 13 | Submenu output 3D/stereoscopic | Pilihan format keluaran stereo; pilihan yang aktif hanya keadaan screenshot. |
+| 14 | Submenu subtitle 3D | Pilihan mode subtitle stereo; terkait inventaris [`Subtitles.md`](Subtitles.md) dan [`Video.md`](Video.md). |
+| 15–18 | Control Panel: tab Audio, Video, Subtitle, Playback | Keempat tab terlihat. Ini memperlihatkan struktur panel, bukan bukti seluruh kontrol yang tersedia atau nilai default. |
+| 19 | Tooltip tombol Shuffle playback | Menjelaskan tombol shuffle; bukan pintasan keyboard. |
+| 20 | Tooltip tombol Repeat playback | Menjelaskan tombol repeat; bukan pintasan keyboard. |
+| 21 | Tooltip `Set end point for playback range` | Menunjukkan kontrol titik akhir rentang playback; bukan nilai A/B default. |
+| 22–24 | Player dan Control Panel dalam keadaan UI berbeda | Indikator/kontrol yang tampak adalah keadaan saat capture; tidak menetapkan preferensi awal. |
+| 25–44 | Control Panel, tab Audio dan pilihan preset equalizer | Preset terlihat: `(Default)`, `Classical`, `Club`, `Dance`, `Full Bass`, `Full Bass & Treble`, `Full Treble`, `Laptop`, `Large Hall`, `Live`, `Loudness`, `Party`, `Pop`, `Reggae`, `Rock`, `Ska`, `Soft`, `Soft Rock`, `Techno`. `(Default)` tampak dipilih; ini hanya keadaan screenshot. |
+| 45 | Control Panel, tab Video | Tab Video terlihat; nilai kontrol tidak membuktikan default aplikasi. |
+| 46 | Control Panel, tab Subtitle | Posisi Up/Down/Left/Right; sync Slower/Faster/Default. Kontrol yang terlihat bukan bukti nilai awal. |
+| 47 | Dialog Font dari Control Panel Subtitle | Contoh font terlihat `Segoe UI`, `Bold`, ukuran `18`, warna putih, script `Western`; contoh, bukan default terverifikasi. |
+| 48 | Control Panel, tab Playback | Tombol seek mundur/maju, speed Slower/Faster/Default, kolom A/B dan Undo. Angka waktu yang tampil merupakan keadaan saat capture. |
+| 49 | Player dengan tooltip pada kontrol buka/tutup playlist | Tooltip mengidentifikasi kontrol playlist; tidak menunjukkan shortcut keyboard. |
+| 50–51 | Jendela Playlist dan tab `Default` / `This PC` | Playlist `Default` terlihat kosong. `This PC` menampilkan Desktop, Downloads, Music, Videos, drive Windows, dan Network; drive huruf adalah UI Windows, bukan target `.deb`. |
+| 52–58 | Tambah album dan pengaturan navigator | Jenis terlihat: Internal Playlist, Local File Navigator, Remote File Navigator, External Playlist (read-only). Internal memiliki opsi Remember playback positions. Local view mode: Default (Navigate up the path tree), List only supported formats in the path, List only supported formats in the path tree. Remote: FTP/WebDAV/HTTP, Auto/via Wininet API/via FFmpeg API; port `21`, SSL tidak dicentang, UTF-8 dicentang, Passive tidak dicentang pada capture. External Playlist: File selection, Address input, Played items, Bookmarked items. Isian kosong/centang hanyalah keadaan screenshot. |
+| 59–60 | Tombol Sort dan submenu urutan playlist | Ascending order (A to Z) (`Ctrl+1`), Descending order (Z to A) (`Ctrl+2`), Title (`Ctrl+3`), Name (`Ctrl+4`), Extension (`Ctrl+5`), Size (`Ctrl+6`), Duration (`Ctrl+7`), Date (`Ctrl+8`), Randomly (`Ctrl+9`), Sort by folder (`Ctrl+0`), By release date (shortcut tidak terbaca). Ascending dan Title tampak dipilih pada screenshot; bukan klaim default produk. |
+| 61 | Menu Remove pada jendela Playlist | Remove selected items (`Del`), unselected (`Ctrl+Del`), all (`Alt+Del`), nonexistent (`Ctrl+T`), played, duplicated; Delete files (`Shift+Del`); Delete files (e.g. subtitles/bookmarks) (`Shift+Ctrl+Del`). Penghapusan melalui Recycle Bin adalah perilaku Windows dan tidak otomatis berlaku di Linux. |
+| 62 | Menu Add/Edit playlist | Add file(s) (`Ctrl+I`), Add folder (`Ctrl+O`), Add URL (`Ctrl+U`), Add all files in the playing folder, Edit title (`Ctrl+E`), Open file location (`Ctrl+F`), Search title and filenames (`Ctrl+S`), Rename filename (`Ctrl+M`), Copy path (`Ctrl+Alt+C`), Copy (`Ctrl+C`), Paste (`Ctrl+V`), Paste below selected item (`Ctrl+Shift+V`), Paste recent items list (`Ctrl+Alt+V`), Move file(s) (`Shift+M`), Move file(s), e.g. subtitles/bookmarks (`Ctrl+Shift+M`), Copy files (`Shift+C`), Copy files, e.g. subtitles/bookmarks (`Ctrl+Shift+C`), dan pemindahan urutan: ke atas (`Ctrl+Home`), satu halaman ke atas (`Ctrl+PgUp`), naik (`Ctrl+Up`), turun (`Ctrl+Down`), satu halaman ke bawah (`Ctrl+PgDn`), ke bawah (`Ctrl+End`), di bawah item yang sedang diputar (`Ctrl+Ins`). Sebagian aksi tampak nonaktif karena tidak ada item terpilih. |
+| 63–67 | Toolbar playlist dan tooltip | Tombol pindah item ke bawah, naik, pertama/terakhir, dan pencarian terlihat/ditunjuk; screenshot tooltip menyebut `Move to last`, `Move down`, `Move up`, dan `Move to first`. Tidak ada pintasan tambahan yang terbaca pada tooltip ini. |
+| 68–81 | Playback aktif, toolbar, tooltip, dan pilihan stream/subtitle | Tooltip mengidentifikasi Play (68), Stop (69), seek backward/previous (70), seek forward/next (71), Open file (72), posisi/status stream (73–74), Select stream (75), menu subtitle (76), tombol 360° (77), 3D (78), browser/chat (79), playlist (80), dan Control Panel (81). Screenshot memperlihatkan contoh media/stream; keadaan ini tidak menetapkan dukungan codec atau resolusi sebagai default. |
 
-## Screens, options, and visible defaults
+## Dialog/kelompok menu terkait dan default
 
-The PDF contains screenshots of the player, menu states, the control panel,
-playlist, and playback UI. The visible options below are those legible in the
-screenshots; the source images do not expose a separate machine-readable
-defaults table. A checkmark or selected radio item is a screenshot state, not
-proof that it is the factory default.
+- **Control Panel (F7):** tab Audio, Video, Subtitle, Playback (pp. 15–18,
+  25–48). Daftar preset dan keadaan yang ditampilkan ada pada tabel di atas. Angka,
+  pilihan radio, posisi slider, dan contoh font tidak dapat dianggap default
+  pabrik tanpa bukti terpisah.
+- **Playlist (F6):** tab `Default` dan `This PC`, tambah tab, toolbar pindah/
+  tambah/hapus/sort/cari, operasi add/edit/remove, serta pengurutan (pp. 50–63).
+  Screenshot playlist awal kosong.
+- **Album:** dialog tambah/edit menunjukkan tipe internal, local, remote, dan
+  external playlist beserta opsi navigator (pp. 52–58). Detail pengelolaan
+  favorit ada di [`Album-or-Favorite.md`](Album-or-Favorite.md); dialog Open
+  remote di Linux dirinci di [`Open.md`](Open.md).
+- **Full menu dari p. 2:** halaman detail tiap kelompok terdapat di PDF
+  pendamping; indeks beserta status implementasi Linux ada di
+  [`../FEATURE_GAP.md`](../FEATURE_GAP.md).
 
-| Screen / page(s) | Visible contents | Default/value evidence |
-|---|---|---|
-| Main player and menu (p. 1–2) | Player window, main menu, menu accelerators listed above | p. 1 is an idle player screenshot; no global setting defaults established |
-| Additional menus, submenus and option states (p. 3–14) | Further player menu states | Individual selected items are state-specific; do not treat them as universal defaults |
-| Control panel (p. 22–29) | Audio tab with equalizer/preset controls; preset list includes `(Default)`, `Classical`, `Club`, `Dance`, `Full Bass`, `Full Bass & Treble`, `Full Treble`, `Laptop`, `Large Hall`, `Live`, `Loudness`, `Party`, `Pop`, `Reggae`, `Rock`, `Ska`, `Soft`, `Soft Rock`, and `Techno`; video, subtitle and playback tabs also appear | `(Default)` is selected in the audio preset screenshot; the other screenshots show changed presets/settings |
-| Playlist and playback UI (p. 30–81) | Player/playlist states, sorting menu, on-screen controls and tooltips | Sorting screenshot shows `Ascending order (A to Z)` selected; other visible states are examples, not defaults |
+## Pemeriksaan terhadap target Linux `.deb`
 
-## Dialogs and controls captured outside the main menu
-
-- **Control Panel** (`F7`): Audio, Video, Subtitle, and Playback tabs. Screenshots
-  show audio equalizer/preset selection and sliders, video adjustments, subtitle
-  controls, and playback controls. The exact option behavior/defaults should be
-  verified against the individual control-panel screenshots before
-  implementation.
-- **Playlist** (`F6`): playlist tabs (including `Default` and `This PC`), list
-  controls, add/delete/sort/search actions. The sort submenu screenshot shows
-  ascending/descending order, title, name, extension, size, duration, date,
-  random order, release date, and folder sort, with displayed shortcuts
-  Ctrl+1 through Ctrl+9 and Ctrl+0.
-- **Playback/System Info** (`Ctrl+F1`): covered by `System Info.pdf`; the main
-  menu screenshot establishes the entry and shortcut.
-- **Preferences** (`F5`): covered by the 742-page `Preferences.pdf`; the main
-  menu screenshot establishes the entry and shortcut.
-
-## Limitations of the inventory
-
-The reference files are screenshots rather than text documents. Options and
-defaults that are not legible in a screenshot are intentionally not inferred.
-The detailed menu PDFs (for example `Audio.pdf`, `Video.pdf`, and
-`Subtitles.pdf`) are separate references and are compared with the code in
-[`../FEATURE_GAP.md`](../FEATURE_GAP.md). No feature is considered implemented
-just because its menu entry is visible in PotPlayer.
+- Menu Rein Player disusun di
+  [`menu_items.dart`](../../lib/features/settings/views/menu/menu_items.dart).
+  Saat ini ada Navigate, Open, Album/Favorites, Tools, Playback, Video,
+  Control Panel, Subtitles, Audio, Window Size, Preferences, Playlist,
+  Playback/System Info, About, dan Exit. Entry root PotPlayer **Filters**,
+  **Skins**, **Misc**, **Frame Size**, dan **Aspect Ratio** belum hadir sebagai
+  kelompok menu tersendiri; sebagian fungsi video yang berdekatan sudah ada
+  di Video > Geometry/Effects dan tidak boleh dibuat ulang.
+- [`control_panel_modal.dart`](../../lib/features/settings/views/control_panel_modal.dart)
+  saat ini hanya menyediakan slider Brightness, Contrast, Saturation, Hue,
+  Reset, dan Close; belum ada empat tab Control Panel seperti screenshot.
+- Track audio/subtitle, pengaturan video, dan playback telah memiliki
+  controller masing-masing. Panel baru harus memakai controller yang ada dan
+  tidak menduplikasi state atau mengubah perilaku yang sudah berfungsi.
+- UI playlist dan album, navigasi file lokal/remote, penambahan/penghapusan,
+  serta satu helper pengurutan sudah ada. Screenshot Sorting menawarkan lebih
+  banyak mode/shortcut daripada menu yang ditemukan di kode; ini gap, bukan
+  alasan untuk mengganti model playlist.
+- Pintasan default aplikasi tidak identik dengan PotPlayer. F3 membuka
+  Navigator; shortcut seperti F4/F5/F6/F7, Ctrl+F1, F1, Enter fullscreen
+  keep-AR, dan Ctrl+Enter stretch tidak dipetakan sebagai aksi menu tersebut
+  pada [`keyboard_shortcut_controller.dart`](../../lib/features/player_frame/controller/keyboard_shortcut_controller.dart).
+  Binding yang sudah berfungsi tetap dipertahankan; perubahan shortcut perlu
+  tahap tersendiri dan pengujian bentrok.
+- `.deb` memakai dependency apt yang telah dinyatakan di
+  [`dist/deb/DEBIAN/control`](../../dist/deb/DEBIAN/control). Inventaris ini
+  tidak mengusulkan dependency baru. Kelayakan perilaku yang khusus Windows
+  (misalnya drive huruf, Wininet, Recycle Bin, DirectShow/VMR/EVR, atau
+  binary skin PotPlayer) tidak berarti API tersebut akan ditiru pada Linux;
+  gunakan alternatif Linux yang jelas hanya jika ada manfaat dan backend
+  mendukungnya.
