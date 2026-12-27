@@ -13,54 +13,103 @@ factory-wide default.
 The Open submenu is visible on p. 1 and repeated in later screenshots. `>`
 indicates a submenu.
 
+The surrounding PotPlayer menu shown in the screenshots also includes
+Navigate (F3), Tools, Album/Favorites, Close Playback (F4), Playback,
+Subtitles, Video, Audio, Filters, Skins, Misc, Frame Size, Aspect Ratio,
+Window Size, Fullscreen (Keep AR; Enter), Fullscreen (Stretch; Ctrl+Enter),
+Preferences (F5), Playlist (F6), Control Panel (F7), Playback/System Info
+(Ctrl+F1), About (F1), and Exit (Alt+F4). These are context; this inventory
+tracks the Open submenu and its related dialogs.
+
 | Menu item | Shortcut shown | Linux `.deb` implementation |
 |---|---:|---|
 | Open File(s)... | Ctrl+O | Opens multiple audio/video and M3U/M3U8/PLS files. Filter submenu provides All supported, Video, Audio, Playlist, and All files. |
-| Open URL... | Ctrl+U | Opens a validated URL; recent and file-URL lists, history persistence, clear history, and optional clipboard prefill are implemented. The PDF's subtitle-processing option is not implemented. |
+| Open URL... | Ctrl+U | Opens a validated URL; recent and file-URL lists, delete-selected/clear-all history, open-file-location, optional clipboard prefill, exclusion of URL favorites from history, and processing a remote subtitle URL are implemented. Remote subtitle loading supports HTTP(S) SRT/VTT/ASS/SSA URLs with mpv. |
 | Open Folder... | F2 | Opens a selected local folder and its first media item; a follow-up option includes subfolders (checked by default). |
-| Open Remote Storage... | Alt+F12 | Adds a remote navigator for FTP/FTPS, WebDAV, HTTP(S), S3-compatible buckets, or configured rclone remotes. FTP/WebDAV and S3 credentials use the Linux keyring. |
-| Open IPTV | — | Loads a local/HTTP(S) M3U/M3U8 playlist or Xtream Codes live-channel list; optional XMLTV EPG shows current and next programs. |
+| Open FTP/WebDAV/HTTP... | Alt+F12 | Implemented as Linux remote storage: FTP/FTPS, WebDAV, HTTP(S), S3-compatible buckets, or configured rclone remotes. FTP/WebDAV and S3 credentials use the Linux keyring. |
 | Open File/URL(s) from Clipboard | Ctrl+V | Opens the first valid clipboard path/URL and queues further valid lines. |
-| Default Open Action > | F12 | Selectable Files, Open URL, Open Folder, and Open File Navigator actions are persisted and invoked by F12. |
+| Default Open Action > | F12 | Selectable Files, Open URL, Open Folder, and Open File Navigator actions are persisted and invoked by F12. The screenshot shows Open File Navigator selected; the app's factory default is Files. |
 | Navigate > | — | Uses the existing Navigator dialog; see [`Navigate.md`](Navigate.md). |
 | Open Screen Capture | Ctrl+S | Linux screen capture is implemented; also remains available under Tools. |
 | Open Webcam/Other Device | Ctrl+J | Enumerates `/dev/video*`, displays the bound Linux driver, and opens V4L2 through mpv, VLC, or GStreamer's `v4l2src` URI handler. |
 | Open Analog TV | Ctrl+W | Uses a detected V4L2 tuner; Device Settings exposes supported numeric controls and manual tuner frequency through `v4l2-ctl`. |
 | Open Digital TV (DVB) | Ctrl+K | Lists DVB adapter/frontends, scans with a selected `dvbv5-scan` frequency table, and opens a discovered service through GStreamer. |
-| Device Settings... | — | Shows the detected Linux driver and adjusts writable V4L2 integer/boolean controls with `v4l2-ctl`; kernel modules are not changed by the app. |
-| Open DVD | Ctrl+D | Opens a selected optical drive with mpv or VLC; GStreamer also uses its DVD source when the installed plugin supports it. |
+| Device Settings... | Alt+D | Shows the detected Linux driver and adjusts writable V4L2 integer/boolean controls with `v4l2-ctl`; kernel modules are not changed by the app. |
+| Open DVD | Ctrl+D | The menu opens a selected optical drive with mpv or VLC; GStreamer also uses its DVD source when the installed plugin supports it. Rein Player does not assign Ctrl+D to DVD because that chord already toggles the developer log. |
 | Open DVD files (*.IFO)... | — | Selects an IFO file, finds its `VIDEO_TS` root, and opens the structure through the chosen backend. |
 | Open Blu-ray | Ctrl+Alt+D | Opens a selected optical drive with mpv or VLC when their Blu-ray support is available. GStreamer Blu-ray input is not supported. |
 | Open Blu-ray files (*.MPLS)... | — | Selects an MPLS file to locate the containing `BDMV` root; the backend opens its default title, not a guaranteed exact playlist. |
-| Open DVD/Blu-ray folder... | — | Detects a `VIDEO_TS` or `BDMV` structure and opens it through the selected backend. |
-| Open DVD ISO... / Open Blu-ray ISO... | — | VLC opens the selected `.iso` directly. Other supported backends mount it read-only through UDisks and validate its `VIDEO_TS` or `BDMV` structure. |
 | Load Subtitle... | Alt+O | Loads SRT/VTT/ASS/SSA subtitles with the mpv backend. |
 | Add Subtitle... | — | Existing subtitle-load action is available in the Subtitles menu. |
 | Combine Subtitle... | — | Combines multiple SRT/WebVTT files into one time-sorted SRT track with mpv. ASS/SSA combination is not implemented. |
 | Reload Subtitle | Ctrl+Alt+Y | Reloads the last subtitle file loaded in the current app session (mpv backend). |
-| Reopen Current/Last Item | Ctrl+Y | Reopens the current media item. |
+| Reopen Current/Last Item | Ctrl+Y | Reopens the active media item, the most recently successfully loaded item from the current session, or the last successfully loaded absolute local path after an app restart. URL and other scheme-based sources are not persisted. |
 | Load External Audio... | — | Existing action; available with the mpv backend. |
 | Open Drive -D: | — | Windows drive-letter action; not applicable to Linux. |
+
+The PotPlayer screenshot menu does **not** show Open IPTV, direct ISO actions,
+or a generic DVD/Blu-ray folder action. These are Linux-specific Rein Player
+additions, not entries inventoried from this PDF.
 
 ## Dialogs and visible values
 
 | PDF page(s) | Screen and visible controls | Default/state shown |
 |---|---|---|
-| 1–2, 4, 7, 9 | Open submenu and its highlighted rows | Shortcuts are displayed beside menu actions. |
+| 1–2, 4, 7, 9, 13–17, 19, 21, 23, 25–26, 33, 35, 37, 39, 67, 69, 71, 74, 76, 78–82, 84 | Open submenu and highlighted Open/Navigate actions | Shortcuts are displayed beside menu actions. Page 13 is a neutral player view. |
 | 3 | File picker with locations and file-type filter: All supported files, Video files, Audio files, Playlist files, All files | All five filter choices are available from the Open submenu; All supported files is the initial filter. |
-| 5–6 | Open URL dialog: URL entry, Store only entered URLs, Auto paste URL from clipboard, Process subtitles; File URL List and Recent URL List tabs; Open file location | Recent/file URL lists, history toggle, clipboard prefill, clear history, and open-local-file-location action are implemented. Process subtitles remains unsupported. |
-| 8 | Folder picker with Include subfolders, Select Folder, and Cancel | A follow-up option offers Include subfolders, checked by default. |
-| 10–12 | Remote storage dialog: connection type, host/root path, username/password, port, SSL, FTP access mode, UTF-8/passive/save options, remote file list, Open/Add to Playlist/Delete/Close | The PDF shows FTP/port 21; Linux adds FTPS, WebDAV/HTTPS, S3-compatible, and rclone remotes. |
-| Added for Linux | Open IPTV dialog: M3U/M3U8 URL or file, Xtream Codes server/user/password, optional XMLTV EPG URL/file, channel groups and current/next program | No IPTV-specific default is defined in the PotPlayer screenshot PDF; channel list starts empty until a source is loaded. |
-| Added for Linux | Open DVD ISO / Open Blu-ray ISO: `.iso` picker, read-only UDisks mount, disc structure validation | User selects whether the image is DVD or Blu-ray; the selected backend must support that disc type. |
-| 15–16 | Default Open Action submenu: Files (F12), Open URL, Open Folder, Open File Navigator | Files is highlighted in the captured state. |
-| 17 onward | Navigate entries, capture/device/disc actions, and related settings or error screens | Windows drive letters, BDA devices, and Windows-specific device APIs are not Linux defaults. The screenshots do not define corresponding Linux defaults. |
-| 84 | Open Drive -D: menu row | Windows-specific drive letter; no Linux equivalent. |
+| 5–6 | Open URL: URL entry, Store only entered URLs (prevents storing playlist-played URLs), Auto paste URL from clipboard, Process subtitles; File URL List and Recent URL List tabs; Open file location; Clear all/Delete selected; OK/Cancel | All three checkboxes appear unchecked; File URL List is visible on p. 5, Recent URL List on p. 6. The screenshots do not establish factory defaults. Rein Player supports deleting a selected history entry, clearing all history, optionally excluding saved URL favorites from history, and loading an entered subtitle URL in the current mpv session. |
+| 8 | Folder picker with Include subfolders, Select Folder, and Cancel | Include subfolders is checked in the screenshot and defaults to true in the app. |
+| 10–12 | FTP/WebDAV/HTTP dialog: title and saved-connection selector/Delete; connection type; Host/Root path; username/password; port; SSL, UTF-8, Passive, Save; FTP access mode; Path; file/name/size/date list; Show panes side by side; Connect/Open/Add to Playlist/Delete/Close | Screenshot shows FTP, port 21, Auto access, UTF-8 on, Passive off, Save on, panes side-by-side on. Type options: FTP, WebDAV, HTTP. FTP access: Auto, WinInet API, FFmpeg API. |
+| 15–16 | Default Open Action submenu: Files, Open URL, Open Folder, Open File Navigator | The screenshot's selected radio item is Open File Navigator. The app's factory default is Files. |
+| 17, 19, 21, 23, 25–26 | Navigate submenu: Files (F12), Subtitles, Albums, URLs, FTP/WebDAV/HTTP Servers, Bookmarks, Menus (Ctrl+F12), Current File, Navigation Settings | Menus (Ctrl+F12) opens Menu Navigator directly in Rein Player. FTP/WebDAV/HTTP Servers, Bookmarks, and Current File appear disabled in the screenshot. |
+| 18, 20, 22, 24 | File, Subtitle, Album, and URL Navigator windows | Sidebar shows last-played folder, common locations, and navigator sections. On Linux, File Navigator also offers mounted local/network paths from `/proc/self/mountinfo` in place of drive letters. Album view contains Default/This PC; URL view shows saved Radio.asx, TV.asx, and a YouTube entry. The shown content panes say “File not found.” |
+| 27–28 | Navigation settings: color/view, opacity, navigation-pane width/type, preview/search, content-pane type, rollover behavior, home folder, font, size, line spacing, thumbnails, add-to-playlist actions, categories, and system locations | Screenshot values include opacity 100%, pane width 22%, preview/search/rollover/video thumbnails on, font Segoe UI 18, Custom window size 80%, line spacing 6. Add-to-playlist toggles and most listed navigator categories/locations are checked. Rein Player persists a custom home folder, pane width (120–440 px), opacity (10–100%), text scale (75–150%), visibility for Desktop/Downloads/Videos/Music/Pictures/Documents quick locations (visible by default when present), mounted/network location visibility (enabled by default), file-search visibility (enabled by default), List/Tiles/Details file layouts (List default; Details shows file type, size, and modified time), window presets, a custom base background color (default `#1D1D1D`), a separate sidebar color (same as the base color by default), primary text color (white by default), and an optional system font family. Secondary text colors, preview/rollover, video thumbnails, and other source categories remain absent; screenshot values are not assumed app defaults. |
+| 29–32 | Color picker; opacity list; Normal/List/Tile view selectors; window-size selector | Opacity choices are 10–100%; window choices include 640×480, 800×600, 1024×768, 1280×1024, 1920×1080, Fullscreen, and Custom. Rein Player supports these sizes plus Automatic (default) and Custom 40–100% (default 80%); fixed presets are constrained to the available display. Screenshot values are not assumed to be app defaults. |
+| 34, 36, 38, 40 | Screen-capture loading view and missing-device errors for webcam, analog TV, and BDA digital TV | Error screenshots report no video device/audio capture filter or no BDA device; they show no configurable default. |
+| 41–44 | Device Settings tabs and screen-capture method | Tabs: Screen Capture, Webcam, Analog TV, Digital TV, DVD/Blu-ray. Capture shows Fixed Area via DXGI 1.2 selected; methods also include Specific Window, Fixed Area via DirectDraw, and Game Capture (D3D8–12, DirectDraw, OpenGL, Vulkan). These Windows capture modes have no direct implementation in Rein Player's Linux screenshot path. |
+| 45–51 | Screen-capture frame-rate and capture-settings dialogs | Screenshot capture resolution is 1280×720 at 30 FPS (recommended); list includes 1, 5, 10, 15, 20, 24, 25, 29, 30, 35, 40, 45, 50, 55, 60 FPS. Capture options include mouse cursor, split/broadcast frames, keep each capture window on top, translucent windows, hardware mode, and smooth-filter choices (off, Windows basic, Daum low/basic/medium/high). PIP is off; primary area is Capture 1 and size/H/V are each 50%. |
+| 52–53 | Webcam and Analog TV device settings | Device/type/format/audio selectors, audio-capture device/input, Rescan Devices, Preview audio, and Enable timeshift. Analog TV additionally shows tuner input and channel 2. Device lists are empty in the screenshots; Preview audio is checked and timeshift is off. Linux exposes V4L2 devices and driver-supported controls instead; Device Settings displays writable numeric, boolean, and menu controls, but not PotPlayer's format/audio selectors or timeshift control. |
+| 54–56 | Digital TV (BDA/HDTV) device settings | Device; Device Type Auto/ATSC/DVB-C/DVB-S/DVB-T; demuxer; CLSID; Microsoft tuning method; new connection; timeshift (1 minute); background EPG parser. Screenshot selects Auto device type, Custom demuxer, new connection on, and leaves tuning-method/timeshift/EPG options off. Demuxer choices include Microsoft MPEG2 (recommended), CyberLink, Built-in, ArcSoft, and Custom. Linux DVB scanning is implemented using adapter/front-end and frequency-table selection; BDA demuxer/CLSID, tuning-method, background EPG, and timeshift options are not implemented. |
+| 57–65 | DVD/Blu-ray settings and dropdowns | DVD location Default (recommended) or Custom; navigator; CLSID; menu/audio/subtitle language (Default language); Display DVD Subtitles on; Auto Resume Prompt before playback resumes; Auto Skip Normal Playback. Resume choices are start beginning/prompt/resume last scene; skip choices are normal/play menu (skip logo)/play movie (skip logo and menu). Blu-ray Playback method is Seamless Playback (recommended) or Normal Playback; minimum chapter processing is 180 seconds. The language lists include Indonesian, which is highlighted in the captured state. |
+| 66–68 | DVD playback failure and Open DVD menu state | Error says the DVD cannot be found; the screenshot does not establish a Linux behavior/default. |
+| 69–70 | Open DVD files (*.IFO) and file picker | IFO file (*.ifo) and All files filters; IFO is selected. |
+| 71–73 | Open Blu-ray / Open Blu-ray files (*.MPLS) and file picker | MPLS files (*.mpls;*.mpl) and All files filters; MPLS is selected. |
+| 74–75 | Load Subtitle... and subtitle picker | Subtitle files and All files filters; Subtitle files is selected. |
+| 76–77 | Add Subtitle... and subtitle picker | Same visible subtitle-file filter choices as p. 75. |
+| 78–79 | Combine Subtitle... and Reload Subtitle menu rows | No dialog or option values are shown. Reload Subtitle shows Ctrl+Alt+Y. |
+| 80 | Reopen Current/Last Item menu row | Shows Ctrl+Y. Rein Player reopens the active item, the most recently successfully loaded item in the current session, or the last successfully loaded absolute local path after an app restart. URL and other scheme-based sources are not persisted. |
+| 81–83 | Load External Audio... and audio picker | Audio files and All files filters; Audio files is selected. |
+| 84 | Open Drive -D: menu row | Windows drive-letter action; no Linux equivalent. |
+
+The settings screenshots show the values selected in those captures; they are
+not sufficient to infer universal PotPlayer factory defaults. The Linux
+app's persisted defaults are recorded separately where verified from code.
+In the current app code, URL history saving defaults on, clipboard prefill
+defaults off, the file filter defaults to All supported files, and F12 defaults
+to Files. Process subtitles is a per-dialog action, unchecked initially; it
+loads the entered remote subtitle into the current media rather than playing
+the URL as media.
 
 ## Linux implementation notes
 
 - The file picker accepts multiple known audio/video files and M3U/M3U8/PLS
   playlists. All five PDF filter categories are selectable.
+- Navigator Settings can customize the sidebar background independently; it
+  defaults to the base Navigator background color.
+- Navigator Settings can customize primary text color independently; the
+  setting applies to labels and content names, while muted secondary text and
+  icons retain their existing colors.
+- Removable and network mount shortcuts can be hidden from the Navigator;
+  they remain visible by default.
+- Album, URL, and Menu Navigator sections have persisted visibility toggles;
+  the File section remains available.
+- Optional hover previews display local BMP, GIF, JPEG, PNG, and WebP images;
+  they do not generate video thumbnails.
+- Linux quick-location paths use `$XDG_CONFIG_HOME/user-dirs.dirs` or
+  `~/.config/user-dirs.dirs` when available, expanding `$HOME` and accepting
+  absolute paths. Desktop, Downloads, Videos, Music, Pictures, and Documents
+  are supported. Unrecognized or invalid entries fall back to standard user
+  folders; missing directories are hidden from the Navigator.
 - Remote Open creates a persistent remote navigator entry. FTP/FTPS,
   WebDAV, and HTTP(S) use `curl`; passwords are managed through the Linux
   keyring. S3-compatible buckets can be configured directly with an access
@@ -73,25 +122,47 @@ indicates a submenu.
   persisted media location; stream playback requires a compatible selected
   backend. Provider-specific catch-up, VOD, and Xtream EPG APIs are not
   included.
-- URL history is stored in app settings only when enabled; URLs containing
+- URL history is stored in app settings only when enabled; an individual
+  selected entry can be deleted or the whole history cleared. URLs containing
   user-info credentials or common query/fragment credential parameters are not
   saved.
   URLs opened directly from clipboard are not added to history. Automatic
   clipboard prefill is optional. A configurable Default Open Action is
-  persisted and bound to F12.
+  persisted and bound to F12. The optional **Store only URLs entered here**
+  setting excludes saved URL favorites from history; its default is off to
+  preserve the app's previous behavior. Direct URL submissions remain
+  eligible for history.
+- **Process subtitles** downloads HTTP(S) SRT/VTT/ASS/SSA URLs up to 16 MiB and
+  applies the contents to the current mpv playback without saving them to
+  history or disk. Other playback backends report that external subtitle
+  loading requires mpv. Reload Subtitle re-fetches the last remote subtitle
+  URL; changing media clears that remote reload target. No apt package was
+  added (`http` is already an application dependency).
 - Subtitle combination currently supports SRT and WebVTT only, and is limited
   to the mpv backend.
 - V4L2 cameras use mpv, VLC, or GStreamer. Linux chooses the kernel driver;
-  the app only reports it and adjusts controls exposed by the device through
-  `v4l2-ctl`. Analog frequency support depends on tuner/driver capability.
+  the app only reports it and adjusts writable numeric, boolean, and menu
+  controls exposed by the device through `v4l2-ctl`. Analog frequency support
+  depends on tuner/driver capability.
+- Open Screen Capture currently saves a desktop screenshot (through the
+  Wayland desktop portal or the X11 GDK root window); it is not a live desktop
+  video-capture input. PotPlayer's DXGI/DirectDraw/game-capture sources,
+  recording FPS and smooth-filter options are not implemented by this path.
 - DVB scanning uses `dvbv5-scan` with a selected installed or user-provided
   frequency table. Supported standards and available services depend on the
   tuner, table, region, permissions, and GStreamer DVB plugin. The app does not
-  install or switch kernel modules.
+  install or switch kernel modules. BDA-specific demuxer/CLSID, background
+  EPG, and timeshift controls are not implemented.
 - DVD input can use mpv, VLC, or GStreamer when its DVD source plugin exists.
   Blu-ray uses mpv or VLC; GStreamer has no Blu-ray source in this app.
   Selecting an MPLS file locates the BDMV root, but exact playlist selection
   depends on the backend and is not guaranteed.
+- PotPlayer's DVD/Blu-ray settings (navigator/CLSID, disc language, auto
+  resume/skip, and Blu-ray playback method) do not map to a common settings API
+  across the app's mpv, VLC, and GStreamer backends. They remain unimplemented;
+  Windows navigator/CLSID options have no Linux equivalent. Ctrl+D is already
+  assigned to the developer log, so the DVD menu action intentionally has no
+  shortcut rather than changing an existing binding.
 - VLC receives DVD/Blu-ray ISO images directly using its `dvd://` or
   `bluray://` source URI; it does not mount them first. Other supported
   backends mount the image read-only through `udisksctl` (from the `udisks2`
@@ -120,7 +191,7 @@ indicates a submenu.
   backend build, and system library support; Windows BDA and drive-letter
   actions have no Linux equivalents.
 
-## Resolution support
+## Related player note (not shown in `Open.pdf`)
 
 The app and playback backend do not impose a fixed 720p, 1080p, 2K, 4K, or 8K
 resolution ceiling. Actual playback depends on the file's codec/profile, the

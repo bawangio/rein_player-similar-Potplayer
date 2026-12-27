@@ -525,7 +525,7 @@ class ControlsController extends GetxController {
   }
 
   Future<void> reopenCurrentItem() async {
-    final media = VideoAndControlController.to.currentVideo.value;
+    final media = VideoAndControlController.to.itemForReopen;
     if (media == null) return;
     await VideoAndControlController.to.loadVideoFromUrl(media);
   }

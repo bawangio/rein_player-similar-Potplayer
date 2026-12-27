@@ -53,8 +53,13 @@ class EnTranslations {
     LocaleKeys.openUrlInvalid: 'Enter a URL with a scheme, such as https://.',
     LocaleKeys.openUrlInvalidHost: 'The URL host is invalid.',
     LocaleKeys.openUrlRememberHistory: 'Save URLs to recent history',
+    LocaleKeys.openUrlStoreOnlyEntered:
+        'Store only URLs entered here (not URLs played from playlists)',
+    LocaleKeys.openUrlProcessSubtitles:
+        'Process subtitles (load this URL as a subtitle)',
     LocaleKeys.openUrlAutoPasteClipboard: 'Auto-paste URL from clipboard',
     LocaleKeys.openUrlRecent: 'Recent URLs',
+    LocaleKeys.openUrlDeleteSelected: 'Delete selected URL',
     LocaleKeys.openUrlClearHistory: 'Clear history',
     LocaleKeys.openUrlFileList: 'File URL List',
     LocaleKeys.openUrlRecentList: 'Recent URL List',
@@ -757,6 +762,8 @@ class EnTranslations {
     LocaleKeys.navigatorDownloads: 'Downloads',
     LocaleKeys.navigatorVideos: 'Videos',
     LocaleKeys.navigatorMusic: 'Music',
+    LocaleKeys.navigatorPictures: 'Pictures',
+    LocaleKeys.navigatorDocuments: 'Documents',
     LocaleKeys.navigatorParentFolder: 'Parent folder',
     LocaleKeys.navigatorLocation: 'Location',
     LocaleKeys.navigatorGoToLocation: 'Go to location',
@@ -764,6 +771,8 @@ class EnTranslations {
     LocaleKeys.navigatorSearchFilesFolders: 'Search files and folders',
     LocaleKeys.navigatorNoSupportedItems: 'No supported files or folders.',
     LocaleKeys.navigatorCouldNotList: 'Could not list @path:\n@error',
+    LocaleKeys.navigatorCouldNotListMountedLocations:
+        'Could not list mounted locations: @error',
     LocaleKeys.navigatorNoMediaInFolder:
         'No supported media files in this folder.',
     LocaleKeys.navigatorAddedFilesToPlaylist:
@@ -774,6 +783,41 @@ class EnTranslations {
     LocaleKeys.navigatorNoSavedNavigators: 'No saved URL or remote navigators.',
     LocaleKeys.navigatorNoAlbumItems: 'No items in this album.',
     LocaleKeys.navigatorCouldNotOpenUrl: 'Could not open URL: @error',
+    LocaleKeys.navigatorSettings: 'Navigator Settings',
+    LocaleKeys.navigatorHomeFolder: 'Home folder',
+    LocaleKeys.navigatorHomeFolderHint:
+        'Leave blank to use the system home folder.',
+    LocaleKeys.navigatorSidebarWidth: 'Navigation pane width',
+    LocaleKeys.navigatorOpacity: 'Window opacity',
+    LocaleKeys.navigatorFontScale: 'Text size',
+    LocaleKeys.navigatorQuickLocations: 'Quick locations',
+    LocaleKeys.navigatorShowSearch: 'Show file search',
+    LocaleKeys.navigatorMountedLocations: 'Mounted and network locations',
+    LocaleKeys.navigatorSections: 'Navigator sections',
+    LocaleKeys.navigatorImagePreviewOnHover: 'Preview images on hover',
+    LocaleKeys.navigatorListView: 'List',
+    LocaleKeys.navigatorTileView: 'Tiles',
+    LocaleKeys.navigatorDetailsView: 'Details',
+    LocaleKeys.navigatorView: 'File view',
+    LocaleKeys.navigatorFolderItem: 'Folder',
+    LocaleKeys.navigatorWindowSize: 'Window size',
+    LocaleKeys.navigatorWindowSizeAutomatic: 'Automatic',
+    LocaleKeys.navigatorWindowSizeFullscreen: 'Fullscreen',
+    LocaleKeys.navigatorWindowSizeCustom: 'Custom',
+    LocaleKeys.navigatorCustomSizePercent: 'Custom size',
+    LocaleKeys.navigatorBackgroundColor: 'Navigator background color',
+    LocaleKeys.navigatorSidebarColor: 'Navigation pane color',
+    LocaleKeys.navigatorTextColor: 'Navigator text color',
+    LocaleKeys.navigatorFontFamily: 'Font family',
+    LocaleKeys.navigatorFontFamilyHint:
+        'Leave blank for the app default; enter a font installed on your system.',
+    LocaleKeys.navigatorChooseHomeFolder: 'Choose home folder',
+    LocaleKeys.navigatorCouldNotChooseFolder:
+        'Could not choose a folder: @error',
+    LocaleKeys.navigatorUseSystemHome: 'Use system home folder',
+    LocaleKeys.navigatorSettingsSaved: 'Navigator settings saved.',
+    LocaleKeys.navigatorSettingsSaveFailed:
+        'Could not save navigator settings: @error',
 
     // Dialogs
     LocaleKeys.dialogClearAllBookmarksTitle: 'Clear All Bookmarks?',
@@ -1013,6 +1057,7 @@ class EnTranslations {
     LocaleKeys.kbdOpenScreenCapture: 'Open Screen Capture',
     LocaleKeys.kbdBrowserWindow: 'Browser Window',
     LocaleKeys.kbdOpenControlPanel: 'Open Control Panel',
+    LocaleKeys.kbdOpenMenuNavigator: 'Open Menu Navigator',
     LocaleKeys.kbdScreenCaptureSettings: 'Screen Capture Settings',
     LocaleKeys.kbdSelectCaptureArea1: 'Set Capture Area 1',
     LocaleKeys.kbdSelectCaptureArea2: 'Set Capture Area 2',

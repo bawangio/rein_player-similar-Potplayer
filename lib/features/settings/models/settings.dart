@@ -37,6 +37,22 @@ class Settings {
   static const minVideoPanScanOffset = -1.0;
   static const maxVideoPanScanOffset = 1.0;
   static const defaultVideoPanScanOffset = 0.0;
+  static const minNavigatorSidebarWidth = 120;
+  static const maxNavigatorSidebarWidth = 440;
+  static const defaultNavigatorSidebarWidth = 235;
+  static const minNavigatorOpacityPercent = 10;
+  static const maxNavigatorOpacityPercent = 100;
+  static const defaultNavigatorOpacityPercent = 100;
+  static const minNavigatorFontScalePercent = 75;
+  static const maxNavigatorFontScalePercent = 150;
+  static const defaultNavigatorFontScalePercent = 100;
+  static const minNavigatorCustomSizePercent = 40;
+  static const maxNavigatorCustomSizePercent = 100;
+  static const defaultNavigatorCustomSizePercent = 80;
+  static const defaultNavigatorBackgroundColor = 0xFF1D1D1D;
+  static const defaultNavigatorSidebarColor = defaultNavigatorBackgroundColor;
+  static const defaultNavigatorTextColor = 0xFFFFFFFF;
+  static const maxNavigatorFontFamilyLength = 100;
 
   bool isSubtitleEnabled;
   SubtitleAutoLoadMode subtitleAutoLoadMode;
@@ -135,6 +151,32 @@ class Settings {
   List<String> urlHistory;
   bool rememberUrlHistory;
   bool autoPasteUrlFromClipboard;
+  bool storeOnlyEnteredUrls;
+  String lastOpenedLocalMediaPath;
+  String navigatorHomeDirectory;
+  int navigatorSidebarWidth;
+  int navigatorOpacityPercent;
+  int navigatorFontScalePercent;
+  bool navigatorShowDesktop;
+  bool navigatorShowDownloads;
+  bool navigatorShowVideos;
+  bool navigatorShowMusic;
+  bool navigatorShowPictures;
+  bool navigatorShowDocuments;
+  bool navigatorShowSearch;
+  bool navigatorShowMountedLocations;
+  bool navigatorShowAlbumSection;
+  bool navigatorShowUrlSection;
+  bool navigatorShowMenuSection;
+  bool navigatorImagePreviewOnHover;
+  bool navigatorTileView;
+  bool navigatorDetailsView;
+  NavigatorWindowSizePreset navigatorWindowSizePreset;
+  int navigatorCustomSizePercent;
+  int navigatorBackgroundColor;
+  int navigatorSidebarColor;
+  int navigatorTextColor;
+  String navigatorFontFamily;
 
   Settings({
     this.isSubtitleEnabled = true,
@@ -236,6 +278,32 @@ class Settings {
     this.urlHistory = const [],
     this.rememberUrlHistory = true,
     this.autoPasteUrlFromClipboard = false,
+    this.storeOnlyEnteredUrls = false,
+    this.lastOpenedLocalMediaPath = '',
+    this.navigatorHomeDirectory = '',
+    this.navigatorSidebarWidth = defaultNavigatorSidebarWidth,
+    this.navigatorOpacityPercent = defaultNavigatorOpacityPercent,
+    this.navigatorFontScalePercent = defaultNavigatorFontScalePercent,
+    this.navigatorShowDesktop = true,
+    this.navigatorShowDownloads = true,
+    this.navigatorShowVideos = true,
+    this.navigatorShowMusic = true,
+    this.navigatorShowPictures = true,
+    this.navigatorShowDocuments = true,
+    this.navigatorShowSearch = true,
+    this.navigatorShowMountedLocations = true,
+    this.navigatorShowAlbumSection = true,
+    this.navigatorShowUrlSection = true,
+    this.navigatorShowMenuSection = true,
+    this.navigatorImagePreviewOnHover = false,
+    this.navigatorTileView = false,
+    this.navigatorDetailsView = false,
+    this.navigatorWindowSizePreset = NavigatorWindowSizePreset.automatic,
+    this.navigatorCustomSizePercent = defaultNavigatorCustomSizePercent,
+    this.navigatorBackgroundColor = defaultNavigatorBackgroundColor,
+    this.navigatorSidebarColor = defaultNavigatorSidebarColor,
+    this.navigatorTextColor = defaultNavigatorTextColor,
+    this.navigatorFontFamily = '',
   });
 
   factory Settings.fromJson(Map<String, dynamic> json) {
@@ -617,6 +685,84 @@ class Settings {
           json[RpKeysConstants.rememberUrlHistoryKey] as bool? ?? true,
       autoPasteUrlFromClipboard:
           json[RpKeysConstants.autoPasteUrlFromClipboardKey] as bool? ?? false,
+      storeOnlyEnteredUrls:
+          json[RpKeysConstants.storeOnlyEnteredUrlsKey] as bool? ?? false,
+        lastOpenedLocalMediaPath:
+          json[RpKeysConstants.lastOpenedLocalMediaPathKey] as String? ?? '',
+      navigatorHomeDirectory:
+          json[RpKeysConstants.navigatorHomeDirectoryKey] as String? ?? '',
+      navigatorSidebarWidth: _boundedIntegerSetting(
+        json[RpKeysConstants.navigatorSidebarWidthKey],
+        min: minNavigatorSidebarWidth,
+        max: maxNavigatorSidebarWidth,
+        fallback: defaultNavigatorSidebarWidth,
+      ),
+      navigatorOpacityPercent: _boundedIntegerSetting(
+        json[RpKeysConstants.navigatorOpacityPercentKey],
+        min: minNavigatorOpacityPercent,
+        max: maxNavigatorOpacityPercent,
+        fallback: defaultNavigatorOpacityPercent,
+      ),
+      navigatorFontScalePercent: _boundedIntegerSetting(
+        json[RpKeysConstants.navigatorFontScalePercentKey],
+        min: minNavigatorFontScalePercent,
+        max: maxNavigatorFontScalePercent,
+        fallback: defaultNavigatorFontScalePercent,
+      ),
+      navigatorShowDesktop:
+          json[RpKeysConstants.navigatorShowDesktopKey] as bool? ?? true,
+      navigatorShowDownloads:
+          json[RpKeysConstants.navigatorShowDownloadsKey] as bool? ?? true,
+      navigatorShowVideos:
+          json[RpKeysConstants.navigatorShowVideosKey] as bool? ?? true,
+      navigatorShowMusic:
+          json[RpKeysConstants.navigatorShowMusicKey] as bool? ?? true,
+        navigatorShowPictures:
+          json[RpKeysConstants.navigatorShowPicturesKey] as bool? ?? true,
+          navigatorShowDocuments:
+            json[RpKeysConstants.navigatorShowDocumentsKey] as bool? ?? true,
+        navigatorShowSearch:
+          json[RpKeysConstants.navigatorShowSearchKey] as bool? ?? true,
+          navigatorShowMountedLocations:
+            json[RpKeysConstants.navigatorShowMountedLocationsKey] as bool? ??
+              true,
+            navigatorShowAlbumSection:
+              json[RpKeysConstants.navigatorShowAlbumSectionKey] as bool? ?? true,
+            navigatorShowUrlSection:
+              json[RpKeysConstants.navigatorShowUrlSectionKey] as bool? ?? true,
+            navigatorShowMenuSection:
+              json[RpKeysConstants.navigatorShowMenuSectionKey] as bool? ?? true,
+              navigatorImagePreviewOnHover:
+                json[RpKeysConstants.navigatorImagePreviewOnHoverKey] as bool? ??
+                  false,
+      navigatorTileView:
+          json[RpKeysConstants.navigatorTileViewKey] as bool? ?? false,
+        navigatorDetailsView:
+          json[RpKeysConstants.navigatorDetailsViewKey] as bool? ?? false,
+      navigatorWindowSizePreset: _enumSetting(
+        NavigatorWindowSizePreset.values,
+        json[RpKeysConstants.navigatorWindowSizePresetKey],
+        NavigatorWindowSizePreset.automatic,
+      ),
+      navigatorCustomSizePercent: _boundedIntegerSetting(
+        json[RpKeysConstants.navigatorCustomSizePercentKey],
+        min: minNavigatorCustomSizePercent,
+        max: maxNavigatorCustomSizePercent,
+        fallback: defaultNavigatorCustomSizePercent,
+      ),
+      navigatorBackgroundColor:
+          json[RpKeysConstants.navigatorBackgroundColorKey] as int? ??
+              defaultNavigatorBackgroundColor,
+        navigatorSidebarColor:
+          json[RpKeysConstants.navigatorSidebarColorKey] as int? ??
+            defaultNavigatorSidebarColor,
+          navigatorTextColor:
+            json[RpKeysConstants.navigatorTextColorKey] as int? ??
+              defaultNavigatorTextColor,
+      navigatorFontFamily:
+          json[RpKeysConstants.navigatorFontFamilyKey] is String
+              ? json[RpKeysConstants.navigatorFontFamilyKey] as String
+              : '',
     );
   }
 
@@ -737,6 +883,36 @@ class Settings {
       RpKeysConstants.urlHistoryKey: urlHistory,
       RpKeysConstants.rememberUrlHistoryKey: rememberUrlHistory,
       RpKeysConstants.autoPasteUrlFromClipboardKey: autoPasteUrlFromClipboard,
+      RpKeysConstants.storeOnlyEnteredUrlsKey: storeOnlyEnteredUrls,
+      RpKeysConstants.lastOpenedLocalMediaPathKey: lastOpenedLocalMediaPath,
+      RpKeysConstants.navigatorHomeDirectoryKey: navigatorHomeDirectory,
+      RpKeysConstants.navigatorSidebarWidthKey: navigatorSidebarWidth,
+      RpKeysConstants.navigatorOpacityPercentKey: navigatorOpacityPercent,
+      RpKeysConstants.navigatorFontScalePercentKey: navigatorFontScalePercent,
+      RpKeysConstants.navigatorShowDesktopKey: navigatorShowDesktop,
+      RpKeysConstants.navigatorShowDownloadsKey: navigatorShowDownloads,
+      RpKeysConstants.navigatorShowVideosKey: navigatorShowVideos,
+      RpKeysConstants.navigatorShowMusicKey: navigatorShowMusic,
+      RpKeysConstants.navigatorShowPicturesKey: navigatorShowPictures,
+      RpKeysConstants.navigatorShowDocumentsKey: navigatorShowDocuments,
+      RpKeysConstants.navigatorShowSearchKey: navigatorShowSearch,
+        RpKeysConstants.navigatorShowMountedLocationsKey:
+          navigatorShowMountedLocations,
+          RpKeysConstants.navigatorShowAlbumSectionKey:
+            navigatorShowAlbumSection,
+          RpKeysConstants.navigatorShowUrlSectionKey: navigatorShowUrlSection,
+          RpKeysConstants.navigatorShowMenuSectionKey: navigatorShowMenuSection,
+            RpKeysConstants.navigatorImagePreviewOnHoverKey:
+              navigatorImagePreviewOnHover,
+      RpKeysConstants.navigatorTileViewKey: navigatorTileView,
+      RpKeysConstants.navigatorDetailsViewKey: navigatorDetailsView,
+      RpKeysConstants.navigatorWindowSizePresetKey:
+          navigatorWindowSizePreset.name,
+      RpKeysConstants.navigatorCustomSizePercentKey: navigatorCustomSizePercent,
+      RpKeysConstants.navigatorBackgroundColorKey: navigatorBackgroundColor,
+      RpKeysConstants.navigatorSidebarColorKey: navigatorSidebarColor,
+      RpKeysConstants.navigatorTextColorKey: navigatorTextColor,
+      RpKeysConstants.navigatorFontFamilyKey: navigatorFontFamily,
     };
   }
 

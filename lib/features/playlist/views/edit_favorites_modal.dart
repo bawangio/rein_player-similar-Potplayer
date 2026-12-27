@@ -367,7 +367,12 @@ class _EditFavoritesModalState extends State<EditFavoritesModal> {
         }
         await ControlsController.to.openFilePath(firstMedia.location);
       } else if (Uri.tryParse(favorite.location)?.hasScheme == true) {
-        await ControlsController.to.openUrl(favorite.location);
+        await ControlsController.to.openUrl(
+          favorite.location,
+          recordInHistory: SettingsController.to.shouldRecordUrlHistory(
+            enteredByUser: false,
+          ),
+        );
       } else {
         await ControlsController.to.openFilePath(favorite.location);
       }

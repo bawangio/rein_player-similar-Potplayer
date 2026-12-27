@@ -60,22 +60,17 @@ class LinuxVideoDevice {
   static Future<List<LinuxV4l2Control>> readControls(String devicePath) async {
     final result = await Process.run(
       'v4l2-ctl',
-      ['--device', devicePath, '--list-ctrls'],
+      ['--device', devicePath, '--list-ctrls-menus'],
     );
     if (result.exitCode != 0) {
       throw ProcessException(
         'v4l2-ctl',
-        ['--device', devicePath, '--list-ctrls'],
+        ['--device', devicePath, '--list-ctrls-menus'],
         result.stderr.toString(),
         result.exitCode,
       );
     }
-    return result.stdout
-        .toString()
-        .split(RegExp(r'\r?\n'))
-        .map(LinuxV4l2Control.tryParse)
-        .whereType<LinuxV4l2Control>()
-        .toList();
+    return LinuxV4l2Control.parseControls(result.stdout.toString());
   }
 
   static Future<void> setControl({
@@ -83,9 +78,7 @@ class LinuxVideoDevice {
     required LinuxV4l2Control control,
     required int value,
   }) async {
-    if (value < control.minimum ||
-        value > control.maximum ||
-        (value - control.minimum) % control.step != 0) {
+    if (!control.acceptsValue(value)) {
       throw ArgumentError.value(value, 'value', 'Outside control range');
     }
     final argument = '${control.name}=$value';
@@ -149,12 +142,14 @@ class LinuxV4l2Control {
     required this.step,
     required this.value,
     required this.writable,
+    this.menuOptions = const [],
   });
 
   static final _controlPattern = RegExp(
     r'^\s*([a-zA-Z0-9_]+)\s+0x[0-9a-fA-F]+\s+\(([^)]+)\)\s*:\s*(.*)$',
   );
   static final _numberPattern = RegExp(r'\b(min|max|step|value)=(-?\d+)\b');
+  static final _menuOptionPattern = RegExp(r'^\s+(\d+):\s*(\S.*)$');
 
   final String name;
   final String type;
@@ -163,14 +158,71 @@ class LinuxV4l2Control {
   final int step;
   final int value;
   final bool writable;
+  final List<LinuxV4l2MenuOption> menuOptions;
 
   bool get isAdjustableInteger =>
       writable &&
-      (type == 'int' || type == 'bool') &&
+      type == 'int' &&
       maximum > minimum &&
       maximum - minimum <= 10000 &&
       maximum - minimum >= step &&
       step > 0;
+
+  bool get isBooleanSwitch => writable && type == 'bool';
+
+  bool get isSelectableMenu =>
+      writable &&
+      (type == 'menu' || type == 'intmenu') &&
+      menuOptions.isNotEmpty;
+
+  bool acceptsValue(int candidate) {
+    if (candidate < minimum ||
+        candidate > maximum ||
+        step <= 0 ||
+        (candidate - minimum) % step != 0) {
+      return false;
+    }
+    if (type == 'menu' || type == 'intmenu') {
+      return menuOptions.any((option) => option.value == candidate);
+    }
+    return true;
+  }
+
+  static List<LinuxV4l2Control> parseControls(String output) {
+    final controls = <LinuxV4l2Control>[];
+    LinuxV4l2Control? current;
+
+    void saveCurrent() {
+      final control = current;
+      if (control != null) controls.add(control);
+    }
+
+    for (final line in output.split(RegExp(r'\r?\n'))) {
+      final control = tryParse(line);
+      if (control != null) {
+        saveCurrent();
+        current = control;
+        continue;
+      }
+
+      final currentControl = current;
+      if (currentControl == null ||
+          (currentControl.type != 'menu' && currentControl.type != 'intmenu')) {
+        continue;
+      }
+      final optionMatch = _menuOptionPattern.firstMatch(line);
+      if (optionMatch == null) continue;
+      current = currentControl.copyWithMenuOption(
+        LinuxV4l2MenuOption(
+          value: int.parse(optionMatch.group(1)!),
+          label: optionMatch.group(2)!.trim(),
+        ),
+      );
+    }
+
+    saveCurrent();
+    return controls;
+  }
 
   static LinuxV4l2Control? tryParse(String line) {
     final controlMatch = _controlPattern.firstMatch(line);
@@ -183,6 +235,17 @@ class LinuxV4l2Control {
     final maximum = values['max'];
     final step = values['step'];
     final value = values['value'];
+    if (controlMatch.group(2) == 'bool' && value != null) {
+      return LinuxV4l2Control(
+        name: controlMatch.group(1)!,
+        type: controlMatch.group(2)!,
+        minimum: 0,
+        maximum: 1,
+        step: 1,
+        value: value,
+        writable: !RegExp(r'\b(?:read-only|inactive)\b').hasMatch(line),
+      );
+    }
     if (minimum == null ||
         maximum == null ||
         step == null ||
@@ -201,4 +264,27 @@ class LinuxV4l2Control {
       writable: !RegExp(r'\b(?:read-only|inactive)\b').hasMatch(line),
     );
   }
+
+  LinuxV4l2Control copyWithMenuOption(LinuxV4l2MenuOption option) {
+    return LinuxV4l2Control(
+      name: name,
+      type: type,
+      minimum: minimum,
+      maximum: maximum,
+      step: step,
+      value: value,
+      writable: writable,
+      menuOptions: [...menuOptions, option],
+    );
+  }
+}
+
+class LinuxV4l2MenuOption {
+  const LinuxV4l2MenuOption({
+    required this.value,
+    required this.label,
+  });
+
+  final int value;
+  final String label;
 }

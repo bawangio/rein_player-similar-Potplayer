@@ -62,6 +62,19 @@ enum DefaultOpenAction {
   navigator,
 }
 
+enum NavigatorWindowSizePreset {
+  automatic,
+  size640x480,
+  size800x600,
+  size1024x768,
+  size1280x1024,
+  size1920x1080,
+  fullscreen,
+  custom,
+}
+
+enum NavigatorFileView { list, tiles, details }
+
 enum VideoFrameImageFormat {
   png,
   jpeg,

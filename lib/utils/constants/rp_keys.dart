@@ -76,6 +76,42 @@ class RpKeysConstants {
   static const String rememberUrlHistoryKey = "rememberUrlHistoryKey";
   static const String autoPasteUrlFromClipboardKey =
       "autoPasteUrlFromClipboardKey";
+  static const String storeOnlyEnteredUrlsKey = "storeOnlyEnteredUrlsKey";
+    static const String lastOpenedLocalMediaPathKey =
+            "lastOpenedLocalMediaPathKey";
+  static const String navigatorHomeDirectoryKey = "navigatorHomeDirectoryKey";
+  static const String navigatorSidebarWidthKey = "navigatorSidebarWidthKey";
+  static const String navigatorOpacityPercentKey = "navigatorOpacityPercentKey";
+  static const String navigatorFontScalePercentKey =
+      "navigatorFontScalePercentKey";
+  static const String navigatorShowDesktopKey = "navigatorShowDesktopKey";
+  static const String navigatorShowDownloadsKey = "navigatorShowDownloadsKey";
+  static const String navigatorShowVideosKey = "navigatorShowVideosKey";
+  static const String navigatorShowMusicKey = "navigatorShowMusicKey";
+    static const String navigatorShowPicturesKey = "navigatorShowPicturesKey";
+    static const String navigatorShowDocumentsKey = "navigatorShowDocumentsKey";
+    static const String navigatorShowSearchKey = "navigatorShowSearchKey";
+    static const String navigatorShowMountedLocationsKey =
+            "navigatorShowMountedLocationsKey";
+      static const String navigatorShowAlbumSectionKey =
+          "navigatorShowAlbumSectionKey";
+      static const String navigatorShowUrlSectionKey =
+          "navigatorShowUrlSectionKey";
+      static const String navigatorShowMenuSectionKey =
+          "navigatorShowMenuSectionKey";
+      static const String navigatorImagePreviewOnHoverKey =
+          "navigatorImagePreviewOnHoverKey";
+  static const String navigatorTileViewKey = "navigatorTileViewKey";
+    static const String navigatorDetailsViewKey = "navigatorDetailsViewKey";
+  static const String navigatorWindowSizePresetKey =
+      "navigatorWindowSizePresetKey";
+  static const String navigatorCustomSizePercentKey =
+      "navigatorCustomSizePercentKey";
+  static const String navigatorBackgroundColorKey =
+      "navigatorBackgroundColorKey";
+    static const String navigatorSidebarColorKey = "navigatorSidebarColorKey";
+    static const String navigatorTextColorKey = "navigatorTextColorKey";
+  static const String navigatorFontFamilyKey = "navigatorFontFamilyKey";
 
   /// screen capture
   static const String captureArea1XKey = "captureArea1XKey";

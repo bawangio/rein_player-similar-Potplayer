@@ -62,6 +62,7 @@ void main() {
       urlHistory: ['https://example.test/video.m3u8'],
       rememberUrlHistory: false,
       autoPasteUrlFromClipboard: true,
+      lastOpenedLocalMediaPath: '/media/movie.mp4',
     );
 
     final restored = Settings.fromJson(settings.toJson());
@@ -71,6 +72,7 @@ void main() {
     expect(restored.urlHistory, settings.urlHistory);
     expect(restored.rememberUrlHistory, isFalse);
     expect(restored.autoPasteUrlFromClipboard, isTrue);
+    expect(restored.lastOpenedLocalMediaPath, '/media/movie.mp4');
   });
 
   test('combined subtitle cues are sorted and emitted as SRT', () {

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:get/get.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/settings/models/settings.dart';
@@ -344,14 +346,166 @@ class SettingsController extends GetxController {
     await _saveSettings();
   }
 
+  Future<void> updateLastOpenedLocalMediaPath(String mediaPath) async {
+    settings.lastOpenedLocalMediaPath = mediaPath;
+    await _saveSettings();
+  }
+
+  Future<void> updateNavigatorHomeDirectory(String directoryPath) async {
+    await updateNavigatorPreferences(
+      homeDirectory: directoryPath,
+      sidebarWidth: settings.navigatorSidebarWidth,
+      opacityPercent: settings.navigatorOpacityPercent,
+      fontScalePercent: settings.navigatorFontScalePercent,
+      showDesktop: settings.navigatorShowDesktop,
+      showDownloads: settings.navigatorShowDownloads,
+      showVideos: settings.navigatorShowVideos,
+      showMusic: settings.navigatorShowMusic,
+      showPictures: settings.navigatorShowPictures,
+      showDocuments: settings.navigatorShowDocuments,
+      showSearch: settings.navigatorShowSearch,
+      showMountedLocations: settings.navigatorShowMountedLocations,
+      showAlbumSection: settings.navigatorShowAlbumSection,
+      showUrlSection: settings.navigatorShowUrlSection,
+      showMenuSection: settings.navigatorShowMenuSection,
+      imagePreviewOnHover: settings.navigatorImagePreviewOnHover,
+      tileView: settings.navigatorTileView,
+      detailsView: settings.navigatorDetailsView,
+      windowSizePreset: settings.navigatorWindowSizePreset,
+      customSizePercent: settings.navigatorCustomSizePercent,
+      backgroundColor: settings.navigatorBackgroundColor,
+      sidebarColor: settings.navigatorSidebarColor,
+      textColor: settings.navigatorTextColor,
+      fontFamily: settings.navigatorFontFamily,
+    );
+  }
+
+  Future<void> updateNavigatorPreferences({
+    required String homeDirectory,
+    required int sidebarWidth,
+    required int opacityPercent,
+    required int fontScalePercent,
+    required bool showDesktop,
+    required bool showDownloads,
+    required bool showVideos,
+    required bool showMusic,
+    required bool showPictures,
+    required bool showDocuments,
+    required bool showSearch,
+    required bool showMountedLocations,
+    required bool showAlbumSection,
+    required bool showUrlSection,
+    required bool showMenuSection,
+    required bool imagePreviewOnHover,
+    required bool tileView,
+    required bool detailsView,
+    required NavigatorWindowSizePreset windowSizePreset,
+    required int customSizePercent,
+    required int backgroundColor,
+    required int sidebarColor,
+    required int textColor,
+    required String fontFamily,
+  }) async {
+    if (sidebarWidth < Settings.minNavigatorSidebarWidth ||
+        sidebarWidth > Settings.maxNavigatorSidebarWidth) {
+      throw RangeError.range(
+        sidebarWidth,
+        Settings.minNavigatorSidebarWidth,
+        Settings.maxNavigatorSidebarWidth,
+        'sidebarWidth',
+      );
+    }
+    if (opacityPercent < Settings.minNavigatorOpacityPercent ||
+        opacityPercent > Settings.maxNavigatorOpacityPercent) {
+      throw RangeError.range(
+        opacityPercent,
+        Settings.minNavigatorOpacityPercent,
+        Settings.maxNavigatorOpacityPercent,
+        'opacityPercent',
+      );
+    }
+    if (fontScalePercent < Settings.minNavigatorFontScalePercent ||
+        fontScalePercent > Settings.maxNavigatorFontScalePercent) {
+      throw RangeError.range(
+        fontScalePercent,
+        Settings.minNavigatorFontScalePercent,
+        Settings.maxNavigatorFontScalePercent,
+        'fontScalePercent',
+      );
+    }
+    if (customSizePercent < Settings.minNavigatorCustomSizePercent ||
+        customSizePercent > Settings.maxNavigatorCustomSizePercent) {
+      throw RangeError.range(
+        customSizePercent,
+        Settings.minNavigatorCustomSizePercent,
+        Settings.maxNavigatorCustomSizePercent,
+        'customSizePercent',
+      );
+    }
+    final trimmedFontFamily = fontFamily.trim();
+    if (trimmedFontFamily.length > Settings.maxNavigatorFontFamilyLength) {
+      throw RangeError.range(
+        trimmedFontFamily.length,
+        0,
+        Settings.maxNavigatorFontFamilyLength,
+        'fontFamily.length',
+      );
+    }
+
+    final trimmedPath = homeDirectory.trim();
+    var validatedHomeDirectory = '';
+    if (trimmedPath.isNotEmpty) {
+      final directory = Directory(trimmedPath);
+      if (!await directory.exists()) {
+        throw ArgumentError.value(
+          homeDirectory,
+          'homeDirectory',
+          'The navigator home folder does not exist.',
+        );
+      }
+      validatedHomeDirectory = directory.absolute.path;
+    }
+
+    settings.navigatorHomeDirectory = validatedHomeDirectory;
+    settings.navigatorSidebarWidth = sidebarWidth;
+    settings.navigatorOpacityPercent = opacityPercent;
+    settings.navigatorFontScalePercent = fontScalePercent;
+    settings.navigatorShowDesktop = showDesktop;
+    settings.navigatorShowDownloads = showDownloads;
+    settings.navigatorShowVideos = showVideos;
+    settings.navigatorShowMusic = showMusic;
+    settings.navigatorShowPictures = showPictures;
+    settings.navigatorShowDocuments = showDocuments;
+    settings.navigatorShowSearch = showSearch;
+    settings.navigatorShowMountedLocations = showMountedLocations;
+    settings.navigatorShowAlbumSection = showAlbumSection;
+    settings.navigatorShowUrlSection = showUrlSection;
+    settings.navigatorShowMenuSection = showMenuSection;
+    settings.navigatorImagePreviewOnHover = imagePreviewOnHover;
+    settings.navigatorTileView = tileView;
+    settings.navigatorDetailsView = detailsView;
+    settings.navigatorWindowSizePreset = windowSizePreset;
+    settings.navigatorCustomSizePercent = customSizePercent;
+    settings.navigatorBackgroundColor = backgroundColor;
+    settings.navigatorSidebarColor = sidebarColor;
+    settings.navigatorTextColor = textColor;
+    settings.navigatorFontFamily = trimmedFontFamily;
+    await _saveSettings();
+  }
+
   Future<void> updateUrlHistoryOptions({
     required bool rememberHistory,
     required bool autoPasteFromClipboard,
+    required bool storeOnlyEnteredUrls,
   }) async {
     settings.rememberUrlHistory = rememberHistory;
     settings.autoPasteUrlFromClipboard = autoPasteFromClipboard;
+    settings.storeOnlyEnteredUrls = storeOnlyEnteredUrls;
     await _saveSettings();
   }
+
+  bool shouldRecordUrlHistory({required bool enteredByUser}) =>
+      enteredByUser || !settings.storeOnlyEnteredUrls;
 
   Future<void> addUrlToHistory(String url) async {
     if (!settings.rememberUrlHistory) return;
@@ -361,6 +515,11 @@ class SettingsController extends GetxController {
     if (settings.urlHistory.length > 20) {
       settings.urlHistory.removeRange(20, settings.urlHistory.length);
     }
+    await _saveSettings();
+  }
+
+  Future<void> removeUrlFromHistory(String url) async {
+    if (!settings.urlHistory.remove(url)) return;
     await _saveSettings();
   }
 

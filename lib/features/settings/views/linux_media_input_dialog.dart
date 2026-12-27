@@ -175,7 +175,12 @@ class LinuxMediaInputDialog {
                     return const Center(child: CircularProgressIndicator());
                   }
                   final adjustableControls = snapshot.data!
-                      .where((control) => control.isAdjustableInteger)
+                      .where(
+                        (control) =>
+                            control.isAdjustableInteger ||
+                            control.isBooleanSwitch ||
+                            control.isSelectableMenu,
+                      )
                       .toList();
                   return ListView(
                     children: [
@@ -406,7 +411,7 @@ class _V4l2ControlTile extends StatefulWidget {
   });
 
   final LinuxV4l2Control control;
-  final ValueChanged<double> onChanged;
+  final ValueChanged<int> onChanged;
 
   @override
   State<_V4l2ControlTile> createState() => _V4l2ControlTileState();
@@ -418,6 +423,51 @@ class _V4l2ControlTileState extends State<_V4l2ControlTile> {
   @override
   Widget build(BuildContext context) {
     final control = widget.control;
+    if (control.isBooleanSwitch) {
+      return SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(
+          control.name,
+          style: const TextStyle(color: RpColors.white),
+        ),
+        value: value != 0,
+        onChanged: (enabled) {
+          final nextValue = enabled ? 1 : 0;
+          setState(() => value = nextValue.toDouble());
+          widget.onChanged(nextValue);
+        },
+      );
+    }
+    if (control.isSelectableMenu) {
+      return Row(
+        children: [
+          Expanded(
+            child: Text(
+              control.name,
+              style: const TextStyle(color: RpColors.white),
+            ),
+          ),
+          DropdownButton<int>(
+            value: control.menuOptions.any((option) => option.value == value)
+                ? value.round()
+                : null,
+            items: control.menuOptions
+                .map(
+                  (option) => DropdownMenuItem<int>(
+                    value: option.value,
+                    child: Text(option.label),
+                  ),
+                )
+                .toList(),
+            onChanged: (nextValue) {
+              if (nextValue == null) return;
+              setState(() => value = nextValue.toDouble());
+              widget.onChanged(nextValue);
+            },
+          ),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -436,7 +486,7 @@ class _V4l2ControlTileState extends State<_V4l2ControlTile> {
           max: control.maximum.toDouble(),
           divisions: (control.maximum - control.minimum) ~/ control.step,
           onChanged: (nextValue) => setState(() => value = nextValue),
-          onChangeEnd: widget.onChanged,
+          onChangeEnd: (nextValue) => widget.onChanged(nextValue.round()),
         ),
       ],
     );

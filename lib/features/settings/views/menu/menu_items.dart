@@ -329,7 +329,7 @@ List<RpMenuItem> get defaultMenuData {
       text: LocaleKeys.menuNavigate.tr,
       icon: Icons.explore,
       shortcut: 'F3',
-      onTap: () => Get.dialog(const NavigatorDialog()),
+      onTap: () => Get.dialog(NavigatorDialog.fromSettings()),
     ),
 
     /// Open file

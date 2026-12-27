@@ -45,13 +45,26 @@ class KeyboardController extends GetxController {
 
       final keyPrefs = KeyboardPreferencesController.to;
       final keyBindings = keyPrefs.keyBindings;
+      final isTextInputFocused =
+          FocusManager.instance.primaryFocus?.context?.widget is EditableText;
 
       if (currentKey == LogicalKeyboardKey.f3 &&
           !isCtrlPressed &&
           !isAltPressed &&
           !isShiftPressed) {
         if (Get.isDialogOpen != true) {
-          Get.dialog(const NavigatorDialog());
+          Get.dialog(NavigatorDialog.fromSettings());
+        }
+        return;
+      }
+
+      if (!isTextInputFocused &&
+          currentKey == keyBindings['open_menu_navigator'] &&
+          isCtrlPressed &&
+          !isAltPressed &&
+          !isShiftPressed) {
+        if (Get.isDialogOpen != true) {
+          Get.dialog(NavigatorDialog.fromSettings(openMenu: true));
         }
         return;
       }
@@ -66,8 +79,6 @@ class KeyboardController extends GetxController {
         return;
       }
 
-      final isTextInputFocused =
-          FocusManager.instance.primaryFocus?.context?.widget is EditableText;
       if (!isTextInputFocused &&
           isCtrlPressed &&
           isAltPressed &&

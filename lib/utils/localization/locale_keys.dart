@@ -47,8 +47,11 @@ class LocaleKeys {
   static const openUrlInvalid = 'openUrl.invalid';
   static const openUrlInvalidHost = 'openUrl.invalidHost';
   static const openUrlRememberHistory = 'openUrl.rememberHistory';
+  static const openUrlStoreOnlyEntered = 'openUrl.storeOnlyEntered';
+  static const openUrlProcessSubtitles = 'openUrl.processSubtitles';
   static const openUrlAutoPasteClipboard = 'openUrl.autoPasteClipboard';
   static const openUrlRecent = 'openUrl.recent';
+  static const openUrlDeleteSelected = 'openUrl.deleteSelected';
   static const openUrlClearHistory = 'openUrl.clearHistory';
   static const openUrlFileList = 'openUrl.fileList';
   static const openUrlRecentList = 'openUrl.recentList';
@@ -713,6 +716,8 @@ class LocaleKeys {
   static const navigatorDownloads = 'navigator.downloads';
   static const navigatorVideos = 'navigator.videos';
   static const navigatorMusic = 'navigator.music';
+    static const navigatorPictures = 'navigator.pictures';
+    static const navigatorDocuments = 'navigator.documents';
   static const navigatorParentFolder = 'navigator.parentFolder';
   static const navigatorLocation = 'navigator.location';
   static const navigatorGoToLocation = 'navigator.goToLocation';
@@ -720,6 +725,8 @@ class LocaleKeys {
   static const navigatorSearchFilesFolders = 'navigator.searchFilesFolders';
   static const navigatorNoSupportedItems = 'navigator.noSupportedItems';
   static const navigatorCouldNotList = 'navigator.couldNotList';
+  static const navigatorCouldNotListMountedLocations =
+      'navigator.couldNotListMountedLocations';
   static const navigatorNoMediaInFolder = 'navigator.noMediaInFolder';
   static const navigatorAddedFilesToPlaylist = 'navigator.addedFilesToPlaylist';
   static const navigatorCouldNotOpenFile = 'navigator.couldNotOpenFile';
@@ -728,6 +735,38 @@ class LocaleKeys {
   static const navigatorNoSavedNavigators = 'navigator.noSavedNavigators';
   static const navigatorNoAlbumItems = 'navigator.noAlbumItems';
   static const navigatorCouldNotOpenUrl = 'navigator.couldNotOpenUrl';
+  static const navigatorSettings = 'navigator.settings';
+  static const navigatorHomeFolder = 'navigator.homeFolder';
+  static const navigatorHomeFolderHint = 'navigator.homeFolderHint';
+  static const navigatorSidebarWidth = 'navigator.sidebarWidth';
+  static const navigatorOpacity = 'navigator.opacity';
+  static const navigatorFontScale = 'navigator.fontScale';
+  static const navigatorQuickLocations = 'navigator.quickLocations';
+    static const navigatorShowSearch = 'navigator.showSearch';
+    static const navigatorMountedLocations = 'navigator.mountedLocations';
+    static const navigatorSections = 'navigator.sections';
+    static const navigatorImagePreviewOnHover =
+            'navigator.imagePreviewOnHover';
+  static const navigatorListView = 'navigator.listView';
+  static const navigatorTileView = 'navigator.tileView';
+    static const navigatorDetailsView = 'navigator.detailsView';
+  static const navigatorView = 'navigator.view';
+    static const navigatorFolderItem = 'navigator.folderItem';
+  static const navigatorWindowSize = 'navigator.windowSize';
+  static const navigatorWindowSizeAutomatic = 'navigator.windowSizeAutomatic';
+  static const navigatorWindowSizeFullscreen = 'navigator.windowSizeFullscreen';
+  static const navigatorWindowSizeCustom = 'navigator.windowSizeCustom';
+  static const navigatorCustomSizePercent = 'navigator.customSizePercent';
+  static const navigatorBackgroundColor = 'navigator.backgroundColor';
+    static const navigatorSidebarColor = 'navigator.sidebarColor';
+    static const navigatorTextColor = 'navigator.textColor';
+  static const navigatorFontFamily = 'navigator.fontFamily';
+  static const navigatorFontFamilyHint = 'navigator.fontFamilyHint';
+  static const navigatorChooseHomeFolder = 'navigator.chooseHomeFolder';
+  static const navigatorCouldNotChooseFolder = 'navigator.couldNotChooseFolder';
+  static const navigatorUseSystemHome = 'navigator.useSystemHome';
+  static const navigatorSettingsSaved = 'navigator.settingsSaved';
+  static const navigatorSettingsSaveFailed = 'navigator.settingsSaveFailed';
 
   // Dialogs
   static const dialogClearAllBookmarksTitle = 'dialog.clearAllBookmarksTitle';
@@ -955,6 +994,7 @@ class LocaleKeys {
   static const kbdOpenScreenCapture = 'kbd.openScreenCapture';
   static const kbdBrowserWindow = 'kbd.browserWindow';
   static const kbdOpenControlPanel = 'kbd.openControlPanel';
+  static const kbdOpenMenuNavigator = 'kbd.openMenuNavigator';
   static const kbdScreenCaptureSettings = 'kbd.screenCaptureSettings';
   static const kbdSelectCaptureArea1 = 'kbd.selectCaptureArea1';
   static const kbdSelectCaptureArea2 = 'kbd.selectCaptureArea2';

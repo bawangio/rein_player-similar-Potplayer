@@ -52,9 +52,14 @@ class IdTranslations {
           'Masukkan URL dengan skema, misalnya https://.',
       LocaleKeys.openUrlInvalidHost: 'Host URL tidak valid.',
       LocaleKeys.openUrlRememberHistory: 'Simpan URL ke riwayat terbaru',
+      LocaleKeys.openUrlStoreOnlyEntered:
+          'Simpan hanya URL yang dimasukkan di sini (bukan dari daftar putar)',
+      LocaleKeys.openUrlProcessSubtitles:
+          'Proses subtitle (muat URL ini sebagai subtitle)',
       LocaleKeys.openUrlAutoPasteClipboard:
           'Tempel URL dari clipboard secara otomatis',
       LocaleKeys.openUrlRecent: 'URL Terbaru',
+      LocaleKeys.openUrlDeleteSelected: 'Hapus URL yang dipilih',
       LocaleKeys.openUrlClearHistory: 'Hapus riwayat',
       LocaleKeys.openUrlFileList: 'Daftar URL File',
       LocaleKeys.openUrlRecentList: 'Daftar URL Terbaru',
@@ -348,6 +353,7 @@ class IdTranslations {
       LocaleKeys.kbdOpenScreenCapture: 'Buka Tangkapan Layar',
       LocaleKeys.kbdBrowserWindow: 'Jendela Browser',
       LocaleKeys.kbdOpenControlPanel: 'Buka Panel Kontrol',
+      LocaleKeys.kbdOpenMenuNavigator: 'Buka Navigator Menu',
       LocaleKeys.kbdScreenCaptureSettings: 'Pengaturan Tangkapan Layar',
       LocaleKeys.kbdSelectCaptureArea1: 'Atur Area Tangkapan 1',
       LocaleKeys.kbdSelectCaptureArea2: 'Atur Area Tangkapan 2',
@@ -809,6 +815,8 @@ class IdTranslations {
       LocaleKeys.navigatorDownloads: 'Unduhan',
       LocaleKeys.navigatorVideos: 'Video',
       LocaleKeys.navigatorMusic: 'Musik',
+    LocaleKeys.navigatorPictures: 'Gambar',
+    LocaleKeys.navigatorDocuments: 'Dokumen',
       LocaleKeys.navigatorParentFolder: 'Folder induk',
       LocaleKeys.navigatorLocation: 'Lokasi',
       LocaleKeys.navigatorGoToLocation: 'Buka lokasi',
@@ -819,6 +827,8 @@ class IdTranslations {
           'Tidak ada file atau folder yang didukung.',
       LocaleKeys.navigatorCouldNotList:
           'Tidak dapat menampilkan @path:\n@error',
+      LocaleKeys.navigatorCouldNotListMountedLocations:
+          'Tidak dapat membaca lokasi mount: @error',
       LocaleKeys.navigatorNoMediaInFolder:
           'Tidak ada file media yang didukung di folder ini.',
       LocaleKeys.navigatorAddedFilesToPlaylist:
@@ -830,5 +840,41 @@ class IdTranslations {
           'Tidak ada penjelajah URL atau jarak jauh yang tersimpan.',
       LocaleKeys.navigatorNoAlbumItems: 'Tidak ada item di album ini.',
       LocaleKeys.navigatorCouldNotOpenUrl: 'Tidak dapat membuka URL: @error',
+      LocaleKeys.navigatorSettings: 'Pengaturan Penjelajah',
+      LocaleKeys.navigatorHomeFolder: 'Folder beranda',
+      LocaleKeys.navigatorHomeFolderHint:
+          'Kosongkan untuk menggunakan folder beranda sistem.',
+      LocaleKeys.navigatorSidebarWidth: 'Lebar panel navigasi',
+      LocaleKeys.navigatorOpacity: 'Opasitas jendela',
+      LocaleKeys.navigatorFontScale: 'Ukuran teks',
+      LocaleKeys.navigatorQuickLocations: 'Lokasi cepat',
+    LocaleKeys.navigatorShowSearch: 'Tampilkan pencarian file',
+    LocaleKeys.navigatorMountedLocations: 'Lokasi terpasang dan jaringan',
+    LocaleKeys.navigatorSections: 'Bagian Navigator',
+      LocaleKeys.navigatorImagePreviewOnHover:
+          'Pratinjau gambar saat diarahkan',
+      LocaleKeys.navigatorListView: 'Daftar',
+      LocaleKeys.navigatorTileView: 'Ubin',
+    LocaleKeys.navigatorDetailsView: 'Detail',
+      LocaleKeys.navigatorView: 'Tampilan file',
+    LocaleKeys.navigatorFolderItem: 'Folder',
+      LocaleKeys.navigatorWindowSize: 'Ukuran jendela',
+      LocaleKeys.navigatorWindowSizeAutomatic: 'Otomatis',
+      LocaleKeys.navigatorWindowSizeFullscreen: 'Layar penuh',
+      LocaleKeys.navigatorWindowSizeCustom: 'Kustom',
+      LocaleKeys.navigatorCustomSizePercent: 'Ukuran kustom',
+      LocaleKeys.navigatorBackgroundColor: 'Warna latar Navigator',
+    LocaleKeys.navigatorSidebarColor: 'Warna panel navigasi',
+    LocaleKeys.navigatorTextColor: 'Warna teks Navigator',
+      LocaleKeys.navigatorFontFamily: 'Keluarga font',
+      LocaleKeys.navigatorFontFamilyHint:
+          'Kosongkan untuk font default aplikasi; masukkan font yang terpasang di sistem.',
+      LocaleKeys.navigatorChooseHomeFolder: 'Pilih folder beranda',
+      LocaleKeys.navigatorCouldNotChooseFolder:
+          'Tidak dapat memilih folder: @error',
+      LocaleKeys.navigatorUseSystemHome: 'Gunakan folder beranda sistem',
+      LocaleKeys.navigatorSettingsSaved: 'Pengaturan penjelajah disimpan.',
+      LocaleKeys.navigatorSettingsSaveFailed:
+          'Tidak dapat menyimpan pengaturan penjelajah: @error',
     });
 }

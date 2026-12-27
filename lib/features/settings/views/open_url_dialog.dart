@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
+import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
@@ -23,8 +24,10 @@ class OpenUrlDialog {
     final formKey = GlobalKey<FormState>();
     var isOpening = false;
     var rememberHistory = settingsController.settings.rememberUrlHistory;
+    var storeOnlyEnteredUrls = settingsController.settings.storeOnlyEnteredUrls;
     var autoPasteClipboard =
         settingsController.settings.autoPasteUrlFromClipboard;
+    var processSubtitles = false;
     var showFileUrlList = false;
     String? selectedHistoryUrl;
 
@@ -70,6 +73,7 @@ class OpenUrlDialog {
                       urlController,
                       () => isOpening,
                       (value) => isOpening = value,
+                      () => processSubtitles,
                       setState,
                     ),
                   ),
@@ -89,9 +93,10 @@ class OpenUrlDialog {
                           ),
                         ],
                         selected: {showFileUrlList},
-                        onSelectionChanged: (selection) => setState(
-                          () => showFileUrlList = selection.single,
-                        ),
+                        onSelectionChanged: (selection) => setState(() {
+                          showFileUrlList = selection.single;
+                          selectedHistoryUrl = null;
+                        }),
                       ),
                       Row(
                         children: [
@@ -159,6 +164,20 @@ class OpenUrlDialog {
                               icon: const Icon(Icons.folder_open),
                             ),
                           IconButton(
+                            tooltip: LocaleKeys.openUrlDeleteSelected.tr,
+                            onPressed: selectedHistoryUrl == null
+                                ? null
+                                : () async {
+                                    final url = selectedHistoryUrl!;
+                                    await settingsController
+                                        .removeUrlFromHistory(url);
+                                    setState(() {
+                                      selectedHistoryUrl = null;
+                                    });
+                                  },
+                            icon: const Icon(Icons.remove_circle_outline),
+                          ),
+                          IconButton(
                             tooltip: LocaleKeys.openUrlClearHistory.tr,
                             onPressed: () async {
                               await settingsController.clearUrlHistory();
@@ -179,6 +198,21 @@ class OpenUrlDialog {
                     await settingsController.updateUrlHistoryOptions(
                       rememberHistory: rememberHistory,
                       autoPasteFromClipboard: autoPasteClipboard,
+                      storeOnlyEnteredUrls: storeOnlyEnteredUrls,
+                    );
+                    setState(() {});
+                  },
+                ),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: storeOnlyEnteredUrls,
+                  title: Text(LocaleKeys.openUrlStoreOnlyEntered.tr),
+                  onChanged: (value) async {
+                    storeOnlyEnteredUrls = value ?? false;
+                    await settingsController.updateUrlHistoryOptions(
+                      rememberHistory: rememberHistory,
+                      autoPasteFromClipboard: autoPasteClipboard,
+                      storeOnlyEnteredUrls: storeOnlyEnteredUrls,
                     );
                     setState(() {});
                   },
@@ -192,9 +226,17 @@ class OpenUrlDialog {
                     await settingsController.updateUrlHistoryOptions(
                       rememberHistory: rememberHistory,
                       autoPasteFromClipboard: autoPasteClipboard,
+                      storeOnlyEnteredUrls: storeOnlyEnteredUrls,
                     );
                     setState(() {});
                   },
+                ),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: processSubtitles,
+                  title: Text(LocaleKeys.openUrlProcessSubtitles.tr),
+                  onChanged: (value) =>
+                      setState(() => processSubtitles = value ?? false),
                 ),
               ],
             ),
@@ -216,6 +258,7 @@ class OpenUrlDialog {
                         urlController,
                         () => isOpening,
                         (value) => isOpening = value,
+                        () => processSubtitles,
                         setState,
                       ),
               child: Text(LocaleKeys.navigatorOpen.tr),
@@ -233,13 +276,24 @@ class OpenUrlDialog {
     TextEditingController urlController,
     bool Function() getIsOpening,
     void Function(bool) setIsOpening,
+    bool Function() getProcessSubtitles,
     StateSetter setState,
   ) async {
     if (getIsOpening() || !formKey.currentState!.validate()) return;
     setIsOpening(true);
     setState(() {});
     try {
-      await ControlsController.to.openUrl(urlController.text.trim());
+      if (getProcessSubtitles()) {
+        final loaded = await SubtitleController.to
+            .loadSubtitleFromUrl(urlController.text.trim());
+        if (!loaded) {
+          setIsOpening(false);
+          if (context.mounted) setState(() {});
+          return;
+        }
+      } else {
+        await ControlsController.to.openUrl(urlController.text.trim());
+      }
       if (context.mounted) Navigator.pop(context);
     } catch (error) {
       RpSnackbar.error(

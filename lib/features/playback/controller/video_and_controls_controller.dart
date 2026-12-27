@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:get/get.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
+import 'package:path/path.dart' as path;
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/developer/controller/developer_log_controller.dart';
@@ -12,6 +13,7 @@ import 'package:rein_player/features/playback/controller/bookmark_controller.dar
 import 'package:rein_player/features/playback/controller/playback_repeat_policy.dart';
 import 'package:rein_player/features/playback/controller/playback_shuffle_queue.dart';
 import 'package:rein_player/features/playback/controller/playback_skip_policy.dart';
+import 'package:rein_player/features/playback/controller/reopen_item_policy.dart';
 import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
 import 'package:rein_player/features/playback/controller/native_playback_backend_controller.dart';
 import 'package:rein_player/features/playback/controller/volume_controller.dart';
@@ -45,6 +47,20 @@ class VideoAndControlController extends GetxController {
   final isFullScreenMode = false.obs;
   Rx<String> currentVideoUrl = "".obs;
   Rx<VideoOrAudioItem?> currentVideo = Rx<VideoOrAudioItem?>(null);
+  VideoOrAudioItem? _lastSuccessfullyLoadedVideo;
+
+  VideoOrAudioItem? get itemForReopen {
+    final persistedPath = persistableLocalMediaPath(
+      SettingsController.to.settings.lastOpenedLocalMediaPath,
+    );
+    final persistedItem = persistedPath == null
+        ? null
+        : VideoOrAudioItem(path.basename(persistedPath), persistedPath);
+    return resolveReopenItem(
+      currentItem: currentVideo.value,
+      lastItem: _lastSuccessfullyLoadedVideo ?? persistedItem,
+    );
+  }
 
   Rx<double> videoAndControlScreenSize =
       RpSizes.minWindowAndControlScreenSize.obs;
@@ -184,6 +200,10 @@ class VideoAndControlController extends GetxController {
         sourceDevice: media.sourceDevice,
       );
     }
+    _lastSuccessfullyLoadedVideo = media;
+    await SettingsController.to.updateLastOpenedLocalMediaPath(
+      persistableLocalMediaPath(media.location) ?? '',
+    );
     if (Get.isRegistered<VideoProcessingController>()) {
       await VideoProcessingController.to.applyToActiveBackend();
     }

@@ -322,6 +322,7 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
       'open_video_device',
       'open_analog_tv',
       'open_dvb',
+      'open_menu_navigator',
     ];
     const actionsToHoldCtrlShift = [
       'toggle_bookmark_list',

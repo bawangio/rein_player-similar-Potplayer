@@ -23,12 +23,60 @@ labels below were read from the rendered pages.
 
 ## Linux interpretation
 
-- Replace Windows drive letters and shell locations with Linux home folders,
-  mounted filesystems, and the existing remote/network album support.
+- Replace Windows drive letters and shell locations with Linux home folders
+  and visible removable/network mounts. File Navigator discovers volumes under
+  `/media`, `/mnt`, and `/run/media`, plus known network filesystem types from
+  `/proc/self/mountinfo`; existing remote/network album support remains.
+- Navigator Settings supports a persistent custom home folder (blank restores
+  system home), sidebar width (120–440 px, default 235), window opacity
+  (10–100%, default 100), text scale (75–150%, default 100), and visibility
+  toggles for Desktop, Downloads, Videos, and Music quick locations (all
+  visible by default). File Navigator supports persistent List and Tiles
+  layouts; List remains the default. Window size supports Automatic (default),
+  640×480, 800×600, 1024×768, 1280×1024, 1920×1080, Fullscreen, and Custom
+  (40–100%, default 80%). Presets are constrained to the available display
+  area. The base Navigator background color is customizable and defaults to
+  the existing `#1D1D1D`. Font family accepts an installed system font name;
+  blank uses the app default. These settings apply to F3, Navigate > Files, and
+  Default Open Action > File Navigator. Home remains visible.
+- Separate sidebar/text colors, view/pane types beyond List/Tiles,
+  preview/rollover, video thumbnails, and other category visibility are not
+  implemented. The PDF's 22% pane width is adapted to a pixel width because
+  the existing Linux Navigator uses a fixed-width sidebar.
 - Reuse the current album/playlist state for Album Navigator.
 - Keep URL entries user-configured; the screenshot does not provide usable
   URLs for its radio/TV examples.
 - Reuse the existing menu model for Menu Navigator rather than maintaining a
   second, divergent set of menu actions.
-- The PDF establishes F3 as the Navigate shortcut. It does not show a dialog
-  that configures F3 or any other default.
+- F3 opens Navigator; Ctrl+F12 opens it directly to Menu Navigator. Ctrl+F12
+  can be remapped with the rest of the keyboard shortcuts.
+
+## Manual verification
+
+1. Open Navigator with F3, open Navigator Settings, and choose an existing
+   directory as the home folder.
+2. Save and verify the File Navigator opens at that directory and its Home
+   quick-location points there.
+3. Close and reopen Navigator; verify the selected directory persists.
+4. Select **Use system home folder**, save, and verify Home returns to the
+   system `HOME` directory.
+5. Enter a nonexistent folder manually and verify the setting is rejected
+   without replacing the saved location.
+6. Adjust pane width, opacity, and text scale; save and verify each affects the
+   current Navigator and persists after closing and reopening it.
+7. Hide quick locations in Navigator Settings, save, and verify only the
+   selected locations disappear; restore the toggles and verify they return.
+8. Switch File view between List and Tiles, save, and verify files/folders keep
+   their ordering, search, and open behavior in both layouts.
+9. Press Ctrl+F12 outside a text field; verify Menu Navigator opens directly.
+   Confirm the shortcut can be remapped in Keyboard Bindings.
+10. Select each window-size option and save; verify the Navigator fits the
+    display and Automatic restores the app's original adaptive size.
+11. Choose a Navigator background color, save, and verify the main Navigator
+    background updates and persists; reopen the picker and cancel to ensure the
+    saved color is unchanged.
+12. Set Font family to an installed Linux font such as DejaVu Sans; verify all
+    Navigator text uses it. Clear the field to restore the app font.
+13. Mount a removable volume under `/media`, `/mnt`, or `/run/media` and a
+    supported network filesystem; verify each appears as a quick location and
+    opens at its mount path.

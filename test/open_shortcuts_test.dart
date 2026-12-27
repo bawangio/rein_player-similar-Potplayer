@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/features/settings/controller/keyboard_preferences_controller.dart';
 import 'package:rein_player/features/settings/models/settings.dart';
 import 'package:rein_player/features/playlist/controller/playlist_controller.dart';
@@ -58,6 +59,7 @@ void main() {
     expect(bindings['open_screen_capture'], LogicalKeyboardKey.keyS);
     expect(bindings['open_browser_window'], LogicalKeyboardKey.f9);
     expect(bindings['open_control_panel'], LogicalKeyboardKey.f7);
+    expect(bindings['open_menu_navigator'], LogicalKeyboardKey.f12);
     expect(
       bindings['open_screen_capture_settings'],
       LogicalKeyboardKey.f5,
@@ -86,6 +88,345 @@ void main() {
     );
   });
 
+  test('deleting a URL history entry preserves the other URLs', () async {
+    final controller = SettingsController()
+      ..settings = Settings(
+        urlHistory: [
+          'https://example.test/first',
+          'https://example.test/selected',
+          'https://example.test/last',
+        ],
+      );
+
+    await controller.removeUrlFromHistory('https://example.test/selected');
+
+    expect(
+      controller.settings.urlHistory,
+      [
+        'https://example.test/first',
+        'https://example.test/last',
+      ],
+    );
+    final persistedSettings = Settings.fromJson(
+      GetStorage().read<Map<String, dynamic>>(RpKeysConstants.settingsKey)!,
+    );
+    expect(persistedSettings.urlHistory, controller.settings.urlHistory);
+  });
+
+  test('URL history can restrict recording to user-entered URLs', () async {
+    final defaults = Settings.fromJson({});
+    expect(defaults.storeOnlyEnteredUrls, isFalse);
+
+    final controller = SettingsController()
+      ..settings = Settings(storeOnlyEnteredUrls: true);
+    expect(
+      controller.shouldRecordUrlHistory(enteredByUser: false),
+      isFalse,
+    );
+    expect(controller.shouldRecordUrlHistory(enteredByUser: true), isTrue);
+
+    await controller.updateUrlHistoryOptions(
+      rememberHistory: true,
+      autoPasteFromClipboard: false,
+      storeOnlyEnteredUrls: true,
+    );
+    final persistedSettings = Settings.fromJson(
+      GetStorage().read<Map<String, dynamic>>(RpKeysConstants.settingsKey)!,
+    );
+    expect(persistedSettings.storeOnlyEnteredUrls, isTrue);
+
+    await controller.updateUrlHistoryOptions(
+      rememberHistory: true,
+      autoPasteFromClipboard: false,
+      storeOnlyEnteredUrls: false,
+    );
+    expect(
+      controller.shouldRecordUrlHistory(enteredByUser: false),
+      isTrue,
+    );
+  });
+
+  test('navigator home folder defaults to system home and persists', () async {
+    final defaults = Settings.fromJson({});
+    expect(defaults.navigatorHomeDirectory, isEmpty);
+    expect(
+        defaults.navigatorSidebarWidth, Settings.defaultNavigatorSidebarWidth);
+    expect(
+      defaults.navigatorOpacityPercent,
+      Settings.defaultNavigatorOpacityPercent,
+    );
+    expect(
+      defaults.navigatorFontScalePercent,
+      Settings.defaultNavigatorFontScalePercent,
+    );
+    expect(defaults.navigatorShowDesktop, isTrue);
+    expect(defaults.navigatorShowDownloads, isTrue);
+    expect(defaults.navigatorShowVideos, isTrue);
+    expect(defaults.navigatorShowMusic, isTrue);
+    expect(defaults.navigatorShowPictures, isTrue);
+    expect(defaults.navigatorShowDocuments, isTrue);
+    expect(defaults.navigatorShowSearch, isTrue);
+    expect(defaults.navigatorShowMountedLocations, isTrue);
+    expect(defaults.navigatorShowAlbumSection, isTrue);
+    expect(defaults.navigatorShowUrlSection, isTrue);
+    expect(defaults.navigatorShowMenuSection, isTrue);
+    expect(defaults.navigatorImagePreviewOnHover, isFalse);
+    expect(defaults.navigatorTileView, isFalse);
+    expect(defaults.navigatorDetailsView, isFalse);
+    expect(
+      defaults.navigatorWindowSizePreset,
+      NavigatorWindowSizePreset.automatic,
+    );
+    expect(
+      defaults.navigatorCustomSizePercent,
+      Settings.defaultNavigatorCustomSizePercent,
+    );
+    expect(
+      defaults.navigatorBackgroundColor,
+      Settings.defaultNavigatorBackgroundColor,
+    );
+    expect(
+      defaults.navigatorSidebarColor,
+      Settings.defaultNavigatorSidebarColor,
+    );
+    expect(
+      defaults.navigatorTextColor,
+      Settings.defaultNavigatorTextColor,
+    );
+    expect(defaults.navigatorFontFamily, isEmpty);
+    expect(
+      Settings.fromJson(defaults.toJson()).navigatorHomeDirectory,
+      isEmpty,
+    );
+
+    final controller = SettingsController()..settings = defaults;
+    await controller.updateNavigatorHomeDirectory(storageDirectory.path);
+    expect(
+      controller.settings.navigatorHomeDirectory,
+      Directory(storageDirectory.path).absolute.path,
+    );
+    expect(
+      Settings.fromJson(
+        GetStorage().read<Map<String, dynamic>>(RpKeysConstants.settingsKey)!,
+      ).navigatorHomeDirectory,
+      Directory(storageDirectory.path).absolute.path,
+    );
+
+    await expectLater(
+      controller.updateNavigatorHomeDirectory(
+        '${storageDirectory.path}/missing',
+      ),
+      throwsArgumentError,
+    );
+    expect(
+      controller.settings.navigatorHomeDirectory,
+      Directory(storageDirectory.path).absolute.path,
+    );
+
+    await controller.updateNavigatorHomeDirectory('');
+    expect(controller.settings.navigatorHomeDirectory, isEmpty);
+  });
+
+  test('navigator appearance settings persist and reject invalid values',
+      () async {
+    final controller = SettingsController()..settings = Settings();
+    await controller.updateNavigatorPreferences(
+      homeDirectory: '',
+      sidebarWidth: 320,
+      opacityPercent: 75,
+      fontScalePercent: 125,
+      showDesktop: false,
+      showDownloads: true,
+      showVideos: false,
+      showMusic: true,
+      showPictures: false,
+      showDocuments: false,
+      showSearch: false,
+      showMountedLocations: false,
+      showAlbumSection: false,
+      showUrlSection: true,
+      showMenuSection: false,
+      imagePreviewOnHover: true,
+      tileView: false,
+      detailsView: true,
+      windowSizePreset: NavigatorWindowSizePreset.custom,
+      customSizePercent: 90,
+      backgroundColor: 0xFF345678,
+      sidebarColor: 0xFF654321,
+      textColor: 0xFF00FF00,
+      fontFamily: '  DejaVu Sans  ',
+    );
+
+    expect(controller.settings.navigatorSidebarWidth, 320);
+    expect(controller.settings.navigatorOpacityPercent, 75);
+    expect(controller.settings.navigatorFontScalePercent, 125);
+    expect(controller.settings.navigatorShowDesktop, isFalse);
+    expect(controller.settings.navigatorShowDownloads, isTrue);
+    expect(controller.settings.navigatorShowVideos, isFalse);
+    expect(controller.settings.navigatorShowMusic, isTrue);
+    expect(controller.settings.navigatorShowPictures, isFalse);
+    expect(controller.settings.navigatorShowDocuments, isFalse);
+    expect(controller.settings.navigatorShowSearch, isFalse);
+    expect(controller.settings.navigatorShowMountedLocations, isFalse);
+    expect(controller.settings.navigatorShowAlbumSection, isFalse);
+    expect(controller.settings.navigatorShowUrlSection, isTrue);
+    expect(controller.settings.navigatorShowMenuSection, isFalse);
+    expect(controller.settings.navigatorImagePreviewOnHover, isTrue);
+    expect(controller.settings.navigatorTileView, isFalse);
+    expect(controller.settings.navigatorDetailsView, isTrue);
+    expect(
+      controller.settings.navigatorWindowSizePreset,
+      NavigatorWindowSizePreset.custom,
+    );
+    expect(controller.settings.navigatorCustomSizePercent, 90);
+    expect(controller.settings.navigatorBackgroundColor, 0xFF345678);
+    expect(controller.settings.navigatorSidebarColor, 0xFF654321);
+    expect(controller.settings.navigatorTextColor, 0xFF00FF00);
+    expect(controller.settings.navigatorFontFamily, 'DejaVu Sans');
+
+    final restored = Settings.fromJson(
+      GetStorage().read<Map<String, dynamic>>(RpKeysConstants.settingsKey)!,
+    );
+    expect(restored.navigatorSidebarWidth, 320);
+    expect(restored.navigatorOpacityPercent, 75);
+    expect(restored.navigatorFontScalePercent, 125);
+    expect(restored.navigatorShowDesktop, isFalse);
+    expect(restored.navigatorShowDownloads, isTrue);
+    expect(restored.navigatorShowVideos, isFalse);
+    expect(restored.navigatorShowMusic, isTrue);
+    expect(restored.navigatorShowPictures, isFalse);
+    expect(restored.navigatorShowDocuments, isFalse);
+    expect(restored.navigatorShowSearch, isFalse);
+    expect(restored.navigatorShowMountedLocations, isFalse);
+    expect(restored.navigatorShowAlbumSection, isFalse);
+    expect(restored.navigatorShowUrlSection, isTrue);
+    expect(restored.navigatorShowMenuSection, isFalse);
+    expect(restored.navigatorImagePreviewOnHover, isTrue);
+    expect(restored.navigatorTileView, isFalse);
+    expect(restored.navigatorDetailsView, isTrue);
+    expect(
+      restored.navigatorWindowSizePreset,
+      NavigatorWindowSizePreset.custom,
+    );
+    expect(restored.navigatorCustomSizePercent, 90);
+    expect(restored.navigatorBackgroundColor, 0xFF345678);
+    expect(restored.navigatorSidebarColor, 0xFF654321);
+    expect(restored.navigatorTextColor, 0xFF00FF00);
+    expect(restored.navigatorFontFamily, 'DejaVu Sans');
+
+    await expectLater(
+      controller.updateNavigatorPreferences(
+        homeDirectory: '',
+        sidebarWidth: Settings.maxNavigatorSidebarWidth + 1,
+        opacityPercent: 75,
+        fontScalePercent: 125,
+        showDesktop: false,
+        showDownloads: true,
+        showVideos: false,
+        showMusic: true,
+        showPictures: false,
+        showDocuments: false,
+        showSearch: false,
+        showMountedLocations: false,
+        showAlbumSection: false,
+        showUrlSection: true,
+        showMenuSection: false,
+        imagePreviewOnHover: true,
+        tileView: false,
+        detailsView: true,
+        windowSizePreset: NavigatorWindowSizePreset.custom,
+        customSizePercent: 90,
+        backgroundColor: 0xFF345678,
+        sidebarColor: 0xFF654321,
+        textColor: 0xFF00FF00,
+        fontFamily: 'DejaVu Sans',
+      ),
+      throwsRangeError,
+    );
+    expect(controller.settings.navigatorSidebarWidth, 320);
+    await expectLater(
+      controller.updateNavigatorPreferences(
+        homeDirectory: '',
+        sidebarWidth: 320,
+        opacityPercent: 75,
+        fontScalePercent: 125,
+        showDesktop: false,
+        showDownloads: true,
+        showVideos: false,
+        showMusic: true,
+        showPictures: false,
+        showDocuments: false,
+        showSearch: false,
+        showMountedLocations: false,
+        showAlbumSection: false,
+        showUrlSection: true,
+        showMenuSection: false,
+        imagePreviewOnHover: true,
+        tileView: false,
+        detailsView: true,
+        windowSizePreset: NavigatorWindowSizePreset.custom,
+        customSizePercent: Settings.maxNavigatorCustomSizePercent + 1,
+        backgroundColor: 0xFF345678,
+        sidebarColor: 0xFF654321,
+        textColor: 0xFF00FF00,
+        fontFamily: 'DejaVu Sans',
+      ),
+      throwsRangeError,
+    );
+    await expectLater(
+      controller.updateNavigatorPreferences(
+        homeDirectory: '',
+        sidebarWidth: 320,
+        opacityPercent: 75,
+        fontScalePercent: 125,
+        showDesktop: false,
+        showDownloads: true,
+        showVideos: false,
+        showMusic: true,
+        showPictures: false,
+        showDocuments: false,
+        showSearch: false,
+        showMountedLocations: false,
+        showAlbumSection: false,
+        showUrlSection: true,
+        showMenuSection: false,
+        imagePreviewOnHover: true,
+        tileView: false,
+        detailsView: true,
+        windowSizePreset: NavigatorWindowSizePreset.custom,
+        customSizePercent: 90,
+        backgroundColor: 0xFF345678,
+        sidebarColor: 0xFF654321,
+        textColor: 0xFF00FF00,
+        fontFamily: List.filled(
+          Settings.maxNavigatorFontFamilyLength + 1,
+          'x',
+        ).join(),
+      ),
+      throwsRangeError,
+    );
+
+    final invalid = Settings.fromJson({
+      RpKeysConstants.navigatorSidebarWidthKey:
+          Settings.minNavigatorSidebarWidth - 1,
+      RpKeysConstants.navigatorOpacityPercentKey: 'invalid',
+      RpKeysConstants.navigatorFontScalePercentKey:
+          Settings.maxNavigatorFontScalePercent + 1,
+    });
+    expect(
+      invalid.navigatorSidebarWidth,
+      Settings.minNavigatorSidebarWidth,
+    );
+    expect(
+      invalid.navigatorOpacityPercent,
+      Settings.defaultNavigatorOpacityPercent,
+    );
+    expect(
+      invalid.navigatorFontScalePercent,
+      Settings.maxNavigatorFontScalePercent,
+    );
+  });
+
   test('video shortcuts do not collide with existing modified shortcuts', () {
     final controller = KeyboardPreferencesController()
       ..keyBindings.addAll(KeyboardPreferencesController.defaultBindings);
@@ -103,6 +444,19 @@ void main() {
         action: 'open_analog_tv',
       ),
       'open_analog_tv',
+    );
+  });
+
+  test('Ctrl+F12 is the remappable Menu Navigator shortcut', () {
+    final controller = KeyboardPreferencesController()
+      ..keyBindings.addAll(KeyboardPreferencesController.defaultBindings);
+
+    expect(
+      controller.getActionForKey(
+        LogicalKeyboardKey.f12,
+        action: 'open_menu_navigator',
+      ),
+      'open_menu_navigator',
     );
   });
 
@@ -399,6 +753,22 @@ void main() {
     expect(
       translations['id']![LocaleKeys.kbdToggleVideoColorControls],
       'Nonaktifkan/Pulihkan Kontrol Warna',
+    );
+    expect(
+      translations['en_US']![LocaleKeys.openUrlStoreOnlyEntered],
+      'Store only URLs entered here (not URLs played from playlists)',
+    );
+    expect(
+      translations['id']![LocaleKeys.openUrlStoreOnlyEntered],
+      'Simpan hanya URL yang dimasukkan di sini (bukan dari daftar putar)',
+    );
+    expect(
+      translations['en_US']![LocaleKeys.navigatorSettings],
+      'Navigator Settings',
+    );
+    expect(
+      translations['id']![LocaleKeys.navigatorSettings],
+      'Pengaturan Penjelajah',
     );
   });
 }

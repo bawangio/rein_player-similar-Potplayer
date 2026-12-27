@@ -62,6 +62,7 @@ class KeyboardPreferencesController extends GetxController {
     'open_browser_window': LogicalKeyboardKey.f9,
     'open_control_panel': LogicalKeyboardKey.f7,
     'open_screen_capture_settings': LogicalKeyboardKey.f5, // With Ctrl+Alt
+    'open_menu_navigator': LogicalKeyboardKey.f12, // With Ctrl
     'select_capture_area1': LogicalKeyboardKey.f1, // With Ctrl+Alt
     'select_capture_area2': LogicalKeyboardKey.f2, // With Ctrl+Alt
     'capture_pip_area1': LogicalKeyboardKey.f3, // With Ctrl+Alt
@@ -132,6 +133,7 @@ class KeyboardPreferencesController extends GetxController {
         'open_browser_window': LocaleKeys.kbdBrowserWindow.tr,
         'open_control_panel': LocaleKeys.kbdOpenControlPanel.tr,
         'open_screen_capture_settings': LocaleKeys.kbdScreenCaptureSettings.tr,
+        'open_menu_navigator': LocaleKeys.kbdOpenMenuNavigator.tr,
         'select_capture_area1': LocaleKeys.kbdSelectCaptureArea1.tr,
         'select_capture_area2': LocaleKeys.kbdSelectCaptureArea2.tr,
         'capture_pip_area1': LocaleKeys.kbdCapturePipArea1.tr,
@@ -268,6 +270,7 @@ class KeyboardPreferencesController extends GetxController {
     'open_clipboard': 1,
     'reopen_current_item': 1,
     'open_screen_capture': 1,
+    'open_menu_navigator': 1,
     'open_video_device': 1,
     'open_analog_tv': 1,
     'open_dvb': 1,

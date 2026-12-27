@@ -18,7 +18,7 @@ class OpenActionController {
       case DefaultOpenAction.folder:
         await ControlsController.to.openFolder();
       case DefaultOpenAction.navigator:
-        Get.dialog(const NavigatorDialog());
+        Get.dialog(NavigatorDialog.fromSettings());
     }
   }
 }
