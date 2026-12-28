@@ -145,12 +145,33 @@ enum class PortalCapturePhase {
   kOpenPipeWireRemote,
 };
 
+struct LivePipCaptureOptions {
+  bool enabled = false;
+  int area1_x = 0;
+  int area1_y = 0;
+  int area1_width = 0;
+  int area1_height = 0;
+  int area2_x = 0;
+  int area2_y = 0;
+  int area2_width = 0;
+  int area2_height = 0;
+  int primary_area = 1;
+  int size_percent = 50;
+  int horizontal_position = 50;
+  int vertical_position = 50;
+};
+
 struct PortalCaptureRequest {
   Plugin* plugin;
   FlMethodCall* call;
   GDBusConnection* connection;
+  LivePipCaptureOptions pip;
   int frame_rate = 30;
   double smoothing_sigma = 0.0;
+  int display_x = 0;
+  int display_y = 0;
+  int display_width = 0;
+  int display_height = 0;
   gchar* expected_request_path = nullptr;
   gchar* session_handle = nullptr;
   guint signal_subscription = 0;
@@ -174,6 +195,18 @@ bool create_live_screen_capture_pipeline(Plugin* plugin,
                                          int frame_rate,
                                          double smoothing_sigma,
                                          std::string* error);
+bool create_live_screen_pip_capture_pipeline(
+    Plugin* plugin,
+    int pipewire_fd,
+    guint node_id,
+    int frame_rate,
+    double smoothing_sigma,
+    int display_x,
+    int display_y,
+    int display_width,
+    int display_height,
+    const LivePipCaptureOptions& options,
+    std::string* error);
 void finish_portal_capture_request(PortalCaptureRequest* request,
                                   const gchar* error_message,
                                   bool interrupted = false);
@@ -487,6 +520,14 @@ double get_number_argument(FlValue* arguments,
     default:
       return default_value;
   }
+}
+
+bool get_bool_argument(FlValue* arguments, const gchar* key) {
+  FlValue* value = arguments == nullptr
+                       ? nullptr
+                       : fl_value_lookup_string(arguments, key);
+  return value != nullptr && fl_value_get_type(value) == FL_VALUE_TYPE_BOOL &&
+         fl_value_get_bool(value);
 }
 
 gboolean publish_frame_on_main_context(gpointer user_data) {
@@ -1388,6 +1429,335 @@ bool create_live_screen_capture_pipeline(Plugin* plugin,
   if (gst_element_set_state(pipeline, GST_STATE_PAUSED) ==
       GST_STATE_CHANGE_FAILURE) {
     *error = "The desktop portal PipeWire stream could not be opened.";
+    destroy_gstreamer_pipeline(plugin);
+    return false;
+  }
+  plugin->live_screen_capture = true;
+  return true;
+}
+
+GstPad* request_gstreamer_pad(GstElement* element, const gchar* template_name) {
+#if GST_CHECK_VERSION(1, 20, 0)
+  return gst_element_request_pad_simple(element, template_name);
+#else
+  return gst_element_get_request_pad(element, template_name);
+#endif
+}
+
+bool create_live_screen_pip_capture_pipeline(
+    Plugin* plugin, int pipewire_fd, guint node_id, int frame_rate,
+    double smoothing_sigma, int display_x, int display_y, int display_width,
+    int display_height, const LivePipCaptureOptions& options,
+    std::string* error) {
+  const int64_t area1_x = static_cast<int64_t>(options.area1_x) - display_x;
+  const int64_t area1_y = static_cast<int64_t>(options.area1_y) - display_y;
+  const int64_t area2_x = static_cast<int64_t>(options.area2_x) - display_x;
+  const int64_t area2_y = static_cast<int64_t>(options.area2_y) - display_y;
+  if (display_width <= 0 || display_height <= 0 || area1_x < 0 || area1_y < 0 ||
+      area2_x < 0 || area2_y < 0 ||
+      area1_x > static_cast<int64_t>(display_width) - options.area1_width ||
+      area1_y > static_cast<int64_t>(display_height) - options.area1_height ||
+      area2_x > static_cast<int64_t>(display_width) - options.area2_width ||
+      area2_y > static_cast<int64_t>(display_height) - options.area2_height) {
+    *error =
+        "Both live PIP areas must fit inside the selected screen. "
+        "Select one monitor containing both configured areas.";
+    return false;
+  }
+  const int local_area1_x = static_cast<int>(area1_x);
+  const int local_area1_y = static_cast<int>(area1_y);
+  const int local_area2_x = static_cast<int>(area2_x);
+  const int local_area2_y = static_cast<int>(area2_y);
+
+  const bool primary_is_area1 = options.primary_area == 1;
+  const int primary_width =
+      primary_is_area1 ? options.area1_width : options.area2_width;
+  const int primary_height =
+      primary_is_area1 ? options.area1_height : options.area2_height;
+  const int secondary_width =
+      primary_is_area1 ? options.area2_width : options.area1_width;
+  const int secondary_height =
+      primary_is_area1 ? options.area2_height : options.area1_height;
+  const double target_limit =
+      std::min(primary_width, primary_height) * options.size_percent / 100.0;
+  const double scale =
+      target_limit / std::max(secondary_width, secondary_height);
+  const int pip_width =
+      std::max(1, static_cast<int>(std::lround(secondary_width * scale)));
+  const int pip_height =
+      std::max(1, static_cast<int>(std::lround(secondary_height * scale)));
+  const int pip_x = std::max(
+      0, std::min(primary_width - pip_width,
+                  static_cast<int>(std::lround(
+                      primary_width * options.horizontal_position / 100.0 -
+                      pip_width / 2.0))));
+  const int pip_y = std::max(
+      0, std::min(primary_height - pip_height,
+                  static_cast<int>(std::lround(
+                      primary_height * options.vertical_position / 100.0 -
+                      pip_height / 2.0))));
+
+  if (!gst_is_initialized()) {
+    gst_init(nullptr, nullptr);
+  }
+
+  GstElement* pipeline = gst_pipeline_new("rein-player-live-pip-capture");
+  GstElement* source = gst_element_factory_make("pipewiresrc", nullptr);
+  GstElement* rate = gst_element_factory_make("videorate", nullptr);
+  GstElement* source_convert =
+      gst_element_factory_make("videoconvert", nullptr);
+  GstElement* gaussian_blur =
+      smoothing_sigma > 0.0 ? gst_element_factory_make("gaussianblur", nullptr)
+                            : nullptr;
+  GstElement* post_blur_convert =
+      smoothing_sigma > 0.0 ? gst_element_factory_make("videoconvert", nullptr)
+                            : nullptr;
+  GstElement* tee = gst_element_factory_make("tee", nullptr);
+  GstElement* primary_queue = gst_element_factory_make("queue", nullptr);
+  GstElement* primary_crop = gst_element_factory_make("videocrop", nullptr);
+  GstElement* primary_convert =
+      gst_element_factory_make("videoconvert", nullptr);
+  GstElement* primary_scale = gst_element_factory_make("videoscale", nullptr);
+  GstElement* primary_caps_filter =
+      gst_element_factory_make("capsfilter", nullptr);
+  GstElement* secondary_queue = gst_element_factory_make("queue", nullptr);
+  GstElement* secondary_crop = gst_element_factory_make("videocrop", nullptr);
+  GstElement* secondary_convert =
+      gst_element_factory_make("videoconvert", nullptr);
+  GstElement* secondary_scale = gst_element_factory_make("videoscale", nullptr);
+  GstElement* secondary_caps_filter =
+      gst_element_factory_make("capsfilter", nullptr);
+  GstElement* compositor = gst_element_factory_make("compositor", nullptr);
+  GstElement* output_convert =
+      gst_element_factory_make("videoconvert", nullptr);
+  GstElement* output_caps_filter =
+      gst_element_factory_make("capsfilter", nullptr);
+  GstElement* sink = gst_element_factory_make("appsink", nullptr);
+
+  std::vector<GstElement*> elements = {
+      source,
+      rate,
+      source_convert,
+      gaussian_blur,
+      post_blur_convert,
+      tee,
+      primary_queue,
+      primary_crop,
+      primary_convert,
+      primary_scale,
+      primary_caps_filter,
+      secondary_queue,
+      secondary_crop,
+      secondary_convert,
+      secondary_scale,
+      secondary_caps_filter,
+      compositor,
+      output_convert,
+      output_caps_filter,
+      sink,
+  };
+  const bool has_required_elements =
+      pipeline != nullptr && source != nullptr && rate != nullptr &&
+      source_convert != nullptr && tee != nullptr && primary_queue != nullptr &&
+      primary_crop != nullptr && primary_convert != nullptr &&
+      primary_scale != nullptr && primary_caps_filter != nullptr &&
+      secondary_queue != nullptr && secondary_crop != nullptr &&
+      secondary_convert != nullptr && secondary_scale != nullptr &&
+      secondary_caps_filter != nullptr && compositor != nullptr &&
+      output_convert != nullptr && output_caps_filter != nullptr &&
+      sink != nullptr &&
+      (smoothing_sigma == 0.0 ||
+       (gaussian_blur != nullptr && post_blur_convert != nullptr));
+  if (!has_required_elements) {
+    if (pipeline != nullptr) gst_object_unref(pipeline);
+    for (GstElement* element : elements) {
+      if (element != nullptr) gst_object_unref(element);
+    }
+    *error = smoothing_sigma > 0.0 && gaussian_blur == nullptr
+                 ? "Live screen smoothing requires the GStreamer "
+                   "gaussianblur element (apt package "
+                   "gstreamer1.0-plugins-bad)."
+                 : "Live PIP capture requires GStreamer PipeWire, compositor, "
+                   "crop, scale, and video-rate elements (apt packages "
+                   "gstreamer1.0-pipewire, gstreamer1.0-plugins-base, and "
+                   "gstreamer1.0-plugins-good).";
+    return false;
+  }
+
+  GParamSpec* fd_property =
+      g_object_class_find_property(G_OBJECT_GET_CLASS(source), "fd");
+  GParamSpec* path_property =
+      g_object_class_find_property(G_OBJECT_GET_CLASS(source), "path");
+  if (fd_property == nullptr || path_property == nullptr ||
+      G_PARAM_SPEC_VALUE_TYPE(fd_property) != G_TYPE_INT ||
+      G_PARAM_SPEC_VALUE_TYPE(path_property) != G_TYPE_STRING) {
+    gst_object_unref(pipeline);
+    for (GstElement* element : elements) {
+      if (element != nullptr) gst_object_unref(element);
+    }
+    *error =
+        "The installed GStreamer PipeWire source does not support "
+        "portal-provided streams.";
+    return false;
+  }
+
+  const int source_fd = dup(pipewire_fd);
+  if (source_fd < 0) {
+    gst_object_unref(pipeline);
+    for (GstElement* element : elements) {
+      if (element != nullptr) gst_object_unref(element);
+    }
+    *error = "Could not duplicate the desktop portal PipeWire connection.";
+    return false;
+  }
+
+  const std::string node_path = std::to_string(node_id);
+  g_object_set(source, "fd", source_fd, "path", node_path.c_str(),
+               "do-timestamp", TRUE, nullptr);
+  g_object_set(rate, "drop-only", TRUE, nullptr);
+  if (gaussian_blur != nullptr) {
+    g_object_set(gaussian_blur, "sigma", smoothing_sigma, nullptr);
+  }
+
+  const int primary_x = primary_is_area1 ? local_area1_x : local_area2_x;
+  const int primary_y = primary_is_area1 ? local_area1_y : local_area2_y;
+  const int secondary_x = primary_is_area1 ? local_area2_x : local_area1_x;
+  const int secondary_y = primary_is_area1 ? local_area2_y : local_area1_y;
+  g_object_set(primary_crop, "left", primary_x, "right",
+               display_width - primary_x - primary_width, "top", primary_y,
+               "bottom", display_height - primary_y - primary_height, nullptr);
+  g_object_set(secondary_crop, "left", secondary_x, "right",
+               display_width - secondary_x - secondary_width, "top",
+               secondary_y, "bottom",
+               display_height - secondary_y - secondary_height, nullptr);
+
+  auto make_caps = [frame_rate](int width, int height) {
+    return gst_caps_new_simple("video/x-raw", "format", G_TYPE_STRING, "RGBA",
+                               "width", G_TYPE_INT, width, "height", G_TYPE_INT,
+                               height, "framerate", GST_TYPE_FRACTION,
+                               frame_rate, 1, nullptr);
+  };
+  GstCaps* primary_caps = make_caps(primary_width, primary_height);
+  GstCaps* secondary_caps = make_caps(pip_width, pip_height);
+  GstCaps* output_caps = make_caps(primary_width, primary_height);
+  g_object_set(primary_caps_filter, "caps", primary_caps, nullptr);
+  g_object_set(secondary_caps_filter, "caps", secondary_caps, nullptr);
+  g_object_set(output_caps_filter, "caps", output_caps, nullptr);
+  gst_app_sink_set_caps(GST_APP_SINK(sink), output_caps);
+  gst_caps_unref(primary_caps);
+  gst_caps_unref(secondary_caps);
+  gst_caps_unref(output_caps);
+
+  gst_app_sink_set_max_buffers(GST_APP_SINK(sink), 2);
+  gst_app_sink_set_drop(GST_APP_SINK(sink), TRUE);
+  g_object_set(sink, "sync", FALSE, nullptr);
+
+  if (gaussian_blur != nullptr) {
+    gst_bin_add_many(
+        GST_BIN(pipeline), source, rate, source_convert, gaussian_blur,
+        post_blur_convert, tee, primary_queue, primary_crop, primary_convert,
+        primary_scale, primary_caps_filter, secondary_queue, secondary_crop,
+        secondary_convert, secondary_scale, secondary_caps_filter, compositor,
+        output_convert, output_caps_filter, sink, nullptr);
+  } else {
+    gst_bin_add_many(GST_BIN(pipeline), source, rate, source_convert, tee,
+                     primary_queue, primary_crop, primary_convert,
+                     primary_scale, primary_caps_filter, secondary_queue,
+                     secondary_crop, secondary_convert, secondary_scale,
+                     secondary_caps_filter, compositor, output_convert,
+                     output_caps_filter, sink, nullptr);
+  }
+
+  const gboolean source_linked =
+      gaussian_blur != nullptr
+          ? gst_element_link_many(source, rate, source_convert, gaussian_blur,
+                                  post_blur_convert, tee, nullptr)
+          : gst_element_link_many(source, rate, source_convert, tee, nullptr);
+  const gboolean primary_linked =
+      gst_element_link_many(primary_queue, primary_crop, primary_convert,
+                            primary_scale, primary_caps_filter, nullptr);
+  const gboolean secondary_linked =
+      gst_element_link_many(secondary_queue, secondary_crop, secondary_convert,
+                            secondary_scale, secondary_caps_filter, nullptr);
+  const gboolean compositor_linked = gst_element_link_many(
+      compositor, output_convert, output_caps_filter, sink, nullptr);
+
+  GstPad* primary_tee_pad = request_gstreamer_pad(tee, "src_%u");
+  GstPad* secondary_tee_pad = request_gstreamer_pad(tee, "src_%u");
+  GstPad* primary_queue_pad = gst_element_get_static_pad(primary_queue, "sink");
+  GstPad* secondary_queue_pad =
+      gst_element_get_static_pad(secondary_queue, "sink");
+  const bool tee_links_valid =
+      primary_tee_pad != nullptr && secondary_tee_pad != nullptr &&
+      primary_queue_pad != nullptr && secondary_queue_pad != nullptr &&
+      gst_pad_link(primary_tee_pad, primary_queue_pad) == GST_PAD_LINK_OK &&
+      gst_pad_link(secondary_tee_pad, secondary_queue_pad) == GST_PAD_LINK_OK;
+  if (primary_tee_pad != nullptr) gst_object_unref(primary_tee_pad);
+  if (secondary_tee_pad != nullptr) gst_object_unref(secondary_tee_pad);
+  if (primary_queue_pad != nullptr) gst_object_unref(primary_queue_pad);
+  if (secondary_queue_pad != nullptr) gst_object_unref(secondary_queue_pad);
+
+  GstPad* primary_compositor_pad = request_gstreamer_pad(compositor, "sink_%u");
+  GstPad* secondary_compositor_pad =
+      request_gstreamer_pad(compositor, "sink_%u");
+  GstPad* primary_caps_pad =
+      gst_element_get_static_pad(primary_caps_filter, "src");
+  GstPad* secondary_caps_pad =
+      gst_element_get_static_pad(secondary_caps_filter, "src");
+  const bool compositor_links_valid =
+      primary_compositor_pad != nullptr &&
+      secondary_compositor_pad != nullptr && primary_caps_pad != nullptr &&
+      secondary_caps_pad != nullptr &&
+      gst_pad_link(primary_caps_pad, primary_compositor_pad) ==
+          GST_PAD_LINK_OK &&
+      gst_pad_link(secondary_caps_pad, secondary_compositor_pad) ==
+          GST_PAD_LINK_OK;
+  if (primary_caps_pad != nullptr) gst_object_unref(primary_caps_pad);
+  if (secondary_caps_pad != nullptr) gst_object_unref(secondary_caps_pad);
+  if (primary_compositor_pad != nullptr) {
+    g_object_set(primary_compositor_pad, "xpos", 0, "ypos", 0, "zorder", 0,
+                 nullptr);
+    gst_object_unref(primary_compositor_pad);
+  }
+  if (secondary_compositor_pad != nullptr) {
+    g_object_set(secondary_compositor_pad, "xpos", pip_x, "ypos", pip_y,
+                 "zorder", 1, nullptr);
+    gst_object_unref(secondary_compositor_pad);
+  }
+
+  if (!source_linked || !primary_linked || !secondary_linked ||
+      !compositor_linked || !tee_links_valid || !compositor_links_valid) {
+    gst_object_unref(pipeline);
+    *error = "Could not link the live PIP GStreamer pipeline.";
+    return false;
+  }
+
+  GstAppSinkCallbacks callbacks = {};
+  callbacks.new_sample = on_gstreamer_new_sample;
+  gst_app_sink_set_callbacks(GST_APP_SINK(sink), &callbacks, plugin, nullptr);
+
+  GstBus* bus = gst_element_get_bus(pipeline);
+  plugin->bus_watch_id =
+      gst_bus_add_watch(bus, on_gstreamer_bus_message, plugin);
+  gst_object_unref(bus);
+  plugin->pipeline = pipeline;
+  plugin->video_sink = sink;
+  plugin->aspect_crop = nullptr;
+  plugin->video_balance = nullptr;
+  plugin->gaussian_blur = nullptr;
+  plugin->gamma = nullptr;
+  plugin->video_crop = nullptr;
+  plugin->video_flip = nullptr;
+  plugin->deinterlace = nullptr;
+  plugin->video_filter = nullptr;
+  plugin->about_to_finish_handler = 0;
+  plugin->chapter_starts.clear();
+  plugin->completed = false;
+  plugin->error.clear();
+
+  if (gst_element_set_state(pipeline, GST_STATE_PAUSED) ==
+      GST_STATE_CHANGE_FAILURE) {
+    *error = "The desktop portal live PIP streams could not be opened.";
     destroy_gstreamer_pipeline(plugin);
     return false;
   }
@@ -2836,7 +3206,7 @@ void on_live_capture_portal_response(GDBusConnection* connection,
             ? "Live screen capture was cancelled."
             : "The desktop portal could not start live screen capture.";
     g_variant_unref(results);
-    finish_portal_capture_request(request, message);
+    finish_portal_capture_request(request, message, response_code == 1);
     unref_portal_capture_request(request);
     return;
   }
@@ -2858,7 +3228,7 @@ void on_live_capture_portal_response(GDBusConnection* connection,
     GVariantBuilder options;
     g_variant_builder_init(&options, G_VARIANT_TYPE_VARDICT);
     g_variant_builder_add(&options, "{sv}", "types",
-                          g_variant_new_uint32(3));
+                          g_variant_new_uint32(request->pip.enabled ? 1 : 3));
     g_variant_builder_add(&options, "{sv}", "multiple",
                           g_variant_new_boolean(FALSE));
     g_variant_builder_add(&options, "{sv}", "cursor_mode",
@@ -2886,8 +3256,8 @@ void on_live_capture_portal_response(GDBusConnection* connection,
                       g_variant_builder_end(&options)),
         handle_token.c_str());
   } else if (phase == PortalCapturePhase::kStart) {
-    GVariant* streams = g_variant_lookup_value(
-        results, "streams", G_VARIANT_TYPE("a(ua{sv})"));
+    GVariant* streams =
+        g_variant_lookup_value(results, "streams", G_VARIANT_TYPE("a(ua{sv})"));
     g_variant_unref(results);
     if (streams == nullptr) {
       finish_portal_capture_request(
@@ -2898,9 +3268,17 @@ void on_live_capture_portal_response(GDBusConnection* connection,
     GVariantIter iterator;
     GVariant* properties = nullptr;
     g_variant_iter_init(&iterator, streams);
-    const gboolean has_stream =
-        g_variant_iter_next(&iterator, "(u@a{sv})", &request->node_id,
-                            &properties);
+    const gboolean has_stream = g_variant_iter_next(
+        &iterator, "(u@a{sv})", &request->node_id, &properties);
+    gboolean has_position = FALSE;
+    gboolean has_size = FALSE;
+    if (properties != nullptr && request->pip.enabled) {
+      has_position = g_variant_lookup(properties, "position", "(ii)",
+                                      &request->display_x, &request->display_y);
+      has_size =
+          g_variant_lookup(properties, "size", "(ii)", &request->display_width,
+                           &request->display_height);
+    }
     if (properties != nullptr) {
       g_variant_unref(properties);
     }
@@ -2908,6 +3286,16 @@ void on_live_capture_portal_response(GDBusConnection* connection,
     if (!has_stream || request->node_id == 0) {
       finish_portal_capture_request(
           request, "The desktop portal returned an invalid PipeWire node.");
+      unref_portal_capture_request(request);
+      return;
+    }
+    if (request->pip.enabled &&
+        (!has_position || !has_size || request->display_width <= 0 ||
+         request->display_height <= 0)) {
+      finish_portal_capture_request(
+          request,
+          "The desktop portal did not provide monitor position and size, "
+          "which are required to map saved live PIP areas.");
       unref_portal_capture_request(request);
       return;
     }
@@ -3030,15 +3418,23 @@ void on_live_capture_pipewire_remote_opened(GObject* object,
     const gint pipewire_fd = g_unix_fd_list_get(output_fds, handle, &error);
     if (pipewire_fd < 0) {
       const std::string message =
-          error == nullptr
-              ? "Could not access the portal PipeWire connection."
-              : error->message;
+          error == nullptr ? "Could not access the portal PipeWire connection."
+                           : error->message;
       finish_portal_capture_request(request, message.c_str());
     } else {
       std::string pipeline_error;
-      const bool pipeline_created = create_live_screen_capture_pipeline(
-          request->plugin, pipewire_fd, request->node_id,
-          request->frame_rate, request->smoothing_sigma, &pipeline_error);
+      const bool pipeline_created =
+          request->pip.enabled
+              ? create_live_screen_pip_capture_pipeline(
+                    request->plugin, pipewire_fd, request->node_id,
+                    request->frame_rate, request->smoothing_sigma,
+                    request->display_x, request->display_y,
+                    request->display_width, request->display_height,
+                    request->pip, &pipeline_error)
+              : create_live_screen_capture_pipeline(
+                    request->plugin, pipewire_fd, request->node_id,
+                    request->frame_rate, request->smoothing_sigma,
+                    &pipeline_error);
       close(pipewire_fd);
       if (!pipeline_created) {
         finish_portal_capture_request(request, pipeline_error.c_str());
@@ -3061,7 +3457,8 @@ void on_live_capture_pipewire_remote_opened(GObject* object,
 void start_live_screen_capture(FlMethodCall* call,
                                Plugin* plugin,
                                int frame_rate,
-                               double smoothing_sigma) {
+                               double smoothing_sigma,
+                               const LivePipCaptureOptions& pip) {
   if (plugin->backend != Backend::kGStreamer) {
     respond_error(call, "unsupported_backend",
                   "Live desktop capture requires the GStreamer backend.");
@@ -3083,6 +3480,7 @@ void start_live_screen_capture(FlMethodCall* call,
 
   auto* request = new PortalCaptureRequest{
       plugin, FL_METHOD_CALL(g_object_ref(call)), connection};
+  request->pip = pip;
   request->frame_rate = frame_rate;
   request->smoothing_sigma = smoothing_sigma;
   plugin->active_portal_capture_request = request;
@@ -3746,9 +4144,8 @@ void on_method_call(FlMethodChannel* channel,
     std::string playback_uri;
     std::string error;
     if (!create_v4l2_timeshift_pipeline(
-            plugin, path,
-            audio_device_id == nullptr ? "" : audio_device_id, &playback_uri,
-            &error)) {
+            plugin, path, audio_device_id == nullptr ? "" : audio_device_id,
+            &playback_uri, &error)) {
       respond_error(call, "timeshift_start_failed", error);
     } else {
       respond(call, fl_value_new_string(playback_uri.c_str()));
@@ -3766,8 +4163,7 @@ void on_method_call(FlMethodChannel* channel,
   }
   if (g_strcmp0(method, "open") == 0) {
     const gchar* location = get_string_argument(arguments, "location");
-    const gchar* source_device =
-        get_string_argument(arguments, "sourceDevice");
+    const gchar* source_device = get_string_argument(arguments, "sourceDevice");
     const gchar* audio_capture_device =
         get_string_argument(arguments, "audioCaptureDevice");
     if (g_strcmp0(source_device, kLiveScreenCaptureSourceDevice) == 0) {
@@ -3775,6 +4171,8 @@ void on_method_call(FlMethodChannel* channel,
           get_number_argument(arguments, "captureFrameRate", 30);
       const double smoothing_sigma =
           get_number_argument(arguments, "captureSmoothingSigma", 0.0);
+      LivePipCaptureOptions pip;
+      pip.enabled = get_bool_argument(arguments, "capturePip");
       const bool supported_frame_rate =
           frame_rate == 1 || frame_rate == 5 || frame_rate == 10 ||
           frame_rate == 15 || frame_rate == 20 || frame_rate == 24 ||
@@ -3782,23 +4180,70 @@ void on_method_call(FlMethodChannel* channel,
           frame_rate == 35 || frame_rate == 40 || frame_rate == 45 ||
           frame_rate == 50 || frame_rate == 55 || frame_rate == 60;
       if (!std::isfinite(frame_rate) || std::floor(frame_rate) != frame_rate ||
-          !supported_frame_rate ||
-          !std::isfinite(smoothing_sigma) || smoothing_sigma < 0 ||
-          smoothing_sigma > 5) {
+          !supported_frame_rate || !std::isfinite(smoothing_sigma) ||
+          smoothing_sigma < 0 || smoothing_sigma > 5) {
         respond_error(call, "invalid_screen_capture_settings",
                       "Live screen capture frame rate must be one of the "
                       "supported 1 to 60 FPS rates and "
                       "smoothing sigma must be 0 to 5.");
         return;
       }
+      if (pip.enabled) {
+        const double area_values[] = {
+            get_number_argument(arguments, "captureArea1X", -1),
+            get_number_argument(arguments, "captureArea1Y", -1),
+            get_number_argument(arguments, "captureArea1Width", -1),
+            get_number_argument(arguments, "captureArea1Height", -1),
+            get_number_argument(arguments, "captureArea2X", -1),
+            get_number_argument(arguments, "captureArea2Y", -1),
+            get_number_argument(arguments, "captureArea2Width", -1),
+            get_number_argument(arguments, "captureArea2Height", -1),
+            get_number_argument(arguments, "capturePipPrimaryArea", -1),
+            get_number_argument(arguments, "capturePipSizePercent", -1),
+            get_number_argument(arguments, "capturePipHorizontalPosition", -1),
+            get_number_argument(arguments, "capturePipVerticalPosition", -1),
+        };
+        bool valid_values = true;
+        for (double value : area_values) {
+          valid_values = valid_values && std::isfinite(value) &&
+                         std::floor(value) == value && value >= 0 &&
+                         value <= 100000;
+        }
+        valid_values = valid_values && area_values[2] > 0 &&
+                       area_values[3] > 0 && area_values[6] > 0 &&
+                       area_values[7] > 0 &&
+                       (area_values[8] == 1 || area_values[8] == 2) &&
+                       area_values[9] >= 10 && area_values[9] <= 90 &&
+                       area_values[10] <= 100 && area_values[11] <= 100;
+        if (!valid_values) {
+          respond_error(
+              call, "invalid_live_pip_capture_settings",
+              "Live PIP requires two valid saved areas, a primary area of 1 "
+              "or 2, size from 10 to 90 percent, and positions from 0 to "
+              "100 percent.");
+          return;
+        }
+        pip.area1_x = static_cast<int>(area_values[0]);
+        pip.area1_y = static_cast<int>(area_values[1]);
+        pip.area1_width = static_cast<int>(area_values[2]);
+        pip.area1_height = static_cast<int>(area_values[3]);
+        pip.area2_x = static_cast<int>(area_values[4]);
+        pip.area2_y = static_cast<int>(area_values[5]);
+        pip.area2_width = static_cast<int>(area_values[6]);
+        pip.area2_height = static_cast<int>(area_values[7]);
+        pip.primary_area = static_cast<int>(area_values[8]);
+        pip.size_percent = static_cast<int>(area_values[9]);
+        pip.horizontal_position = static_cast<int>(area_values[10]);
+        pip.vertical_position = static_cast<int>(area_values[11]);
+      }
       start_live_screen_capture(call, plugin, static_cast<int>(frame_rate),
-                                smoothing_sigma);
+                                smoothing_sigma, pip);
       return;
     }
     if (plugin->active_portal_capture_request != nullptr) {
-      finish_portal_capture_request(
-          plugin->active_portal_capture_request,
-          "Live screen capture was interrupted.", true);
+      finish_portal_capture_request(plugin->active_portal_capture_request,
+                                    "Live screen capture was interrupted.",
+                                    true);
     }
     if (plugin->live_screen_capture || plugin->live_v4l2_audio_capture) {
       destroy_gstreamer_pipeline(plugin);

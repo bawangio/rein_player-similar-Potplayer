@@ -310,12 +310,25 @@ class ControlsController extends GetxController {
     );
   }
 
-  Future<void> openLinuxScreenCapture() async {
+  Future<void> openLinuxScreenCapture({bool pip = false}) async {
     if (!Platform.isLinux) {
       throw UnsupportedError('Live screen capture is supported on Linux only.');
     }
 
     final settings = SettingsController.to;
+    final captureSettings = settings.settings;
+    if (pip && !captureSettings.capturePipEnabled) {
+      RpSnackbar.error(message: LocaleKeys.capturePipDisabled.tr);
+      return;
+    }
+    if (pip &&
+        (captureSettings.captureArea1Width <= 0 ||
+            captureSettings.captureArea1Height <= 0 ||
+            captureSettings.captureArea2Width <= 0 ||
+            captureSettings.captureArea2Height <= 0)) {
+      RpSnackbar.error(message: LocaleKeys.capturePipConfigureAreas.tr);
+      return;
+    }
     final previousBackend = settings.settings.playbackBackend;
     final previousMedia = VideoAndControlController.to.currentVideo.value;
     if (previousBackend != PlaybackBackendKind.gstreamer) {
@@ -325,15 +338,18 @@ class ControlsController extends GetxController {
     try {
       await VideoAndControlController.to.loadVideoFromUrl(
         VideoOrAudioItem(
-          LocaleKeys.menuOpenLiveScreenCapture.tr,
-          'screen-capture://desktop',
+          pip
+              ? LocaleKeys.menuOpenLivePipCapture.tr
+              : LocaleKeys.menuOpenLiveScreenCapture.tr,
+          pip
+              ? 'screen-capture://desktop-pip'
+              : 'screen-capture://desktop',
           sourceDevice: LinuxMediaInputLocations.liveScreenCaptureSourceDevice,
         ),
       );
     } catch (error) {
-      if (error is PlatformException && error.code == 'capture_interrupted') {
-        return;
-      }
+      final wasCancelled =
+          error is PlatformException && error.code == 'capture_interrupted';
       try {
         if (previousBackend != PlaybackBackendKind.gstreamer) {
           await settings.updatePlaybackBackend(previousBackend);
@@ -353,6 +369,7 @@ class ControlsController extends GetxController {
           'state could not be restored ($restoreError).',
         );
       }
+      if (wasCancelled) return;
       rethrow;
     }
   }

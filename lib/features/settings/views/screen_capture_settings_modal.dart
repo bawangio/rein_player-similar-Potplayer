@@ -192,6 +192,16 @@ class _ScreenCaptureSettingsModalState
                               setState(() => _pipEnabled = value),
                         ),
                         if (_pipEnabled) ...[
+                          if (Platform.isLinux) ...[
+                            Text(
+                              LocaleKeys.captureLivePipHelp.tr,
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 12,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                          ],
                           DropdownButtonFormField<int>(
                             initialValue: _pipPrimaryArea,
                             decoration: InputDecoration(

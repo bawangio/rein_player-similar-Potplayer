@@ -393,6 +393,7 @@ class EnTranslations {
     LocaleKeys.menuSelectCaptureArea1: 'Set Capture 1 Area...',
     LocaleKeys.menuSelectCaptureArea2: 'Set Capture 2 Area...',
     LocaleKeys.menuCapturePip: 'Capture PIP Screenshot',
+    LocaleKeys.menuOpenLivePipCapture: 'Open Live PIP Capture...',
     LocaleKeys.menuCapturePipArea1: 'PIP Primary Screen: Capture 1 Area',
     LocaleKeys.menuCapturePipArea2: 'PIP Primary Screen: Capture 2 Area',
     LocaleKeys.menuScreenCaptureSettings: 'Screen Capture Settings',
@@ -426,6 +427,8 @@ class EnTranslations {
     LocaleKeys.capturePipWindowSize: 'PIP window size',
     LocaleKeys.capturePipHorizontalPosition: 'PIP horizontal position',
     LocaleKeys.capturePipVerticalPosition: 'PIP vertical position',
+    LocaleKeys.captureLivePipHelp:
+        'Live PIP captures one monitor. Both saved areas must be on that monitor.',
     LocaleKeys.captureSelectionTitle: 'Select a screen region',
     LocaleKeys.captureSelectionInstructions:
         'Drag over the screenshot to define the capture rectangle.',
@@ -437,7 +440,7 @@ class EnTranslations {
     LocaleKeys.capturePipDisabled:
         'Enable PIP composition in Screen Capture Settings first.',
     LocaleKeys.capturePipConfigureAreas:
-        'Configure both capture areas before taking a PIP screenshot.',
+        'Configure both capture areas before starting PIP capture.',
     LocaleKeys.capturePipSaved: 'PIP screenshot saved to @path',
     LocaleKeys.capturePipFailed: 'PIP screen capture failed: @error',
     LocaleKeys.captureAreaSelectionFailed:

@@ -1,16 +1,34 @@
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/playback/controller/native_playback_backend_controller.dart';
+import 'package:rein_player/features/settings/controller/settings_controller.dart';
+import 'package:rein_player/features/settings/models/settings.dart';
 import 'package:rein_player/utils/helpers/linux_media_input_locations.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   const channel = MethodChannel('rein_player/native_playback');
+  const pathProviderChannel = MethodChannel('plugins.flutter.io/path_provider');
   final calls = <MethodCall>[];
+  late Directory storageDirectory;
+
+  setUpAll(() async {
+    storageDirectory =
+        await Directory.systemTemp.createTemp('rein-player-native-tests-');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      pathProviderChannel,
+      (_) async => storageDirectory.path,
+    );
+    await GetStorage.init();
+  });
 
   setUp(() {
     calls.clear();
@@ -34,9 +52,20 @@ void main() {
     });
   });
 
-  tearDown(() {
+  tearDown(() async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, null);
+    if (Get.isRegistered<SettingsController>()) {
+      await Get.delete<SettingsController>();
+    }
+  });
+
+  tearDownAll(() async {
+    Get.reset();
+    await GetStorage().erase();
+    await storageDirectory.delete(recursive: true);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(pathProviderChannel, null);
   });
 
   test('opens selected native backend and reflects texture and playback state',
@@ -76,6 +105,56 @@ void main() {
         'sourceDevice': LinuxMediaInputLocations.liveScreenCaptureSourceDevice,
         'captureFrameRate': 30,
         'captureSmoothingSigma': 0.0,
+      },
+    );
+    controller.onClose();
+  }, skip: !Platform.isLinux);
+
+  testWidgets('passes saved areas and layout settings for Linux live PIP '
+      'capture', (tester) async {
+    await tester.pumpWidget(const GetMaterialApp(home: SizedBox.shrink()));
+    final settingsController = Get.put(SettingsController());
+    await tester.pump();
+    settingsController.settings = Settings(
+      captureArea1X: 10,
+      captureArea1Y: 20,
+      captureArea1Width: 320,
+      captureArea1Height: 180,
+      captureArea2X: 40,
+      captureArea2Y: 60,
+      captureArea2Width: 160,
+      captureArea2Height: 90,
+      capturePipPrimaryArea: 2,
+      capturePipSizePercent: 35,
+      capturePipHorizontalPosition: 75,
+      capturePipVerticalPosition: 25,
+    );
+    final controller = NativePlaybackBackendController();
+    await controller.open(
+      'screen-capture://desktop-pip',
+      sourceDevice: LinuxMediaInputLocations.liveScreenCaptureSourceDevice,
+    );
+
+    expect(
+      calls.firstWhere((call) => call.method == 'open').arguments,
+      {
+        'location': 'screen-capture://desktop-pip',
+        'sourceDevice': LinuxMediaInputLocations.liveScreenCaptureSourceDevice,
+        'captureFrameRate': Settings.defaultLiveScreenCaptureFrameRate,
+        'captureSmoothingSigma': 0.0,
+        'capturePip': true,
+        'captureArea1X': 10,
+        'captureArea1Y': 20,
+        'captureArea1Width': 320,
+        'captureArea1Height': 180,
+        'captureArea2X': 40,
+        'captureArea2Y': 60,
+        'captureArea2Width': 160,
+        'captureArea2Height': 90,
+        'capturePipPrimaryArea': 2,
+        'capturePipSizePercent': 35,
+        'capturePipHorizontalPosition': 75,
+        'capturePipVerticalPosition': 25,
       },
     );
     controller.onClose();

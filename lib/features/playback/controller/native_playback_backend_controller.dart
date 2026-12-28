@@ -267,6 +267,8 @@ class NativePlaybackBackendController extends GetxController {
       await _ensureInitialized();
       final isLiveScreenCapture = sourceDevice ==
           LinuxMediaInputLocations.liveScreenCaptureSourceDevice;
+      final isLivePipCapture =
+          isLiveScreenCapture && location == 'screen-capture://desktop-pip';
       final captureSettings =
           isLiveScreenCapture && Get.isRegistered<SettingsController>()
               ? SettingsController.to.settings
@@ -284,6 +286,33 @@ class NativePlaybackBackendController extends GetxController {
               captureSettings?.liveScreenCaptureSmoothingEnabled == true
                   ? 1.5
                   : 0.0,
+        if (isLivePipCapture) 'capturePip': true,
+        if (isLivePipCapture)
+          'captureArea1X': captureSettings?.captureArea1X ?? 0,
+        if (isLivePipCapture)
+          'captureArea1Y': captureSettings?.captureArea1Y ?? 0,
+        if (isLivePipCapture)
+          'captureArea1Width': captureSettings?.captureArea1Width ?? 0,
+        if (isLivePipCapture)
+          'captureArea1Height': captureSettings?.captureArea1Height ?? 0,
+        if (isLivePipCapture)
+          'captureArea2X': captureSettings?.captureArea2X ?? 0,
+        if (isLivePipCapture)
+          'captureArea2Y': captureSettings?.captureArea2Y ?? 0,
+        if (isLivePipCapture)
+          'captureArea2Width': captureSettings?.captureArea2Width ?? 0,
+        if (isLivePipCapture)
+          'captureArea2Height': captureSettings?.captureArea2Height ?? 0,
+        if (isLivePipCapture)
+          'capturePipPrimaryArea': captureSettings?.capturePipPrimaryArea ?? 1,
+        if (isLivePipCapture)
+          'capturePipSizePercent': captureSettings?.capturePipSizePercent ?? 50,
+        if (isLivePipCapture)
+          'capturePipHorizontalPosition':
+              captureSettings?.capturePipHorizontalPosition ?? 50,
+        if (isLivePipCapture)
+          'capturePipVerticalPosition':
+              captureSettings?.capturePipVerticalPosition ?? 50,
       });
       hasOpenedMedia = true;
       hasLiveAudioCapture = audioCaptureDevice != null;

@@ -878,6 +878,21 @@ List<RpMenuItem> get defaultMenuData {
           text: LocaleKeys.menuCapturePip.tr,
           onTap: ToolsController.to.capturePip,
         ),
+        if (Platform.isLinux)
+          RpMenuItem(
+            icon: Icons.picture_in_picture_alt,
+            text: LocaleKeys.menuOpenLivePipCapture.tr,
+            onTap: () async {
+              try {
+                await ControlsController.to.openLinuxScreenCapture(pip: true);
+              } catch (error) {
+                RpSnackbar.error(
+                  message: LocaleKeys.linuxMediaInputFailed
+                      .trParams({'error': error.toString()}),
+                );
+              }
+            },
+          ),
         RpMenuItem(
           icon: SettingsController.to.settings.capturePipPrimaryArea == 1
               ? Icons.radio_button_checked

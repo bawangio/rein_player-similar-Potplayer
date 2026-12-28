@@ -484,6 +484,7 @@ class IdTranslations {
       LocaleKeys.menuSelectCaptureArea1: 'Atur Area Tangkapan 1...',
       LocaleKeys.menuSelectCaptureArea2: 'Atur Area Tangkapan 2...',
       LocaleKeys.menuCapturePip: 'Tangkap Layar PIP',
+      LocaleKeys.menuOpenLivePipCapture: 'Buka Tangkapan PIP Langsung...',
       LocaleKeys.menuCapturePipArea1: 'PIP Layar Utama: Area Tangkapan 1',
       LocaleKeys.menuCapturePipArea2: 'PIP Layar Utama: Area Tangkapan 2',
       LocaleKeys.menuScreenCaptureSettings: 'Pengaturan Tangkapan Layar',
@@ -519,6 +520,8 @@ class IdTranslations {
       LocaleKeys.capturePipWindowSize: 'Ukuran jendela PIP',
       LocaleKeys.capturePipHorizontalPosition: 'Posisi horizontal PIP',
       LocaleKeys.capturePipVerticalPosition: 'Posisi vertikal PIP',
+      LocaleKeys.captureLivePipHelp:
+          'PIP langsung merekam satu monitor. Kedua area tersimpan harus berada di monitor tersebut.',
       LocaleKeys.captureSelectionTitle: 'Pilih area layar',
       LocaleKeys.captureSelectionInstructions:
           'Seret pada tangkapan layar untuk menentukan area.',
@@ -530,7 +533,7 @@ class IdTranslations {
       LocaleKeys.capturePipDisabled:
           'Aktifkan komposisi PIP di Pengaturan Tangkapan Layar.',
       LocaleKeys.capturePipConfigureAreas:
-          'Atur kedua area tangkapan sebelum mengambil gambar PIP.',
+          'Atur kedua area tangkapan sebelum memulai tangkapan PIP.',
       LocaleKeys.capturePipSaved: 'Tangkapan PIP disimpan ke @path',
       LocaleKeys.capturePipFailed: 'Tangkapan layar PIP gagal: @error',
       LocaleKeys.captureAreaSelectionFailed:

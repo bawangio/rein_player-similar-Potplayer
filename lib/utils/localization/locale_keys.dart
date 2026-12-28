@@ -378,6 +378,7 @@ class LocaleKeys {
   static const menuSelectCaptureArea1 = 'menu.selectCaptureArea1';
   static const menuSelectCaptureArea2 = 'menu.selectCaptureArea2';
   static const menuCapturePip = 'menu.capturePip';
+  static const menuOpenLivePipCapture = 'menu.openLivePipCapture';
   static const menuCapturePipArea1 = 'menu.capturePipArea1';
   static const menuCapturePipArea2 = 'menu.capturePipArea2';
   static const menuScreenCaptureSettings = 'menu.screenCaptureSettings';
@@ -406,6 +407,7 @@ class LocaleKeys {
   static const capturePipWindowSize = 'capture.pipWindowSize';
   static const capturePipHorizontalPosition = 'capture.pipHorizontalPosition';
   static const capturePipVerticalPosition = 'capture.pipVerticalPosition';
+  static const captureLivePipHelp = 'capture.livePipHelp';
   static const captureSelectionTitle = 'capture.selectionTitle';
   static const captureSelectionInstructions = 'capture.selectionInstructions';
   static const captureSelectionLoadFailed = 'capture.selectionLoadFailed';
