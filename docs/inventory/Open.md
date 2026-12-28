@@ -129,9 +129,13 @@ the URL as media.
   Existing `rclone` remotes can also be browsed by configured remote name.
 - Local integration tests exercise HTTP auto-index listing and download plus
   WebDAV `PROPFIND` listing, including media filtering, same-origin links,
-  folders with trailing slashes, and URL-encoded folder names. FTP/FTPS, S3
-  providers, and configured `rclone` remotes still require service-level
-  validation; do not use production credentials for manual tests.
+  folders with trailing slashes, and URL-encoded folder names. Xtream channel
+  and category requests and HTTP XMLTV retrieval are also tested against
+  loopback servers. XMLTV dates with invalid calendar values, times, offsets,
+  or trailing data are ignored; valid numeric UTC offsets are normalized.
+  FTP/FTPS, S3 providers, and configured `rclone` remotes still require
+  service-level validation; do not use production credentials for manual
+  tests. No apt dependency was added.
 - IPTV supports M3U/M3U8 files and HTTP(S) playlist URLs, Xtream Codes live
   channels, grouping, and optional XMLTV current/next program information.
   Xtream credentials and stream URLs are kept out of URL history and the

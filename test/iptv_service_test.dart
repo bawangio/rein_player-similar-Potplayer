@@ -83,4 +83,64 @@ void main() {
       'Daily report',
     ]);
   });
+
+  test('XMLTV rejects invalid dates, times, offsets, and trailing data',
+      () async {
+    final directory = await Directory.systemTemp.createTemp('iptv-invalid-');
+    addTearDown(() => directory.delete(recursive: true));
+    final guideFile = File('${directory.path}/guide.xml');
+    await guideFile.writeAsString(
+      '<tv>'
+      '<programme channel="guide" start="20260230070000 +0000" '
+      'stop="20260230080000 +0000"><title>Invalid date</title></programme>'
+      '<programme channel="guide" start="20261224706000 +0000" '
+      'stop="20261224716000 +0000"><title>Invalid time</title></programme>'
+      '<programme channel="guide" start="20261224070000 +0060" '
+      'stop="20261224080000 +0060"><title>Invalid offset</title></programme>'
+      '<programme channel="guide" start="20261224070000 +0000 extra" '
+      'stop="20261224080000 +0000"><title>Trailing data</title></programme>'
+      '<programme channel="guide" start="20261224120000 +0530" '
+      'stop="20261224130000 +0530"><title>Valid offset</title></programme>'
+      '</tv>',
+    );
+
+    final guide = await IptvService.loadXmlTv(guideFile.path);
+
+    expect(guide['guide'], hasLength(1));
+    expect(guide['guide']!.single.title, 'Valid offset');
+    expect(
+      guide['guide']!.single.start,
+      DateTime.utc(2026, 12, 24, 6, 30),
+    );
+    expect(
+      guide['guide']!.single.stop,
+      DateTime.utc(2026, 12, 24, 7, 30),
+    );
+  });
+
+  test('XMLTV guide can be loaded from an HTTP source', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    server.listen((request) async {
+      expect(request.uri.path, '/guide.xml');
+      request.response
+        ..headers.contentType = ContentType('application', 'xml')
+        ..write(
+          '<tv><programme channel="news" '
+          'start="20261224120000 +0530" stop="20261224130000 +0530">'
+          '<title>Morning news</title></programme></tv>',
+        );
+      await request.response.close();
+    });
+
+    final guide = await IptvService.loadXmlTv(
+      'http://${server.address.address}:${server.port}/guide.xml',
+    );
+
+    expect(guide['news']!.single.title, 'Morning news');
+    expect(
+      guide['news']!.single.start,
+      DateTime.utc(2026, 12, 24, 6, 30),
+    );
+  });
 }

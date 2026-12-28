@@ -324,24 +324,49 @@ class IptvService {
 
   static DateTime? _parseXmlTvDate(String value) {
     final match = RegExp(
-      r'^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(?:\s*([+-])(\d{2})(\d{2}))?',
+      r'^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(?:\s*([+-])(\d{2})(\d{2}))?\s*$',
     ).firstMatch(value.trim());
     if (match == null) return null;
     try {
+      final year = int.parse(match.group(1)!);
+      final month = int.parse(match.group(2)!);
+      final day = int.parse(match.group(3)!);
+      final hour = int.parse(match.group(4)!);
+      final minute = int.parse(match.group(5)!);
+      final second = int.parse(match.group(6)!);
+      final offsetHours =
+          match.group(8) == null ? 0 : int.parse(match.group(8)!);
+      final offsetMinutes =
+          match.group(9) == null ? 0 : int.parse(match.group(9)!);
+      if (month < 1 ||
+          month > 12 ||
+          day < 1 ||
+          hour > 23 ||
+          minute > 59 ||
+          second > 59 ||
+          offsetHours > 23 ||
+          offsetMinutes > 59) {
+        return null;
+      }
       final local = DateTime.utc(
-        int.parse(match.group(1)!),
-        int.parse(match.group(2)!),
-        int.parse(match.group(3)!),
-        int.parse(match.group(4)!),
-        int.parse(match.group(5)!),
-        int.parse(match.group(6)!),
+        year,
+        month,
+        day,
+        hour,
+        minute,
+        second,
       );
-      final sign = match.group(7) == '-' ? -1 : 1;
-      final offsetMinutes = match.group(7) == null
-          ? 0
-          : sign *
-              (int.parse(match.group(8)!) * 60 + int.parse(match.group(9)!));
-      return local.subtract(Duration(minutes: offsetMinutes));
+      if (local.year != year ||
+          local.month != month ||
+          local.day != day ||
+          local.hour != hour ||
+          local.minute != minute ||
+          local.second != second) {
+        return null;
+      }
+      final offset = offsetHours * 60 + offsetMinutes;
+      final signedOffset = match.group(7) == '-' ? -offset : offset;
+      return local.subtract(Duration(minutes: signedOffset));
     } on FormatException {
       return null;
     }
