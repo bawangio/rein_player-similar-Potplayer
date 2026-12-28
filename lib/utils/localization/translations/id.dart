@@ -637,6 +637,8 @@ class IdTranslations {
       LocaleKeys.playlistSelectedCount: 'Dipilih: @count',
       LocaleKeys.playlistSelectAllVisible: 'Pilih semua item yang terlihat',
       LocaleKeys.playlistInvertVisibleSelection: 'Balik pilihan yang terlihat',
+      LocaleKeys.playlistRemoveDuplicates:
+          'Hapus entri duplikat dari daftar saat ini',
       LocaleKeys.playlistRemoveSelected: 'Hapus pilihan dari daftar saat ini',
       LocaleKeys.playbackSettingsTitle: 'Pengaturan Pemutaran',
       LocaleKeys.playbackSkipIntroSeconds: 'Lewati intro (0–3600 detik)',

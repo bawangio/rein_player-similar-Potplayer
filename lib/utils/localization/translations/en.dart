@@ -1226,6 +1226,8 @@ class EnTranslations {
     LocaleKeys.playlistSelectedCount: 'Selected: @count',
     LocaleKeys.playlistSelectAllVisible: 'Select all visible items',
     LocaleKeys.playlistInvertVisibleSelection: 'Invert visible selection',
+    LocaleKeys.playlistRemoveDuplicates:
+        'Remove duplicate entries from current list',
     LocaleKeys.playlistRemoveSelected: 'Remove selected from current list',
 
     // About

@@ -126,6 +126,23 @@ class AlbumContentController extends GetxController {
     return removedCount;
   }
 
+  int removeDuplicateEntriesFromCurrentList() {
+    final selectedLocation = _locationAt(selectedIndex.value);
+    final lastNavigationLocation = _locationAt(lastNavigationIndex.value);
+    final originalLength = currentContent.length;
+    final seenLocations = <String>{};
+    currentContent.removeWhere(
+      (item) => !seenLocations.add(item.location),
+    );
+    final currentLocations =
+        currentContent.map((item) => item.location).toSet();
+    selectedLocations.removeWhere(
+      (location) => !currentLocations.contains(location),
+    );
+    _restoreNavigationPosition(selectedLocation, lastNavigationLocation);
+    return originalLength - currentContent.length;
+  }
+
   Future<void> loadDirectory(String dirPath, {navDirection = "down"}) async {
     try {
       final List<PlaylistItem> mediaFiles =

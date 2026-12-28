@@ -203,6 +203,16 @@ class RpVideoCollectionSources extends StatelessWidget {
                         onPressed: controller.invertVisibleItemSelection,
                       ),
                       IconButton(
+                        tooltip: LocaleKeys.playlistRemoveDuplicates.tr,
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(
+                            width: 28, height: 30),
+                        icon: const Icon(Icons.content_copy, size: 16),
+                        onPressed:
+                            controller.removeDuplicateEntriesFromCurrentList,
+                      ),
+                      IconButton(
                         tooltip: LocaleKeys.playlistRemoveSelected.tr,
                         visualDensity: VisualDensity.compact,
                         padding: EdgeInsets.zero,

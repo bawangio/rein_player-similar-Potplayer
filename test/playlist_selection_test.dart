@@ -65,4 +65,33 @@ void main() {
     expect(controller.lastNavigationIndex.value, 0);
     expect(await File(selected.location).exists(), isTrue);
   });
+
+  test('duplicate removal keeps the first entry without deleting its file',
+      () async {
+    final controller = AlbumContentController.to;
+    final duplicatePath = '${temporaryDirectory.path}/duplicate.mkv';
+    await File(duplicatePath).writeAsBytes([1]);
+    final firstEntry = PlaylistItem(
+      name: 'First label',
+      location: duplicatePath,
+      isDirectory: false,
+    );
+    final secondEntry = PlaylistItem(
+      name: 'Other item',
+      location: '${temporaryDirectory.path}/other.mkv',
+      isDirectory: false,
+    );
+    final duplicateEntry = PlaylistItem(
+      name: 'Second label',
+      location: duplicatePath,
+      isDirectory: false,
+    );
+    controller.currentContent.addAll(
+      [firstEntry, secondEntry, duplicateEntry],
+    );
+
+    expect(controller.removeDuplicateEntriesFromCurrentList(), 1);
+    expect(controller.currentContent, [firstEntry, secondEntry]);
+    expect(await File(duplicatePath).exists(), isTrue);
+  });
 }
