@@ -120,7 +120,8 @@ class RpAlbumItems extends StatelessWidget {
             final confirmed = await RpDialog.showConfirmation(
               context: context,
               title: LocaleKeys.dialogDeleteFileTitle.tr,
-              message: LocaleKeys.dialogDeleteFileMessage.trArgsFmt([media.name]),
+              message:
+                  LocaleKeys.dialogDeleteFileMessage.trArgsFmt([media.name]),
               confirmText: LocaleKeys.delete.tr,
               confirmColor: Colors.red,
               titleIcon: const Icon(Icons.delete_forever, color: Colors.red),
@@ -189,8 +190,8 @@ class RpAlbumItems extends StatelessWidget {
           const SizedBox(height: 8),
           _buildPropertyRow(LocaleKeys.albumSize.tr, properties['size']),
           const SizedBox(height: 8),
-          _buildPropertyRow(LocaleKeys.albumModified.tr,
-              properties['modified']),
+          _buildPropertyRow(
+              LocaleKeys.albumModified.tr, properties['modified']),
           const SizedBox(height: 8),
           _buildPropertyRow(
               LocaleKeys.albumLocation.tr, properties['directory'],
@@ -231,23 +232,25 @@ class RpAlbumItems extends StatelessWidget {
     final controller = AlbumContentController.to;
 
     return Obx(() {
+      final visibleContent = controller.visibleContent;
       return ListView.builder(
         controller: controller.scrollController,
-        itemCount: controller.currentContent.length,
+        itemCount: visibleContent.length,
         itemBuilder: (context, index) {
-          final media = controller.currentContent[index];
+          final media = visibleContent[index];
+          final contentIndex = controller.currentContent.indexOf(media);
           final isHovered = false.obs;
 
           return Obx(() {
-            final isSelected = controller.selectedIndex.value == index;
+            final isSelected = controller.selectedIndex.value == contentIndex;
 
             return ContextMenuRegion(
               contextMenu: _createItemContextMenu(media, context),
               child: GestureDetector(
                 onTap: () {
-                  controller.selectedIndex.value = index;
+                  controller.selectedIndex.value = contentIndex;
                   // Update persistent position
-                  controller.lastNavigationIndex.value = index;
+                  controller.lastNavigationIndex.value = contentIndex;
                   NavigationContextController.to.switchToPlaylist();
                 },
                 onDoubleTap: () => controller.handleItemOnTap(media),
@@ -266,11 +269,13 @@ class RpAlbumItems extends StatelessWidget {
                         media.location;
 
                     final isDirectoryInVideoPath = media.isDirectory &&
-                    controller.isDirectoryInCurrentVideoPath(media.location);
+                        controller
+                            .isDirectoryInCurrentVideoPath(media.location);
 
                     // Also check if this directory contains the album's current item to play
                     final isDirectoryContainsCurrentItem = media.isDirectory &&
-                    controller.isDirectoryContainsAlbumCurrentItem(media.location);
+                        controller.isDirectoryContainsAlbumCurrentItem(
+                            media.location);
 
                     return Row(
                       children: [

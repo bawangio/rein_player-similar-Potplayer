@@ -9,6 +9,7 @@ import 'package:rein_player/features/playback/controller/video_and_controls_cont
 import 'package:rein_player/features/playlist/controller/album_controller.dart';
 import 'package:rein_player/features/playlist/controller/remote_playlist_controller.dart';
 import 'package:rein_player/features/playlist/controller/playlist_controller.dart';
+import 'package:rein_player/features/playlist/models/playlist_filter.dart';
 import 'package:rein_player/features/playlist/models/playlist_item.dart';
 import 'package:rein_player/features/playlist/models/playlist_sort.dart';
 import 'package:rein_player/utils/constants/rp_extensions.dart';
@@ -27,6 +28,10 @@ class AlbumContentController extends GetxController {
   final Rx<PlaylistSortCriterion> sortCriterion =
       PlaylistSortCriterion.name.obs;
   final RxBool sortAscending = true.obs;
+  final RxBool isPlaylistSearchVisible = false.obs;
+  final RxString playlistSearchQuery = ''.obs;
+  final TextEditingController playlistSearchController =
+      TextEditingController();
 
   final List<String> _navigationStack = [];
 
@@ -38,6 +43,27 @@ class AlbumContentController extends GetxController {
   final ScrollController scrollController = ScrollController();
   Timer? _selectionTimer;
   int _sortRequestId = 0;
+
+  List<PlaylistItem> get visibleContent =>
+      filterPlaylistItems(currentContent, playlistSearchQuery.value);
+
+  void togglePlaylistSearch() {
+    if (isPlaylistSearchVisible.value) {
+      clearPlaylistSearch();
+      isPlaylistSearchVisible.value = false;
+    } else {
+      isPlaylistSearchVisible.value = true;
+    }
+  }
+
+  void updatePlaylistSearch(String query) {
+    playlistSearchQuery.value = query;
+  }
+
+  void clearPlaylistSearch() {
+    playlistSearchController.clear();
+    playlistSearchQuery.value = '';
+  }
 
   Future<void> loadDirectory(String dirPath, {navDirection = "down"}) async {
     try {
@@ -525,7 +551,25 @@ class AlbumContentController extends GetxController {
 
   // Keyboard navigation methods
   void selectNextItem() {
-    if (currentContent.isEmpty) return;
+    final visible = visibleContent;
+    if (visible.isEmpty) return;
+
+    if (playlistSearchQuery.value.trim().isNotEmpty) {
+      final selectedLocation = _locationAt(selectedIndex.value);
+      final lastLocation = _locationAt(lastNavigationIndex.value);
+      var index = visible.indexWhere(
+        (item) => item.location == (selectedLocation ?? lastLocation),
+      );
+      if (index < 0) {
+        index = 0;
+      } else if (index < visible.length - 1) {
+        index++;
+      } else {
+        return;
+      }
+      _selectVisibleItem(visible[index]);
+      return;
+    }
 
     // If no current selection, start from last known position
     if (selectedIndex.value == -1) {
@@ -543,7 +587,23 @@ class AlbumContentController extends GetxController {
   }
 
   void selectPreviousItem() {
-    if (currentContent.isEmpty) return;
+    final visible = visibleContent;
+    if (visible.isEmpty) return;
+
+    if (playlistSearchQuery.value.trim().isNotEmpty) {
+      final selectedLocation = _locationAt(selectedIndex.value);
+      final lastLocation = _locationAt(lastNavigationIndex.value);
+      var index = visible.indexWhere(
+        (item) => item.location == (selectedLocation ?? lastLocation),
+      );
+      if (index < 0) {
+        index = visible.length;
+      }
+      if (index > 0) {
+        _selectVisibleItem(visible[index - 1]);
+      }
+      return;
+    }
 
     // If no current selection, start from last known position
     if (selectedIndex.value == -1) {
@@ -558,6 +618,16 @@ class AlbumContentController extends GetxController {
       _scrollToSelected();
       _resetSelectionTimer();
     }
+  }
+
+  void _selectVisibleItem(PlaylistItem item) {
+    final index = currentContent.indexOf(item);
+    if (index < 0) return;
+    selectedIndex.value = index;
+    lastNavigationIndex.value = index;
+    isKeyboardNavigating.value = true;
+    _scrollToSelected();
+    _resetSelectionTimer();
   }
 
   void playSelectedItem() {
@@ -623,9 +693,14 @@ class AlbumContentController extends GetxController {
   void _scrollToSelected() {
     if (selectedIndex.value < 0 || !scrollController.hasClients) return;
 
-    // Calculate approximate item height
+    final selectedLocation = _locationAt(selectedIndex.value);
+    final visibleIndex = visibleContent.indexWhere(
+      (item) => item.location == selectedLocation,
+    );
+    if (visibleIndex < 0) return;
+
     const double itemHeight = 30.0;
-    final double targetOffset = selectedIndex.value * itemHeight;
+    final double targetOffset = visibleIndex * itemHeight;
 
     // Get viewport dimensions
     final double viewportHeight = scrollController.position.viewportDimension;
@@ -647,6 +722,7 @@ class AlbumContentController extends GetxController {
   void onClose() {
     _cancelSelectionTimer();
     scrollController.dispose();
+    playlistSearchController.dispose();
     super.onClose();
   }
 }

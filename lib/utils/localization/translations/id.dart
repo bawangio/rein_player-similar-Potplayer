@@ -631,6 +631,8 @@ class IdTranslations {
       LocaleKeys.playlistSortSize: 'Ukuran file',
       LocaleKeys.playlistSortModified: 'Tanggal diubah',
       LocaleKeys.playlistSortRandom: 'Acak',
+      LocaleKeys.playlistSearch: 'Cari daftar putar',
+      LocaleKeys.playlistSearchHint: 'Cari nama dan lokasi',
       LocaleKeys.playbackSettingsTitle: 'Pengaturan Pemutaran',
       LocaleKeys.playbackSkipIntroSeconds: 'Lewati intro (0–3600 detik)',
       LocaleKeys.playbackSkipOutroSeconds: 'Lewati outro (0–3600 detik)',

@@ -1220,6 +1220,8 @@ class EnTranslations {
     LocaleKeys.playlistSortSize: 'File size',
     LocaleKeys.playlistSortModified: 'Modified date',
     LocaleKeys.playlistSortRandom: 'Random',
+    LocaleKeys.playlistSearch: 'Search playlist',
+    LocaleKeys.playlistSearchHint: 'Search names and locations',
 
     // About
     LocaleKeys.aboutViewOnGitHub: 'View on GitHub',

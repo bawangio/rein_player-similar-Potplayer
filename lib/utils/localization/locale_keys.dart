@@ -1134,6 +1134,8 @@ class LocaleKeys {
   static const playlistSortSize = 'playlist.sortSize';
   static const playlistSortModified = 'playlist.sortModified';
   static const playlistSortRandom = 'playlist.sortRandom';
+  static const playlistSearch = 'playlist.search';
+  static const playlistSearchHint = 'playlist.searchHint';
 
   // Album
   static const albumPlay = 'album.play';

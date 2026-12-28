@@ -135,8 +135,10 @@ extension, duration once loaded, local file size, local modified time, or
 random order, with an ascending/descending control. Directories remain first,
 and unavailable metadata is placed last. This changes only the in-memory
 listing; it does not persist a custom playback queue or change disk order.
-Custom sort shortcuts, title-tag/release-date sorting, multi-select, and the
-remaining bulk playlist actions are still gaps.
+The sidebar also filters its visible listing case-insensitively by displayed
+name or path; it does not inspect embedded title metadata. Custom sort/search
+shortcuts, title-tag/release-date sorting, multi-select, and the remaining bulk
+playlist actions are still gaps.
 
 ## Pages 57–59: A-B / section repeat (overlap)
 

@@ -13,85 +13,146 @@ class RpVideoCollectionSources extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: RpColors.gray_900,
-      child: Row(
-        children: [
-          InkWell(
-            onTap: () {},
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 29, vertical: 13),
-              decoration: const BoxDecoration(
-                border: Border(
-                  left: BorderSide(width: 1, color: RpColors.black),
-                  right: BorderSide(width: 0.5, color: RpColors.black),
-                  bottom: BorderSide(width: 1, color: RpColors.black),
+    final controller = AlbumContentController.to;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          color: RpColors.gray_900,
+          child: Row(
+            children: [
+              InkWell(
+                onTap: () {},
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 29, vertical: 13),
+                  decoration: const BoxDecoration(
+                    border: Border(
+                      left: BorderSide(width: 1, color: RpColors.black),
+                      right: BorderSide(width: 0.5, color: RpColors.black),
+                      bottom: BorderSide(width: 1, color: RpColors.black),
+                    ),
+                  ),
+                  child: Center(
+                    child: Text(
+                      LocaleKeys.menuPlaylist.tr,
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodySmall!
+                          .copyWith(color: RpColors.black_300),
+                    ),
+                  ),
                 ),
               ),
-              child: Center(
-                child: Text(
-                  LocaleKeys.menuPlaylist.tr,
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall!
-                      .copyWith(color: RpColors.black_300),
+              const Spacer(),
+              Obx(
+                () => IconButton(
+                  tooltip: LocaleKeys.playlistSort.tr,
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
+                  constraints:
+                      const BoxConstraints.tightFor(width: 28, height: 32),
+                  icon: Icon(
+                    controller.sortAscending.value
+                        ? Icons.arrow_upward
+                        : Icons.arrow_downward,
+                    size: 15,
+                    color: RpColors.black_300,
+                  ),
+                  onPressed: controller.sortCriterion.value ==
+                          PlaylistSortCriterion.random
+                      ? null
+                      : controller.toggleSortDirection,
                 ),
               ),
-            ),
-          ),
-          const Spacer(),
-          Obx(
-            () => IconButton(
-              tooltip: LocaleKeys.playlistSort.tr,
-              visualDensity: VisualDensity.compact,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints.tightFor(width: 28, height: 32),
-              icon: Icon(
-                AlbumContentController.to.sortAscending.value
-                    ? Icons.arrow_upward
-                    : Icons.arrow_downward,
-                size: 15,
-                color: RpColors.black_300,
+              PopupMenuButton<PlaylistSortCriterion>(
+                tooltip: LocaleKeys.playlistSort.tr,
+                icon: const Icon(Icons.sort, size: 18),
+                onSelected: controller.sortPlaylistContent,
+                itemBuilder: (context) => [
+                  _sortMenuItem(
+                    PlaylistSortCriterion.name,
+                    LocaleKeys.playlistSortName.tr,
+                  ),
+                  _sortMenuItem(
+                    PlaylistSortCriterion.extension,
+                    LocaleKeys.playlistSortExtension.tr,
+                  ),
+                  _sortMenuItem(
+                    PlaylistSortCriterion.duration,
+                    LocaleKeys.playlistSortDuration.tr,
+                  ),
+                  _sortMenuItem(
+                    PlaylistSortCriterion.size,
+                    LocaleKeys.playlistSortSize.tr,
+                  ),
+                  _sortMenuItem(
+                    PlaylistSortCriterion.modified,
+                    LocaleKeys.playlistSortModified.tr,
+                  ),
+                  _sortMenuItem(
+                    PlaylistSortCriterion.random,
+                    LocaleKeys.playlistSortRandom.tr,
+                  ),
+                ],
               ),
-              onPressed: AlbumContentController.to.sortCriterion.value ==
-                      PlaylistSortCriterion.random
-                  ? null
-                  : AlbumContentController.to.toggleSortDirection,
-            ),
-          ),
-          PopupMenuButton<PlaylistSortCriterion>(
-            tooltip: LocaleKeys.playlistSort.tr,
-            icon: const Icon(Icons.sort, size: 18),
-            onSelected: AlbumContentController.to.sortPlaylistContent,
-            itemBuilder: (context) => [
-              _sortMenuItem(
-                PlaylistSortCriterion.name,
-                LocaleKeys.playlistSortName.tr,
-              ),
-              _sortMenuItem(
-                PlaylistSortCriterion.extension,
-                LocaleKeys.playlistSortExtension.tr,
-              ),
-              _sortMenuItem(
-                PlaylistSortCriterion.duration,
-                LocaleKeys.playlistSortDuration.tr,
-              ),
-              _sortMenuItem(
-                PlaylistSortCriterion.size,
-                LocaleKeys.playlistSortSize.tr,
-              ),
-              _sortMenuItem(
-                PlaylistSortCriterion.modified,
-                LocaleKeys.playlistSortModified.tr,
-              ),
-              _sortMenuItem(
-                PlaylistSortCriterion.random,
-                LocaleKeys.playlistSortRandom.tr,
+              Obx(
+                () => IconButton(
+                  tooltip: LocaleKeys.playlistSearch.tr,
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
+                  constraints:
+                      const BoxConstraints.tightFor(width: 28, height: 32),
+                  icon: Icon(
+                    controller.isPlaylistSearchVisible.value
+                        ? Icons.search_off
+                        : Icons.search,
+                    size: 17,
+                    color: RpColors.black_300,
+                  ),
+                  onPressed: controller.togglePlaylistSearch,
+                ),
               ),
             ],
           ),
-        ],
-      ),
+        ),
+        Obx(
+          () => controller.isPlaylistSearchVisible.value
+              ? Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: controller.playlistSearchController,
+                          onChanged: controller.updatePlaylistSearch,
+                          style: Theme.of(context).textTheme.bodySmall,
+                          decoration: InputDecoration(
+                            hintText: LocaleKeys.playlistSearchHint.tr,
+                            isDense: true,
+                            prefixIcon: const Icon(Icons.search, size: 16),
+                            prefixIconConstraints:
+                                const BoxConstraints(minWidth: 32),
+                            border: const OutlineInputBorder(),
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: LocaleKeys.close.tr,
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(
+                            width: 28, height: 32),
+                        icon: const Icon(Icons.close, size: 16),
+                        onPressed: controller.togglePlaylistSearch,
+                      ),
+                    ],
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
+      ],
     );
   }
 
