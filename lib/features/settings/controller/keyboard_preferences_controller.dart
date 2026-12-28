@@ -62,6 +62,10 @@ class KeyboardPreferencesController extends GetxController {
     'open_screen_capture': LogicalKeyboardKey.keyS, // With Ctrl
     'open_browser_window': LogicalKeyboardKey.f9,
     'open_control_panel': LogicalKeyboardKey.f7,
+    'close_playback': LogicalKeyboardKey.f4,
+    'toggle_playlist_window': LogicalKeyboardKey.f6,
+    'open_about': LogicalKeyboardKey.f1,
+    'open_playback_system_info': LogicalKeyboardKey.f1,
     'open_screen_capture_settings': LogicalKeyboardKey.f5, // With Ctrl+Alt
     'open_menu_navigator': LogicalKeyboardKey.f12, // With Ctrl
     'select_capture_area1': LogicalKeyboardKey.f1, // With Ctrl+Alt
@@ -136,6 +140,10 @@ class KeyboardPreferencesController extends GetxController {
         'open_screen_capture': LocaleKeys.kbdOpenScreenCapture.tr,
         'open_browser_window': LocaleKeys.kbdBrowserWindow.tr,
         'open_control_panel': LocaleKeys.kbdOpenControlPanel.tr,
+        'close_playback': LocaleKeys.menuClosePlayback.tr,
+        'toggle_playlist_window': LocaleKeys.menuPlaylist.tr,
+        'open_about': LocaleKeys.menuAbout.tr,
+        'open_playback_system_info': LocaleKeys.menuPlaybackSystemInfo.tr,
         'open_screen_capture_settings': LocaleKeys.kbdScreenCaptureSettings.tr,
         'open_menu_navigator': LocaleKeys.kbdOpenMenuNavigator.tr,
         'select_capture_area1': LocaleKeys.kbdSelectCaptureArea1.tr,
@@ -265,6 +273,7 @@ class KeyboardPreferencesController extends GetxController {
     'big_seek_backward': 2,
     'big_seek_forward': 2,
     'toggle_playlist': 1,
+    'open_playback_system_info': 1,
     'toggle_developer_log': 1,
     'toggle_keyboard_bindings': 1,
     'remove_missing_playlist_items': 1,

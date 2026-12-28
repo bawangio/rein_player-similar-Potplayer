@@ -904,6 +904,7 @@ List<RpMenuItem> get defaultMenuData {
     RpMenuItem(
       text: LocaleKeys.menuClosePlayback.tr,
       icon: Icons.close,
+      shortcut: videoShortcut('close_playback'),
       onTap: ControlsController.to.stop,
     ),
 
@@ -1966,6 +1967,7 @@ List<RpMenuItem> get defaultMenuData {
     RpMenuItem(
       text: LocaleKeys.menuPlaylist.tr,
       icon: Icons.playlist_play,
+      shortcut: videoShortcut('toggle_playlist_window'),
       subMenuItems: [
         /// Playlist Type submenu
         RpMenuItem(
@@ -2005,6 +2007,7 @@ List<RpMenuItem> get defaultMenuData {
         RpMenuItem(
           text: LocaleKeys.menuPlaybackSystemInfo.tr,
           icon: Icons.info_outline,
+          shortcut: 'Ctrl+${videoShortcut('open_playback_system_info')}',
           onTap: () {
             Get.dialog(const PlaybackSystemInfoDialog());
           },
@@ -2257,6 +2260,7 @@ List<RpMenuItem> get defaultMenuData {
     RpMenuItem(
       text: LocaleKeys.menuAbout.tr,
       icon: Icons.info_outline,
+      shortcut: videoShortcut('open_about'),
       onTap: () {
         Get.dialog(const RpAboutDialog());
       },

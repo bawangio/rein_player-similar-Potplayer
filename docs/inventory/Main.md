@@ -44,6 +44,12 @@ Menu-menu yang memiliki PDF sendiri dirinci pada inventaris terkait.
 | About... | Dialog informasi aplikasi | F1 |
 | Exit | Keluar dari aplikasi | Alt+F4 |
 
+Di Rein Player, F4 menutup playback, F6 membuka/menutup playlist, Ctrl+F1
+membuka Playback/System Info, dan F1 membuka About; keempatnya dapat dipetakan
+ulang dan label menu mengikuti binding. F5 tetap tidak dipetakan karena belum
+ada dialog Preferences umum. Enter tetap menjalankan aksi ukuran jendela yang
+ada pada konteks player, sedangkan fullscreen stretch Ctrl+Enter belum tersedia.
+
 ## Rangkaian screenshot dan nilai yang terlihat
 
 | Halaman | Isi screenshot | Opsi/nilai/keadaan yang dapat dibaca |
@@ -114,11 +120,11 @@ Menu-menu yang memiliki PDF sendiri dirinci pada inventaris terkait.
   banyak mode/shortcut daripada menu yang ditemukan di kode; ini gap, bukan
   alasan untuk mengganti model playlist.
 - Pintasan default aplikasi tidak identik dengan PotPlayer. F3 membuka
-  Navigator; shortcut seperti F4/F5/F6/F7, Ctrl+F1, F1, Enter fullscreen
-  keep-AR, dan Ctrl+Enter stretch tidak dipetakan sebagai aksi menu tersebut
-  pada [`keyboard_shortcut_controller.dart`](../../lib/features/player_frame/controller/keyboard_shortcut_controller.dart).
-  Binding yang sudah berfungsi tetap dipertahankan; perubahan shortcut perlu
-  tahap tersendiri dan pengujian bentrok.
+  Navigator; F4/F6, Ctrl+F1, F1, dan F7 kini menjalankan aksi menu terkait dan
+  dapat dipetakan ulang. F5 tetap tidak memiliki dialog Preferences umum;
+  Enter masih menjalankan aksi ukuran jendela yang ada, dan Ctrl+Enter stretch
+  belum tersedia pada [`keyboard_shortcut_controller.dart`](../../lib/features/player_frame/controller/keyboard_shortcut_controller.dart).
+  Ctrl+Alt+F1/F4 capture tetap memakai modifier terpisah.
 - `.deb` memakai dependency apt yang telah dinyatakan di
   [`dist/deb/DEBIAN/control`](../../dist/deb/DEBIAN/control). Inventaris ini
   tidak mengusulkan dependency baru. Kelayakan perilaku yang khusus Windows

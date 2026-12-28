@@ -20,9 +20,11 @@ import 'package:rein_player/features/playlist/controller/album_content_controlle
 import 'package:rein_player/features/playlist/controller/album_controller.dart';
 import 'package:rein_player/features/playlist/controller/playlist_controller.dart';
 import 'package:rein_player/features/settings/controller/keyboard_preferences_controller.dart';
+import 'package:rein_player/features/settings/views/about_dialog.dart';
 import 'package:rein_player/features/settings/views/control_panel_modal.dart';
 import 'package:rein_player/features/settings/views/keyboard_bindings_modal.dart';
 import 'package:rein_player/features/settings/views/open_url_dialog.dart';
+import 'package:rein_player/features/settings/views/playback_system_info_dialog.dart';
 import 'package:rein_player/features/settings/views/screen_capture_settings_modal.dart';
 import 'package:rein_player/features/settings/views/linux_media_input_dialog.dart';
 import 'package:rein_player/features/settings/views/linux_dvb_dialog.dart';
@@ -49,6 +51,29 @@ class KeyboardController extends GetxController {
       final keyBindings = keyPrefs.keyBindings;
       final isTextInputFocused =
           FocusManager.instance.primaryFocus?.context?.widget is EditableText;
+
+      if (!isTextInputFocused && !isAltPressed && !isShiftPressed) {
+        if (!isCtrlPressed && currentKey == keyBindings['close_playback']) {
+          await ControlsController.to.stop();
+          return;
+        }
+        if (!isCtrlPressed &&
+            currentKey == keyBindings['toggle_playlist_window']) {
+          _togglePlaylistWindow();
+          return;
+        }
+        if (!isCtrlPressed && currentKey == keyBindings['open_about']) {
+          if (Get.isDialogOpen != true) Get.dialog(const RpAboutDialog());
+          return;
+        }
+        if (isCtrlPressed &&
+            currentKey == keyBindings['open_playback_system_info']) {
+          if (Get.isDialogOpen != true) {
+            Get.dialog(const PlaybackSystemInfoDialog());
+          }
+          return;
+        }
+      }
 
       if (currentKey == LogicalKeyboardKey.f3 &&
           !isCtrlPressed &&
@@ -493,10 +518,7 @@ class KeyboardController extends GetxController {
 
       // Toggle playlist (with Ctrl modifier)
       if (currentKey == keyBindings['toggle_playlist'] && isCtrlPressed) {
-        PlaylistController.to.togglePlaylistWindow();
-        if (PlaylistController.to.isPlaylistWindowOpened.value) {
-          NavigationContextController.to.switchToPlaylist();
-        }
+        _togglePlaylistWindow();
         return;
       }
 
@@ -568,6 +590,13 @@ class KeyboardController extends GetxController {
         );
         return;
       }
+    }
+  }
+
+  void _togglePlaylistWindow() {
+    PlaylistController.to.togglePlaylistWindow();
+    if (PlaylistController.to.isPlaylistWindowOpened.value) {
+      NavigationContextController.to.switchToPlaylist();
     }
   }
 }

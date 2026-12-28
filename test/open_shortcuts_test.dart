@@ -525,6 +525,54 @@ void main() {
     );
   });
 
+  test('main menu shortcuts keep their modifier-specific bindings', () {
+    final controller = KeyboardPreferencesController()
+      ..keyBindings.addAll(KeyboardPreferencesController.defaultBindings);
+
+    expect(
+      controller.getActionForKey(
+        LogicalKeyboardKey.f4,
+        action: 'close_playback',
+      ),
+      'close_playback',
+    );
+    expect(
+      controller.getActionForKey(
+        LogicalKeyboardKey.f4,
+        action: 'capture_pip_area2',
+      ),
+      'capture_pip_area2',
+    );
+    expect(
+      controller.getActionForKey(
+        LogicalKeyboardKey.f6,
+        action: 'toggle_playlist_window',
+      ),
+      'toggle_playlist_window',
+    );
+    expect(
+      controller.getActionForKey(
+        LogicalKeyboardKey.f1,
+        action: 'open_about',
+      ),
+      'open_about',
+    );
+    expect(
+      controller.getActionForKey(
+        LogicalKeyboardKey.f1,
+        action: 'select_capture_area1',
+      ),
+      'select_capture_area1',
+    );
+    expect(
+      controller.getActionForKey(
+        LogicalKeyboardKey.f1,
+        action: 'open_playback_system_info',
+      ),
+      'open_playback_system_info',
+    );
+  });
+
   test('Ctrl+T cleanup is remappable without colliding with plain T', () {
     final controller = KeyboardPreferencesController()
       ..keyBindings.addAll(KeyboardPreferencesController.defaultBindings);
