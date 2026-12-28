@@ -208,7 +208,7 @@ class RemoteBackend {
       final name = entry['Name'];
       final isDirectory = entry['IsDir'] == true;
       if (name is! String || name.isEmpty) continue;
-      if (!isDirectory && !RpMediaHelper.isMediaFile(_extension(name))) {
+      if (!isDirectory && !RpMediaHelper.isMediaFile(name)) {
         continue;
       }
       final itemUri = directory.resolve(
@@ -457,7 +457,7 @@ class RemoteBackend {
             ?.toLowerCase();
         isDirectory = type == 'dir' || type == 'cdir' || type == 'pdir';
         name = mlsd.group(1);
-        if (type == 'file' && !RpMediaHelper.isMediaFile(_extension(name!))) {
+        if (type == 'file' && !RpMediaHelper.isMediaFile(name!)) {
           continue;
         }
         if (type != 'file' && !isDirectory) continue;
@@ -470,18 +470,16 @@ class RemoteBackend {
         name = dos.group(2);
       } else {
         name = line;
-        final extension = _extension(name);
-        if (extension.isEmpty) {
+        if (!name.contains('.')) {
           isDirectory = true;
-        } else if (!RpMediaHelper.isMediaFile(extension)) {
+        } else if (!RpMediaHelper.isMediaFile(name)) {
           continue;
         }
       }
-
       if (name == null || name.isEmpty || name == '.' || name == '..') {
         continue;
       }
-      if (!isDirectory && !RpMediaHelper.isMediaFile(_extension(name))) {
+      if (!isDirectory && !RpMediaHelper.isMediaFile(name)) {
         continue;
       }
       final itemUri = directory.resolve(
@@ -510,10 +508,8 @@ class RemoteBackend {
       if (uri.path == directory.path) continue;
       final isDirectory =
           elements.any((element) => element.name.local == 'collection');
-      final name = Uri.decodeComponent(
-          uri.pathSegments.isEmpty ? '' : uri.pathSegments.last);
-      if (name.isEmpty ||
-          (!isDirectory && !RpMediaHelper.isMediaFile(_extension(uri.path)))) {
+      final name = _lastPathSegment(uri);
+      if (name.isEmpty || (!isDirectory && !RpMediaHelper.isMediaFile(name))) {
         continue;
       }
       items.add(_item(name, uri, isDirectory));
@@ -542,9 +538,9 @@ class RemoteBackend {
         continue;
       }
       final isDirectory = rawHref.endsWith('/');
-      final name = Uri.decodeComponent(uri.pathSegments.last);
+      final name = _lastPathSegment(uri);
       if (name == '..' || name == '.' || name.isEmpty) continue;
-      if (!isDirectory && !RpMediaHelper.isMediaFile(_extension(uri.path))) {
+      if (!isDirectory && !RpMediaHelper.isMediaFile(name)) {
         continue;
       }
       items.add(_item(name, uri, isDirectory));
@@ -562,10 +558,10 @@ class RemoteBackend {
             : RpMediaHelper.getPlaylistItemType(uri.path),
       );
 
-  static String _extension(String value) {
-    final path = Uri.tryParse(value)?.path ?? value;
-    final index = path.lastIndexOf('.');
-    return index < 0 ? '' : path.substring(index).toLowerCase();
+  static String _lastPathSegment(Uri uri) {
+    final segments =
+        uri.pathSegments.where((segment) => segment.isNotEmpty).toList();
+    return segments.isEmpty ? '' : segments.last;
   }
 
   static String _decodeHtml(String value) => value

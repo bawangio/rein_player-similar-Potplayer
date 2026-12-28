@@ -124,6 +124,11 @@ the URL as media.
   key, secret key, region, and optional endpoint; the secret stays in the
   keyring, while `rclone` performs authenticated listing/download operations.
   Existing `rclone` remotes can also be browsed by configured remote name.
+- Local integration tests exercise HTTP auto-index listing and download plus
+  WebDAV `PROPFIND` listing, including media filtering, same-origin links,
+  folders with trailing slashes, and URL-encoded folder names. FTP/FTPS, S3
+  providers, and configured `rclone` remotes still require service-level
+  validation; do not use production credentials for manual tests.
 - IPTV supports M3U/M3U8 files and HTTP(S) playlist URLs, Xtream Codes live
   channels, grouping, and optional XMLTV current/next program information.
   Xtream credentials and stream URLs are kept out of URL history and the
