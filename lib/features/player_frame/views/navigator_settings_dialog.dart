@@ -20,6 +20,7 @@ class NavigatorSettingsDialog extends StatefulWidget {
 class _NavigatorSettingsDialogState extends State<NavigatorSettingsDialog> {
   late final TextEditingController _homeDirectoryController;
   late final TextEditingController _fontFamilyController;
+  late final TextEditingController _chapterSkipKeywordsController;
   late int _sidebarWidth;
   late int _opacityPercent;
   late int _fontScalePercent;
@@ -40,6 +41,7 @@ class _NavigatorSettingsDialogState extends State<NavigatorSettingsDialog> {
   late bool _showCurrentFileSection;
   late bool _showChapterSection;
   late bool _imagePreviewOnHover;
+  late bool _autoSkipMatchingChapters;
   late NavigatorFileView _fileView;
   late NavigatorWindowSizePreset _windowSizePreset;
   late int _customSizePercent;
@@ -57,6 +59,9 @@ class _NavigatorSettingsDialogState extends State<NavigatorSettingsDialog> {
     );
     _fontFamilyController = TextEditingController(
       text: settings.navigatorFontFamily,
+    );
+    _chapterSkipKeywordsController = TextEditingController(
+      text: settings.navigatorChapterSkipKeywords,
     );
     _sidebarWidth = settings.navigatorSidebarWidth;
     _opacityPercent = settings.navigatorOpacityPercent;
@@ -78,6 +83,7 @@ class _NavigatorSettingsDialogState extends State<NavigatorSettingsDialog> {
     _showCurrentFileSection = settings.navigatorShowCurrentFileSection;
     _showChapterSection = settings.navigatorShowChapterSection;
     _imagePreviewOnHover = settings.navigatorImagePreviewOnHover;
+    _autoSkipMatchingChapters = settings.navigatorAutoSkipMatchingChapters;
     _fileView = settings.navigatorDetailsView
         ? NavigatorFileView.details
         : settings.navigatorThumbnailView
@@ -97,6 +103,7 @@ class _NavigatorSettingsDialogState extends State<NavigatorSettingsDialog> {
   void dispose() {
     _homeDirectoryController.dispose();
     _fontFamilyController.dispose();
+    _chapterSkipKeywordsController.dispose();
     super.dispose();
   }
 
@@ -183,6 +190,8 @@ class _NavigatorSettingsDialogState extends State<NavigatorSettingsDialog> {
         showCurrentFileSection: _showCurrentFileSection,
         showChapterSection: _showChapterSection,
         imagePreviewOnHover: _imagePreviewOnHover,
+        autoSkipMatchingChapters: _autoSkipMatchingChapters,
+        chapterSkipKeywords: _chapterSkipKeywordsController.text,
         tileView: _fileView == NavigatorFileView.tiles,
         detailsView: _fileView == NavigatorFileView.details,
         thumbnailView: _fileView == NavigatorFileView.thumbnails,
@@ -417,6 +426,21 @@ class _NavigatorSettingsDialogState extends State<NavigatorSettingsDialog> {
                 value: _showChapterSection,
                 onChanged: (value) =>
                     setState(() => _showChapterSection = value ?? false),
+              ),
+              _locationVisibilityToggle(
+                label: LocaleKeys.navigatorAutoSkipMatchingChapters.tr,
+                value: _autoSkipMatchingChapters,
+                onChanged: (value) => setState(
+                  () => _autoSkipMatchingChapters = value ?? false,
+                ),
+              ),
+              TextField(
+                controller: _chapterSkipKeywordsController,
+                maxLength: Settings.maxNavigatorChapterSkipKeywordsLength,
+                decoration: InputDecoration(
+                  labelText: LocaleKeys.navigatorChapterSkipKeywords.tr,
+                  helperText: LocaleKeys.navigatorChapterSkipKeywordsHint.tr,
+                ),
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<NavigatorWindowSizePreset>(

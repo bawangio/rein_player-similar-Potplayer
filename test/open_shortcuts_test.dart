@@ -60,6 +60,7 @@ void main() {
     expect(bindings['open_browser_window'], LogicalKeyboardKey.f9);
     expect(bindings['open_control_panel'], LogicalKeyboardKey.f7);
     expect(bindings['open_menu_navigator'], LogicalKeyboardKey.f12);
+    expect(bindings['open_subtitle_navigator'], LogicalKeyboardKey.keyS);
     expect(
       bindings['open_screen_capture_settings'],
       LogicalKeyboardKey.f5,
@@ -181,6 +182,11 @@ void main() {
     expect(defaults.navigatorShowCurrentFileSection, isTrue);
     expect(defaults.navigatorShowChapterSection, isTrue);
     expect(defaults.navigatorImagePreviewOnHover, isFalse);
+    expect(defaults.navigatorAutoSkipMatchingChapters, isFalse);
+    expect(
+      defaults.navigatorChapterSkipKeywords,
+      Settings.defaultNavigatorChapterSkipKeywords,
+    );
     expect(defaults.navigatorTileView, isFalse);
     expect(defaults.navigatorDetailsView, isFalse);
     expect(defaults.navigatorThumbnailView, isFalse);
@@ -267,6 +273,8 @@ void main() {
       showCurrentFileSection: true,
       showChapterSection: false,
       imagePreviewOnHover: true,
+      autoSkipMatchingChapters: true,
+      chapterSkipKeywords: '  recap\nnews  ',
       tileView: false,
       detailsView: false,
       thumbnailView: true,
@@ -299,6 +307,8 @@ void main() {
     expect(controller.settings.navigatorShowCurrentFileSection, isTrue);
     expect(controller.settings.navigatorShowChapterSection, isFalse);
     expect(controller.settings.navigatorImagePreviewOnHover, isTrue);
+    expect(controller.settings.navigatorAutoSkipMatchingChapters, isTrue);
+    expect(controller.settings.navigatorChapterSkipKeywords, 'recap\nnews');
     expect(controller.settings.navigatorTileView, isFalse);
     expect(controller.settings.navigatorDetailsView, isFalse);
     expect(controller.settings.navigatorThumbnailView, isTrue);
@@ -336,6 +346,8 @@ void main() {
     expect(restored.navigatorShowCurrentFileSection, isTrue);
     expect(restored.navigatorShowChapterSection, isFalse);
     expect(restored.navigatorImagePreviewOnHover, isTrue);
+    expect(restored.navigatorAutoSkipMatchingChapters, isTrue);
+    expect(restored.navigatorChapterSkipKeywords, 'recap\nnews');
     expect(restored.navigatorTileView, isFalse);
     expect(restored.navigatorDetailsView, isFalse);
     expect(restored.navigatorThumbnailView, isTrue);
@@ -373,6 +385,8 @@ void main() {
         showCurrentFileSection: true,
         showChapterSection: false,
         imagePreviewOnHover: true,
+        autoSkipMatchingChapters: false,
+        chapterSkipKeywords: Settings.defaultNavigatorChapterSkipKeywords,
         tileView: false,
         detailsView: true,
         thumbnailView: false,
@@ -410,6 +424,8 @@ void main() {
         showCurrentFileSection: true,
         showChapterSection: false,
         imagePreviewOnHover: true,
+        autoSkipMatchingChapters: false,
+        chapterSkipKeywords: Settings.defaultNavigatorChapterSkipKeywords,
         tileView: false,
         detailsView: true,
         thumbnailView: false,
@@ -446,6 +462,8 @@ void main() {
         showCurrentFileSection: true,
         showChapterSection: false,
         imagePreviewOnHover: true,
+        autoSkipMatchingChapters: false,
+        chapterSkipKeywords: Settings.defaultNavigatorChapterSkipKeywords,
         tileView: false,
         detailsView: true,
         thumbnailView: false,

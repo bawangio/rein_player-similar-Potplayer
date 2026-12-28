@@ -349,6 +349,7 @@ class SettingsController extends GetxController {
     required DiscResumeBehavior resumeBehavior,
     required int bluRayMinimumTitleLengthSeconds,
     required bool selectMainBluRayPlaylist,
+    required bool promptForBluRayPlaylist,
   }) async {
     if (bluRayMinimumTitleLengthSeconds <
             Settings.minDiscBluRayMinimumTitleLengthSeconds ||
@@ -368,6 +369,7 @@ class SettingsController extends GetxController {
     settings.discBluRayMinimumTitleLengthSeconds =
         bluRayMinimumTitleLengthSeconds;
     settings.discSelectMainBluRayPlaylist = selectMainBluRayPlaylist;
+    settings.discPromptForBluRayPlaylist = promptForBluRayPlaylist;
     await _saveSettings();
   }
 
@@ -409,6 +411,8 @@ class SettingsController extends GetxController {
       showCurrentFileSection: settings.navigatorShowCurrentFileSection,
       showChapterSection: settings.navigatorShowChapterSection,
       imagePreviewOnHover: settings.navigatorImagePreviewOnHover,
+      autoSkipMatchingChapters: settings.navigatorAutoSkipMatchingChapters,
+      chapterSkipKeywords: settings.navigatorChapterSkipKeywords,
       tileView: settings.navigatorTileView,
       detailsView: settings.navigatorDetailsView,
       thumbnailView: settings.navigatorThumbnailView,
@@ -444,6 +448,8 @@ class SettingsController extends GetxController {
     required bool showCurrentFileSection,
     required bool showChapterSection,
     required bool imagePreviewOnHover,
+    required bool autoSkipMatchingChapters,
+    required String chapterSkipKeywords,
     required bool tileView,
     required bool detailsView,
     required bool thumbnailView,
@@ -500,6 +506,16 @@ class SettingsController extends GetxController {
         'fontFamily.length',
       );
     }
+    final trimmedChapterSkipKeywords = chapterSkipKeywords.trim();
+    if (trimmedChapterSkipKeywords.length >
+        Settings.maxNavigatorChapterSkipKeywordsLength) {
+      throw RangeError.range(
+        trimmedChapterSkipKeywords.length,
+        0,
+        Settings.maxNavigatorChapterSkipKeywordsLength,
+        'chapterSkipKeywords.length',
+      );
+    }
 
     final trimmedPath = homeDirectory.trim();
     var validatedHomeDirectory = '';
@@ -536,6 +552,8 @@ class SettingsController extends GetxController {
     settings.navigatorShowCurrentFileSection = showCurrentFileSection;
     settings.navigatorShowChapterSection = showChapterSection;
     settings.navigatorImagePreviewOnHover = imagePreviewOnHover;
+    settings.navigatorAutoSkipMatchingChapters = autoSkipMatchingChapters;
+    settings.navigatorChapterSkipKeywords = trimmedChapterSkipKeywords;
     settings.navigatorTileView = tileView;
     settings.navigatorDetailsView = detailsView;
     settings.navigatorThumbnailView = thumbnailView;

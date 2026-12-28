@@ -15,6 +15,8 @@ class LinuxDvbEpgEvent {
     required this.language,
     required this.startsAt,
     required this.duration,
+    this.contentDescriptorCodes = const [],
+    this.parentalRatings = const [],
   });
 
   final int serviceId;
@@ -24,6 +26,8 @@ class LinuxDvbEpgEvent {
   final String language;
   final DateTime startsAt;
   final Duration duration;
+  final List<int> contentDescriptorCodes;
+  final List<String> parentalRatings;
 
   DateTime get endsAt => startsAt.add(duration);
 
@@ -38,7 +42,9 @@ class LinuxDvbEpgEvent {
       other.description == description &&
       other.language == language &&
       other.startsAt == startsAt &&
-      other.duration == duration;
+      other.duration == duration &&
+      _sameList(other.contentDescriptorCodes, contentDescriptorCodes) &&
+      _sameList(other.parentalRatings, parentalRatings);
 
   @override
   int get hashCode => Object.hash(
@@ -49,7 +55,17 @@ class LinuxDvbEpgEvent {
         language,
         startsAt,
         duration,
+        Object.hashAll(contentDescriptorCodes),
+        Object.hashAll(parentalRatings),
       );
+}
+
+bool _sameList<T>(List<T> left, List<T> right) {
+  if (left.length != right.length) return false;
+  for (var index = 0; index < left.length; index++) {
+    if (left[index] != right[index]) return false;
+  }
+  return true;
 }
 
 class _DvbExtendedEventDescriptor {
@@ -247,6 +263,8 @@ class LinuxDvbEitParser {
       var description = '';
       var language = '';
       final extendedDescriptors = <_DvbExtendedEventDescriptor>[];
+      final contentDescriptorCodes = <int>{};
+      final parentalRatings = <String>{};
       var descriptorOffset = offset + 12;
       while (descriptorOffset + 2 <= descriptorEnd) {
         final tag = section[descriptorOffset];
@@ -280,6 +298,23 @@ class LinuxDvbEitParser {
           if (extendedDescriptor != null) {
             extendedDescriptors.add(extendedDescriptor);
           }
+        } else if (tag == 0x54 && length.isEven) {
+          for (var index = bodyOffset; index + 1 < bodyEnd; index += 2) {
+            contentDescriptorCodes.add(section[index]);
+          }
+        } else if (tag == 0x55 && length % 4 == 0) {
+          for (var index = bodyOffset; index + 3 < bodyEnd; index += 4) {
+            final country = ascii
+                .decode(section.sublist(index, index + 3), allowInvalid: true)
+                .toUpperCase();
+            final rating = section[index + 3];
+            if (!RegExp(r'^[A-Z]{3}$').hasMatch(country) || rating > 0x0f) {
+              continue;
+            }
+            parentalRatings.add(
+              '$country:${rating == 0 ? 'unrated' : '${rating + 3}+'}',
+            );
+          }
         }
         descriptorOffset = bodyEnd;
       }
@@ -297,6 +332,8 @@ class LinuxDvbEitParser {
           language: language,
           startsAt: startsAt,
           duration: duration,
+          contentDescriptorCodes: contentDescriptorCodes.toList(),
+          parentalRatings: parentalRatings.toList(),
         );
         if (_events[event.key] != event) {
           _events[event.key] = event;

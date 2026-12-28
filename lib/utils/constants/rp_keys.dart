@@ -24,6 +24,8 @@ class RpKeysConstants {
       "discBluRayMinimumTitleLengthSeconds";
   static const String discSelectMainBluRayPlaylistKey =
       "discSelectMainBluRayPlaylist";
+  static const String discPromptForBluRayPlaylistKey =
+      "discPromptForBluRayPlaylist";
   static const String subtitleSearchPathsKey = "subtitleSearchPaths";
   static const String subtitleAutoReloadKey = "subtitleAutoReload";
   static const String subtitleFontFamilyKey = "subtitleFontFamily";
@@ -118,6 +120,10 @@ class RpKeysConstants {
       "navigatorShowChapterSectionKey";
   static const String navigatorImagePreviewOnHoverKey =
       "navigatorImagePreviewOnHoverKey";
+  static const String navigatorAutoSkipMatchingChaptersKey =
+      "navigatorAutoSkipMatchingChaptersKey";
+  static const String navigatorChapterSkipKeywordsKey =
+      "navigatorChapterSkipKeywordsKey";
   static const String navigatorTileViewKey = "navigatorTileViewKey";
   static const String navigatorDetailsViewKey = "navigatorDetailsViewKey";
   static const String navigatorThumbnailViewKey = "navigatorThumbnailViewKey";

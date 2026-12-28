@@ -71,6 +71,7 @@ class KeyboardPreferencesController extends GetxController {
     'open_playback_system_info': LogicalKeyboardKey.f1,
     'open_screen_capture_settings': LogicalKeyboardKey.f5, // With Ctrl+Alt
     'open_menu_navigator': LogicalKeyboardKey.f12, // With Ctrl
+    'open_subtitle_navigator': LogicalKeyboardKey.keyS, // With Ctrl+Shift
     'select_capture_area1': LogicalKeyboardKey.f1, // With Ctrl+Alt
     'select_capture_area2': LogicalKeyboardKey.f2, // With Ctrl+Alt
     'capture_pip_area1': LogicalKeyboardKey.f3, // With Ctrl+Alt
@@ -153,6 +154,7 @@ class KeyboardPreferencesController extends GetxController {
         'open_playback_system_info': LocaleKeys.menuPlaybackSystemInfo.tr,
         'open_screen_capture_settings': LocaleKeys.kbdScreenCaptureSettings.tr,
         'open_menu_navigator': LocaleKeys.kbdOpenMenuNavigator.tr,
+        'open_subtitle_navigator': LocaleKeys.kbdOpenSubtitleNavigator.tr,
         'select_capture_area1': LocaleKeys.kbdSelectCaptureArea1.tr,
         'select_capture_area2': LocaleKeys.kbdSelectCaptureArea2.tr,
         'capture_pip_area1': LocaleKeys.kbdCapturePipArea1.tr,

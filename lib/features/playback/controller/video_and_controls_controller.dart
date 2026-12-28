@@ -11,6 +11,7 @@ import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/developer/controller/developer_log_controller.dart';
 import 'package:rein_player/features/playback/controller/ab_loop_controller.dart';
 import 'package:rein_player/features/playback/controller/bookmark_controller.dart';
+import 'package:rein_player/features/playback/controller/chapter_title_skip_policy.dart';
 import 'package:rein_player/features/playback/controller/playback_repeat_policy.dart';
 import 'package:rein_player/features/playback/controller/playback_shuffle_queue.dart';
 import 'package:rein_player/features/playback/controller/playback_skip_policy.dart';
@@ -80,6 +81,12 @@ class VideoAndControlController extends GetxController {
   PlaylistItem? _preparedSeamlessNextItem;
   bool _hasPreparedNextSelection = false;
   int _lastNativeTransitionCount = 0;
+  final Set<int> _checkedChapterTitleIndexes = {};
+  final Set<String> _reportedChapterTitleSkipErrors = {};
+  String? _chapterTitleSkipMediaLocation;
+  String? _chapterTitleSkipPolicyFingerprint;
+  int? _lastChapterTitleSkipCheckSecond;
+  bool _chapterTitleSkipInProgress = false;
 
   @override
   void dispose() async {
@@ -194,6 +201,7 @@ class VideoAndControlController extends GetxController {
     // if (currentVideo.value?.location == media.location) return;
     currentVideoUrl.value = media.location;
     currentVideo.value = media;
+    _resetChapterTitleSkipState(media.location);
     ControlsController.to.resetVideoProgress();
 
     // Load bookmarks for new video
@@ -390,7 +398,9 @@ class VideoAndControlController extends GetxController {
       nativeController.position.listen((position) {
         ControlsController.to.videoPosition.value = position;
         ControlsController.to.updateProgressFromPosition();
-        if (position != null) _handleOutroSkip(position);
+        if (position != null) {
+          _handleOutroSkip(position);
+        }
       });
       nativeController.completed.listen((completed) async {
         if (completed) {
@@ -414,6 +424,7 @@ class VideoAndControlController extends GetxController {
     player.stream.position.listen((position) {
       ControlsController.to.videoPosition.value = position;
       ControlsController.to.updateProgressFromPosition();
+      _checkChapterTitleSkip(position);
       _handleOutroSkip(position);
     });
 
@@ -536,6 +547,7 @@ class VideoAndControlController extends GetxController {
     final media = nextItem.toVideoOrAudioItem();
     currentVideoUrl.value = media.location;
     currentVideo.value = media;
+    _resetChapterTitleSkipState(media.location);
     ControlsController.to.resetVideoProgress();
     BookmarkController.to.loadBookmarksForVideo(media.location);
     await ABLoopController.to.autoLoadPBFForVideo(media.location);
@@ -619,6 +631,101 @@ class VideoAndControlController extends GetxController {
     }
 
     unawaited(_handlePlaybackCompleted());
+  }
+
+  void _resetChapterTitleSkipState(String location) {
+    _chapterTitleSkipMediaLocation = location;
+    _lastChapterTitleSkipCheckSecond = null;
+    _checkedChapterTitleIndexes.clear();
+    _reportedChapterTitleSkipErrors.clear();
+  }
+
+  void _checkChapterTitleSkip(Duration position) {
+    final settings = SettingsController.to.settings;
+    final video = currentVideo.value;
+    final policyFingerprint = '${settings.navigatorAutoSkipMatchingChapters}:'
+        '${settings.navigatorChapterSkipKeywords}';
+    if (_chapterTitleSkipPolicyFingerprint != policyFingerprint) {
+      _chapterTitleSkipPolicyFingerprint = policyFingerprint;
+      _checkedChapterTitleIndexes.clear();
+      _lastChapterTitleSkipCheckSecond = null;
+    }
+    if (!settings.navigatorAutoSkipMatchingChapters ||
+        settings.playbackBackend != PlaybackBackendKind.mpv ||
+        video == null ||
+        video.location != _chapterTitleSkipMediaLocation ||
+        _chapterTitleSkipInProgress ||
+        _lastChapterTitleSkipCheckSecond == position.inSeconds) {
+      return;
+    }
+
+    _lastChapterTitleSkipCheckSecond = position.inSeconds;
+    unawaited(_autoSkipMatchingChapter(video.location));
+  }
+
+  Future<void> _autoSkipMatchingChapter(String location) async {
+    if (_chapterTitleSkipInProgress) return;
+    _chapterTitleSkipInProgress = true;
+    try {
+      final player = VideoPlayer.getInstance;
+      final chapterIndex =
+          int.tryParse((await player.getProperty('chapter')).trim());
+      if (currentVideo.value?.location != location) return;
+      final chapterCount =
+          int.tryParse((await player.getProperty('chapter-list/count')).trim());
+      if (chapterIndex == null ||
+          chapterCount == null ||
+          chapterIndex < 0 ||
+          chapterIndex >= chapterCount ||
+          chapterCount > 500 ||
+          _checkedChapterTitleIndexes.contains(chapterIndex)) {
+        return;
+      }
+
+      final title =
+          await player.getProperty('chapter-list/$chapterIndex/title');
+      if (currentVideo.value?.location != location) return;
+      _checkedChapterTitleIndexes.add(chapterIndex);
+      final keywords = parseChapterSkipKeywords(
+        SettingsController.to.settings.navigatorChapterSkipKeywords,
+      );
+      if (!shouldSkipChapterTitle(title: title, keywords: keywords) ||
+          chapterIndex + 1 >= chapterCount) {
+        return;
+      }
+      if (currentVideo.value?.location != location) return;
+
+      final nextPositionValue =
+          await player.getProperty('chapter-list/${chapterIndex + 1}/time');
+      final nextPositionSeconds = double.tryParse(nextPositionValue.trim());
+      if (nextPositionSeconds == null ||
+          !nextPositionSeconds.isFinite ||
+          nextPositionSeconds < 0) {
+        throw FormatException(
+          'Invalid chapter timestamp at index ${chapterIndex + 1}: '
+          '$nextPositionValue',
+        );
+      }
+      await player.command([
+        'seek',
+        nextPositionSeconds.toString(),
+        'absolute',
+        'exact',
+      ]);
+    } catch (error) {
+      if (_reportedChapterTitleSkipErrors.add(location)) {
+        DeveloperLogController.to.log(
+          'Could not auto-skip a matching chapter in "$location": $error',
+        );
+        RpSnackbar.error(
+          message: LocaleKeys.navigatorCouldNotAutoSkipChapter.trParams({
+            'error': error.toString(),
+          }),
+        );
+      }
+    } finally {
+      _chapterTitleSkipInProgress = false;
+    }
   }
 
   Future<void> handleCommandLineArgs(List<String> args) async {

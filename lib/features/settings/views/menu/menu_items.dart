@@ -494,6 +494,11 @@ List<RpMenuItem> get defaultMenuData {
           },
         ),
         RpMenuItem(
+          icon: Icons.navigation,
+          text: LocaleKeys.linuxDiscNavigation.tr,
+          onTap: ControlsController.to.showMpvDiscNavigation,
+        ),
+        RpMenuItem(
           icon: Icons.disc_full,
           text: LocaleKeys.menuOpenDvd.tr,
           onTap: () {

@@ -126,6 +126,20 @@ class IdTranslations {
           'Drive DVD atau Blu-ray tidak ditemukan.',
       LocaleKeys.linuxDeviceSettings: 'Pengaturan Perangkat',
       LocaleKeys.linuxDiscSettings: 'Pengaturan DVD/Blu-ray...',
+      LocaleKeys.linuxDiscNavigation: 'Navigasi Disc...',
+      LocaleKeys.linuxDiscNavigationUnavailable:
+          'Navigasi disc hanya tersedia saat disc optik diputar dengan mpv.',
+      LocaleKeys.linuxDiscNavigationFailed:
+          'Tidak dapat mengirim perintah navigasi disc: @error',
+      LocaleKeys.linuxDiscNavigationMenu: 'Menu disc',
+      LocaleKeys.linuxDiscNavigationTitleMenu: 'Menu judul',
+      LocaleKeys.linuxDiscNavigationPopup: 'Menu popup Blu-ray',
+      LocaleKeys.linuxDiscNavigationPrevious: 'Kembali / lanjutkan pemutaran',
+      LocaleKeys.linuxDiscNavigationSelect: 'Pilih',
+      LocaleKeys.linuxDiscNavigationUp: 'Atas',
+      LocaleKeys.linuxDiscNavigationDown: 'Bawah',
+      LocaleKeys.linuxDiscNavigationLeft: 'Kiri',
+      LocaleKeys.linuxDiscNavigationRight: 'Kanan',
       LocaleKeys.linuxDiscAudioLanguages: 'Bahasa audio pilihan',
       LocaleKeys.linuxDiscAudioLanguagesHelp:
           'Kode bahasa dipisahkan koma (contoh: eng,ind). Preferensi ini berlaku untuk pemutaran DVD/Blu-ray dengan mpv. Pemilihan bahasa subtitle menggunakan Pengaturan Subtitle yang sudah ada.',
@@ -135,13 +149,24 @@ class IdTranslations {
       LocaleKeys.linuxDiscBluRayMinimumTitleLength:
           'Durasi minimum playlist Blu-ray (detik)',
       LocaleKeys.linuxDiscBluRayMinimumTitleLengthHelp:
-          'Hanya untuk mpv. Isi 0 untuk mempertahankan pemilihan judul saat ini; 180 detik menyaring playlist yang lebih pendek. Jika tidak ada yang memenuhi, judul terpanjang tetap digunakan. File MPLS yang dipilih manual selalu diputar langsung.',
+          'Hanya untuk mpv. Isi 0 agar pemilihan judul otomatis tidak berubah kecuali pemilihan judul utama diaktifkan. Nilai di atas 0 menyaring playlist relevan yang lebih pendek; jika tidak ada yang memenuhi, semua playlist relevan dipertimbangkan. Saat memilih otomatis, metadata judul utama libbluray diutamakan; jika tidak tersedia, playlist yang memenuhi syarat dengan durasi terpanjang digunakan. File MPLS yang dipilih manual selalu diputar langsung.',
       LocaleKeys.linuxDiscBluRayMinimumTitleLengthInvalid:
           'Masukkan bilangan bulat dari 0 hingga 3600 detik.',
       LocaleKeys.linuxDiscSelectMainBluRayPlaylist:
-          'Pilih playlist Blu-ray terpanjang langsung (mpv)',
+          'Pilih playlist utama Blu-ray langsung (mpv)',
       LocaleKeys.linuxDiscSelectMainBluRayPlaylistHelp:
-          'Dapat melewati menu disc interaktif dengan membuka playlist relevan terpanjang. Playlist terpilih bergantung pada metadata disc; file MPLS yang dipilih manual tidak terpengaruh.',
+          'Menggunakan metadata judul utama libbluray, lalu memakai playlist relevan terpanjang sebagai cadangan. Ini dapat melewati menu interaktif, tetapi tidak menjamin logo dilewati atau film utama selalu teridentifikasi. File MPLS yang dipilih manual tidak terpengaruh.',
+      LocaleKeys.linuxDiscPromptForBluRayPlaylist:
+          'Pilih playlist Blu-ray setiap membuka disc (mpv)',
+      LocaleKeys.linuxDiscPromptForBluRayPlaylistHelp:
+          'Menampilkan judul, durasi, bab, dan klip dari libbluray sebelum pemutaran disc otomatis. Membatalkan tidak mengubah pemutaran. MPLS yang dipilih manual tetap dibuka langsung.',
+      LocaleKeys.linuxBluRayPlaylistNavigatorTitle: 'Pilih playlist Blu-ray',
+      LocaleKeys.linuxBluRayPlaylistNavigatorItem: 'Playlist @id',
+      LocaleKeys.linuxBluRayPlaylistNavigatorEmpty:
+          'Playlist Blu-ray yang dapat diputar tidak ditemukan.',
+      LocaleKeys.linuxBluRayPlaylistNavigatorFailed:
+          'Tidak dapat menampilkan playlist Blu-ray: @error',
+      LocaleKeys.linuxBluRayMainTitle: 'Judul utama libbluray',
       LocaleKeys.linuxDiscResumeBehavior: 'Perilaku melanjutkan pemutaran',
       LocaleKeys.linuxDiscResumeAutomatic: 'Lanjutkan otomatis',
       LocaleKeys.linuxDiscResumePrompt: 'Tanya sebelum melanjutkan',
@@ -207,6 +232,8 @@ class IdTranslations {
           'Informasi acara EIT belum diterima untuk layanan ini.',
       LocaleKeys.linuxDvbEpgWaiting:
           'Menunggu informasi acara EIT dari siaran…',
+      LocaleKeys.linuxDvbContentCodes: 'Kode konten DVB',
+      LocaleKeys.linuxDvbParentalRatings: 'Peringkat usia',
       LocaleKeys.linuxMediaInputFailed:
           'Tidak dapat membuka perangkat. Periksa dukungan backend, izin perangkat, dan pustaka media yang terpasang: @error',
       LocaleKeys.subtitleBackendRequired:
@@ -417,6 +444,7 @@ class IdTranslations {
       LocaleKeys.kbdBrowserWindow: 'Jendela Browser',
       LocaleKeys.kbdOpenControlPanel: 'Buka Panel Kontrol',
       LocaleKeys.kbdOpenMenuNavigator: 'Buka Navigator Menu',
+      LocaleKeys.kbdOpenSubtitleNavigator: 'Buka Navigator Subtitle',
       LocaleKeys.kbdScreenCaptureSettings: 'Pengaturan Tangkapan Layar',
       LocaleKeys.kbdSelectCaptureArea1: 'Atur Area Tangkapan 1',
       LocaleKeys.kbdSelectCaptureArea2: 'Atur Area Tangkapan 2',
@@ -919,7 +947,16 @@ class IdTranslations {
       LocaleKeys.navigatorCouldNotLoadChapters:
           'Tidak dapat memuat daftar bab: @error',
       LocaleKeys.navigatorCouldNotSeekChapter: 'Tidak dapat menuju bab: @error',
+      LocaleKeys.navigatorCouldNotAutoSkipChapter:
+          'Tidak dapat melewati bab yang cocok: @error',
       LocaleKeys.navigatorOpenContainingFolder: 'Buka folder yang memuat file',
+      LocaleKeys.navigatorOpenSubtitleNavigator:
+          'Buka Navigator Subtitle di jendela terpisah',
+      LocaleKeys.navigatorAutoSkipMatchingChapters:
+          'Lewati otomatis bab yang judulnya cocok (mpv)',
+      LocaleKeys.navigatorChapterSkipKeywords: 'Kata kunci judul bab',
+      LocaleKeys.navigatorChapterSkipKeywordsHint:
+          'Pisahkan dengan koma atau baris baru; bab yang cocok akan dilewati ke bab berikutnya. Hanya mpv.',
       LocaleKeys.navigatorPreviewOnHover: 'Pratinjau media saat diarahkan',
       LocaleKeys.navigatorThumbnailFailed:
           'Tidak dapat membuat thumbnail video ini: @error',

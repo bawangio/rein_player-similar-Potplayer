@@ -17,6 +17,7 @@ import 'package:rein_player/features/playback/controller/volume_controller.dart'
 import 'package:rein_player/features/player_frame/controller/navigation_context_controller.dart';
 import 'package:rein_player/features/player_frame/controller/window_actions_controller.dart';
 import 'package:rein_player/features/player_frame/views/navigator_dialog.dart';
+import 'package:rein_player/features/player_frame/views/subtitle_navigator_dialog.dart';
 import 'package:rein_player/features/playlist/controller/album_content_controller.dart';
 import 'package:rein_player/features/playlist/controller/album_controller.dart';
 import 'package:rein_player/features/playlist/controller/playlist_controller.dart';
@@ -93,6 +94,17 @@ class KeyboardController extends GetxController {
           !isShiftPressed) {
         if (Get.isDialogOpen != true) {
           Get.dialog(NavigatorDialog.fromSettings(openMenu: true));
+        }
+        return;
+      }
+
+      if (!isTextInputFocused &&
+          currentKey == keyBindings['open_subtitle_navigator'] &&
+          isCtrlPressed &&
+          !isAltPressed &&
+          isShiftPressed) {
+        if (Get.isDialogOpen != true) {
+          Get.dialog(const SubtitleNavigatorDialog());
         }
         return;
       }

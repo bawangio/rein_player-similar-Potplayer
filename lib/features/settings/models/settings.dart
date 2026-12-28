@@ -56,7 +56,10 @@ class Settings {
   static const defaultNavigatorSidebarColor = defaultNavigatorBackgroundColor;
   static const defaultNavigatorTextColor = 0xFFFFFFFF;
   static const defaultNavigatorSecondaryTextColor = 0xFFB0B0B0;
+  static const defaultNavigatorChapterSkipKeywords =
+      'intro, opening, recap, outro, credits';
   static const maxNavigatorFontFamilyLength = 100;
+  static const maxNavigatorChapterSkipKeywordsLength = 512;
   static const defaultLiveScreenCaptureFrameRate = 30;
   static const liveScreenCaptureFrameRates = [
     1,
@@ -84,6 +87,7 @@ class Settings {
   DiscResumeBehavior discResumeBehavior;
   int discBluRayMinimumTitleLengthSeconds;
   bool discSelectMainBluRayPlaylist;
+  bool discPromptForBluRayPlaylist;
   List<String> subtitleSearchPaths;
   bool subtitleAutoReload;
   PlaylistType playlistType;
@@ -203,6 +207,8 @@ class Settings {
   bool navigatorShowCurrentFileSection;
   bool navigatorShowChapterSection;
   bool navigatorImagePreviewOnHover;
+  bool navigatorAutoSkipMatchingChapters;
+  String navigatorChapterSkipKeywords;
   bool navigatorTileView;
   bool navigatorDetailsView;
   bool navigatorThumbnailView;
@@ -224,6 +230,7 @@ class Settings {
     this.discBluRayMinimumTitleLengthSeconds =
         defaultDiscBluRayMinimumTitleLengthSeconds,
     this.discSelectMainBluRayPlaylist = false,
+    this.discPromptForBluRayPlaylist = false,
     this.subtitleSearchPaths = const [],
     this.subtitleAutoReload = false,
     this.playlistType = PlaylistType.defaultPlaylistType,
@@ -345,6 +352,8 @@ class Settings {
     this.navigatorShowCurrentFileSection = true,
     this.navigatorShowChapterSection = true,
     this.navigatorImagePreviewOnHover = false,
+    this.navigatorAutoSkipMatchingChapters = false,
+    this.navigatorChapterSkipKeywords = defaultNavigatorChapterSkipKeywords,
     this.navigatorTileView = false,
     this.navigatorDetailsView = false,
     this.navigatorThumbnailView = false,
@@ -451,6 +460,9 @@ class Settings {
       ),
       discSelectMainBluRayPlaylist:
           json[RpKeysConstants.discSelectMainBluRayPlaylistKey] as bool? ??
+              false,
+      discPromptForBluRayPlaylist:
+          json[RpKeysConstants.discPromptForBluRayPlaylistKey] as bool? ??
               false,
       subtitleSearchPaths:
           (json[RpKeysConstants.subtitleSearchPathsKey] as List<dynamic>?)
@@ -835,6 +847,13 @@ class Settings {
       navigatorImagePreviewOnHover:
           json[RpKeysConstants.navigatorImagePreviewOnHoverKey] as bool? ??
               false,
+      navigatorAutoSkipMatchingChapters:
+          json[RpKeysConstants.navigatorAutoSkipMatchingChaptersKey] as bool? ??
+              false,
+      navigatorChapterSkipKeywords:
+          json[RpKeysConstants.navigatorChapterSkipKeywordsKey] is String
+              ? json[RpKeysConstants.navigatorChapterSkipKeywordsKey] as String
+              : 'intro, opening, recap, outro, credits',
       navigatorTileView:
           json[RpKeysConstants.navigatorTileViewKey] as bool? ?? false,
       navigatorDetailsView:
@@ -883,6 +902,8 @@ class Settings {
           discBluRayMinimumTitleLengthSeconds,
       RpKeysConstants.discSelectMainBluRayPlaylistKey:
           discSelectMainBluRayPlaylist,
+      RpKeysConstants.discPromptForBluRayPlaylistKey:
+          discPromptForBluRayPlaylist,
       RpKeysConstants.subtitleSearchPathsKey: subtitleSearchPaths,
       RpKeysConstants.subtitleAutoReloadKey: subtitleAutoReload,
       RpKeysConstants.playlistTypeStorageKey: playlistType.name,
@@ -1027,6 +1048,10 @@ class Settings {
           navigatorShowChapterSection,
       RpKeysConstants.navigatorImagePreviewOnHoverKey:
           navigatorImagePreviewOnHover,
+      RpKeysConstants.navigatorAutoSkipMatchingChaptersKey:
+          navigatorAutoSkipMatchingChapters,
+      RpKeysConstants.navigatorChapterSkipKeywordsKey:
+          navigatorChapterSkipKeywords,
       RpKeysConstants.navigatorTileViewKey: navigatorTileView,
       RpKeysConstants.navigatorDetailsViewKey: navigatorDetailsView,
       RpKeysConstants.navigatorThumbnailViewKey: navigatorThumbnailView,

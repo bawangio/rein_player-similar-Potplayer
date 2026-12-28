@@ -1458,6 +1458,21 @@ struct BluRayPlaylistRequest {
   uint32_t minimum_title_length_seconds;
 };
 
+struct BluRayPlaylistMetadata {
+  uint32_t playlist_id;
+  uint64_t duration_seconds;
+  uint32_t chapter_count;
+  uint32_t clip_count;
+  bool is_main_title;
+};
+
+struct BluRayPlaylistListRequest {
+  FlMethodCall* call;
+  std::string device_path;
+  uint32_t minimum_title_length_seconds;
+  std::vector<BluRayPlaylistMetadata> playlists;
+};
+
 bool find_bluray_main_playlist(const std::string& device_path,
                                uint32_t minimum_title_length_seconds,
                                uint32_t* playlist_id,
@@ -1477,6 +1492,22 @@ bool find_bluray_main_playlist(const std::string& device_path,
     bd_close(bluray);
     *error = "No playable Blu-ray playlists were found.";
     return false;
+  }
+
+  const int main_title_index = bd_get_main_title(bluray);
+  if (main_title_index >= 0 &&
+      static_cast<uint32_t>(main_title_index) < title_count) {
+    BLURAY_TITLE_INFO* main_title =
+        bd_get_title_info(bluray, static_cast<uint32_t>(main_title_index), 0);
+    if (main_title != nullptr && main_title->playlist <= 99999) {
+      *playlist_id = main_title->playlist;
+      bd_free_title_info(main_title);
+      bd_close(bluray);
+      return true;
+    }
+    if (main_title != nullptr) {
+      bd_free_title_info(main_title);
+    }
   }
 
   bool found_title = false;
@@ -1502,8 +1533,61 @@ bool find_bluray_main_playlist(const std::string& device_path,
   return true;
 }
 
+bool list_bluray_playlists(
+    const std::string& device_path,
+    uint32_t minimum_title_length_seconds,
+    std::vector<BluRayPlaylistMetadata>* playlists,
+    std::string* error) {
+  BLURAY* bluray = bd_open(device_path.c_str(), nullptr);
+  if (bluray == nullptr) {
+    *error = "Could not open the Blu-ray device or folder.";
+    return false;
+  }
+
+  uint32_t title_count = bd_get_titles(
+      bluray, TITLES_RELEVANT, minimum_title_length_seconds);
+  if (title_count == 0 && minimum_title_length_seconds > 0) {
+    title_count = bd_get_titles(bluray, TITLES_RELEVANT, 0);
+  }
+  if (title_count == 0) {
+    bd_close(bluray);
+    *error = "No playable Blu-ray playlists were found.";
+    return false;
+  }
+
+  const int main_title_index = bd_get_main_title(bluray);
+  playlists->reserve(title_count);
+  for (uint32_t title_index = 0; title_index < title_count; ++title_index) {
+    BLURAY_TITLE_INFO* title = bd_get_title_info(bluray, title_index, 0);
+    if (title == nullptr) continue;
+    if (title->playlist <= 99999) {
+      playlists->push_back(BluRayPlaylistMetadata{
+          title->playlist,
+          title->duration / 90000,
+          title->chapter_count,
+          title->clip_count,
+          main_title_index >= 0 &&
+              title_index == static_cast<uint32_t>(main_title_index)});
+    }
+    bd_free_title_info(title);
+  }
+  bd_close(bluray);
+
+  if (playlists->empty()) {
+    *error = "Could not identify valid Blu-ray playlists.";
+    return false;
+  }
+  return true;
+}
+
 void destroy_bluray_playlist_request(gpointer data) {
   auto* request = static_cast<BluRayPlaylistRequest*>(data);
+  g_object_unref(request->call);
+  delete request;
+}
+
+void destroy_bluray_playlist_list_request(gpointer data) {
+  auto* request = static_cast<BluRayPlaylistListRequest*>(data);
   g_object_unref(request->call);
   delete request;
 }
@@ -1526,6 +1610,46 @@ void on_bluray_playlist_query_completed(GObject* source_object,
   respond(request->call, fl_value_new_int(playlist_id));
 }
 
+void on_bluray_playlist_list_completed(GObject* source_object,
+                                       GAsyncResult* result,
+                                       gpointer user_data) {
+  static_cast<void>(source_object);
+  static_cast<void>(user_data);
+  GTask* task = G_TASK(result);
+  auto* request =
+      static_cast<BluRayPlaylistListRequest*>(g_task_get_task_data(task));
+  GError* error = nullptr;
+  const gboolean succeeded = g_task_propagate_boolean(task, &error);
+  if (!succeeded) {
+    respond_error(request->call, "bluray_playlist_list_failed",
+                  error == nullptr ? "Could not list Blu-ray playlists."
+                                   : error->message);
+    if (error != nullptr) g_error_free(error);
+    return;
+  }
+
+  FlValue* result_list = fl_value_new_list();
+  for (const auto& playlist : request->playlists) {
+    FlValue* entry = fl_value_new_map();
+    fl_value_set_string_take(
+        entry, "playlistId",
+        fl_value_new_int(static_cast<int64_t>(playlist.playlist_id)));
+    fl_value_set_string_take(
+        entry, "durationSeconds",
+        fl_value_new_int(static_cast<int64_t>(playlist.duration_seconds)));
+    fl_value_set_string_take(
+        entry, "chapterCount",
+        fl_value_new_int(static_cast<int64_t>(playlist.chapter_count)));
+    fl_value_set_string_take(
+        entry, "clipCount",
+        fl_value_new_int(static_cast<int64_t>(playlist.clip_count)));
+    fl_value_set_string_take(
+        entry, "isMainTitle", fl_value_new_bool(playlist.is_main_title));
+    fl_value_append_take(result_list, entry);
+  }
+  respond(request->call, result_list);
+}
+
 void find_bluray_playlist_in_background(GTask* task,
                                         gpointer source_object,
                                         gpointer task_data,
@@ -1543,6 +1667,24 @@ void find_bluray_playlist_in_background(GTask* task,
     return;
   }
   g_task_return_int(task, static_cast<gssize>(playlist_id));
+}
+
+void list_bluray_playlists_in_background(GTask* task,
+                                         gpointer source_object,
+                                         gpointer task_data,
+                                         GCancellable* cancellable) {
+  static_cast<void>(source_object);
+  static_cast<void>(cancellable);
+  auto* request = static_cast<BluRayPlaylistListRequest*>(task_data);
+  std::string error;
+  if (!list_bluray_playlists(request->device_path,
+                             request->minimum_title_length_seconds,
+                             &request->playlists, &error)) {
+    g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_FAILED, "%s",
+                            error.c_str());
+    return;
+  }
+  g_task_return_boolean(task, TRUE);
 }
 
 GstDevice* find_audio_capture_device(const std::string& identifier,
@@ -3409,6 +3551,31 @@ void on_method_call(FlMethodChannel* channel,
                              on_bluray_playlist_query_completed, nullptr);
     g_task_set_task_data(task, request, destroy_bluray_playlist_request);
     g_task_run_in_thread(task, find_bluray_playlist_in_background);
+    g_object_unref(task);
+    return;
+  }
+  if (g_strcmp0(method, "listBluRayPlaylists") == 0) {
+    const gchar* device_path = get_string_argument(arguments, "devicePath");
+    const double minimum_title_length_seconds =
+        get_number_argument(arguments, "minimumTitleLengthSeconds", -1);
+    if (device_path == nullptr || !g_path_is_absolute(device_path) ||
+        !std::isfinite(minimum_title_length_seconds) ||
+        std::floor(minimum_title_length_seconds) !=
+            minimum_title_length_seconds ||
+        minimum_title_length_seconds < 0 ||
+        minimum_title_length_seconds > 3600) {
+      respond_error(call, "invalid_argument",
+                    "A valid Blu-ray path and minimum title duration are required.");
+      return;
+    }
+
+    auto* request = new BluRayPlaylistListRequest{
+        FL_METHOD_CALL(g_object_ref(call)), device_path,
+        static_cast<uint32_t>(minimum_title_length_seconds), {}};
+    GTask* task = g_task_new(nullptr, nullptr,
+                             on_bluray_playlist_list_completed, nullptr);
+    g_task_set_task_data(task, request, destroy_bluray_playlist_list_request);
+    g_task_run_in_thread(task, list_bluray_playlists_in_background);
     g_object_unref(task);
     return;
   }

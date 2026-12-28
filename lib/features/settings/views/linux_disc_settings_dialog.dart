@@ -29,6 +29,8 @@ class LinuxDiscSettingsDialog {
     var subtitlesEnabled = SettingsController.to.settings.discSubtitlesEnabled;
     var selectMainBluRayPlaylist =
         SettingsController.to.settings.discSelectMainBluRayPlaylist;
+    var promptForBluRayPlaylist =
+        SettingsController.to.settings.discPromptForBluRayPlaylist;
     try {
       await showDialog<void>(
         context: context,
@@ -95,6 +97,22 @@ class LinuxDiscSettingsDialog {
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(
+                      LocaleKeys.linuxDiscPromptForBluRayPlaylist.tr,
+                      style: const TextStyle(color: RpColors.white),
+                    ),
+                    value: promptForBluRayPlaylist,
+                    onChanged: (enabled) => setState(
+                      () => promptForBluRayPlaylist = enabled,
+                    ),
+                  ),
+                  Text(
+                    LocaleKeys.linuxDiscPromptForBluRayPlaylistHelp.tr,
+                    style: const TextStyle(color: RpColors.white_300),
+                  ),
+                  const SizedBox(height: 16),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
                       LocaleKeys.linuxDiscSubtitlesEnabled.tr,
                       style: const TextStyle(color: RpColors.white),
                     ),
@@ -150,6 +168,7 @@ class LinuxDiscSettingsDialog {
                         minimumTitleLengthController.text,
                       ),
                       selectMainBluRayPlaylist: selectMainBluRayPlaylist,
+                      promptForBluRayPlaylist: promptForBluRayPlaylist,
                     );
                     if (!dialogContext.mounted) return;
                     Navigator.pop(dialogContext);

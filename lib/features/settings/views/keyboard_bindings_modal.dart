@@ -329,6 +329,7 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
       'toggle_bookmark_list',
       'toggle_ab_loop_playback',
       'export_ab_loops',
+      'open_subtitle_navigator',
     ];
     const actionsToHoldCtrlAlt = [
       'reload_subtitle',

@@ -7,6 +7,44 @@ import 'package:rein_player/utils/helpers/subtitle_language_preferences.dart';
 import 'package:rein_player/utils/helpers/subtitle_combiner.dart';
 
 void main() {
+  test('mpv disc navigation only accepts optical-disc playback', () {
+    expect(
+      LinuxMediaInputLocations.canNavigateWithMpv(
+        backend: PlaybackBackendKind.mpv,
+        location: 'bd://mpls/00042',
+      ),
+      isTrue,
+    );
+    expect(
+      LinuxMediaInputLocations.canNavigateWithMpv(
+        backend: PlaybackBackendKind.mpv,
+        location: 'https://example.test/video.mkv',
+      ),
+      isFalse,
+    );
+    expect(
+      LinuxMediaInputLocations.canNavigateWithMpv(
+        backend: PlaybackBackendKind.vlc,
+        location: 'bluray:///dev/sr0',
+      ),
+      isFalse,
+    );
+    expect(
+      LinuxMediaInputLocations.mpvDiscNavigationActions,
+      containsAll({
+        'menu',
+        'title-menu',
+        'popup',
+        'up',
+        'down',
+        'left',
+        'right',
+        'select',
+        'prev',
+      }),
+    );
+  });
+
   test('subtitle loading preferences default and survive serialization', () {
     final defaults = Settings();
     expect(defaults.subtitleAutoLoadMode, SubtitleAutoLoadMode.fuzzy);

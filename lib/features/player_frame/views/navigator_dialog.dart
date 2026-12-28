@@ -9,7 +9,6 @@ import 'package:path/path.dart' as path;
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/playback/controller/bookmark_controller.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
-import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/playback/models/video_audio_item.dart';
 import 'package:rein_player/features/playlist/controller/album_content_controller.dart';
@@ -19,8 +18,10 @@ import 'package:rein_player/features/playlist/models/playlist_item.dart';
 import 'package:rein_player/features/playlist/models/playlist_item_type.dart';
 import 'package:rein_player/features/player_frame/helpers/video_thumbnail_loader.dart';
 import 'package:rein_player/features/player_frame/views/navigator_settings_dialog.dart';
+import 'package:rein_player/features/player_frame/views/subtitle_navigator_dialog.dart';
 import 'package:rein_player/features/player_frame/helpers/linux_mounted_locations.dart';
 import 'package:rein_player/features/player_frame/helpers/linux_user_directories.dart';
+import 'package:rein_player/features/player_frame/helpers/navigator_preview_policy.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/features/settings/models/settings.dart';
 import 'package:rein_player/features/settings/views/menu/menu_item.dart';
@@ -693,62 +694,22 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
   }
 
   Widget _buildSubtitleNavigator() {
-    final controller = SubtitleController.to;
     return Column(
       children: [
         Align(
           alignment: Alignment.centerRight,
-          child: TextButton.icon(
-            onPressed: controller.loadSubtitle,
-            icon: const Icon(Icons.folder_open),
-            label: Text(LocaleKeys.menuLoadSubtitle.tr),
+          child: IconButton(
+            tooltip: LocaleKeys.navigatorOpenSubtitleNavigator.tr,
+            onPressed: () => Get.dialog(const SubtitleNavigatorDialog()),
+            icon: const Icon(Icons.open_in_new),
           ),
         ),
-        const Divider(height: 1, color: RpColors.black_600),
         Expanded(
-          child: Obx(() {
-            final tracks = controller.availableSubtitleTracks;
-            if (tracks.isEmpty) {
-              return Center(
-                child: Text(
-                  LocaleKeys.navigatorNoSubtitleTracks.tr,
-                  style: TextStyle(color: Color(_secondaryTextColor)),
-                ),
-              );
-            }
-            final selectedId = controller.currentSubtitleTrack.value?.id;
-            return ListView.builder(
-              itemCount: tracks.length,
-              itemBuilder: (context, index) {
-                final track = tracks[index];
-                final selected = track.id == selectedId;
-                return ListTile(
-                  dense: true,
-                  selected: selected,
-                  leading: Icon(
-                    selected
-                        ? Icons.radio_button_checked
-                        : Icons.radio_button_unchecked,
-                    color:
-                        selected ? RpColors.accent : Color(_secondaryTextColor),
-                  ),
-                  title: Text(
-                    SubtitleController.subtitleTrackDisplayName(track),
-                    style: TextStyle(
-                      color: selected
-                          ? Color(_textColor)
-                          : Color(_secondaryTextColor),
-                    ),
-                  ),
-                  subtitle: Text(
-                    'Track ${track.id}',
-                    style: TextStyle(color: Color(_secondaryTextColor)),
-                  ),
-                  onTap: () => controller.selectSubtitleTrack(track),
-                );
-              },
-            );
-          }),
+          child: SubtitleNavigatorPanel(
+            textColor: _textColor,
+            secondaryTextColor: _secondaryTextColor,
+            previewOnHover: _imagePreviewOnHover,
+          ),
         ),
       ],
     );
@@ -771,22 +732,27 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
         itemCount: albums.length,
         itemBuilder: (context, index) {
           final album = albums[index];
-          return ListTile(
-            leading: Icon(
-              Icons.cloud_outlined,
-              color: Color(_secondaryTextColor),
+          final location = '${album.remoteProtocol}://${album.remoteHost}';
+          return _withMetadataPreview(
+            title: album.name,
+            details: location,
+            child: ListTile(
+              leading: Icon(
+                Icons.cloud_outlined,
+                color: Color(_secondaryTextColor),
+              ),
+              title: Text(
+                album.name,
+                style: TextStyle(color: Color(_textColor)),
+              ),
+              subtitle: Text(
+                location,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: Color(_secondaryTextColor)),
+              ),
+              onTap: () => _openUrlNavigatorEntry(album),
             ),
-            title: Text(
-              album.name,
-              style: TextStyle(color: Color(_textColor)),
-            ),
-            subtitle: Text(
-              '${album.remoteProtocol}://${album.remoteHost}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: Color(_secondaryTextColor)),
-            ),
-            onTap: () => _openUrlNavigatorEntry(album),
           );
         },
       );
@@ -813,23 +779,28 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
         itemCount: bookmarks.length,
         itemBuilder: (context, index) {
           final bookmark = bookmarks[index];
-          return ListTile(
-            dense: true,
-            leading: Icon(
-              Icons.bookmark_outline,
-              color: Color(_secondaryTextColor),
+          final title = bookmark.name.trim().isEmpty
+              ? bookmark.formattedTimestamp
+              : bookmark.name;
+          return _withMetadataPreview(
+            title: title,
+            details: bookmark.formattedTimestamp,
+            child: ListTile(
+              dense: true,
+              leading: Icon(
+                Icons.bookmark_outline,
+                color: Color(_secondaryTextColor),
+              ),
+              title: Text(
+                title,
+                style: TextStyle(color: Color(_textColor)),
+              ),
+              subtitle: Text(
+                bookmark.formattedTimestamp,
+                style: TextStyle(color: Color(_secondaryTextColor)),
+              ),
+              onTap: () => bookmarkController.jumpToBookmark(index),
             ),
-            title: Text(
-              bookmark.name.trim().isEmpty
-                  ? bookmark.formattedTimestamp
-                  : bookmark.name,
-              style: TextStyle(color: Color(_textColor)),
-            ),
-            subtitle: Text(
-              bookmark.formattedTimestamp,
-              style: TextStyle(color: Color(_secondaryTextColor)),
-            ),
-            onTap: () => bookmarkController.jumpToBookmark(index),
           );
         },
       );
@@ -865,9 +836,13 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
               ),
             ),
             const SizedBox(height: 8),
-            SelectableText(
-              location,
-              style: TextStyle(color: Color(_secondaryTextColor)),
+            _withMetadataPreview(
+              title: path.basename(location),
+              details: location,
+              child: SelectableText(
+                location,
+                style: TextStyle(color: Color(_secondaryTextColor)),
+              ),
             ),
             if (isLocalFile) ...[
               const SizedBox(height: 16),
@@ -970,21 +945,26 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
                 itemCount: items.length,
                 itemBuilder: (context, index) {
                   final chapter = items[index];
-                  return ListTile(
-                    dense: true,
-                    leading: Text(
-                      '${chapter.index + 1}',
-                      style: TextStyle(color: Color(_secondaryTextColor)),
+                  final position = _formatChapterPosition(chapter.position);
+                  return _withMetadataPreview(
+                    title: chapter.title,
+                    details: position,
+                    child: ListTile(
+                      dense: true,
+                      leading: Text(
+                        '${chapter.index + 1}',
+                        style: TextStyle(color: Color(_secondaryTextColor)),
+                      ),
+                      title: Text(
+                        chapter.title,
+                        style: TextStyle(color: Color(_textColor)),
+                      ),
+                      subtitle: Text(
+                        position,
+                        style: TextStyle(color: Color(_secondaryTextColor)),
+                      ),
+                      onTap: () => _seekToChapter(chapter.position),
                     ),
-                    title: Text(
-                      chapter.title,
-                      style: TextStyle(color: Color(_textColor)),
-                    ),
-                    subtitle: Text(
-                      _formatChapterPosition(chapter.position),
-                      style: TextStyle(color: Color(_secondaryTextColor)),
-                    ),
-                    onTap: () => _seekToChapter(chapter.position),
                   );
                 },
               );
@@ -1530,6 +1510,31 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
     );
   }
 
+  Widget _withMetadataPreview({
+    required String title,
+    required String details,
+    required Widget child,
+  }) {
+    if (!_imagePreviewOnHover || details.trim().isEmpty) return child;
+    final safeDetails = redactNavigatorPreviewUri(details);
+    return Tooltip(
+      waitDuration: const Duration(milliseconds: 500),
+      padding: const EdgeInsets.all(8),
+      constraints: const BoxConstraints(maxWidth: 360),
+      richMessage: TextSpan(
+        style: TextStyle(color: Color(_secondaryTextColor)),
+        children: [
+          TextSpan(
+            text: title,
+            style: TextStyle(color: Color(_textColor)),
+          ),
+          TextSpan(text: '\n$safeDetails'),
+        ],
+      ),
+      child: child,
+    );
+  }
+
   Widget _buildAlbumNavigator() {
     return Obx(() {
       final albums = AlbumController.to.albums;
@@ -1541,23 +1546,27 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
               itemCount: albums.length,
               itemBuilder: (context, index) {
                 final album = albums[index];
-                return ListTile(
-                  dense: true,
-                  selected:
-                      AlbumController.to.selectedAlbumIndex.value == index,
-                  leading: const Icon(Icons.folder, color: Colors.amber),
-                  title: Text(
-                    album.name,
-                    style: TextStyle(color: Color(_textColor)),
+                return _withMetadataPreview(
+                  title: album.name,
+                  details: album.location,
+                  child: ListTile(
+                    dense: true,
+                    selected:
+                        AlbumController.to.selectedAlbumIndex.value == index,
+                    leading: const Icon(Icons.folder, color: Colors.amber),
+                    title: Text(
+                      album.name,
+                      style: TextStyle(color: Color(_textColor)),
+                    ),
+                    subtitle: Text(
+                      album.location,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: Color(_secondaryTextColor)),
+                    ),
+                    onTap: () =>
+                        AlbumController.to.updateSelectedAlbumIndex(index),
                   ),
-                  subtitle: Text(
-                    album.location,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: Color(_secondaryTextColor)),
-                  ),
-                  onTap: () =>
-                      AlbumController.to.updateSelectedAlbumIndex(index),
                 );
               },
             ),
@@ -1575,24 +1584,28 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
                     itemCount: content.length,
                     itemBuilder: (context, index) {
                       final item = content[index];
-                      return ListTile(
-                        dense: true,
-                        leading: Icon(
-                          item.isDirectory
-                              ? Icons.folder
-                              : Icons.play_circle_outline,
-                          color: item.isDirectory
-                              ? Colors.amber
-                              : Color(_secondaryTextColor),
+                      return _withMetadataPreview(
+                        title: item.name,
+                        details: item.location,
+                        child: ListTile(
+                          dense: true,
+                          leading: Icon(
+                            item.isDirectory
+                                ? Icons.folder
+                                : Icons.play_circle_outline,
+                            color: item.isDirectory
+                                ? Colors.amber
+                                : Color(_secondaryTextColor),
+                          ),
+                          title: Text(
+                            item.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: Color(_textColor)),
+                          ),
+                          onTap: () =>
+                              AlbumContentController.to.handleItemOnTap(item),
                         ),
-                        title: Text(
-                          item.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: Color(_textColor)),
-                        ),
-                        onTap: () =>
-                            AlbumContentController.to.handleItemOnTap(item),
                       );
                     },
                   ),
@@ -1651,24 +1664,29 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
               itemCount: albums.length,
               itemBuilder: (context, index) {
                 final album = albums[index];
-                return ListTile(
-                  leading: Icon(
-                    Icons.language,
-                    color: Color(_secondaryTextColor),
+                final location = album.remoteHost.isNotEmpty
+                    ? '${album.remoteProtocol}://${album.remoteHost}'
+                    : album.externalSource;
+                return _withMetadataPreview(
+                  title: album.name,
+                  details: location,
+                  child: ListTile(
+                    leading: Icon(
+                      Icons.language,
+                      color: Color(_secondaryTextColor),
+                    ),
+                    title: Text(
+                      album.name,
+                      style: TextStyle(color: Color(_textColor)),
+                    ),
+                    subtitle: Text(
+                      location,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: Color(_secondaryTextColor)),
+                    ),
+                    onTap: () => _openUrlNavigatorEntry(album),
                   ),
-                  title: Text(
-                    album.name,
-                    style: TextStyle(color: Color(_textColor)),
-                  ),
-                  subtitle: Text(
-                    album.remoteHost.isNotEmpty
-                        ? '${album.remoteProtocol}://${album.remoteHost}'
-                        : album.externalSource,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: Color(_secondaryTextColor)),
-                  ),
-                  onTap: () => _openUrlNavigatorEntry(album),
                 );
               },
             );

@@ -125,6 +125,20 @@ class EnTranslations {
     LocaleKeys.linuxNoOpticalDevices: 'No DVD or Blu-ray drive was found.',
     LocaleKeys.linuxDeviceSettings: 'Device Settings',
     LocaleKeys.linuxDiscSettings: 'DVD/Blu-ray Settings...',
+    LocaleKeys.linuxDiscNavigation: 'Disc Navigation...',
+    LocaleKeys.linuxDiscNavigationUnavailable:
+        'Disc navigation is available only while an optical disc is playing with mpv.',
+    LocaleKeys.linuxDiscNavigationFailed:
+        'Could not send the disc navigation command: @error',
+    LocaleKeys.linuxDiscNavigationMenu: 'Disc menu',
+    LocaleKeys.linuxDiscNavigationTitleMenu: 'Title menu',
+    LocaleKeys.linuxDiscNavigationPopup: 'Blu-ray popup menu',
+    LocaleKeys.linuxDiscNavigationPrevious: 'Back / resume playback',
+    LocaleKeys.linuxDiscNavigationSelect: 'Select',
+    LocaleKeys.linuxDiscNavigationUp: 'Up',
+    LocaleKeys.linuxDiscNavigationDown: 'Down',
+    LocaleKeys.linuxDiscNavigationLeft: 'Left',
+    LocaleKeys.linuxDiscNavigationRight: 'Right',
     LocaleKeys.linuxDiscAudioLanguages: 'Preferred audio languages',
     LocaleKeys.linuxDiscAudioLanguagesHelp:
         'Comma-separated language codes (for example: eng,ind). This preference applies to DVD/Blu-ray playback with mpv. Subtitle language selection uses the existing Subtitle settings.',
@@ -134,13 +148,24 @@ class EnTranslations {
     LocaleKeys.linuxDiscBluRayMinimumTitleLength:
         'Minimum Blu-ray playlist duration (seconds)',
     LocaleKeys.linuxDiscBluRayMinimumTitleLengthHelp:
-        'mpv only. Set to 0 to keep the current title selection; 180 seconds filters shorter playlists. If none qualify, the longest available title is used. A manually selected MPLS file is always played directly.',
+        'mpv only. Set to 0 to leave automatic title selection unchanged unless main-title selection is enabled. A nonzero value filters shorter relevant playlists; if none qualify, all relevant playlists are considered. When selecting automatically, libbluray main-title metadata is preferred, otherwise the longest eligible playlist is used. A manually selected MPLS file is always played directly.',
     LocaleKeys.linuxDiscBluRayMinimumTitleLengthInvalid:
         'Enter a whole number from 0 to 3600 seconds.',
     LocaleKeys.linuxDiscSelectMainBluRayPlaylist:
-        'Select the longest Blu-ray playlist directly (mpv)',
+        'Select the Blu-ray main playlist directly (mpv)',
     LocaleKeys.linuxDiscSelectMainBluRayPlaylistHelp:
-        'May bypass interactive disc menus by opening the longest relevant playlist. The selected playlist depends on disc metadata; manually selected MPLS files are unaffected.',
+        'Uses libbluray main-title metadata, falling back to the longest relevant playlist. This may bypass interactive menus but cannot guarantee logo skipping or main-feature identification. Manually selected MPLS files are unaffected.',
+    LocaleKeys.linuxDiscPromptForBluRayPlaylist:
+        'Choose a Blu-ray playlist for each disc (mpv)',
+    LocaleKeys.linuxDiscPromptForBluRayPlaylistHelp:
+        'Shows libbluray title, duration, chapter, and clip information before automatic disc playback. Cancel leaves playback unchanged. Manually selected MPLS files open directly.',
+    LocaleKeys.linuxBluRayPlaylistNavigatorTitle: 'Choose a Blu-ray playlist',
+    LocaleKeys.linuxBluRayPlaylistNavigatorItem: 'Playlist @id',
+    LocaleKeys.linuxBluRayPlaylistNavigatorEmpty:
+        'No playable Blu-ray playlists were found.',
+    LocaleKeys.linuxBluRayPlaylistNavigatorFailed:
+        'Could not list Blu-ray playlists: @error',
+    LocaleKeys.linuxBluRayMainTitle: 'libbluray main title',
     LocaleKeys.linuxDiscResumeBehavior: 'Resume behavior',
     LocaleKeys.linuxDiscResumeAutomatic: 'Resume automatically',
     LocaleKeys.linuxDiscResumePrompt: 'Ask before resuming',
@@ -205,6 +230,8 @@ class EnTranslations {
         'No EIT program information has arrived for this service yet.',
     LocaleKeys.linuxDvbEpgWaiting:
         'Waiting for broadcast EIT program information…',
+    LocaleKeys.linuxDvbContentCodes: 'DVB content codes',
+    LocaleKeys.linuxDvbParentalRatings: 'Parental ratings',
     LocaleKeys.linuxMediaInputFailed:
         'Could not open this device. Check backend support, device permissions, and installed media libraries: @error',
     LocaleKeys.subtitleBackendRequired:
@@ -838,7 +865,16 @@ class EnTranslations {
         'Could not load chapter list: @error',
     LocaleKeys.navigatorCouldNotSeekChapter:
         'Could not seek to chapter: @error',
+    LocaleKeys.navigatorCouldNotAutoSkipChapter:
+        'Could not skip the matching chapter: @error',
     LocaleKeys.navigatorOpenContainingFolder: 'Open containing folder',
+    LocaleKeys.navigatorOpenSubtitleNavigator:
+        'Open Subtitle Navigator in a separate window',
+    LocaleKeys.navigatorAutoSkipMatchingChapters:
+        'Automatically skip chapters matching title keywords (mpv)',
+    LocaleKeys.navigatorChapterSkipKeywords: 'Chapter title keywords',
+    LocaleKeys.navigatorChapterSkipKeywordsHint:
+        'Comma- or newline-separated; a matching chapter skips to the next chapter. mpv only.',
     LocaleKeys.navigatorPreviewOnHover: 'Preview media on hover',
     LocaleKeys.navigatorThumbnailFailed:
         'Could not create this video thumbnail: @error',
@@ -1148,6 +1184,7 @@ class EnTranslations {
     LocaleKeys.kbdBrowserWindow: 'Browser Window',
     LocaleKeys.kbdOpenControlPanel: 'Open Control Panel',
     LocaleKeys.kbdOpenMenuNavigator: 'Open Menu Navigator',
+    LocaleKeys.kbdOpenSubtitleNavigator: 'Open Subtitle Navigator',
     LocaleKeys.kbdScreenCaptureSettings: 'Screen Capture Settings',
     LocaleKeys.kbdSelectCaptureArea1: 'Set Capture Area 1',
     LocaleKeys.kbdSelectCaptureArea2: 'Set Capture Area 2',

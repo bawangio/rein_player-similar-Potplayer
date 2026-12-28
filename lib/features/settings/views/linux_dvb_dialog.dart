@@ -387,6 +387,16 @@ class LinuxDvbDialog {
                       .formatTimeOfDay(TimeOfDay.fromDateTime(localStart));
                   final endTime = MaterialLocalizations.of(context)
                       .formatTimeOfDay(TimeOfDay.fromDateTime(localEnd));
+                  final details = <String>[
+                    '$time–$endTime',
+                    if (event.description.isNotEmpty) event.description,
+                    if (event.contentDescriptorCodes.isNotEmpty)
+                      '${LocaleKeys.linuxDvbContentCodes.tr}: '
+                          '${event.contentDescriptorCodes.map((code) => '0x${code.toRadixString(16).padLeft(2, '0')}').join(', ')}',
+                    if (event.parentalRatings.isNotEmpty)
+                      '${LocaleKeys.linuxDvbParentalRatings.tr}: '
+                          '${event.parentalRatings.join(', ')}',
+                  ];
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(
@@ -394,8 +404,7 @@ class LinuxDvbDialog {
                       style: const TextStyle(color: RpColors.white),
                     ),
                     subtitle: Text(
-                      '$time–$endTime'
-                      '${event.description.isEmpty ? '' : '\n${event.description}'}',
+                      details.join('\n'),
                       style: const TextStyle(color: RpColors.white_300),
                     ),
                   );

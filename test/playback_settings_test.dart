@@ -75,6 +75,7 @@ void main() {
       Settings.defaultDiscBluRayMinimumTitleLengthSeconds,
     );
     expect(Settings.fromJson({}).discSelectMainBluRayPlaylist, isFalse);
+    expect(Settings.fromJson({}).discPromptForBluRayPlaylist, isFalse);
     expect(
       Settings.fromJson({
         RpKeysConstants.subtitleEnabledStorageKey: true,
@@ -89,6 +90,7 @@ void main() {
         discResumeBehavior: DiscResumeBehavior.prompt,
         discBluRayMinimumTitleLengthSeconds: 180,
         discSelectMainBluRayPlaylist: true,
+        discPromptForBluRayPlaylist: true,
       ).toJson(),
     );
 
@@ -97,6 +99,7 @@ void main() {
     expect(restored.discResumeBehavior, DiscResumeBehavior.prompt);
     expect(restored.discBluRayMinimumTitleLengthSeconds, 180);
     expect(restored.discSelectMainBluRayPlaylist, isTrue);
+    expect(restored.discPromptForBluRayPlaylist, isTrue);
     expect(
       Settings.fromJson({
         RpKeysConstants.discBluRayMinimumTitleLengthSecondsKey: -1,

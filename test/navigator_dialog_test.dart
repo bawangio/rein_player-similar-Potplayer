@@ -10,6 +10,13 @@ import 'package:rein_player/features/player_frame/helpers/linux_user_directories
 import 'package:rein_player/features/player_frame/views/navigator_dialog.dart';
 import 'package:rein_player/utils/localization/app_translations.dart';
 
+Future<void> _pumpNavigator(WidgetTester tester) async {
+  await tester.pump();
+  for (var frame = 0; frame < 6; frame++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 void main() {
   late Directory directory;
 
@@ -93,12 +100,15 @@ void main() {
 
   testWidgets('opens the Pictures quick location', (tester) async {
     final picturesDirectory = Directory('${directory.path}/Pictures');
-    await picturesDirectory.create();
-    await File('${picturesDirectory.path}/picture-video.mp4').writeAsBytes([]);
     final documentsDirectory = Directory('${directory.path}/Dokumente');
-    await documentsDirectory.create();
-    await File('${documentsDirectory.path}/document-video.mp4')
-        .writeAsBytes([]);
+    await tester.runAsync(() async {
+      await picturesDirectory.create();
+      await File('${picturesDirectory.path}/picture-video.mp4')
+          .writeAsBytes([]);
+      await documentsDirectory.create();
+      await File('${documentsDirectory.path}/document-video.mp4')
+          .writeAsBytes([]);
+    });
 
     await tester.pumpWidget(
       GetMaterialApp(
@@ -108,6 +118,7 @@ void main() {
         home: NavigatorDialog(
           initialDirectory: directory.path,
           homeDirectory: directory.path,
+          mountedLocationsLoader: () async => const [],
           userDirectoryLoader: (homeDirectory) async => {
             ...LinuxUserDirectories.defaults(homeDirectory),
             LinuxUserDirectories.pictures: picturesDirectory.path,
@@ -118,14 +129,14 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await _pumpNavigator(tester);
 
     await tester.tap(find.text('Gambar'));
-    await tester.pumpAndSettle();
+    await _pumpNavigator(tester);
 
     expect(find.text('picture-video.mp4'), findsOneWidget);
     await tester.tap(find.text('Dokumen'));
-    await tester.pumpAndSettle();
+    await _pumpNavigator(tester);
     expect(find.text('document-video.mp4'), findsOneWidget);
   });
 
@@ -140,13 +151,14 @@ void main() {
         home: NavigatorDialog(
           initialDirectory: directory.path,
           homeDirectory: directory.path,
+          mountedLocationsLoader: () async => const [],
           showPictures: false,
           directoryLoader: (path) async =>
               Directory(path).listSync(followLinks: false),
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await _pumpNavigator(tester);
 
     expect(find.text('Gambar'), findsNothing);
   });
@@ -162,11 +174,12 @@ void main() {
         home: NavigatorDialog(
           initialDirectory: directory.path,
           homeDirectory: directory.path,
+          mountedLocationsLoader: () async => const [],
           showDocuments: false,
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await _pumpNavigator(tester);
 
     expect(find.text('Dokumen'), findsNothing);
   });
@@ -179,13 +192,17 @@ void main() {
         fallbackLocale: const Locale('en', 'US'),
         home: NavigatorDialog(
           initialDirectory: directory.path,
+          mountedLocationsLoader: () async => const [],
           detailsView: true,
           directoryLoader: (path) async =>
               Directory(path).listSync(followLinks: false),
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await _pumpNavigator(tester);
+    await tester
+        .runAsync(() => File('${directory.path}/sample-video.mp4').stat());
+    await _pumpNavigator(tester);
 
     expect(find.textContaining('MP4 | 0 B'), findsOneWidget);
     expect(find.textContaining('Folder | '), findsOneWidget);
@@ -194,7 +211,9 @@ void main() {
   testWidgets('image previews are opt-in and limited to local image files', (
     tester,
   ) async {
-    await File('${directory.path}/cover.png').writeAsBytes([]);
+    await tester.runAsync(
+      () => File('${directory.path}/cover.png').writeAsBytes([]),
+    );
 
     Widget buildNavigator({required bool imagePreviewOnHover}) =>
         GetMaterialApp(
@@ -202,7 +221,9 @@ void main() {
           locale: const Locale('id'),
           fallbackLocale: const Locale('en', 'US'),
           home: NavigatorDialog(
+            key: ValueKey(imagePreviewOnHover),
             initialDirectory: directory.path,
+            mountedLocationsLoader: () async => const [],
             imagePreviewOnHover: imagePreviewOnHover,
             directoryLoader: (path) async =>
                 Directory(path).listSync(followLinks: false),
@@ -210,20 +231,28 @@ void main() {
         );
 
     await tester.pumpWidget(buildNavigator(imagePreviewOnHover: true));
-    await tester.pumpAndSettle();
+    await _pumpNavigator(tester);
 
     expect(find.text('cover.png'), findsOneWidget);
+    final videoFinder = find.text('sample-video.mp4');
     final tooltip = tester.widget<Tooltip>(
       find.ancestor(
-        of: find.text('cover.png'),
+        of: videoFinder,
         matching: find.byType(Tooltip),
       ),
     );
     expect(tooltip.richMessage, isA<TextSpan>());
 
     await tester.pumpWidget(buildNavigator(imagePreviewOnHover: false));
-    await tester.pumpAndSettle();
+    await _pumpNavigator(tester);
     expect(find.text('cover.png'), findsNothing);
+    expect(
+      find.ancestor(
+        of: videoFinder,
+        matching: find.byType(Tooltip),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('video thumbnails load only when the file preview is opened', (
@@ -237,6 +266,7 @@ void main() {
         fallbackLocale: const Locale('en', 'US'),
         home: NavigatorDialog(
           initialDirectory: directory.path,
+          mountedLocationsLoader: () async => const [],
           imagePreviewOnHover: true,
           directoryLoader: (path) async =>
               Directory(path).listSync(followLinks: false),
@@ -249,7 +279,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await _pumpNavigator(tester);
 
     expect(thumbnailRequests, 0);
     final videoFinder = find.text('sample-video.mp4');
@@ -317,6 +347,7 @@ void main() {
         fallbackLocale: const Locale('en', 'US'),
         home: NavigatorDialog(
           initialDirectory: directory.path,
+          mountedLocationsLoader: () async => const [],
           chapterLoader: () async => const [
             NavigatorChapter(
               index: 0,
@@ -330,12 +361,19 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
 
+    final sectionList = find.descendant(
+      of: find.byKey(const ValueKey('navigator-sidebar')),
+      matching: find.byType(ListView),
+    );
+    await tester.drag(sectionList, const Offset(0, -600));
+    await tester.pump();
     final chaptersSection = find.text('Bab').first;
-    await tester.ensureVisible(chaptersSection);
     await tester.tap(chaptersSection);
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Opening'), findsOneWidget);
     expect(find.text('00:12'), findsOneWidget);
 
@@ -353,6 +391,7 @@ void main() {
         fallbackLocale: const Locale('en', 'US'),
         home: NavigatorDialog(
           initialDirectory: directory.path,
+          mountedLocationsLoader: () async => const [],
           showAlbumSection: false,
           showUrlSection: false,
           showMenuSection: false,
@@ -364,7 +403,8 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('Penjelajah Album'), findsNothing);
     expect(find.text('Penjelajah URL'), findsNothing);
@@ -386,6 +426,7 @@ void main() {
           locale: const Locale('id'),
           fallbackLocale: const Locale('en', 'US'),
           home: NavigatorDialog(
+            key: ValueKey(showMountedLocations),
             initialDirectory: directory.path,
             homeDirectory: directory.path,
             showMountedLocations: showMountedLocations,
@@ -396,12 +437,12 @@ void main() {
         );
 
     await tester.pumpWidget(buildNavigator(showMountedLocations: true));
-    await tester.pumpAndSettle();
+    await _pumpNavigator(tester);
     expect(find.text('test-share'), findsOneWidget);
     expect(find.byIcon(Icons.storage), findsOneWidget);
 
     await tester.pumpWidget(buildNavigator(showMountedLocations: false));
-    await tester.pumpAndSettle();
+    await _pumpNavigator(tester);
 
     expect(find.text('test-share'), findsNothing);
     expect(find.byIcon(Icons.storage), findsNothing);

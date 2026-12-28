@@ -4,11 +4,28 @@ class LinuxMediaInputLocations {
   LinuxMediaInputLocations._();
 
   static const liveScreenCaptureSourceDevice = 'live-screen-capture';
+  static const mpvDiscNavigationActions = {
+    'up',
+    'down',
+    'left',
+    'right',
+    'select',
+    'menu',
+    'title-menu',
+    'popup',
+    'prev',
+  };
 
   static bool isOpticalDisc(String location) {
     final scheme = Uri.tryParse(location)?.scheme.toLowerCase();
     return scheme == 'dvd' || scheme == 'bd' || scheme == 'bluray';
   }
+
+  static bool canNavigateWithMpv({
+    required PlaybackBackendKind backend,
+    required String location,
+  }) =>
+      backend == PlaybackBackendKind.mpv && isOpticalDisc(location);
 
   static String videoDevice({
     required PlaybackBackendKind backend,

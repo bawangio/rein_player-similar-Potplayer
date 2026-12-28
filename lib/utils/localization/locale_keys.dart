@@ -109,6 +109,23 @@ class LocaleKeys {
   static const linuxNoOpticalDevices = 'linuxMediaInput.noOpticalDevices';
   static const linuxDeviceSettings = 'linuxMediaInput.deviceSettings';
   static const linuxDiscSettings = 'linuxMediaInput.discSettings';
+  static const linuxDiscNavigation = 'linuxMediaInput.discNavigation';
+  static const linuxDiscNavigationUnavailable =
+      'linuxMediaInput.discNavigationUnavailable';
+  static const linuxDiscNavigationFailed =
+      'linuxMediaInput.discNavigationFailed';
+  static const linuxDiscNavigationMenu = 'linuxMediaInput.discNavigationMenu';
+  static const linuxDiscNavigationTitleMenu =
+      'linuxMediaInput.discNavigationTitleMenu';
+  static const linuxDiscNavigationPopup = 'linuxMediaInput.discNavigationPopup';
+  static const linuxDiscNavigationPrevious =
+      'linuxMediaInput.discNavigationPrevious';
+  static const linuxDiscNavigationSelect =
+      'linuxMediaInput.discNavigationSelect';
+  static const linuxDiscNavigationUp = 'linuxMediaInput.discNavigationUp';
+  static const linuxDiscNavigationDown = 'linuxMediaInput.discNavigationDown';
+  static const linuxDiscNavigationLeft = 'linuxMediaInput.discNavigationLeft';
+  static const linuxDiscNavigationRight = 'linuxMediaInput.discNavigationRight';
   static const linuxDiscAudioLanguages = 'linuxMediaInput.discAudioLanguages';
   static const linuxDiscAudioLanguagesHelp =
       'linuxMediaInput.discAudioLanguagesHelp';
@@ -125,6 +142,19 @@ class LocaleKeys {
       'linuxMediaInput.discSelectMainBluRayPlaylist';
   static const linuxDiscSelectMainBluRayPlaylistHelp =
       'linuxMediaInput.discSelectMainBluRayPlaylistHelp';
+  static const linuxDiscPromptForBluRayPlaylist =
+      'linuxMediaInput.discPromptForBluRayPlaylist';
+  static const linuxDiscPromptForBluRayPlaylistHelp =
+      'linuxMediaInput.discPromptForBluRayPlaylistHelp';
+  static const linuxBluRayPlaylistNavigatorTitle =
+      'linuxMediaInput.bluRayPlaylistNavigatorTitle';
+  static const linuxBluRayPlaylistNavigatorItem =
+      'linuxMediaInput.bluRayPlaylistNavigatorItem';
+  static const linuxBluRayPlaylistNavigatorEmpty =
+      'linuxMediaInput.bluRayPlaylistNavigatorEmpty';
+  static const linuxBluRayPlaylistNavigatorFailed =
+      'linuxMediaInput.bluRayPlaylistNavigatorFailed';
+  static const linuxBluRayMainTitle = 'linuxMediaInput.bluRayMainTitle';
   static const linuxDiscResumeBehavior = 'linuxMediaInput.discResumeBehavior';
   static const linuxDiscResumeAutomatic = 'linuxMediaInput.discResumeAutomatic';
   static const linuxDiscResumePrompt = 'linuxMediaInput.discResumePrompt';
@@ -183,6 +213,8 @@ class LocaleKeys {
   static const linuxDvbProgramGuide = 'linuxDvb.programGuide';
   static const linuxDvbNoEpgEvents = 'linuxDvb.noEpgEvents';
   static const linuxDvbEpgWaiting = 'linuxDvb.epgWaiting';
+  static const linuxDvbContentCodes = 'linuxDvb.contentCodes';
+  static const linuxDvbParentalRatings = 'linuxDvb.parentalRatings';
   static const linuxMediaInputFailed = 'linuxMediaInput.failed';
   static const subtitleBackendRequired = 'subtitle.backendRequired';
   static const subtitleLoadFailed = 'subtitle.loadFailed';
@@ -783,7 +815,16 @@ class LocaleKeys {
   static const navigatorChaptersMpvOnly = 'navigator.chaptersMpvOnly';
   static const navigatorCouldNotLoadChapters = 'navigator.couldNotLoadChapters';
   static const navigatorCouldNotSeekChapter = 'navigator.couldNotSeekChapter';
+  static const navigatorCouldNotAutoSkipChapter =
+      'navigator.couldNotAutoSkipChapter';
   static const navigatorOpenContainingFolder = 'navigator.openContainingFolder';
+  static const navigatorOpenSubtitleNavigator =
+      'navigator.openSubtitleNavigator';
+  static const navigatorAutoSkipMatchingChapters =
+      'navigator.autoSkipMatchingChapters';
+  static const navigatorChapterSkipKeywords = 'navigator.chapterSkipKeywords';
+  static const navigatorChapterSkipKeywordsHint =
+      'navigator.chapterSkipKeywordsHint';
   static const navigatorPreviewOnHover = 'navigator.previewOnHover';
   static const navigatorThumbnailFailed = 'navigator.thumbnailFailed';
   static const navigatorHome = 'navigator.home';
@@ -1074,6 +1115,7 @@ class LocaleKeys {
   static const kbdBrowserWindow = 'kbd.browserWindow';
   static const kbdOpenControlPanel = 'kbd.openControlPanel';
   static const kbdOpenMenuNavigator = 'kbd.openMenuNavigator';
+  static const kbdOpenSubtitleNavigator = 'kbd.openSubtitleNavigator';
   static const kbdScreenCaptureSettings = 'kbd.screenCaptureSettings';
   static const kbdSelectCaptureArea1 = 'kbd.selectCaptureArea1';
   static const kbdSelectCaptureArea2 = 'kbd.selectCaptureArea2';

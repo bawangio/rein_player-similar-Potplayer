@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:rein_player/core/playback_backend.dart';
+import 'package:rein_player/features/playback/models/blu_ray_playlist_info.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/features/settings/models/settings.dart';
 import 'package:rein_player/utils/helpers/linux_media_input_locations.dart';
@@ -195,6 +196,34 @@ class NativePlaybackBackendController extends GetxController {
       throw StateError('The native Blu-ray playlist ID was invalid.');
     }
     return playlistId;
+  }
+
+  Future<List<BluRayPlaylistInfo>> listBluRayPlaylists({
+    required String devicePath,
+    required int minimumTitleLengthSeconds,
+  }) async {
+    if (!Platform.isLinux) {
+      throw UnsupportedError('Blu-ray playlist listing is supported on Linux.');
+    }
+    if (!devicePath.startsWith('/') ||
+        minimumTitleLengthSeconds < 0 ||
+        minimumTitleLengthSeconds > 3600) {
+      throw ArgumentError('Invalid Blu-ray playlist listing parameters.');
+    }
+    await _ensureInitialized();
+    final values = await _channel.invokeMethod<List<Object?>>(
+      'listBluRayPlaylists',
+      {
+        'devicePath': devicePath,
+        'minimumTitleLengthSeconds': minimumTitleLengthSeconds,
+      },
+    );
+    if (values == null) {
+      throw StateError('The native Blu-ray playlist list was not returned.');
+    }
+    return values
+        .map(BluRayPlaylistInfo.fromPlatformValue)
+        .toList(growable: false);
   }
 
   Future<String> startV4l2Timeshift({

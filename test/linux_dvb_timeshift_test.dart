@@ -98,6 +98,40 @@ void main() {
         'Headlines\nHost: Ada\nAn extended summary\nContinued details');
   });
 
+  test('DVB content and parental-rating descriptors are exposed in EPG events',
+      () {
+    final parser = LinuxDvbEitParser();
+    final descriptors = [
+      [0x54, 4, 0x14, 0x00, 0x42, 0x00],
+      [0x55, 8, 0x47, 0x42, 0x52, 0x0f, 0x55, 0x53, 0x41, 0x00],
+    ];
+
+    final events = parser.add(
+      _eitTransportPacket(additionalDescriptors: descriptors),
+    );
+
+    expect(events.single.contentDescriptorCodes, [0x14, 0x42]);
+    expect(events.single.parentalRatings, ['GBR:18+', 'USA:unrated']);
+    expect(
+      parser.add(_eitTransportPacket(additionalDescriptors: descriptors)),
+      isEmpty,
+    );
+  });
+
+  test('malformed EIT content and rating descriptors are ignored', () {
+    final events = LinuxDvbEitParser().add(
+      _eitTransportPacket(
+        additionalDescriptors: [
+          [0x54, 3, 0x14, 0x00, 0x42],
+          [0x55, 3, 0x47, 0x42, 0x52],
+        ],
+      ),
+    );
+
+    expect(events.single.contentDescriptorCodes, isEmpty);
+    expect(events.single.parentalRatings, isEmpty);
+  });
+
   test('malformed extended-event descriptors leave short-event data intact',
       () {
     final events = LinuxDvbEitParser().add(

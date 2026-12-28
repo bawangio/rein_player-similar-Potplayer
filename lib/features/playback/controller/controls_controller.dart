@@ -14,6 +14,7 @@ import 'package:rein_player/core/video_player.dart';
 import 'package:rein_player/features/playback/controller/native_playback_backend_controller.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/playback/controller/volume_controller.dart';
+import 'package:rein_player/features/playback/models/blu_ray_playlist_info.dart';
 import 'package:rein_player/features/player_frame/controller/window_actions_controller.dart';
 import 'package:rein_player/features/playlist/controller/album_content_controller.dart';
 import 'package:rein_player/features/playlist/controller/album_controller.dart';
@@ -22,6 +23,8 @@ import 'package:rein_player/features/playlist/controller/external_playlist_parse
 import 'package:rein_player/features/playlist/models/playlist_item.dart';
 import 'package:rein_player/features/settings/controller/seek_settings_controller.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
+import 'package:rein_player/features/settings/views/blu_ray_playlist_navigator_dialog.dart';
+import 'package:rein_player/features/settings/views/linux_disc_navigation_dialog.dart';
 import 'package:rein_player/features/settings/views/open_folder_options_dialog.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/constants/rp_sizes.dart';
@@ -410,6 +413,12 @@ class ControlsController extends GetxController {
       devicePath: devicePath,
       bluRay: bluRay,
     );
+    if (bluRay &&
+        backend == PlaybackBackendKind.mpv &&
+        SettingsController.to.settings.discPromptForBluRayPlaylist &&
+        playlistId == null) {
+      return;
+    }
     final location = LinuxMediaInputLocations.opticalDisc(
       backend: backend,
       devicePath: devicePath,
@@ -470,6 +479,34 @@ class ControlsController extends GetxController {
       bluRay: bluRay,
       bluRayPlaylistId: playlistId,
     );
+  }
+
+  bool get canNavigateCurrentMpvDisc =>
+      LinuxMediaInputLocations.canNavigateWithMpv(
+        backend: SettingsController.to.settings.playbackBackend,
+        location: VideoAndControlController.to.currentVideoUrl.value,
+      );
+
+  Future<void> navigateMpvDisc(String action) async {
+    if (!LinuxMediaInputLocations.mpvDiscNavigationActions.contains(action)) {
+      throw ArgumentError.value(action, 'action', 'Unsupported disc command');
+    }
+    if (!canNavigateCurrentMpvDisc) {
+      throw UnsupportedError(
+        'Disc navigation requires an optical disc playing with mpv.',
+      );
+    }
+    await VideoPlayer.getInstance.command(['discnav', action]);
+  }
+
+  Future<void> showMpvDiscNavigation() async {
+    if (!canNavigateCurrentMpvDisc) {
+      RpSnackbar.warning(
+        message: LocaleKeys.linuxDiscNavigationUnavailable.tr,
+      );
+      return;
+    }
+    await Get.dialog<void>(const LinuxDiscNavigationDialog());
   }
 
   Future<void> openLinuxDiscImage({required bool bluRay}) async {
@@ -572,6 +609,13 @@ class ControlsController extends GetxController {
       bluRay: bluRay,
       requestedPlaylistId: bluRayPlaylistId,
     );
+    if (bluRay &&
+        backend == PlaybackBackendKind.mpv &&
+        bluRayPlaylistId == null &&
+        SettingsController.to.settings.discPromptForBluRayPlaylist &&
+        playlistId == null) {
+      return;
+    }
     final location = LinuxMediaInputLocations.opticalDisc(
       backend: backend,
       devicePath: discRoot,
@@ -604,6 +648,16 @@ class ControlsController extends GetxController {
       return requestedPlaylistId;
     }
     final settings = SettingsController.to.settings;
+    if (settings.discPromptForBluRayPlaylist) {
+      final selected = await Get.dialog<BluRayPlaylistInfo>(
+        BluRayPlaylistNavigatorDialog(
+          devicePath: devicePath,
+          minimumTitleLengthSeconds:
+              settings.discBluRayMinimumTitleLengthSeconds,
+        ),
+      );
+      return selected?.formattedPlaylistId;
+    }
     final minimumTitleLengthSeconds =
         settings.discBluRayMinimumTitleLengthSeconds;
     if (minimumTitleLengthSeconds == 0 &&
