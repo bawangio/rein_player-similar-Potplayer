@@ -52,6 +52,22 @@ class LinuxDvbEpgEvent {
       );
 }
 
+class _DvbExtendedEventDescriptor {
+  const _DvbExtendedEventDescriptor({
+    required this.number,
+    required this.lastNumber,
+    required this.language,
+    required this.items,
+    required this.text,
+  });
+
+  final int number;
+  final int lastNumber;
+  final String language;
+  final List<String> items;
+  final String text;
+}
+
 class LinuxDvbEitParser {
   static const packetSize = 188;
   static const eitPid = 0x12;
@@ -230,6 +246,7 @@ class LinuxDvbEitParser {
       var title = '';
       var description = '';
       var language = '';
+      final extendedDescriptors = <_DvbExtendedEventDescriptor>[];
       var descriptorOffset = offset + 12;
       while (descriptorOffset + 2 <= descriptorEnd) {
         final tag = section[descriptorOffset];
@@ -256,6 +273,13 @@ class LinuxDvbEitParser {
               );
             }
           }
+        } else if (tag == 0x4e) {
+          final extendedDescriptor = _parseExtendedEventDescriptor(
+            section.sublist(bodyOffset, bodyEnd),
+          );
+          if (extendedDescriptor != null) {
+            extendedDescriptors.add(extendedDescriptor);
+          }
         }
         descriptorOffset = bodyEnd;
       }
@@ -265,7 +289,11 @@ class LinuxDvbEitParser {
           serviceId: serviceId,
           eventId: eventId,
           title: title.trim(),
-          description: description.trim(),
+          description: _combineEventDescription(
+            description,
+            language,
+            extendedDescriptors,
+          ),
           language: language,
           startsAt: startsAt,
           duration: duration,
@@ -285,6 +313,86 @@ class LinuxDvbEitParser {
         _events.remove(event.key);
       }
     }
+  }
+
+  static _DvbExtendedEventDescriptor? _parseExtendedEventDescriptor(
+    List<int> body,
+  ) {
+    if (body.length < 6) return null;
+    final descriptorNumber = (body[0] >> 4) & 0x0f;
+    final lastDescriptorNumber = body[0] & 0x0f;
+    final language = ascii.decode(body.sublist(1, 4), allowInvalid: true);
+    final itemsLength = body[4];
+    final itemsEnd = 5 + itemsLength;
+    if (itemsEnd >= body.length) return null;
+
+    final items = <String>[];
+    var offset = 5;
+    while (offset < itemsEnd) {
+      final descriptionLength = body[offset++];
+      if (offset + descriptionLength >= itemsEnd) return null;
+      final description = _decodeDvbText(
+        body.sublist(offset, offset + descriptionLength),
+      );
+      offset += descriptionLength;
+      final itemLength = body[offset++];
+      if (offset + itemLength > itemsEnd) return null;
+      final value = _decodeDvbText(body.sublist(offset, offset + itemLength));
+      offset += itemLength;
+      final item = description.trim().isEmpty
+          ? value.trim()
+          : value.trim().isEmpty
+              ? description.trim()
+              : '${description.trim()}: ${value.trim()}';
+      if (item.isNotEmpty) items.add(item);
+    }
+
+    final textLength = body[itemsEnd];
+    final textOffset = itemsEnd + 1;
+    if (textOffset + textLength > body.length) return null;
+    return _DvbExtendedEventDescriptor(
+      number: descriptorNumber,
+      lastNumber: lastDescriptorNumber,
+      language: language,
+      items: items,
+      text: _decodeDvbText(body.sublist(textOffset, textOffset + textLength)),
+    );
+  }
+
+  static String _combineEventDescription(
+    String shortDescription,
+    String shortLanguage,
+    List<_DvbExtendedEventDescriptor> descriptors,
+  ) {
+    final descriptionParts = <String>[
+      if (shortDescription.trim().isNotEmpty) shortDescription.trim(),
+    ];
+    if (descriptors.isNotEmpty) {
+      final matchingLanguage = descriptors
+          .where(
+            (descriptor) =>
+                descriptor.language.toLowerCase() ==
+                shortLanguage.toLowerCase(),
+          )
+          .toList();
+      final selectedLanguage =
+          matchingLanguage.isNotEmpty ? matchingLanguage : descriptors;
+      final lastNumber = selectedLanguage.first.lastNumber;
+      final parts = <int, _DvbExtendedEventDescriptor>{};
+      for (final descriptor in selectedLanguage) {
+        if (descriptor.lastNumber == lastNumber) {
+          parts[descriptor.number] = descriptor;
+        }
+      }
+      final orderedParts = parts.values.toList()
+        ..sort((left, right) => left.number.compareTo(right.number));
+      for (final part in orderedParts) {
+        descriptionParts
+          ..addAll(part.items.where((item) => item.trim().isNotEmpty))
+          ..addAll(part.text.trim().isEmpty ? const [] : [part.text.trim()]);
+      }
+    }
+    return descriptionParts.join('\n');
   }
 
   static DateTime? _parseStartTime(List<int> section, int offset) {

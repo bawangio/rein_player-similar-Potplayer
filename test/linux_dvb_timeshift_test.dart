@@ -27,6 +27,50 @@ void main() {
     expect(parser.add(packet.sublist(70)), hasLength(1));
   });
 
+  test('DVB extended-event descriptors are ordered and merged by language', () {
+    final parser = LinuxDvbEitParser();
+    final events = parser.add(
+      _eitTransportPacket(
+        additionalDescriptors: [
+          _extendedEventDescriptor(
+            number: 1,
+            lastNumber: 1,
+            text: 'Continued details',
+          ),
+          _extendedEventDescriptor(
+            number: 0,
+            lastNumber: 1,
+            items: [const MapEntry('Host', 'Ada')],
+            text: 'An extended summary',
+          ),
+          _extendedEventDescriptor(
+            number: 0,
+            lastNumber: 0,
+            language: 'ind',
+            text: 'Deskripsi bahasa Indonesia',
+          ),
+        ],
+      ),
+    );
+
+    expect(events.single.description,
+        'Headlines\nHost: Ada\nAn extended summary\nContinued details');
+  });
+
+  test('malformed extended-event descriptors leave short-event data intact',
+      () {
+    final events = LinuxDvbEitParser().add(
+      _eitTransportPacket(
+        additionalDescriptors: [
+          [0x4e, 4, 0x00, 0x65, 0x6e, 0x67],
+        ],
+      ),
+    );
+
+    expect(events.single.title, 'Morning news');
+    expect(events.single.description, 'Headlines');
+  });
+
   test('non-EIT sections are ignored', () {
     final packet = _eitTransportPacket()..[5] = 0x00;
     _writePacketCrc(packet);
@@ -42,7 +86,9 @@ void main() {
 const packetCrcOffset =
     5 + 14 + 12 + 2 + 3 + 1 + 'Morning news'.length + 1 + 'Headlines'.length;
 
-Uint8List _eitTransportPacket() {
+Uint8List _eitTransportPacket({
+  List<List<int>> additionalDescriptors = const [],
+}) {
   const title = 'Morning news';
   const description = 'Headlines';
   final descriptorBody = <int>[
@@ -55,6 +101,7 @@ Uint8List _eitTransportPacket() {
     ...description.codeUnits,
   ];
   final descriptor = [0x4d, descriptorBody.length, ...descriptorBody];
+  final descriptors = [descriptor, ...additionalDescriptors].expand((e) => e);
   final event = <int>[
     0x00,
     0x07,
@@ -65,9 +112,9 @@ Uint8List _eitTransportPacket() {
     0x01,
     0x30,
     0x00,
-    0xf0 | ((descriptor.length >> 8) & 0x0f),
-    descriptor.length & 0xff,
-    ...descriptor,
+    0xf0 | ((descriptors.length >> 8) & 0x0f),
+    descriptors.length & 0xff,
+    ...descriptors,
   ];
   final section = <int>[
     0x4e,
@@ -108,6 +155,35 @@ Uint8List _eitTransportPacket() {
   packet[4] = 0;
   packet.setRange(5, 5 + section.length, section);
   return packet;
+}
+
+List<int> _extendedEventDescriptor({
+  required int number,
+  required int lastNumber,
+  String language = 'eng',
+  List<MapEntry<String, String>> items = const [],
+  required String text,
+}) {
+  final itemData = <int>[];
+  for (final item in items) {
+    final description = item.key.codeUnits;
+    final value = item.value.codeUnits;
+    itemData
+      ..add(description.length)
+      ..addAll(description)
+      ..add(value.length)
+      ..addAll(value);
+  }
+  final textBytes = text.codeUnits;
+  final body = [
+    (number << 4) | lastNumber,
+    ...language.codeUnits,
+    itemData.length,
+    ...itemData,
+    textBytes.length,
+    ...textBytes,
+  ];
+  return [0x4e, body.length, ...body];
 }
 
 List<int> _mjdDate(DateTime date) {
