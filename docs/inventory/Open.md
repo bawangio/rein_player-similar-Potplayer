@@ -242,7 +242,9 @@ the URL as media.
   limited.
   BDA-specific demuxer/CLSID and Microsoft tuning are not applicable.
 - DVD input can use mpv, VLC, or GStreamer when its DVD source plugin exists.
-  Blu-ray uses mpv or VLC; GStreamer has no Blu-ray source in this app.
+  Blu-ray uses mpv or VLC. This app has no GStreamer Blu-ray disc source or
+  navigation pipeline; GStreamer HDMV stream handling alone is not full disc
+  navigation, menu, playlist, or BD-J integration.
   Selecting an MPLS file locates the BDMV root, but exact playlist selection
   depends on the backend and is not guaranteed.
 - The Linux DVD/Blu-ray Settings action stores preferred audio-language codes
@@ -251,9 +253,12 @@ the URL as media.
   `slang`. These settings do not claim to control VLC or GStreamer. Resume
   prompt remains opt-in. The optional direct-playlist setting can bypass
   interactive Blu-ray menus on mpv but is not an exact DVD logo/menu policy.
-  Per-disc navigator/CLSID and Blu-ray seamless/normal method remain
-  unsupported because the backends have no common equivalent. Ctrl+D remains
-  assigned to the developer log.
+  CLSID is a Windows COM/DirectShow concept and is not applicable on Linux.
+  Per-disc navigator controls are not exposed by the app; libbluray can handle
+  navigation, playlists, menus, and BD-J, while this app currently uses its
+  title-list API for automatic playlist choice and delegates playback to mpv
+  or VLC. Blu-ray seamless/normal method remains backend-specific and is not
+  exposed as an app setting. Ctrl+D remains assigned to the developer log.
 - VLC receives DVD/Blu-ray ISO images directly using its `dvd://` or
   `bluray://` source URI; it does not mount them first. Other supported
   backends mount the image read-only through `udisksctl` (from the `udisks2`
