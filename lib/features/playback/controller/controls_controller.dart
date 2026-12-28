@@ -29,6 +29,8 @@ import 'package:rein_player/utils/constants/rp_text.dart';
 import 'package:rein_player/utils/constants/rp_extensions.dart';
 import 'package:rein_player/utils/helpers/media_helper.dart';
 import 'package:rein_player/utils/helpers/linux_disc_image.dart';
+import 'package:rein_player/utils/helpers/linux_dvb.dart';
+import 'package:rein_player/utils/helpers/linux_dvb_timeshift.dart';
 import 'package:rein_player/utils/helpers/linux_media_input_locations.dart';
 import 'package:rein_player/utils/helpers/duration_helper.dart';
 import 'package:rein_player/utils/local_storage/rp_local_storage.dart';
@@ -71,6 +73,11 @@ class ControlsController extends GetxController {
       _mountedDiscImage = null;
       _mountedDiscPlaybackLocation = null;
     }
+    unawaited(
+      LinuxDvbTimeshiftManager.stop().catchError((Object error) {
+        debugPrint('Could not stop DVB timeshift during shutdown: $error');
+      }),
+    );
     super.onClose();
   }
 
@@ -113,6 +120,7 @@ class ControlsController extends GetxController {
     } else {
       await player.stop();
     }
+    await LinuxDvbTimeshiftManager.stop();
     await _unmountDiscImage();
     resetPlayer();
   }
@@ -138,6 +146,7 @@ class ControlsController extends GetxController {
     bool recordInHistory = true,
     String? sourceDevice,
     String? audioCaptureDevice,
+    bool isDvbTimeshift = false,
     bool preserveMountedDiscImage = false,
   }) async {
     final uri = Uri.tryParse(url);
@@ -155,6 +164,7 @@ class ControlsController extends GetxController {
       uri.toString(),
       sourceDevice: sourceDevice,
       audioCaptureDevice: audioCaptureDevice,
+      isDvbTimeshift: isDvbTimeshift,
     );
     await _loadSourceAndAddToPlaylist(item);
     if (!preserveMountedDiscImage) await _unmountDiscImage();
@@ -326,21 +336,40 @@ class ControlsController extends GetxController {
   Future<void> openDvbChannel({
     required String channel,
     required String channelsFile,
+    required int adapter,
+    required int frontend,
+    required int serviceId,
   }) async {
     if (!Platform.isLinux || channel.trim().isEmpty) {
       throw ArgumentError.value(channel, 'channel', 'Invalid DVB channel');
     }
-    await NativePlaybackBackendController.to.setDvbChannelsFile(channelsFile);
-    await NativePlaybackBackendController.to.setBackend(
-      PlaybackBackendKind.gstreamer,
-      videoSink: SettingsController.to.settings.gstreamerVideoSink,
+    final channelServiceIds = LinuxDvbScanner.parseServiceIds(
+      await File(channelsFile).readAsString(),
     );
-    await SettingsController.to
-        .updatePlaybackBackend(PlaybackBackendKind.gstreamer);
-    await openUrl(
-      'dvb://${Uri.encodeComponent(channel)}',
-      recordInHistory: false,
+    if (channelServiceIds[channel] != serviceId) {
+      throw ArgumentError.value(
+        serviceId,
+        'serviceId',
+        'The selected DVB service is not in the channel file.',
+      );
+    }
+    final timeshift = await LinuxDvbTimeshiftManager.start(
+      adapter: adapter,
+      frontend: frontend,
+      channelsFile: channelsFile,
+      channel: channel,
+      serviceId: serviceId,
     );
+    try {
+      await openUrl(
+        timeshift.playbackUrl,
+        recordInHistory: false,
+        isDvbTimeshift: true,
+      );
+    } catch (_) {
+      await LinuxDvbTimeshiftManager.stop();
+      rethrow;
+    }
   }
 
   Future<void> openLinuxOpticalDisc({

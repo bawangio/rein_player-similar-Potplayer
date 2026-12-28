@@ -37,6 +37,7 @@ import 'package:rein_player/features/settings/views/control_panel_modal.dart';
 import 'package:rein_player/features/settings/views/playback_system_info_dialog.dart';
 import 'package:rein_player/features/settings/views/open_url_dialog.dart';
 import 'package:rein_player/features/settings/views/linux_media_input_dialog.dart';
+import 'package:rein_player/features/settings/views/linux_disc_settings_dialog.dart';
 import 'package:rein_player/features/settings/views/linux_dvb_dialog.dart';
 import 'package:rein_player/features/settings/views/video_frame_sequence_settings_dialog.dart';
 import 'package:rein_player/features/settings/views/iptv_dialog.dart';
@@ -479,6 +480,16 @@ List<RpMenuItem> get defaultMenuData {
             final context = Get.context;
             if (context != null) {
               LinuxMediaInputDialog.showDeviceSettings(context);
+            }
+          },
+        ),
+        RpMenuItem(
+          icon: Icons.settings,
+          text: LocaleKeys.linuxDiscSettings.tr,
+          onTap: () {
+            final context = Get.context;
+            if (context != null) {
+              LinuxDiscSettingsDialog.show(context);
             }
           },
         ),

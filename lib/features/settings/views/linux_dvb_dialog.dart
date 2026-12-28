@@ -7,6 +7,7 @@ import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
 import 'package:rein_player/utils/helpers/linux_dvb.dart';
+import 'package:rein_player/utils/helpers/linux_dvb_timeshift.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
 
 class LinuxDvbDialog {
@@ -44,6 +45,7 @@ class LinuxDvbDialog {
         ? null
         : scanResult?.channels.first;
     var scanning = false;
+    var opening = false;
 
     await showDialog<void>(
       context: context,
@@ -221,6 +223,33 @@ class LinuxDvbDialog {
                       '${LocaleKeys.linuxDvbChannels.tr.toLowerCase()}',
                       style: const TextStyle(color: RpColors.white_300),
                     ),
+                    if (selectedChannel != null &&
+                        scanResult!.serviceIds[selectedChannel] == null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(
+                          LocaleKeys.linuxDvbNoServiceId.tr,
+                          style: const TextStyle(color: RpColors.white_300),
+                        ),
+                      ),
+                    if (LinuxDvbTimeshiftManager.active != null)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed: () => _showProgramGuide(context),
+                          icon: const Icon(Icons.event_note),
+                          label: Text(LocaleKeys.linuxDvbProgramGuide.tr),
+                        ),
+                      ),
+                  ],
+                  if (opening) ...[
+                    const SizedBox(height: 8),
+                    const LinearProgressIndicator(),
+                    const SizedBox(height: 8),
+                    Text(
+                      LocaleKeys.linuxDvbTimeshiftStarting.tr,
+                      style: const TextStyle(color: RpColors.white_300),
+                    ),
                   ],
                 ],
               ),
@@ -228,11 +257,14 @@ class LinuxDvbDialog {
           ),
           actions: [
             TextButton(
-              onPressed: scanning ? null : () => Navigator.pop(dialogContext),
+              onPressed: scanning || opening
+                  ? null
+                  : () => Navigator.pop(dialogContext),
               child: Text(LocaleKeys.cancel.tr),
             ),
             TextButton(
               onPressed: scanning ||
+                      opening ||
                       selectedFrontend == null ||
                       (customTablePath == null && selectedTable == null)
                   ? null
@@ -267,28 +299,117 @@ class LinuxDvbDialog {
               child: Text(LocaleKeys.linuxDvbScan.tr),
             ),
             ElevatedButton(
-              onPressed: scanResult == null || selectedChannel == null
+              onPressed: opening ||
+                      scanResult == null ||
+                      selectedChannel == null ||
+                      scanResult!.serviceIds[selectedChannel] == null ||
+                      selectedFrontend == null
                   ? null
                   : () async {
+                      setState(() => opening = true);
                       try {
                         await ControlsController.to.openDvbChannel(
                           channel: selectedChannel!,
                           channelsFile: scanResult!.configurationPath,
+                          adapter: selectedFrontend!.adapter,
+                          frontend: selectedFrontend!.frontend,
+                          serviceId: scanResult!.serviceIds[selectedChannel!]!,
                         );
                         if (dialogContext.mounted) {
                           Navigator.pop(dialogContext);
                         }
                       } catch (error) {
                         RpSnackbar.error(
-                          message: LocaleKeys.linuxDvbScanFailed
+                          message: LocaleKeys.linuxDvbTimeshiftFailed
                               .trParams({'error': error.toString()}),
                         );
+                      } finally {
+                        if (dialogContext.mounted) {
+                          setState(() => opening = false);
+                        }
                       }
                     },
               child: Text(LocaleKeys.navigatorOpen.tr),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  static Future<void> _showProgramGuide(BuildContext context) async {
+    final session = LinuxDvbTimeshiftManager.active;
+    if (session == null) return;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: RpColors.gray_900,
+        title: Text(
+          '${LocaleKeys.linuxDvbProgramGuide.tr}: ${session.channel}',
+          style: const TextStyle(color: RpColors.white),
+        ),
+        content: SizedBox(
+          width: 520,
+          height: 420,
+          child: StreamBuilder<List<LinuxDvbEpgEvent>>(
+            stream: session.epgUpdates,
+            initialData: session.epgForService(session.serviceId),
+            builder: (context, snapshot) {
+              if (snapshot.hasError || session.failure != null) {
+                return Center(
+                  child: Text(
+                    session.failure ?? snapshot.error.toString(),
+                    style: const TextStyle(color: RpColors.white_300),
+                  ),
+                );
+              }
+              final events = (snapshot.data ?? const [])
+                  .where((event) => event.endsAt.isAfter(DateTime.now()))
+                  .take(100)
+                  .toList();
+              if (events.isEmpty) {
+                return Center(
+                  child: Text(
+                    session.isActive
+                        ? LocaleKeys.linuxDvbEpgWaiting.tr
+                        : LocaleKeys.linuxDvbNoEpgEvents.tr,
+                    style: const TextStyle(color: RpColors.white_300),
+                  ),
+                );
+              }
+              return ListView.builder(
+                itemCount: events.length,
+                itemBuilder: (context, index) {
+                  final event = events[index];
+                  final localStart = event.startsAt.toLocal();
+                  final localEnd = event.endsAt.toLocal();
+                  final time = MaterialLocalizations.of(context)
+                      .formatTimeOfDay(TimeOfDay.fromDateTime(localStart));
+                  final endTime = MaterialLocalizations.of(context)
+                      .formatTimeOfDay(TimeOfDay.fromDateTime(localEnd));
+                  return ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      event.title,
+                      style: const TextStyle(color: RpColors.white),
+                    ),
+                    subtitle: Text(
+                      '$time–$endTime'
+                      '${event.description.isEmpty ? '' : '\n${event.description}'}',
+                      style: const TextStyle(color: RpColors.white_300),
+                    ),
+                  );
+                },
+              );
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(LocaleKeys.close.tr),
+          ),
+        ],
       ),
     );
   }

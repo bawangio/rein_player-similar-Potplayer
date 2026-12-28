@@ -82,10 +82,12 @@ class LinuxDvbScanResult {
   const LinuxDvbScanResult({
     required this.configurationPath,
     required this.channels,
+    required this.serviceIds,
   });
 
   final String configurationPath;
   final List<String> channels;
+  final Map<String, int> serviceIds;
 
   String get label => p.basename(configurationPath);
 }
@@ -100,12 +102,14 @@ class LinuxDvbScanner {
     final results = <LinuxDvbScanResult>[];
     await for (final entity in directory.list(followLinks: false)) {
       if (entity is! File || !entity.path.endsWith('.conf')) continue;
-      final channels = parseChannels(await entity.readAsString());
+      final contents = await entity.readAsString();
+      final channels = parseChannels(contents);
       if (channels.isNotEmpty) {
         results.add(
           LinuxDvbScanResult(
             configurationPath: entity.path,
             channels: channels,
+            serviceIds: parseServiceIds(contents),
           ),
         );
       }
@@ -180,7 +184,27 @@ class LinuxDvbScanner {
     return LinuxDvbScanResult(
       configurationPath: outputPath,
       channels: channels,
+      serviceIds: parseServiceIds(contents),
     );
+  }
+
+  static Map<String, int> parseServiceIds(String contents) {
+    final serviceIds = <String, int>{};
+    String? channelName;
+    for (final line in const LineSplitter().convert(contents)) {
+      final trimmed = line.trim();
+      if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+        channelName = trimmed.substring(1, trimmed.length - 1).trim();
+        continue;
+      }
+      if (channelName == null) continue;
+      final match = RegExp(r'^SERVICE_ID\s*=\s*(\d+)\s*$').firstMatch(trimmed);
+      final serviceId = match == null ? null : int.tryParse(match.group(1)!);
+      if (serviceId != null && serviceId >= 0 && serviceId <= 0xffff) {
+        serviceIds[channelName] = serviceId;
+      }
+    }
+    return serviceIds;
   }
 
   static List<String> parseChannels(String contents) {

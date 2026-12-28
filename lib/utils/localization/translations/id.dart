@@ -123,6 +123,11 @@ class IdTranslations {
       LocaleKeys.linuxNoOpticalDevices:
           'Drive DVD atau Blu-ray tidak ditemukan.',
       LocaleKeys.linuxDeviceSettings: 'Pengaturan Perangkat',
+      LocaleKeys.linuxDiscSettings: 'Pengaturan DVD/Blu-ray...',
+      LocaleKeys.linuxDiscAudioLanguages: 'Bahasa audio pilihan',
+      LocaleKeys.linuxDiscAudioLanguagesHelp:
+          'Kode bahasa dipisahkan koma (contoh: eng,ind). Preferensi ini berlaku untuk pemutaran DVD/Blu-ray dengan mpv. Pemilihan bahasa subtitle menggunakan Pengaturan Subtitle yang sudah ada.',
+      LocaleKeys.linuxDiscSettingsSaved: 'Pengaturan DVD/Blu-ray disimpan.',
       LocaleKeys.linuxDeviceDriver: 'Driver Linux: @driver',
       LocaleKeys.linuxNoAdjustableControls:
           'Perangkat ini tidak menyediakan kontrol integer yang dapat diubah.',
@@ -166,6 +171,16 @@ class IdTranslations {
       LocaleKeys.linuxDvbScanFailed: 'Pemindaian DVB gagal: @error',
       LocaleKeys.linuxDvbScanHint:
           'Pilih tabel frekuensi wilayah/standar yang didukung tuner. Pemindaian DVB memerlukan akses perangkat.',
+      LocaleKeys.linuxDvbTimeshiftFailed: 'Timeshift DVB gagal: @error',
+      LocaleKeys.linuxDvbTimeshiftStarting:
+          'Menyetel kanal dan menyiapkan buffer timeshift 2 GiB / 60 menit…',
+      LocaleKeys.linuxDvbNoServiceId:
+          'File kanal ini tidak berisi ID layanan yang diperlukan untuk pemutaran DVB.',
+      LocaleKeys.linuxDvbProgramGuide: 'Panduan acara (EPG)',
+      LocaleKeys.linuxDvbNoEpgEvents:
+          'Informasi acara EIT belum diterima untuk layanan ini.',
+      LocaleKeys.linuxDvbEpgWaiting:
+          'Menunggu informasi acara EIT dari siaran…',
       LocaleKeys.linuxMediaInputFailed:
           'Tidak dapat membuka perangkat. Periksa dukungan backend, izin perangkat, dan pustaka media yang terpasang: @error',
       LocaleKeys.subtitleBackendRequired:

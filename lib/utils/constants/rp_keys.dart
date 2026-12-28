@@ -16,6 +16,8 @@ class RpKeysConstants {
   static const String subtitleAutoLoadModeKey = "subtitleAutoLoadMode";
   static const String subtitlePreferredLanguagesKey =
       "subtitlePreferredLanguages";
+  static const String discPreferredAudioLanguagesKey =
+      "discPreferredAudioLanguages";
   static const String subtitleSearchPathsKey = "subtitleSearchPaths";
   static const String subtitleAutoReloadKey = "subtitleAutoReload";
   static const String subtitleFontFamilyKey = "subtitleFontFamily";

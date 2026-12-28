@@ -57,6 +57,7 @@ class Settings {
   bool isSubtitleEnabled;
   SubtitleAutoLoadMode subtitleAutoLoadMode;
   String subtitlePreferredLanguages;
+  String discPreferredAudioLanguages;
   List<String> subtitleSearchPaths;
   bool subtitleAutoReload;
   PlaylistType playlistType;
@@ -182,6 +183,7 @@ class Settings {
     this.isSubtitleEnabled = true,
     this.subtitleAutoLoadMode = SubtitleAutoLoadMode.fuzzy,
     this.subtitlePreferredLanguages = '',
+    this.discPreferredAudioLanguages = '',
     this.subtitleSearchPaths = const [],
     this.subtitleAutoReload = false,
     this.playlistType = PlaylistType.defaultPlaylistType,
@@ -371,6 +373,8 @@ class Settings {
       ),
       subtitlePreferredLanguages:
           json[RpKeysConstants.subtitlePreferredLanguagesKey] as String? ?? '',
+      discPreferredAudioLanguages:
+          json[RpKeysConstants.discPreferredAudioLanguagesKey] as String? ?? '',
       subtitleSearchPaths:
           (json[RpKeysConstants.subtitleSearchPathsKey] as List<dynamic>?)
                   ?.whereType<String>()
@@ -771,6 +775,8 @@ class Settings {
       RpKeysConstants.subtitleEnabledStorageKey: isSubtitleEnabled,
       RpKeysConstants.subtitleAutoLoadModeKey: subtitleAutoLoadMode.name,
       RpKeysConstants.subtitlePreferredLanguagesKey: subtitlePreferredLanguages,
+      RpKeysConstants.discPreferredAudioLanguagesKey:
+          discPreferredAudioLanguages,
       RpKeysConstants.subtitleSearchPathsKey: subtitleSearchPaths,
       RpKeysConstants.subtitleAutoReloadKey: subtitleAutoReload,
       RpKeysConstants.playlistTypeStorageKey: playlistType.name,

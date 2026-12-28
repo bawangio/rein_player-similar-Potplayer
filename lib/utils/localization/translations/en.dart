@@ -122,6 +122,11 @@ class EnTranslations {
         'No V4L2 device reporting a TV tuner was found.',
     LocaleKeys.linuxNoOpticalDevices: 'No DVD or Blu-ray drive was found.',
     LocaleKeys.linuxDeviceSettings: 'Device Settings',
+    LocaleKeys.linuxDiscSettings: 'DVD/Blu-ray Settings...',
+    LocaleKeys.linuxDiscAudioLanguages: 'Preferred audio languages',
+    LocaleKeys.linuxDiscAudioLanguagesHelp:
+        'Comma-separated language codes (for example: eng,ind). This preference applies to DVD/Blu-ray playback with mpv. Subtitle language selection uses the existing Subtitle settings.',
+    LocaleKeys.linuxDiscSettingsSaved: 'DVD/Blu-ray settings saved.',
     LocaleKeys.linuxDeviceDriver: 'Linux driver: @driver',
     LocaleKeys.linuxNoAdjustableControls:
         'This device exposes no adjustable integer controls.',
@@ -164,6 +169,16 @@ class EnTranslations {
     LocaleKeys.linuxDvbScanFailed: 'DVB scan failed: @error',
     LocaleKeys.linuxDvbScanHint:
         'Select a regional/standard frequency table supported by your tuner. DVB scanning requires device access.',
+    LocaleKeys.linuxDvbTimeshiftFailed: 'DVB timeshift failed: @error',
+    LocaleKeys.linuxDvbTimeshiftStarting:
+        'Tuning and preparing the bounded 2 GiB / 60-minute timeshift buffer…',
+    LocaleKeys.linuxDvbNoServiceId:
+        'This channel file does not contain a service ID required for DVB playback.',
+    LocaleKeys.linuxDvbProgramGuide: 'Program guide (EPG)',
+    LocaleKeys.linuxDvbNoEpgEvents:
+        'No EIT program information has arrived for this service yet.',
+    LocaleKeys.linuxDvbEpgWaiting:
+        'Waiting for broadcast EIT program information…',
     LocaleKeys.linuxMediaInputFailed:
         'Could not open this device. Check backend support, device permissions, and installed media libraries: @error',
     LocaleKeys.subtitleBackendRequired:

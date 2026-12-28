@@ -6,6 +6,7 @@ import 'package:rein_player/features/settings/models/settings.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/local_storage/rp_local_storage.dart';
 import 'package:rein_player/utils/helpers/video_frame_sequence_filename.dart';
+import 'package:rein_player/utils/helpers/subtitle_language_preferences.dart';
 import 'package:rein_player/utils/localization/app_languages.dart';
 
 import '../../../utils/constants/rp_keys.dart';
@@ -333,6 +334,12 @@ class SettingsController extends GetxController {
     settings.subtitlePreferredLanguages = preferredLanguages;
     settings.subtitleSearchPaths = List.of(searchPaths);
     settings.subtitleAutoReload = autoReload;
+    await _saveSettings();
+  }
+
+  Future<void> updateDiscPreferredAudioLanguages(String languages) async {
+    settings.discPreferredAudioLanguages =
+        normalizeSubtitlePreferredLanguages(languages);
     await _saveSettings();
   }
 

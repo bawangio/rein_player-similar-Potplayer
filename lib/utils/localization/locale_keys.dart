@@ -107,6 +107,11 @@ class LocaleKeys {
   static const linuxNoAnalogTuners = 'linuxMediaInput.noAnalogTuners';
   static const linuxNoOpticalDevices = 'linuxMediaInput.noOpticalDevices';
   static const linuxDeviceSettings = 'linuxMediaInput.deviceSettings';
+  static const linuxDiscSettings = 'linuxMediaInput.discSettings';
+  static const linuxDiscAudioLanguages = 'linuxMediaInput.discAudioLanguages';
+  static const linuxDiscAudioLanguagesHelp =
+      'linuxMediaInput.discAudioLanguagesHelp';
+  static const linuxDiscSettingsSaved = 'linuxMediaInput.discSettingsSaved';
   static const linuxDeviceDriver = 'linuxMediaInput.deviceDriver';
   static const linuxNoAdjustableControls =
       'linuxMediaInput.noAdjustableControls';
@@ -145,6 +150,12 @@ class LocaleKeys {
   static const linuxDvbNoChannels = 'linuxDvb.noChannels';
   static const linuxDvbScanFailed = 'linuxDvb.scanFailed';
   static const linuxDvbScanHint = 'linuxDvb.scanHint';
+  static const linuxDvbTimeshiftFailed = 'linuxDvb.timeshiftFailed';
+  static const linuxDvbTimeshiftStarting = 'linuxDvb.timeshiftStarting';
+  static const linuxDvbNoServiceId = 'linuxDvb.noServiceId';
+  static const linuxDvbProgramGuide = 'linuxDvb.programGuide';
+  static const linuxDvbNoEpgEvents = 'linuxDvb.noEpgEvents';
+  static const linuxDvbEpgWaiting = 'linuxDvb.epgWaiting';
   static const linuxMediaInputFailed = 'linuxMediaInput.failed';
   static const subtitleBackendRequired = 'subtitle.backendRequired';
   static const subtitleLoadFailed = 'subtitle.loadFailed';

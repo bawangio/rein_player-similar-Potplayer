@@ -1,0 +1,139 @@
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rein_player/utils/helpers/linux_dvb_timeshift.dart';
+
+void main() {
+  test('DVB EIT current-event section yields title and UTC timing', () {
+    final parser = LinuxDvbEitParser();
+    final events = parser.add(_eitTransportPacket());
+
+    expect(events, hasLength(1));
+    expect(events.single.serviceId, 0x1234);
+    expect(events.single.eventId, 7);
+    expect(events.single.title, 'Morning news');
+    expect(events.single.description, 'Headlines');
+    expect(events.single.language, 'eng');
+    expect(events.single.startsAt, DateTime.utc(2026, 12, 28, 12, 34, 56));
+    expect(events.single.duration, const Duration(hours: 1, minutes: 30));
+    expect(parser.eventsForService(0x1234), events);
+  });
+
+  test('DVB EIT packet sections can span input chunks', () {
+    final parser = LinuxDvbEitParser();
+    final packet = _eitTransportPacket();
+
+    expect(parser.add(packet.sublist(0, 70)), isEmpty);
+    expect(parser.add(packet.sublist(70)), hasLength(1));
+  });
+
+  test('non-EIT sections are ignored', () {
+    final packet = _eitTransportPacket()..[5] = 0x00;
+    _writePacketCrc(packet);
+    expect(LinuxDvbEitParser().add(packet), isEmpty);
+  });
+
+  test('sections with an invalid MPEG transport CRC are ignored', () {
+    final packet = _eitTransportPacket()..[packetCrcOffset] ^= 1;
+    expect(LinuxDvbEitParser().add(packet), isEmpty);
+  });
+}
+
+const packetCrcOffset =
+    5 + 14 + 12 + 2 + 3 + 1 + 'Morning news'.length + 1 + 'Headlines'.length;
+
+Uint8List _eitTransportPacket() {
+  const title = 'Morning news';
+  const description = 'Headlines';
+  final descriptorBody = <int>[
+    0x65,
+    0x6e,
+    0x67,
+    title.length,
+    ...title.codeUnits,
+    description.length,
+    ...description.codeUnits,
+  ];
+  final descriptor = [0x4d, descriptorBody.length, ...descriptorBody];
+  final event = <int>[
+    0x00,
+    0x07,
+    ..._mjdDate(DateTime.utc(2026, 12, 28)),
+    0x12,
+    0x34,
+    0x56,
+    0x01,
+    0x30,
+    0x00,
+    0xf0 | ((descriptor.length >> 8) & 0x0f),
+    descriptor.length & 0xff,
+    ...descriptor,
+  ];
+  final section = <int>[
+    0x4e,
+    0,
+    0,
+    0x12,
+    0x34,
+    0xc1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    0,
+    0x50,
+    ...event,
+    0,
+    0,
+    0,
+    0,
+  ];
+  final sectionLength = section.length - 3;
+  section[1] = 0xb0 | ((sectionLength >> 8) & 0x0f);
+  section[2] = sectionLength & 0xff;
+  final crc = _mpeg2Crc(section.sublist(0, section.length - 4));
+  section[section.length - 4] = (crc >> 24) & 0xff;
+  section[section.length - 3] = (crc >> 16) & 0xff;
+  section[section.length - 2] = (crc >> 8) & 0xff;
+  section[section.length - 1] = crc & 0xff;
+
+  final packet = Uint8List(LinuxDvbEitParser.packetSize)
+    ..fillRange(0, LinuxDvbEitParser.packetSize, 0xff);
+  packet[0] = 0x47;
+  packet[1] = 0x40;
+  packet[2] = LinuxDvbEitParser.eitPid;
+  packet[3] = 0x10;
+  packet[4] = 0;
+  packet.setRange(5, 5 + section.length, section);
+  return packet;
+}
+
+List<int> _mjdDate(DateTime date) {
+  final mjd = date.difference(DateTime.utc(1858, 11, 17)).inDays;
+  return [(mjd >> 8) & 0xff, mjd & 0xff];
+}
+
+void _writePacketCrc(Uint8List packet) {
+  final sectionLength = ((packet[6] & 0x0f) << 8) | packet[7];
+  final sectionEnd = 5 + sectionLength + 3;
+  final crc = _mpeg2Crc(packet.sublist(5, sectionEnd - 4));
+  packet[sectionEnd - 4] = (crc >> 24) & 0xff;
+  packet[sectionEnd - 3] = (crc >> 16) & 0xff;
+  packet[sectionEnd - 2] = (crc >> 8) & 0xff;
+  packet[sectionEnd - 1] = crc & 0xff;
+}
+
+int _mpeg2Crc(List<int> bytes) {
+  var crc = 0xffffffff;
+  for (final byte in bytes) {
+    crc ^= byte << 24;
+    for (var bit = 0; bit < 8; bit++) {
+      crc = (crc & 0x80000000) != 0
+          ? ((crc << 1) ^ 0x04c11db7) & 0xffffffff
+          : (crc << 1) & 0xffffffff;
+    }
+  }
+  return crc;
+}

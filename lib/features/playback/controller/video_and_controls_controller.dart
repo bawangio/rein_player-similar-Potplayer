@@ -30,6 +30,7 @@ import 'package:rein_player/utils/constants/rp_keys.dart';
 import 'package:rein_player/utils/device/rp_device_utils.dart';
 import 'package:rein_player/utils/extensions/media_extensions.dart';
 import 'package:rein_player/utils/helpers/linux_media_input_locations.dart';
+import 'package:rein_player/utils/helpers/linux_dvb_timeshift.dart';
 import 'package:rein_player/utils/helpers/media_helper.dart';
 import 'package:rein_player/utils/local_storage/rp_local_storage.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
@@ -116,6 +117,7 @@ class VideoAndControlController extends GetxController {
           video.sourceDevice ==
               LinuxMediaInputLocations.liveScreenCaptureSourceDevice ||
           video.audioCaptureDevice != null ||
+          video.isDvbTimeshift ||
           position == null) {
         return;
       }
@@ -163,6 +165,10 @@ class VideoAndControlController extends GetxController {
         LinuxMediaInputLocations.liveScreenCaptureSourceDevice;
     final isLiveAudioCapture = media.audioCaptureDevice != null;
     final isLiveCapture = isLiveScreenCapture || isLiveAudioCapture;
+    final isLiveSource = isLiveCapture || media.isDvbTimeshift;
+    if (!media.isDvbTimeshift) {
+      await LinuxDvbTimeshiftManager.stop();
+    }
     await ControlsController.to.releaseDiscImageForPlayback(media.location);
     await SubtitleController.to.resetExternalSubtitleForMediaChange();
     // Save position of previous video before switching
@@ -176,12 +182,12 @@ class VideoAndControlController extends GetxController {
     ControlsController.to.resetVideoProgress();
 
     // Load bookmarks for new video
-    if (!isLiveCapture) {
+    if (!isLiveSource) {
       BookmarkController.to.loadBookmarksForVideo(media.location);
     }
 
     // Auto-load PBF file if exists
-    if (!isLiveCapture) {
+    if (!isLiveSource) {
       await ABLoopController.to.autoLoadPBFForVideo(media.location);
     }
 
@@ -207,7 +213,9 @@ class VideoAndControlController extends GetxController {
       videoSink: SettingsController.to.settings.gstreamerVideoSink,
     );
     if (playbackBackend == PlaybackBackendKind.mpv) {
-      await SubtitleController.to.applyLoadingPreferences();
+      await SubtitleController.to.applyLoadingPreferences(
+        isOpticalDisc: LinuxMediaInputLocations.isOpticalDisc(media.location),
+      );
       await videoPlayerController.player.open(
         Media(media.playbackLocation ?? media.location),
       );
@@ -218,16 +226,16 @@ class VideoAndControlController extends GetxController {
         audioCaptureDevice: media.audioCaptureDevice,
       );
     }
-    if (!isLiveCapture) {
+    if (!isLiveSource) {
       _lastSuccessfullyLoadedVideo = media;
       await SettingsController.to.updateLastOpenedLocalMediaPath(
         persistableLocalMediaPath(media.location) ?? '',
       );
     }
-    if (!isLiveCapture && Get.isRegistered<VideoProcessingController>()) {
+    if (!isLiveSource && Get.isRegistered<VideoProcessingController>()) {
       await VideoProcessingController.to.applyToActiveBackend();
     }
-    if (!isLiveCapture && playbackBackend != PlaybackBackendKind.mpv) {
+    if (!isLiveSource && playbackBackend != PlaybackBackendKind.mpv) {
       await NativePlaybackBackendController.to
           .setRate(PlaybackSpeedController.to.currentSpeed.value);
     }
@@ -235,7 +243,7 @@ class VideoAndControlController extends GetxController {
 
     // Restore saved position (wait a bit for player to be ready)
     final savedPosition =
-        isLiveCapture ? null : _getSavedPosition(media.location);
+        isLiveSource ? null : _getSavedPosition(media.location);
     if (savedPosition != null && savedPosition > 5) {
       // Small delay to ensure player is ready
       await Future.delayed(const Duration(milliseconds: 100));
@@ -247,7 +255,7 @@ class VideoAndControlController extends GetxController {
       }
     } else {
       final introSeconds =
-          isLiveCapture ? 0 : SettingsController.to.settings.skipIntroSeconds;
+          isLiveSource ? 0 : SettingsController.to.settings.skipIntroSeconds;
       if (introSeconds > 0) {
         final duration = ControlsController.to.videoDuration.value;
         final requestedPosition = Duration(seconds: introSeconds);
@@ -268,7 +276,7 @@ class VideoAndControlController extends GetxController {
       }
     }
 
-    if (!isLiveCapture && !SubtitleController.to.isSubtitleEnabled.value) {
+    if (!isLiveSource && !SubtitleController.to.isSubtitleEnabled.value) {
       await SubtitleController.to.disableSubtitle();
     }
 
@@ -286,7 +294,7 @@ class VideoAndControlController extends GetxController {
       }
     }
 
-    await _prepareSeamlessNext();
+    if (!isLiveSource) await _prepareSeamlessNext();
 
     // Start saving position periodically
     _startPositionSaver();
@@ -524,6 +532,7 @@ class VideoAndControlController extends GetxController {
     final duration = ControlsController.to.videoDuration.value;
     final skipOutroSeconds = SettingsController.to.settings.skipOutroSeconds;
     if (video == null ||
+        video.isDvbTimeshift ||
         isVideoCompleted.value ||
         !shouldSkipOutro(
           position: position,

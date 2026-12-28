@@ -19,4 +19,15 @@ void main() {
       ['News One'],
     );
   });
+
+  test('DVB service IDs are associated with channel sections', () {
+    expect(
+      LinuxDvbScanner.parseServiceIds(
+        '[News One]\nSERVICE_ID = 42\n\n'
+        '[Culture]\nSERVICE_ID= 65535\n'
+        '[Invalid]\nSERVICE_ID = 70000\n',
+      ),
+      {'News One': 42, 'Culture': 65535},
+    );
+  });
 }

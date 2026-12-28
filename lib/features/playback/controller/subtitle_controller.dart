@@ -37,6 +37,8 @@ class SubtitleController extends GetxController {
   String? _lastLoadedSubtitleUrl;
   List<String>? _lastLoadedCombinedSubtitlePaths;
   String? _baseMpvSubtitleSearchPaths;
+  String? _mpvAudioLanguagesBeforeDisc;
+  bool _discAudioLanguagesApplied = false;
   List<String> _activeExternalSubtitlePaths = const [];
   late final SubtitleFileAutoReloader _subtitleFileAutoReloader =
       SubtitleFileAutoReloader(
@@ -172,7 +174,7 @@ class SubtitleController extends GetxController {
     return selectSubtitleTrack(SubtitleTrack.auto());
   }
 
-  Future<void> applyLoadingPreferences() async {
+  Future<void> applyLoadingPreferences({required bool isOpticalDisc}) async {
     final settings = SettingsController.to.settings;
     await VideoPlayer.getInstance.setProperty(
       'sub-auto',
@@ -182,6 +184,24 @@ class SubtitleController extends GetxController {
       'slang',
       settings.subtitlePreferredLanguages,
     );
+    final mpv = VideoPlayer.getInstance;
+    if (isOpticalDisc) {
+      _mpvAudioLanguagesBeforeDisc ??= await mpv.getProperty('alang');
+      if (settings.discPreferredAudioLanguages.isNotEmpty) {
+        await mpv.setProperty(
+          'alang',
+          settings.discPreferredAudioLanguages,
+        );
+        _discAudioLanguagesApplied = true;
+      } else if (_discAudioLanguagesApplied) {
+        await mpv.setProperty('alang', _mpvAudioLanguagesBeforeDisc!);
+        _discAudioLanguagesApplied = false;
+      }
+    } else if (_mpvAudioLanguagesBeforeDisc != null) {
+      await mpv.setProperty('alang', _mpvAudioLanguagesBeforeDisc!);
+      _mpvAudioLanguagesBeforeDisc = null;
+      _discAudioLanguagesApplied = false;
+    }
     if (settings.subtitleSearchPaths.isNotEmpty &&
         _baseMpvSubtitleSearchPaths == null) {
       _baseMpvSubtitleSearchPaths =

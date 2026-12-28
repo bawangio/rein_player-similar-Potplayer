@@ -66,6 +66,16 @@ void main() {
     expect(restored.seamlessPlayback, isTrue);
   });
 
+  test('disc audio language preference defaults empty and persists', () {
+    expect(Settings.fromJson({}).discPreferredAudioLanguages, isEmpty);
+
+    final restored = Settings.fromJson(
+      Settings(discPreferredAudioLanguages: 'eng,ind').toJson(),
+    );
+
+    expect(restored.discPreferredAudioLanguages, 'eng,ind');
+  });
+
   test('invalid saved repeat and skip values fall back safely', () {
     final restored = Settings.fromJson({
       'playbackRepeatModeKey': 'unknown',

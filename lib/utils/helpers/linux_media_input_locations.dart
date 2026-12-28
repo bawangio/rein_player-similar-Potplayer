@@ -5,6 +5,11 @@ class LinuxMediaInputLocations {
 
   static const liveScreenCaptureSourceDevice = 'live-screen-capture';
 
+  static bool isOpticalDisc(String location) {
+    final scheme = Uri.tryParse(location)?.scheme.toLowerCase();
+    return scheme == 'dvd' || scheme == 'bd' || scheme == 'bluray';
+  }
+
   static String videoDevice({
     required PlaybackBackendKind backend,
     required String devicePath,

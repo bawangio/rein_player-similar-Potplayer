@@ -8,6 +8,7 @@ class VideoOrAudioItem {
     this.playbackLocation,
     this.sourceDevice,
     this.audioCaptureDevice,
+    this.isDvbTimeshift = false,
   }) : extension = path.extension(location);
 
   final String name;
@@ -16,5 +17,6 @@ class VideoOrAudioItem {
   final String? playbackLocation;
   final String? sourceDevice;
   final String? audioCaptureDevice;
+  final bool isDvbTimeshift;
   int size;
 }
