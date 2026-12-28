@@ -18,6 +18,7 @@ class RpKeysConstants {
       "subtitlePreferredLanguages";
   static const String discPreferredAudioLanguagesKey =
       "discPreferredAudioLanguages";
+  static const String discResumeBehaviorKey = "discResumeBehavior";
   static const String subtitleSearchPathsKey = "subtitleSearchPaths";
   static const String subtitleAutoReloadKey = "subtitleAutoReload";
   static const String subtitleFontFamilyKey = "subtitleFontFamily";

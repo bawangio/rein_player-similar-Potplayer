@@ -343,6 +343,16 @@ class SettingsController extends GetxController {
     await _saveSettings();
   }
 
+  Future<void> updateDiscPreferences({
+    required String preferredAudioLanguages,
+    required DiscResumeBehavior resumeBehavior,
+  }) async {
+    settings.discPreferredAudioLanguages =
+        normalizeSubtitlePreferredLanguages(preferredAudioLanguages);
+    settings.discResumeBehavior = resumeBehavior;
+    await _saveSettings();
+  }
+
   Future<void> updateOpenFileFilter(OpenFileFilter filter) async {
     settings.openFileFilter = filter;
     await _saveSettings();

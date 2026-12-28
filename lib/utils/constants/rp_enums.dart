@@ -31,6 +31,12 @@ enum PlaybackRepeatMode {
   currentItem,
 }
 
+enum DiscResumeBehavior {
+  resumeAutomatically,
+  prompt,
+  startFromBeginning,
+}
+
 enum SubtitleAutoLoadMode {
   off,
   exact,

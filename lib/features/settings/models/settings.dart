@@ -58,6 +58,7 @@ class Settings {
   SubtitleAutoLoadMode subtitleAutoLoadMode;
   String subtitlePreferredLanguages;
   String discPreferredAudioLanguages;
+  DiscResumeBehavior discResumeBehavior;
   List<String> subtitleSearchPaths;
   bool subtitleAutoReload;
   PlaylistType playlistType;
@@ -184,6 +185,7 @@ class Settings {
     this.subtitleAutoLoadMode = SubtitleAutoLoadMode.fuzzy,
     this.subtitlePreferredLanguages = '',
     this.discPreferredAudioLanguages = '',
+    this.discResumeBehavior = DiscResumeBehavior.resumeAutomatically,
     this.subtitleSearchPaths = const [],
     this.subtitleAutoReload = false,
     this.playlistType = PlaylistType.defaultPlaylistType,
@@ -375,6 +377,11 @@ class Settings {
           json[RpKeysConstants.subtitlePreferredLanguagesKey] as String? ?? '',
       discPreferredAudioLanguages:
           json[RpKeysConstants.discPreferredAudioLanguagesKey] as String? ?? '',
+      discResumeBehavior: _enumSetting(
+        DiscResumeBehavior.values,
+        json[RpKeysConstants.discResumeBehaviorKey],
+        DiscResumeBehavior.resumeAutomatically,
+      ),
       subtitleSearchPaths:
           (json[RpKeysConstants.subtitleSearchPathsKey] as List<dynamic>?)
                   ?.whereType<String>()
@@ -777,6 +784,7 @@ class Settings {
       RpKeysConstants.subtitlePreferredLanguagesKey: subtitlePreferredLanguages,
       RpKeysConstants.discPreferredAudioLanguagesKey:
           discPreferredAudioLanguages,
+      RpKeysConstants.discResumeBehaviorKey: discResumeBehavior.name,
       RpKeysConstants.subtitleSearchPathsKey: subtitleSearchPaths,
       RpKeysConstants.subtitleAutoReloadKey: subtitleAutoReload,
       RpKeysConstants.playlistTypeStorageKey: playlistType.name,

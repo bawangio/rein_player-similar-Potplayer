@@ -70,10 +70,24 @@ void main() {
     expect(Settings.fromJson({}).discPreferredAudioLanguages, isEmpty);
 
     final restored = Settings.fromJson(
-      Settings(discPreferredAudioLanguages: 'eng,ind').toJson(),
+      Settings(
+        discPreferredAudioLanguages: 'eng,ind',
+        discResumeBehavior: DiscResumeBehavior.prompt,
+      ).toJson(),
     );
 
     expect(restored.discPreferredAudioLanguages, 'eng,ind');
+    expect(restored.discResumeBehavior, DiscResumeBehavior.prompt);
+    expect(
+      Settings.fromJson({}).discResumeBehavior,
+      DiscResumeBehavior.resumeAutomatically,
+    );
+    expect(
+      Settings.fromJson({
+        RpKeysConstants.discResumeBehaviorKey: 'invalid',
+      }).discResumeBehavior,
+      DiscResumeBehavior.resumeAutomatically,
+    );
   });
 
   test('invalid saved repeat and skip values fall back safely', () {

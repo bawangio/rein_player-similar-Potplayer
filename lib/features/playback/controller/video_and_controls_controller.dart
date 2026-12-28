@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
@@ -30,6 +31,7 @@ import 'package:rein_player/utils/constants/rp_keys.dart';
 import 'package:rein_player/utils/device/rp_device_utils.dart';
 import 'package:rein_player/utils/extensions/media_extensions.dart';
 import 'package:rein_player/utils/helpers/linux_media_input_locations.dart';
+import 'package:rein_player/utils/helpers/disc_resume_policy.dart';
 import 'package:rein_player/utils/helpers/linux_dvb_timeshift.dart';
 import 'package:rein_player/utils/helpers/media_helper.dart';
 import 'package:rein_player/utils/local_storage/rp_local_storage.dart';
@@ -242,8 +244,27 @@ class VideoAndControlController extends GetxController {
     if (!isLiveScreenCapture) await VolumeController.to.ensureVolume();
 
     // Restore saved position (wait a bit for player to be ready)
-    final savedPosition =
+    final isOpticalDisc = Platform.isLinux &&
+        LinuxMediaInputLocations.isOpticalDisc(media.location);
+    final discResumeBehavior =
+        SettingsController.to.settings.discResumeBehavior;
+    final storedPosition =
         isLiveSource ? null : _getSavedPosition(media.location);
+    final shouldPrompt = shouldPromptDiscResume(
+      isOpticalDisc: isOpticalDisc,
+      behavior: discResumeBehavior,
+      savedPosition: storedPosition,
+    );
+    final promptAccepted =
+        shouldPrompt ? await _confirmOpticalDiscResume() : null;
+    final resumeDecision = resolveDiscResumeDecision(
+      isOpticalDisc: isOpticalDisc,
+      behavior: discResumeBehavior,
+      savedPosition: storedPosition,
+      promptAccepted: promptAccepted,
+    );
+    final savedPosition = resumeDecision.positionSeconds;
+    final startOpticalDiscFromBeginning = resumeDecision.skipIntro;
     if (savedPosition != null && savedPosition > 5) {
       // Small delay to ensure player is ready
       await Future.delayed(const Duration(milliseconds: 100));
@@ -254,8 +275,9 @@ class VideoAndControlController extends GetxController {
         await NativePlaybackBackendController.to.seek(savedPosition.toDouble());
       }
     } else {
-      final introSeconds =
-          isLiveSource ? 0 : SettingsController.to.settings.skipIntroSeconds;
+      final introSeconds = isLiveSource || startOpticalDiscFromBeginning
+          ? 0
+          : SettingsController.to.settings.skipIntroSeconds;
       if (introSeconds > 0) {
         final duration = ControlsController.to.videoDuration.value;
         final requestedPosition = Duration(seconds: introSeconds);
@@ -298,6 +320,27 @@ class VideoAndControlController extends GetxController {
 
     // Start saving position periodically
     _startPositionSaver();
+  }
+
+  Future<bool> _confirmOpticalDiscResume() async {
+    final shouldResume = await Get.dialog<bool>(
+      AlertDialog(
+        title: Text(LocaleKeys.linuxDiscResumePromptTitle.tr),
+        content: Text(LocaleKeys.linuxDiscResumePromptMessage.tr),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(result: false),
+            child: Text(LocaleKeys.linuxDiscStartOver.tr),
+          ),
+          ElevatedButton(
+            onPressed: () => Get.back(result: true),
+            child: Text(LocaleKeys.linuxDiscResumeNow.tr),
+          ),
+        ],
+      ),
+      barrierDismissible: false,
+    );
+    return shouldResume == true;
   }
 
   void addMediaStreamsForInfo() {

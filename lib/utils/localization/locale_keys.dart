@@ -111,6 +111,17 @@ class LocaleKeys {
   static const linuxDiscAudioLanguages = 'linuxMediaInput.discAudioLanguages';
   static const linuxDiscAudioLanguagesHelp =
       'linuxMediaInput.discAudioLanguagesHelp';
+  static const linuxDiscResumeBehavior = 'linuxMediaInput.discResumeBehavior';
+  static const linuxDiscResumeAutomatic = 'linuxMediaInput.discResumeAutomatic';
+  static const linuxDiscResumePrompt = 'linuxMediaInput.discResumePrompt';
+  static const linuxDiscStartFromBeginning =
+      'linuxMediaInput.discStartFromBeginning';
+  static const linuxDiscResumePromptTitle =
+      'linuxMediaInput.discResumePromptTitle';
+  static const linuxDiscResumePromptMessage =
+      'linuxMediaInput.discResumePromptMessage';
+  static const linuxDiscResumeNow = 'linuxMediaInput.discResumeNow';
+  static const linuxDiscStartOver = 'linuxMediaInput.discStartOver';
   static const linuxDiscSettingsSaved = 'linuxMediaInput.discSettingsSaved';
   static const linuxDeviceDriver = 'linuxMediaInput.deviceDriver';
   static const linuxNoAdjustableControls =
