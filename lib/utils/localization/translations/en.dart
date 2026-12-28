@@ -129,6 +129,12 @@ class EnTranslations {
     LocaleKeys.linuxDiscSubtitlesEnabled: 'Display disc subtitles',
     LocaleKeys.linuxDiscSubtitlesHelp:
         'Applies to DVD/Blu-ray playback. Existing subtitle enablement remains the default for upgraded settings.',
+    LocaleKeys.linuxDiscBluRayMinimumTitleLength:
+        'Minimum Blu-ray playlist duration (seconds)',
+    LocaleKeys.linuxDiscBluRayMinimumTitleLengthHelp:
+        'mpv only. Set to 0 to keep the current title selection; 180 seconds filters shorter playlists. If none qualify, the longest available title is used. A manually selected MPLS file is always played directly.',
+    LocaleKeys.linuxDiscBluRayMinimumTitleLengthInvalid:
+        'Enter a whole number from 0 to 3600 seconds.',
     LocaleKeys.linuxDiscResumeBehavior: 'Resume behavior',
     LocaleKeys.linuxDiscResumeAutomatic: 'Resume automatically',
     LocaleKeys.linuxDiscResumePrompt: 'Ask before resuming',

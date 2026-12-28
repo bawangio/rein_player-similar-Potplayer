@@ -71,6 +71,10 @@ void main() {
     expect(Settings.fromJson({}).discPreferredAudioLanguages, isEmpty);
     expect(Settings.fromJson({}).discSubtitlesEnabled, isFalse);
     expect(
+      Settings.fromJson({}).discBluRayMinimumTitleLengthSeconds,
+      Settings.defaultDiscBluRayMinimumTitleLengthSeconds,
+    );
+    expect(
       Settings.fromJson({
         RpKeysConstants.subtitleEnabledStorageKey: true,
       }).discSubtitlesEnabled,
@@ -82,12 +86,26 @@ void main() {
         discPreferredAudioLanguages: 'eng,ind',
         discSubtitlesEnabled: true,
         discResumeBehavior: DiscResumeBehavior.prompt,
+        discBluRayMinimumTitleLengthSeconds: 180,
       ).toJson(),
     );
 
     expect(restored.discPreferredAudioLanguages, 'eng,ind');
     expect(restored.discSubtitlesEnabled, isTrue);
     expect(restored.discResumeBehavior, DiscResumeBehavior.prompt);
+    expect(restored.discBluRayMinimumTitleLengthSeconds, 180);
+    expect(
+      Settings.fromJson({
+        RpKeysConstants.discBluRayMinimumTitleLengthSecondsKey: -1,
+      }).discBluRayMinimumTitleLengthSeconds,
+      Settings.minDiscBluRayMinimumTitleLengthSeconds,
+    );
+    expect(
+      Settings.fromJson({
+        RpKeysConstants.discBluRayMinimumTitleLengthSecondsKey: 4000,
+      }).discBluRayMinimumTitleLengthSeconds,
+      Settings.maxDiscBluRayMinimumTitleLengthSeconds,
+    );
     expect(
       Settings.fromJson({}).discResumeBehavior,
       DiscResumeBehavior.resumeAutomatically,

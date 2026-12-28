@@ -20,6 +20,8 @@ class RpKeysConstants {
       "discPreferredAudioLanguages";
   static const String discSubtitlesEnabledKey = "discSubtitlesEnabled";
   static const String discResumeBehaviorKey = "discResumeBehavior";
+  static const String discBluRayMinimumTitleLengthSecondsKey =
+      "discBluRayMinimumTitleLengthSeconds";
   static const String subtitleSearchPathsKey = "subtitleSearchPaths";
   static const String subtitleAutoReloadKey = "subtitleAutoReload";
   static const String subtitleFontFamilyKey = "subtitleFontFamily";

@@ -405,10 +405,16 @@ class ControlsController extends GetxController {
           devicePath, 'devicePath', 'Invalid optical device');
     }
     final backend = SettingsController.to.settings.playbackBackend;
+    final playlistId = await _resolveBluRayPlaylistId(
+      backend: backend,
+      devicePath: devicePath,
+      bluRay: bluRay,
+    );
     final location = LinuxMediaInputLocations.opticalDisc(
       backend: backend,
       devicePath: devicePath,
       bluRay: bluRay,
+      bluRayPlaylistId: playlistId,
     );
     if (backend == PlaybackBackendKind.mpv) {
       await VideoPlayer.getInstance.setProperty(
@@ -560,11 +566,17 @@ class ControlsController extends GetxController {
   }) async {
     if (!preserveMountedDiscImage) await _unmountDiscImage();
     final backend = SettingsController.to.settings.playbackBackend;
+    final playlistId = await _resolveBluRayPlaylistId(
+      backend: backend,
+      devicePath: discRoot,
+      bluRay: bluRay,
+      requestedPlaylistId: bluRayPlaylistId,
+    );
     final location = LinuxMediaInputLocations.opticalDisc(
       backend: backend,
       devicePath: discRoot,
       bluRay: bluRay,
-      bluRayPlaylistId: bluRayPlaylistId,
+      bluRayPlaylistId: playlistId,
     );
     if (backend == PlaybackBackendKind.mpv) {
       await VideoPlayer.getInstance.setProperty(
@@ -578,6 +590,28 @@ class ControlsController extends GetxController {
       sourceDevice: backend == PlaybackBackendKind.gstreamer ? discRoot : null,
       preserveMountedDiscImage: preserveMountedDiscImage,
     );
+  }
+
+  Future<String?> _resolveBluRayPlaylistId({
+    required PlaybackBackendKind backend,
+    required String devicePath,
+    required bool bluRay,
+    String? requestedPlaylistId,
+  }) async {
+    if (requestedPlaylistId != null ||
+        !bluRay ||
+        backend != PlaybackBackendKind.mpv) {
+      return requestedPlaylistId;
+    }
+    final minimumTitleLengthSeconds =
+        SettingsController.to.settings.discBluRayMinimumTitleLengthSeconds;
+    if (minimumTitleLengthSeconds == 0) return null;
+    final playlistId =
+        await NativePlaybackBackendController.to.findBluRayMainPlaylist(
+      devicePath: devicePath,
+      minimumTitleLengthSeconds: minimumTitleLengthSeconds,
+    );
+    return playlistId.toString().padLeft(5, '0');
   }
 
   Future<void> releaseDiscImageForPlayback(String location) async {

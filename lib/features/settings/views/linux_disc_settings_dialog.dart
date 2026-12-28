@@ -1,9 +1,11 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
+import 'package:rein_player/features/settings/models/settings.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
@@ -18,6 +20,10 @@ class LinuxDiscSettingsDialog {
     }
     final languagesController = TextEditingController(
       text: SettingsController.to.settings.discPreferredAudioLanguages,
+    );
+    final minimumTitleLengthController = TextEditingController(
+      text: SettingsController.to.settings.discBluRayMinimumTitleLengthSeconds
+          .toString(),
     );
     var resumeBehavior = SettingsController.to.settings.discResumeBehavior;
     var subtitlesEnabled = SettingsController.to.settings.discSubtitlesEnabled;
@@ -48,6 +54,22 @@ class LinuxDiscSettingsDialog {
                   const SizedBox(height: 12),
                   Text(
                     LocaleKeys.linuxDiscAudioLanguagesHelp.tr,
+                    style: const TextStyle(color: RpColors.white_300),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: minimumTitleLengthController,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    decoration: InputDecoration(
+                      labelText:
+                          LocaleKeys.linuxDiscBluRayMinimumTitleLength.tr,
+                    ),
+                    style: const TextStyle(color: RpColors.white),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    LocaleKeys.linuxDiscBluRayMinimumTitleLengthHelp.tr,
                     style: const TextStyle(color: RpColors.white_300),
                   ),
                   const SizedBox(height: 16),
@@ -105,6 +127,9 @@ class LinuxDiscSettingsDialog {
                       preferredAudioLanguages: languagesController.text,
                       subtitlesEnabled: subtitlesEnabled,
                       resumeBehavior: resumeBehavior,
+                      bluRayMinimumTitleLengthSeconds: _parseMinimumTitleLength(
+                        minimumTitleLengthController.text,
+                      ),
                     );
                     if (!dialogContext.mounted) return;
                     Navigator.pop(dialogContext);
@@ -123,7 +148,20 @@ class LinuxDiscSettingsDialog {
       );
     } finally {
       languagesController.dispose();
+      minimumTitleLengthController.dispose();
     }
+  }
+
+  static int _parseMinimumTitleLength(String value) {
+    final seconds = int.tryParse(value);
+    if (seconds == null ||
+        seconds < Settings.minDiscBluRayMinimumTitleLengthSeconds ||
+        seconds > Settings.maxDiscBluRayMinimumTitleLengthSeconds) {
+      throw FormatException(
+        LocaleKeys.linuxDiscBluRayMinimumTitleLengthInvalid.tr,
+      );
+    }
+    return seconds;
   }
 
   static String _resumeBehaviorLabel(DiscResumeBehavior behavior) =>

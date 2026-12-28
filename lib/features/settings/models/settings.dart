@@ -5,6 +5,9 @@ import 'package:rein_player/utils/localization/app_languages.dart';
 import 'package:rein_player/core/playback_backend.dart';
 
 class Settings {
+  static const minDiscBluRayMinimumTitleLengthSeconds = 0;
+  static const maxDiscBluRayMinimumTitleLengthSeconds = 3600;
+  static const defaultDiscBluRayMinimumTitleLengthSeconds = 0;
   static const minVideoFrameSequenceCount = 1;
   static const maxVideoFrameSequenceCount = 30;
   static const defaultVideoFrameSequenceCount = 5;
@@ -60,6 +63,7 @@ class Settings {
   String discPreferredAudioLanguages;
   bool discSubtitlesEnabled;
   DiscResumeBehavior discResumeBehavior;
+  int discBluRayMinimumTitleLengthSeconds;
   List<String> subtitleSearchPaths;
   bool subtitleAutoReload;
   PlaylistType playlistType;
@@ -188,6 +192,8 @@ class Settings {
     this.discPreferredAudioLanguages = '',
     this.discSubtitlesEnabled = true,
     this.discResumeBehavior = DiscResumeBehavior.resumeAutomatically,
+    this.discBluRayMinimumTitleLengthSeconds =
+        defaultDiscBluRayMinimumTitleLengthSeconds,
     this.subtitleSearchPaths = const [],
     this.subtitleAutoReload = false,
     this.playlistType = PlaylistType.defaultPlaylistType,
@@ -387,6 +393,12 @@ class Settings {
         DiscResumeBehavior.values,
         json[RpKeysConstants.discResumeBehaviorKey],
         DiscResumeBehavior.resumeAutomatically,
+      ),
+      discBluRayMinimumTitleLengthSeconds: _boundedIntegerSetting(
+        json[RpKeysConstants.discBluRayMinimumTitleLengthSecondsKey],
+        min: minDiscBluRayMinimumTitleLengthSeconds,
+        max: maxDiscBluRayMinimumTitleLengthSeconds,
+        fallback: defaultDiscBluRayMinimumTitleLengthSeconds,
       ),
       subtitleSearchPaths:
           (json[RpKeysConstants.subtitleSearchPathsKey] as List<dynamic>?)
@@ -792,6 +804,8 @@ class Settings {
           discPreferredAudioLanguages,
       RpKeysConstants.discSubtitlesEnabledKey: discSubtitlesEnabled,
       RpKeysConstants.discResumeBehaviorKey: discResumeBehavior.name,
+      RpKeysConstants.discBluRayMinimumTitleLengthSecondsKey:
+          discBluRayMinimumTitleLengthSeconds,
       RpKeysConstants.subtitleSearchPathsKey: subtitleSearchPaths,
       RpKeysConstants.subtitleAutoReloadKey: subtitleAutoReload,
       RpKeysConstants.playlistTypeStorageKey: playlistType.name,

@@ -130,6 +130,12 @@ class IdTranslations {
       LocaleKeys.linuxDiscSubtitlesEnabled: 'Tampilkan subtitle disc',
       LocaleKeys.linuxDiscSubtitlesHelp:
           'Berlaku untuk pemutaran DVD/Blu-ray. Pengaturan lama mengikuti preferensi subtitle yang sudah ada.',
+      LocaleKeys.linuxDiscBluRayMinimumTitleLength:
+          'Durasi minimum playlist Blu-ray (detik)',
+      LocaleKeys.linuxDiscBluRayMinimumTitleLengthHelp:
+          'Hanya untuk mpv. Isi 0 untuk mempertahankan pemilihan judul saat ini; 180 detik menyaring playlist yang lebih pendek. Jika tidak ada yang memenuhi, judul terpanjang tetap digunakan. File MPLS yang dipilih manual selalu diputar langsung.',
+      LocaleKeys.linuxDiscBluRayMinimumTitleLengthInvalid:
+          'Masukkan bilangan bulat dari 0 hingga 3600 detik.',
       LocaleKeys.linuxDiscResumeBehavior: 'Perilaku melanjutkan pemutaran',
       LocaleKeys.linuxDiscResumeAutomatic: 'Lanjutkan otomatis',
       LocaleKeys.linuxDiscResumePrompt: 'Tanya sebelum melanjutkan',

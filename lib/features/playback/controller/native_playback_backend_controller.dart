@@ -169,6 +169,33 @@ class NativePlaybackBackendController extends GetxController {
         .toList(growable: false);
   }
 
+  Future<int> findBluRayMainPlaylist({
+    required String devicePath,
+    required int minimumTitleLengthSeconds,
+  }) async {
+    if (!Platform.isLinux) {
+      throw UnsupportedError(
+          'Blu-ray playlist selection is supported on Linux only.');
+    }
+    if (!devicePath.startsWith('/') ||
+        minimumTitleLengthSeconds < 0 ||
+        minimumTitleLengthSeconds > 3600) {
+      throw ArgumentError('Invalid Blu-ray playlist selection parameters.');
+    }
+    await _ensureInitialized();
+    final playlistId = await _channel.invokeMethod<int>(
+      'findBluRayMainPlaylist',
+      {
+        'devicePath': devicePath,
+        'minimumTitleLengthSeconds': minimumTitleLengthSeconds,
+      },
+    );
+    if (playlistId == null || playlistId < 0 || playlistId > 99999) {
+      throw StateError('The native Blu-ray playlist ID was invalid.');
+    }
+    return playlistId;
+  }
+
   Future<String> startV4l2Timeshift({
     required String devicePath,
     String? audioCaptureDevice,

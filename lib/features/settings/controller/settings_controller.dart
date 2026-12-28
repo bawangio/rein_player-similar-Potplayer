@@ -347,11 +347,25 @@ class SettingsController extends GetxController {
     required String preferredAudioLanguages,
     required bool subtitlesEnabled,
     required DiscResumeBehavior resumeBehavior,
+    required int bluRayMinimumTitleLengthSeconds,
   }) async {
+    if (bluRayMinimumTitleLengthSeconds <
+            Settings.minDiscBluRayMinimumTitleLengthSeconds ||
+        bluRayMinimumTitleLengthSeconds >
+            Settings.maxDiscBluRayMinimumTitleLengthSeconds) {
+      throw RangeError.range(
+        bluRayMinimumTitleLengthSeconds,
+        Settings.minDiscBluRayMinimumTitleLengthSeconds,
+        Settings.maxDiscBluRayMinimumTitleLengthSeconds,
+        'bluRayMinimumTitleLengthSeconds',
+      );
+    }
     settings.discPreferredAudioLanguages =
         normalizeSubtitlePreferredLanguages(preferredAudioLanguages);
     settings.discSubtitlesEnabled = subtitlesEnabled;
     settings.discResumeBehavior = resumeBehavior;
+    settings.discBluRayMinimumTitleLengthSeconds =
+        bluRayMinimumTitleLengthSeconds;
     await _saveSettings();
   }
 

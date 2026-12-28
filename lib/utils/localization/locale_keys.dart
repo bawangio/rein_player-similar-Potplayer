@@ -114,6 +114,12 @@ class LocaleKeys {
   static const linuxDiscSubtitlesEnabled =
       'linuxMediaInput.discSubtitlesEnabled';
   static const linuxDiscSubtitlesHelp = 'linuxMediaInput.discSubtitlesHelp';
+  static const linuxDiscBluRayMinimumTitleLength =
+      'linuxMediaInput.discBluRayMinimumTitleLength';
+  static const linuxDiscBluRayMinimumTitleLengthHelp =
+      'linuxMediaInput.discBluRayMinimumTitleLengthHelp';
+  static const linuxDiscBluRayMinimumTitleLengthInvalid =
+      'linuxMediaInput.discBluRayMinimumTitleLengthInvalid';
   static const linuxDiscResumeBehavior = 'linuxMediaInput.discResumeBehavior';
   static const linuxDiscResumeAutomatic = 'linuxMediaInput.discResumeAutomatic';
   static const linuxDiscResumePrompt = 'linuxMediaInput.discResumePrompt';
