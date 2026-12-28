@@ -186,14 +186,17 @@ the URL as media.
   frequency table. `dvbv5-zap --record --all-pids` supplies the selected
   transport stream to the app, which parses EIT short-event and
   extended-event descriptors, including item details and numbered text
-  fragments, and shows a program guide. FFmpeg stream-copies the selected service into
+  fragments, and shows a program guide. Text supports UTF-8, UTF-16BE,
+  ISO-8859-1/15, and ISO-6937 combining accents; other selected DVB character
+  tables remain unsupported. FFmpeg stream-copies the selected service into
   four-second MPEG-TS files and a loopback HLS playlist; retention is capped
   at 2 GiB or 60 minutes, whichever comes first. The current playback backend
   is retained. Supported standards and available services depend on tuner,
   table, region, permissions, and backend. The existing IPTV XMLTV guide is
   separate. EIT event descriptions support short-event data and numbered
-  extended-event text/item descriptors; other EIT descriptor types, regional
-  text encodings, and complete DVB schedule semantics remain limited.
+  extended-event text/item descriptors; other EIT descriptor types, DVB
+  encodings outside the listed subset, and complete schedule semantics remain
+  limited.
   BDA-specific demuxer/CLSID and Microsoft tuning are not applicable.
 - DVD input can use mpv, VLC, or GStreamer when its DVD source plugin exists.
   Blu-ray uses mpv or VLC; GStreamer has no Blu-ray source in this app.

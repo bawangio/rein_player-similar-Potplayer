@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +18,46 @@ void main() {
     expect(events.single.startsAt, DateTime.utc(2026, 12, 28, 12, 34, 56));
     expect(events.single.duration, const Duration(hours: 1, minutes: 30));
     expect(parser.eventsForService(0x1234), events);
+  });
+
+  test('DVB text selectors decode common UTF and Western encodings', () {
+    final parser = LinuxDvbEitParser();
+    final events = parser.add(
+      _eitTransportPacket(
+        encodedTitle: [0xc2, 0x65],
+      ),
+    );
+    expect(events.single.title, 'e\u0301');
+
+    final utf8Events = LinuxDvbEitParser().add(
+      _eitTransportPacket(
+        encodedTitle: [0x15, ...utf8.encode('mañana')],
+      ),
+    );
+    expect(utf8Events.single.title, 'mañana');
+
+    final latinEvents = LinuxDvbEitParser().add(
+      _eitTransportPacket(encodedTitle: [0x0b, 0xa4]),
+    );
+    expect(latinEvents.single.title, '€');
+
+    final iso88591Events = LinuxDvbEitParser().add(
+      _eitTransportPacket(encodedTitle: [0x10, 0x00, 0x01, 0xe9]),
+    );
+    expect(iso88591Events.single.title, 'é');
+
+    final utf16Events = LinuxDvbEitParser().add(
+      _eitTransportPacket(encodedTitle: [0x11, 0x00, 0xe9]),
+    );
+    expect(utf16Events.single.title, 'é');
+  });
+
+  test('unsupported DVB character tables are visibly marked', () {
+    final events = LinuxDvbEitParser().add(
+      _eitTransportPacket(encodedTitle: [0x01, 0xd0]),
+    );
+
+    expect(events.single.title, '\uFFFD');
   });
 
   test('DVB EIT packet sections can span input chunks', () {
@@ -87,16 +128,18 @@ const packetCrcOffset =
     5 + 14 + 12 + 2 + 3 + 1 + 'Morning news'.length + 1 + 'Headlines'.length;
 
 Uint8List _eitTransportPacket({
+  List<int>? encodedTitle,
   List<List<int>> additionalDescriptors = const [],
 }) {
   const title = 'Morning news';
   const description = 'Headlines';
+  final titleBytes = encodedTitle ?? title.codeUnits;
   final descriptorBody = <int>[
     0x65,
     0x6e,
     0x67,
-    title.length,
-    ...title.codeUnits,
+    titleBytes.length,
+    ...titleBytes,
     description.length,
     ...description.codeUnits,
   ];

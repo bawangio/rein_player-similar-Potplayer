@@ -457,18 +457,92 @@ class LinuxDvbEitParser {
 
   static String _decodeDvbText(List<int> bytes) {
     if (bytes.isEmpty) return '';
-    if (bytes.first == 0x15) {
+    final selector = bytes.first;
+    if (selector == 0x15) {
       return utf8.decode(bytes.skip(1).toList(), allowMalformed: true);
     }
-    if (bytes.first == 0x11) {
+    if (selector == 0x11) {
       final chars = <int>[];
       for (var index = 1; index + 1 < bytes.length; index += 2) {
         chars.add((bytes[index] << 8) | bytes[index + 1]);
       }
       return String.fromCharCodes(chars);
     }
-    final payload = bytes.first < 0x20 ? bytes.sublist(1) : bytes;
-    return latin1.decode(payload, allowInvalid: true);
+    if (selector == 0x0b ||
+        (selector == 0x10 &&
+            bytes.length >= 3 &&
+            bytes[1] == 0 &&
+            bytes[2] == 15)) {
+      return _decodeIso885915(bytes.sublist(selector == 0x10 ? 3 : 1));
+    }
+    if (selector == 0x10 && bytes.length >= 3 && bytes[1] == 0) {
+      final part = bytes[2];
+      final payload = bytes.sublist(3);
+      if (part == 1) return latin1.decode(payload);
+      return _decodeUnsupportedDvbText(payload);
+    }
+    if (selector >= 0x01 && selector <= 0x0b) {
+      return _decodeUnsupportedDvbText(bytes.sublist(1));
+    }
+    if (selector < 0x20) return _decodeUnsupportedDvbText(bytes.sublist(1));
+    return _decodeIso6937(bytes);
+  }
+
+  static String _decodeUnsupportedDvbText(List<int> bytes) {
+    return String.fromCharCodes(
+      bytes.map((byte) => byte < 0x80 ? byte : 0xfffd),
+    );
+  }
+
+  static String _decodeIso885915(List<int> bytes) {
+    const replacements = {
+      0xa4: 0x20ac,
+      0xa6: 0x0160,
+      0xa8: 0x0161,
+      0xb4: 0x017d,
+      0xb8: 0x017e,
+      0xbc: 0x0152,
+      0xbd: 0x0153,
+      0xbe: 0x0178,
+    };
+    return String.fromCharCodes(
+      bytes.map((byte) => replacements[byte] ?? byte),
+    );
+  }
+
+  static String _decodeIso6937(List<int> bytes) {
+    const combiningMarks = {
+      0xc1: 0x0300,
+      0xc2: 0x0301,
+      0xc3: 0x0302,
+      0xc4: 0x0303,
+      0xc5: 0x0304,
+      0xc6: 0x0306,
+      0xc7: 0x0307,
+      0xc8: 0x0308,
+      0xca: 0x030a,
+      0xcb: 0x0327,
+      0xcd: 0x030b,
+      0xce: 0x0328,
+      0xcf: 0x030c,
+    };
+    final decoded = <int>[];
+    for (var index = 0; index < bytes.length; index++) {
+      final byte = bytes[index];
+      final combiningMark = combiningMarks[byte];
+      if (combiningMark != null) {
+        if (index + 1 < bytes.length && bytes[index + 1] >= 0x20) {
+          decoded
+            ..add(bytes[++index])
+            ..add(combiningMark);
+        } else {
+          decoded.add(0xfffd);
+        }
+      } else {
+        decoded.add(byte);
+      }
+    }
+    return String.fromCharCodes(decoded);
   }
 }
 
