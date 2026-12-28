@@ -204,6 +204,7 @@ class Settings {
   bool navigatorImagePreviewOnHover;
   bool navigatorTileView;
   bool navigatorDetailsView;
+  bool navigatorThumbnailView;
   NavigatorWindowSizePreset navigatorWindowSizePreset;
   int navigatorCustomSizePercent;
   int navigatorBackgroundColor;
@@ -344,6 +345,7 @@ class Settings {
     this.navigatorImagePreviewOnHover = false,
     this.navigatorTileView = false,
     this.navigatorDetailsView = false,
+    this.navigatorThumbnailView = false,
     this.navigatorWindowSizePreset = NavigatorWindowSizePreset.automatic,
     this.navigatorCustomSizePercent = defaultNavigatorCustomSizePercent,
     this.navigatorBackgroundColor = defaultNavigatorBackgroundColor,
@@ -767,7 +769,7 @@ class Settings {
           json[RpKeysConstants.autoPasteUrlFromClipboardKey] as bool? ?? false,
       storeOnlyEnteredUrls:
           json[RpKeysConstants.storeOnlyEnteredUrlsKey] as bool? ?? false,
-        lastOpenedLocalMediaPath:
+      lastOpenedLocalMediaPath:
           json[RpKeysConstants.lastOpenedLocalMediaPathKey] as String? ?? '',
       navigatorHomeDirectory:
           json[RpKeysConstants.navigatorHomeDirectoryKey] as String? ?? '',
@@ -813,7 +815,8 @@ class Settings {
       navigatorShowMenuSection:
           json[RpKeysConstants.navigatorShowMenuSectionKey] as bool? ?? true,
       navigatorShowSubtitleSection:
-          json[RpKeysConstants.navigatorShowSubtitleSectionKey] as bool? ?? true,
+          json[RpKeysConstants.navigatorShowSubtitleSectionKey] as bool? ??
+              true,
       navigatorShowRemoteSection:
           json[RpKeysConstants.navigatorShowRemoteSectionKey] as bool? ?? true,
       navigatorShowBookmarkSection:
@@ -831,6 +834,8 @@ class Settings {
           json[RpKeysConstants.navigatorTileViewKey] as bool? ?? false,
       navigatorDetailsView:
           json[RpKeysConstants.navigatorDetailsViewKey] as bool? ?? false,
+      navigatorThumbnailView:
+          json[RpKeysConstants.navigatorThumbnailViewKey] as bool? ?? false,
       navigatorWindowSizePreset: _enumSetting(
         NavigatorWindowSizePreset.values,
         json[RpKeysConstants.navigatorWindowSizePresetKey],
@@ -848,9 +853,8 @@ class Settings {
       navigatorSidebarColor:
           json[RpKeysConstants.navigatorSidebarColorKey] as int? ??
               defaultNavigatorSidebarColor,
-      navigatorTextColor:
-          json[RpKeysConstants.navigatorTextColorKey] as int? ??
-              defaultNavigatorTextColor,
+      navigatorTextColor: json[RpKeysConstants.navigatorTextColorKey] as int? ??
+          defaultNavigatorTextColor,
       navigatorSecondaryTextColor:
           json[RpKeysConstants.navigatorSecondaryTextColorKey] as int? ??
               defaultNavigatorSecondaryTextColor,
@@ -1018,6 +1022,7 @@ class Settings {
           navigatorImagePreviewOnHover,
       RpKeysConstants.navigatorTileViewKey: navigatorTileView,
       RpKeysConstants.navigatorDetailsViewKey: navigatorDetailsView,
+      RpKeysConstants.navigatorThumbnailViewKey: navigatorThumbnailView,
       RpKeysConstants.navigatorWindowSizePresetKey:
           navigatorWindowSizePreset.name,
       RpKeysConstants.navigatorCustomSizePercentKey: navigatorCustomSizePercent,

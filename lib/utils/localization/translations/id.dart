@@ -912,8 +912,7 @@ class IdTranslations {
           'Judul bab saat ini hanya tersedia dengan backend mpv.',
       LocaleKeys.navigatorCouldNotLoadChapters:
           'Tidak dapat memuat daftar bab: @error',
-      LocaleKeys.navigatorCouldNotSeekChapter:
-          'Tidak dapat menuju bab: @error',
+      LocaleKeys.navigatorCouldNotSeekChapter: 'Tidak dapat menuju bab: @error',
       LocaleKeys.navigatorOpenContainingFolder: 'Buka folder yang memuat file',
       LocaleKeys.navigatorPreviewOnHover: 'Pratinjau media saat diarahkan',
       LocaleKeys.navigatorThumbnailFailed:
@@ -964,6 +963,7 @@ class IdTranslations {
       LocaleKeys.navigatorListView: 'Daftar',
       LocaleKeys.navigatorTileView: 'Ubin',
       LocaleKeys.navigatorDetailsView: 'Detail',
+      LocaleKeys.navigatorThumbnailView: 'Miniatur',
       LocaleKeys.navigatorView: 'Tampilan file',
       LocaleKeys.navigatorFolderItem: 'Folder',
       LocaleKeys.navigatorWindowSize: 'Ukuran jendela',
@@ -974,8 +974,7 @@ class IdTranslations {
       LocaleKeys.navigatorBackgroundColor: 'Warna latar Navigator',
       LocaleKeys.navigatorSidebarColor: 'Warna panel navigasi',
       LocaleKeys.navigatorTextColor: 'Warna teks Navigator',
-      LocaleKeys.navigatorSecondaryTextColor:
-          'Warna teks sekunder Navigator',
+      LocaleKeys.navigatorSecondaryTextColor: 'Warna teks sekunder Navigator',
       LocaleKeys.navigatorFontFamily: 'Keluarga font',
       LocaleKeys.navigatorFontFamilyHint:
           'Kosongkan untuk font default aplikasi; masukkan font yang terpasang di sistem.',

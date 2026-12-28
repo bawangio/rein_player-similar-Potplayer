@@ -877,6 +877,7 @@ class EnTranslations {
     LocaleKeys.navigatorListView: 'List',
     LocaleKeys.navigatorTileView: 'Tiles',
     LocaleKeys.navigatorDetailsView: 'Details',
+    LocaleKeys.navigatorThumbnailView: 'Thumbnails',
     LocaleKeys.navigatorView: 'File view',
     LocaleKeys.navigatorFolderItem: 'Folder',
     LocaleKeys.navigatorWindowSize: 'Window size',
@@ -887,8 +888,7 @@ class EnTranslations {
     LocaleKeys.navigatorBackgroundColor: 'Navigator background color',
     LocaleKeys.navigatorSidebarColor: 'Navigation pane color',
     LocaleKeys.navigatorTextColor: 'Navigator text color',
-    LocaleKeys.navigatorSecondaryTextColor:
-        'Navigator secondary text color',
+    LocaleKeys.navigatorSecondaryTextColor: 'Navigator secondary text color',
     LocaleKeys.navigatorFontFamily: 'Font family',
     LocaleKeys.navigatorFontFamilyHint:
         'Leave blank for the app default; enter a font installed on your system.',

@@ -264,6 +264,48 @@ void main() {
     expect(find.byType(Image), findsOneWidget);
   });
 
+  testWidgets('thumbnail view shows local image and video previews', (
+    tester,
+  ) async {
+    var thumbnailRequests = 0;
+    File('${directory.path}/cover.png').writeAsBytesSync(
+      base64Decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l9sAAAAASUVORK5CYII=',
+      ),
+    );
+    await tester.pumpWidget(
+      GetMaterialApp(
+        translations: AppTranslations(),
+        locale: const Locale('id'),
+        fallbackLocale: const Locale('en', 'US'),
+        home: NavigatorDialog(
+          initialDirectory: directory.path,
+          homeDirectory: directory.path,
+          thumbnailView: true,
+          directoryLoader: (path) async =>
+              Directory(path).listSync(followLinks: false),
+          userDirectoryLoader: (homeDirectory) async =>
+              LinuxUserDirectories.defaults(homeDirectory),
+          mountedLocationsLoader: () async => const [],
+          videoThumbnailLoader: (_) async {
+            thumbnailRequests++;
+            return base64Decode(
+              'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l9sAAAAASUVORK5CYII=',
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.byType(GridView), findsOneWidget);
+    expect(find.text('sample-video.mp4'), findsOneWidget);
+    expect(find.text('cover.png'), findsOneWidget);
+    expect(find.text('notes.txt'), findsNothing);
+    expect(thumbnailRequests, 1);
+  });
+
   testWidgets('chapter list loads and seeks to the selected chapter', (
     tester,
   ) async {

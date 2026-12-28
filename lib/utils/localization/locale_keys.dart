@@ -776,11 +776,9 @@ class LocaleKeys {
   static const navigatorNoSubtitleTracks = 'navigator.noSubtitleTracks';
   static const navigatorNoChapters = 'navigator.noChapters';
   static const navigatorChaptersMpvOnly = 'navigator.chaptersMpvOnly';
-  static const navigatorCouldNotLoadChapters =
-      'navigator.couldNotLoadChapters';
+  static const navigatorCouldNotLoadChapters = 'navigator.couldNotLoadChapters';
   static const navigatorCouldNotSeekChapter = 'navigator.couldNotSeekChapter';
-  static const navigatorOpenContainingFolder =
-      'navigator.openContainingFolder';
+  static const navigatorOpenContainingFolder = 'navigator.openContainingFolder';
   static const navigatorPreviewOnHover = 'navigator.previewOnHover';
   static const navigatorThumbnailFailed = 'navigator.thumbnailFailed';
   static const navigatorHome = 'navigator.home';
@@ -821,6 +819,7 @@ class LocaleKeys {
   static const navigatorListView = 'navigator.listView';
   static const navigatorTileView = 'navigator.tileView';
   static const navigatorDetailsView = 'navigator.detailsView';
+  static const navigatorThumbnailView = 'navigator.thumbnailView';
   static const navigatorView = 'navigator.view';
   static const navigatorFolderItem = 'navigator.folderItem';
   static const navigatorWindowSize = 'navigator.windowSize';

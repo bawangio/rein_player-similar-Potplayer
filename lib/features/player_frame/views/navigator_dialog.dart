@@ -95,6 +95,7 @@ class _VideoThumbnailPreviewState extends State<_VideoThumbnailPreview> {
               style: TextStyle(color: Color(widget.secondaryTextColor)),
             );
           }
+
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
@@ -140,6 +141,7 @@ class NavigatorDialog extends StatefulWidget {
     this.imagePreviewOnHover = false,
     this.tileView = false,
     this.detailsView = false,
+    this.thumbnailView = false,
     this.windowSizePreset = NavigatorWindowSizePreset.automatic,
     this.customSizePercent = Settings.defaultNavigatorCustomSizePercent,
     this.backgroundColor = Settings.defaultNavigatorBackgroundColor,
@@ -184,6 +186,7 @@ class NavigatorDialog extends StatefulWidget {
       imagePreviewOnHover: settings.navigatorImagePreviewOnHover,
       tileView: settings.navigatorTileView,
       detailsView: settings.navigatorDetailsView,
+      thumbnailView: settings.navigatorThumbnailView,
       windowSizePreset: settings.navigatorWindowSizePreset,
       customSizePercent: settings.navigatorCustomSizePercent,
       backgroundColor: settings.navigatorBackgroundColor,
@@ -219,6 +222,7 @@ class NavigatorDialog extends StatefulWidget {
   final bool imagePreviewOnHover;
   final bool tileView;
   final bool detailsView;
+  final bool thumbnailView;
   final NavigatorWindowSizePreset windowSizePreset;
   final int customSizePercent;
   final int backgroundColor;
@@ -266,6 +270,7 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
   late bool _imagePreviewOnHover;
   late bool _tileView;
   late bool _detailsView;
+  late bool _thumbnailView;
   late NavigatorWindowSizePreset _windowSizePreset;
   late int _customSizePercent;
   late int _backgroundColor;
@@ -310,6 +315,7 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
     _imagePreviewOnHover = widget.imagePreviewOnHover;
     _tileView = widget.tileView;
     _detailsView = widget.detailsView;
+    _thumbnailView = widget.thumbnailView;
     _windowSizePreset = widget.windowSizePreset;
     _customSizePercent = widget.customSizePercent;
     _backgroundColor = widget.backgroundColor;
@@ -319,8 +325,8 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
     _fontFamily = widget.fontFamily;
     _pathController.text = _directoryPath;
     _directoryContents = _loadDirectory(_directoryPath);
-    _mountedLocations = widget.mountedLocationsLoader?.call() ??
-      LinuxMountedLocations.load();
+    _mountedLocations =
+        widget.mountedLocationsLoader?.call() ?? LinuxMountedLocations.load();
     _quickLocationPaths = LinuxUserDirectories.defaults(_homeDirectory);
     _loadQuickLocationPaths();
   }
@@ -343,14 +349,13 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
     final loadedEntities = widget.directoryLoader == null
         ? await Directory(directoryPath).list(followLinks: false).toList()
         : await widget.directoryLoader!(directoryPath);
-    final entities = loadedEntities
-        .where((entity) =>
-            entity is Directory ||
-            (entity is File &&
-                (RpMediaHelper.isMediaFile(entity.path) ||
-                    (_imagePreviewOnHover &&
-                        _isPreviewableImage(entity.path)))))
-        .toList();
+    final entities = loadedEntities.where((entity) {
+      if (entity is Directory) return true;
+      if (entity is! File) return false;
+      return RpMediaHelper.isMediaFile(entity.path) ||
+          ((_imagePreviewOnHover || _thumbnailView) &&
+              _isPreviewableImage(entity.path));
+    }).toList();
     entities.sort((first, second) {
       if ((first is Directory) != (second is Directory)) {
         return first is Directory ? -1 : 1;
@@ -472,6 +477,7 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
       _imagePreviewOnHover = settings.navigatorImagePreviewOnHover;
       _tileView = settings.navigatorTileView;
       _detailsView = settings.navigatorDetailsView;
+      _thumbnailView = settings.navigatorThumbnailView;
       _windowSizePreset = settings.navigatorWindowSizePreset;
       _customSizePercent = settings.navigatorCustomSizePercent;
       _backgroundColor = settings.navigatorBackgroundColor;
@@ -637,16 +643,16 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
       children: [
         for (final section in _NavigatorSection.values)
           if (_isSectionVisible(section))
-          ListTile(
-            selected: _section == section,
-            selectedTileColor: RpColors.black_600,
-            leading: Icon(section.icon, color: Color(_secondaryTextColor)),
-            title: Text(
-              section.localeKey.tr,
-              style: TextStyle(color: Color(_textColor)),
+            ListTile(
+              selected: _section == section,
+              selectedTileColor: RpColors.black_600,
+              leading: Icon(section.icon, color: Color(_secondaryTextColor)),
+              title: Text(
+                section.localeKey.tr,
+                style: TextStyle(color: Color(_textColor)),
+              ),
+              onTap: () => _selectSection(section),
             ),
-            onTap: () => _selectSection(section),
-          ),
       ],
     );
   }
@@ -723,9 +729,8 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
                     selected
                         ? Icons.radio_button_checked
                         : Icons.radio_button_unchecked,
-                    color: selected
-                        ? RpColors.accent
-                        : Color(_secondaryTextColor),
+                    color:
+                        selected ? RpColors.accent : Color(_secondaryTextColor),
                   ),
                   title: Text(
                     SubtitleController.subtitleTrackDisplayName(track),
@@ -915,9 +920,7 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
         ),
       );
     }
-    if (!isTestLoader &&
-        video != null &&
-        _chapterSource != video.location) {
+    if (!isTestLoader && video != null && _chapterSource != video.location) {
       _chapterSource = video.location;
       _chapterLoadFuture = null;
     }
@@ -1005,8 +1008,7 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
 
     final chapters = <NavigatorChapter>[];
     for (var index = 0; index < count; index++) {
-      final timeValue =
-          await player.getProperty('chapter-list/$index/time');
+      final timeValue = await player.getProperty('chapter-list/$index/time');
       final seconds = double.tryParse(timeValue.trim());
       if (seconds == null || !seconds.isFinite || seconds < 0) {
         throw FormatException(
@@ -1229,11 +1231,22 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
               if (_detailsView) {
                 return ListView.builder(
                   itemCount: entities.length,
+                  itemBuilder: (context, index) => _withMediaPreview(
+                    entities[index],
+                    _buildFileDetailsTile(entities[index]),
+                  ),
+                );
+              }
+              if (_thumbnailView) {
+                return GridView.builder(
+                  padding: const EdgeInsets.all(8),
+                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 220,
+                    childAspectRatio: 1.15,
+                  ),
+                  itemCount: entities.length,
                   itemBuilder: (context, index) =>
-                      _withMediaPreview(
-                        entities[index],
-                        _buildFileDetailsTile(entities[index]),
-                      ),
+                      _buildThumbnailTile(entities[index]),
                 );
               }
               return _tileView
@@ -1245,19 +1258,17 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
                         childAspectRatio: 1.35,
                       ),
                       itemCount: entities.length,
-                      itemBuilder: (context, index) =>
-                          _withMediaPreview(
-                            entities[index],
-                            _buildFileTile(entities[index]),
-                          ),
+                      itemBuilder: (context, index) => _withMediaPreview(
+                        entities[index],
+                        _buildFileTile(entities[index]),
+                      ),
                     )
                   : ListView.builder(
                       itemCount: entities.length,
-                      itemBuilder: (context, index) =>
-                          _withMediaPreview(
-                            entities[index],
-                            _buildFileListTile(entities[index]),
-                          ),
+                      itemBuilder: (context, index) => _withMediaPreview(
+                        entities[index],
+                        _buildFileListTile(entities[index]),
+                      ),
                     );
             },
           ),
@@ -1325,6 +1336,65 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
     );
   }
 
+  Widget _buildThumbnailTile(FileSystemEntity entity) {
+    final isDirectory = entity is Directory;
+    final isImage = !isDirectory && _isPreviewableImage(entity.path);
+    final isVideo = !isDirectory && _isVideoFile(entity.path);
+    final Widget thumbnail;
+    if (isDirectory) {
+      thumbnail = const Icon(Icons.folder, color: Colors.amber, size: 52);
+    } else if (isImage) {
+      thumbnail = Image.file(
+        File(entity.path),
+        fit: BoxFit.contain,
+        cacheWidth: 320,
+        errorBuilder: (context, error, stackTrace) => Icon(
+          Icons.broken_image_outlined,
+          color: Color(_secondaryTextColor),
+          size: 40,
+        ),
+      );
+    } else if (isVideo) {
+      thumbnail = _VideoThumbnailPreview(
+        filePath: entity.path,
+        loader: _loadVideoThumbnail,
+        secondaryTextColor: _secondaryTextColor,
+      );
+    } else {
+      thumbnail = Icon(
+        Icons.play_circle_outline,
+        color: Color(_secondaryTextColor),
+        size: 48,
+      );
+    }
+
+    return Card(
+      color: RpColors.gray_800,
+      child: InkWell(
+        onTap: () => _openFile(entity),
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Column(
+            children: [
+              Expanded(
+                child: SizedBox.expand(
+                  child: Center(child: thumbnail),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                path.basename(entity.path),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: Color(_textColor)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildFileDetailsTile(FileSystemEntity entity) {
     final isDirectory = entity is Directory;
     final stat = _fileStats.putIfAbsent(entity.path, () => entity.stat());
@@ -1338,8 +1408,8 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
                 ? '--'
                 : '...';
         final modified = snapshot.hasData
-          ? _formatFileModified(snapshot.data!.modified)
-          : '...';
+            ? _formatFileModified(snapshot.data!.modified)
+            : '...';
         return ListTile(
           dense: true,
           leading: Icon(
@@ -1388,8 +1458,8 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
     '.webp',
   };
 
-  bool _isPreviewableImage(String filePath) =>
-      _previewableImageExtensions.contains(path.extension(filePath).toLowerCase());
+  bool _isPreviewableImage(String filePath) => _previewableImageExtensions
+      .contains(path.extension(filePath).toLowerCase());
 
   bool _isVideoFile(String filePath) =>
       RpMediaHelper.getPlaylistItemType(filePath) == PlaylistItemType.video;

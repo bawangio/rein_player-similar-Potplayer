@@ -83,8 +83,8 @@ class RpKeysConstants {
   static const String autoPasteUrlFromClipboardKey =
       "autoPasteUrlFromClipboardKey";
   static const String storeOnlyEnteredUrlsKey = "storeOnlyEnteredUrlsKey";
-    static const String lastOpenedLocalMediaPathKey =
-            "lastOpenedLocalMediaPathKey";
+  static const String lastOpenedLocalMediaPathKey =
+      "lastOpenedLocalMediaPathKey";
   static const String navigatorHomeDirectoryKey = "navigatorHomeDirectoryKey";
   static const String navigatorSidebarWidthKey = "navigatorSidebarWidthKey";
   static const String navigatorOpacityPercentKey = "navigatorOpacityPercentKey";
@@ -118,6 +118,7 @@ class RpKeysConstants {
       "navigatorImagePreviewOnHoverKey";
   static const String navigatorTileViewKey = "navigatorTileViewKey";
   static const String navigatorDetailsViewKey = "navigatorDetailsViewKey";
+  static const String navigatorThumbnailViewKey = "navigatorThumbnailViewKey";
   static const String navigatorWindowSizePresetKey =
       "navigatorWindowSizePresetKey";
   static const String navigatorCustomSizePercentKey =

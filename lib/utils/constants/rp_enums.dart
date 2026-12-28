@@ -79,7 +79,7 @@ enum NavigatorWindowSizePreset {
   custom,
 }
 
-enum NavigatorFileView { list, tiles, details }
+enum NavigatorFileView { list, tiles, details, thumbnails }
 
 enum VideoFrameImageFormat {
   png,

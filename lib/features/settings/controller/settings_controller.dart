@@ -409,6 +409,7 @@ class SettingsController extends GetxController {
       imagePreviewOnHover: settings.navigatorImagePreviewOnHover,
       tileView: settings.navigatorTileView,
       detailsView: settings.navigatorDetailsView,
+      thumbnailView: settings.navigatorThumbnailView,
       windowSizePreset: settings.navigatorWindowSizePreset,
       customSizePercent: settings.navigatorCustomSizePercent,
       backgroundColor: settings.navigatorBackgroundColor,
@@ -443,6 +444,7 @@ class SettingsController extends GetxController {
     required bool imagePreviewOnHover,
     required bool tileView,
     required bool detailsView,
+    required bool thumbnailView,
     required NavigatorWindowSizePreset windowSizePreset,
     required int customSizePercent,
     required int backgroundColor,
@@ -534,6 +536,7 @@ class SettingsController extends GetxController {
     settings.navigatorImagePreviewOnHover = imagePreviewOnHover;
     settings.navigatorTileView = tileView;
     settings.navigatorDetailsView = detailsView;
+    settings.navigatorThumbnailView = thumbnailView;
     settings.navigatorWindowSizePreset = windowSizePreset;
     settings.navigatorCustomSizePercent = customSizePercent;
     settings.navigatorBackgroundColor = backgroundColor;

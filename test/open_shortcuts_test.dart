@@ -183,6 +183,7 @@ void main() {
     expect(defaults.navigatorImagePreviewOnHover, isFalse);
     expect(defaults.navigatorTileView, isFalse);
     expect(defaults.navigatorDetailsView, isFalse);
+    expect(defaults.navigatorThumbnailView, isFalse);
     expect(
       defaults.navigatorWindowSizePreset,
       NavigatorWindowSizePreset.automatic,
@@ -267,7 +268,8 @@ void main() {
       showChapterSection: false,
       imagePreviewOnHover: true,
       tileView: false,
-      detailsView: true,
+      detailsView: false,
+      thumbnailView: true,
       windowSizePreset: NavigatorWindowSizePreset.custom,
       customSizePercent: 90,
       backgroundColor: 0xFF345678,
@@ -298,7 +300,8 @@ void main() {
     expect(controller.settings.navigatorShowChapterSection, isFalse);
     expect(controller.settings.navigatorImagePreviewOnHover, isTrue);
     expect(controller.settings.navigatorTileView, isFalse);
-    expect(controller.settings.navigatorDetailsView, isTrue);
+    expect(controller.settings.navigatorDetailsView, isFalse);
+    expect(controller.settings.navigatorThumbnailView, isTrue);
     expect(
       controller.settings.navigatorWindowSizePreset,
       NavigatorWindowSizePreset.custom,
@@ -334,7 +337,8 @@ void main() {
     expect(restored.navigatorShowChapterSection, isFalse);
     expect(restored.navigatorImagePreviewOnHover, isTrue);
     expect(restored.navigatorTileView, isFalse);
-    expect(restored.navigatorDetailsView, isTrue);
+    expect(restored.navigatorDetailsView, isFalse);
+    expect(restored.navigatorThumbnailView, isTrue);
     expect(
       restored.navigatorWindowSizePreset,
       NavigatorWindowSizePreset.custom,
@@ -371,6 +375,7 @@ void main() {
         imagePreviewOnHover: true,
         tileView: false,
         detailsView: true,
+        thumbnailView: false,
         windowSizePreset: NavigatorWindowSizePreset.custom,
         customSizePercent: 90,
         backgroundColor: 0xFF345678,
@@ -407,6 +412,7 @@ void main() {
         imagePreviewOnHover: true,
         tileView: false,
         detailsView: true,
+        thumbnailView: false,
         windowSizePreset: NavigatorWindowSizePreset.custom,
         customSizePercent: Settings.maxNavigatorCustomSizePercent + 1,
         backgroundColor: 0xFF345678,
@@ -442,6 +448,7 @@ void main() {
         imagePreviewOnHover: true,
         tileView: false,
         detailsView: true,
+        thumbnailView: false,
         windowSizePreset: NavigatorWindowSizePreset.custom,
         customSizePercent: 90,
         backgroundColor: 0xFF345678,

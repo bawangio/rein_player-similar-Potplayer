@@ -79,10 +79,12 @@ class _NavigatorSettingsDialogState extends State<NavigatorSettingsDialog> {
     _showChapterSection = settings.navigatorShowChapterSection;
     _imagePreviewOnHover = settings.navigatorImagePreviewOnHover;
     _fileView = settings.navigatorDetailsView
-      ? NavigatorFileView.details
-      : settings.navigatorTileView
-        ? NavigatorFileView.tiles
-        : NavigatorFileView.list;
+        ? NavigatorFileView.details
+        : settings.navigatorThumbnailView
+            ? NavigatorFileView.thumbnails
+            : settings.navigatorTileView
+                ? NavigatorFileView.tiles
+                : NavigatorFileView.list;
     _windowSizePreset = settings.navigatorWindowSizePreset;
     _customSizePercent = settings.navigatorCustomSizePercent;
     _backgroundColor = settings.navigatorBackgroundColor;
@@ -183,6 +185,7 @@ class _NavigatorSettingsDialogState extends State<NavigatorSettingsDialog> {
         imagePreviewOnHover: _imagePreviewOnHover,
         tileView: _fileView == NavigatorFileView.tiles,
         detailsView: _fileView == NavigatorFileView.details,
+        thumbnailView: _fileView == NavigatorFileView.thumbnails,
         windowSizePreset: _windowSizePreset,
         customSizePercent: _customSizePercent,
         backgroundColor: _backgroundColor,
@@ -331,6 +334,11 @@ class _NavigatorSettingsDialogState extends State<NavigatorSettingsDialog> {
                     value: NavigatorFileView.details,
                     label: Text(LocaleKeys.navigatorDetailsView.tr),
                     icon: const Icon(Icons.view_list_outlined),
+                  ),
+                  ButtonSegment(
+                    value: NavigatorFileView.thumbnails,
+                    label: Text(LocaleKeys.navigatorThumbnailView.tr),
+                    icon: const Icon(Icons.photo_library_outlined),
                   ),
                 ],
                 selected: {_fileView},
