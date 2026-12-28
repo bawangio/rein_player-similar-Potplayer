@@ -222,14 +222,11 @@ Debian/Ubuntu apt repositories.
     dependency was added.
 12. Optional V4L2 audio preview: all 9 focused Linux video/audio device tests
     passed and targeted Flutter analysis reported no issues. Linux release and
-    `.deb` builds succeeded after a temporary validation-only correction to the
-    pre-existing missing parenthesis in `navigator_dialog.dart`; that
-    correction was reverted, so a clean build from the current checkout still
-    encounters that unrelated syntax error. The generated package metadata
-    includes `gstreamer1.0-alsa` and `gstreamer1.0-pulseaudio` alongside the
-    existing `gstreamer1.0-pipewire`. This host has no `/dev/video*` or
-    `/dev/snd` devices, so manual capture and A/V synchronization tests remain
-    pending.
+    `.deb` builds also pass from the current checkout. The generated package
+    metadata includes `gstreamer1.0-alsa` and `gstreamer1.0-pulseaudio`
+    alongside the existing `gstreamer1.0-pipewire`. This host has no
+    `/dev/video*` or `/dev/snd` devices, so manual capture and A/V
+    synchronization tests remain pending.
 13. DVB EIT/timeshift and Linux disc audio preference: focused DVB, timeshift
     parser, disc URI, ISO-structure, and playback-settings tests passed
     (47 tests); targeted Flutter analysis reported no issues. The EIT parser
@@ -554,36 +551,44 @@ penyelesaian dan validasi tahap ini.
 
 | Fitur | PDF dan halaman | Status | Bukti di kode | Cara implementasi yang diusulkan | Kesulitan | Prioritas |
 |---|---|---|---|---|---|---|
-| Navigator: thumbnail video, rollover/preview umum, warna teks sekunder, kategori sumber tambahan, Subtitle Navigator terpisah, dan daftar/judul chapter | `Open.pdf` pp. 17–32; `Navigate.pdf` pp. 2–5; `Playback.pdf` pp. 7–9 | Implementasi ditambahkan; analisis/test/build belum dapat dijalankan di lingkungan tanpa Flutter SDK | `navigator_dialog.dart` menambahkan hover video thumbnail melalui helper ffmpeg, sections Subtitle/Remote/Bookmarks/Current File/Chapters, dan pemakaian warna sekunder. Preferensi semua section/color tersimpan di Settings. Subtitle memakai track/picker aktif; chapters membaca `chapter-list/*` mpv dan melakukan seek. Tes persistensi, section visibility, preview loader, dan chapter loader ditambahkan. | Validasi setelah Flutter SDK tersedia: format/analyze, tes Navigator dan settings, Linux release build, lalu `.deb`. Uji manual dengan media/chapter nyata. Preview tetap opt-in; pertahankan binding Ctrl+D; tidak menambah apt dependency karena ffmpeg sudah di control file. | Sedang | P1 |
-| Screen capture: frame rate dan filter/smoothing Linux | `Open.pdf` pp. 33–51; `Tools.pdf` pp. 1–15 | Sebagian; opsi Windows-only tidak berlaku | `tools_controller.dart`, `screen_capture_settings_modal.dart`, `capture_image_composer.dart`, dan `rein_player_backend_plugin.cc` mencakup still screenshot portal/GDK, area screenshot, komposisi PIP PNG, serta jalur live capture portal/PipeWire terpisah. Tidak ada padanan DXGI/DirectDraw, capture window/area fixed PotPlayer, game capture, maupun filter branded pada kode Linux. | Sebelum implementasi, bedakan still screenshot, live desktop source, dan video recording. Uji apakah framerate/filter yang dapat dipilih memang didukung portal/GStreamer; bila tidak, catat unsupported alih-alih membuat kontrol yang tidak berfungsi. Jangan menambah klaim parity Windows. | Tinggi | P2 |
+| Navigator: thumbnail video, rollover/preview umum, warna teks sekunder, kategori sumber tambahan, Subtitle Navigator terpisah, dan daftar/judul chapter | `Open.pdf` pp. 17–32; `Navigate.pdf` pp. 2–5; `Playback.pdf` pp. 7–9 | Implemented; targeted analysis/tests and Linux release/`.deb` build pass; manual validation pending | `navigator_dialog.dart` menambahkan hover video thumbnail via ffmpeg, Subtitle/Remote/Bookmarks/Current File/Chapters sections, dan warna sekunder. Preferensi tersimpan; chapters memakai metadata mpv. Targeted hover, settings, and shortcut tests pass. The full `navigator_dialog_test.dart` suite still stalls at the pre-existing Pictures quick-location widget test in this host. | Pertahankan behavior Navigator/subtitle/playlist. Uji manual dengan media dan chapter nyata; preview tetap opt-in, Ctrl+D tidak berubah, dan ffmpeg sudah ada di control file `.deb` (tanpa apt baru). | Sedang | P1 |
+| Screen capture: frame rate dan filter/smoothing Linux | `Open.pdf` pp. 33–51; `Tools.pdf` pp. 1–15 | Sebagian; opsi Windows-only tidak berlaku | `screen_capture_settings_modal.dart` menyimpan pilihan FPS 1–60 (nilai yang sama dengan daftar PDF, default 30) dan toggle Gaussian smoothing khusus Linux live desktop capture. `native_playback_backend_controller.dart` meneruskan opsi ke `rein_player_backend_plugin.cc`; pipeline PipeWire memakai `videorate` untuk membatasi FPS dan `gaussianblur` saat smoothing diaktifkan. Still screenshot/PIP tetap terpisah. | Pertahankan jalur screenshot PNG dan PIP. Uji portal Wayland/X11 pada 1, 30, dan 60 FPS serta smoothing off/on; periksa penggunaan CPU dan pastikan screenshot tetap tak berubah. Paket `gstreamer1.0-plugins-base` (videorate) dan `gstreamer1.0-plugins-bad` (gaussianblur) sudah ada di control file `.deb`; tidak ada dependensi apt baru. DXGI/DirectDraw, capture window/area, game capture, dan filter Windows/Daum tetap di luar target. | Sedang | P2 |
 | Webcam/Analog TV dan DVB | `Open.pdf` pp. 33–56 | Sebagian; validasi perangkat nyata masih diperlukan | `linux_video_devices.dart`, `linux_v4l2_timeshift.dart`, `linux_dvb.dart`, dan `linux_dvb_timeshift.dart` memakai V4L2/DVB, GStreamer/FFmpeg, parser EIT dan HLS. Parser mendukung subset descriptor/encoding; alur saat ini bukan BDA. | Jadikan tes kamera, tuner, audio A/V, portal/backend, EPG, dan timeshift pada Debian/Ubuntu sebagai prasyarat klaim kesiapan. Lanjutkan hanya pada gap EIT yang dapat direproduksi; pertahankan batas descriptor/encoding yang belum didukung. Jangan porting BDA, CLSID, atau tuning API Windows. | Tinggi | P2 |
 | DVD/Blu-ray | `Open.pdf` pp. 57–73 | Sebagian; fitur tertentu tidak memiliki padanan Linux | `controls_controller.dart`, `linux_disc_settings_dialog.dart`, `linux_disc_image.dart`, `libbluray` bindings, dan pemilihan backend mendukung input/settings tertentu. GStreamer Blu-ray, navigator/CLSID per disc, kebijakan skip logo/menu, dan pemilihan seamless/normal Blu-ray belum tersedia. Ctrl+D tetap milik Developer Log, bukan shortcut DVD. | Pertahankan pembukaan disc dan binding Ctrl+D. Validasi disc nyata per backend; implementasikan hanya opsi portable dengan dukungan backend yang terverifikasi. Tandai navigator/CLSID Windows sebagai tidak berlaku, dan jangan mengklaim mode seamless/normal tanpa kemampuan backend. | Sedang–tinggi | P2 |
 | FTP/remote connection API dan layanan | `Open.pdf` pp. 9–12 | Sebagian; pilihan WinInet/FFmpeg API tidak berlaku persis di Linux | `remote_backend.dart` menggunakan stack Linux yang ada (curl/keyring dan rclone untuk dukungan terkait); test lokal HTTP/WebDAV ada. FTP/FTPS, provider S3/rclone, dan IPTV memerlukan validasi layanan tersendiri. | Pertahankan protokol melalui stack Linux; lakukan integrasi dengan server uji lokal/layanan yang disetujui, tanpa mengirim kredensial produksi. Jangan menambah selector WinInet/FFmpeg seolah-olah API tersebut tersedia di Linux. | Sedang | P2 |
 
-### Tahap berikutnya setelah validasi Navigator
+### Status implementasi bertahap
 
-Navigator implementation is present but is not considered stage-complete until
-the Flutter checks below run. Keep each following group separate and wait for
-approval before changing it: (1) Tools/Open Screen Capture; (2) Open
-Webcam/Analog TV/Digital TV; (3) Open DVD/Blu-ray; (4) Open FTP/WebDAV/HTTP and
-remote providers. For hardware groups, validate devices before claiming parity.
-Groups that only contain Windows APIs without Linux counterparts remain
-excluded rather than becoming porting work.
+Navigator targeted analysis, the hover-preview test, open/shortcut tests, and
+the Linux release/`.deb` build now pass with Flutter 3.35.1. The full
+`navigator_dialog_test.dart` suite stalls at the Pictures quick-location test
+and requires follow-up; manual UI validation remains pending. The current
+Screen Capture stage adds Linux-native live-stream controls without changing
+still screenshots or PIP. Its targeted analysis/tests, synthetic GStreamer
+pipeline, Linux release build, and `.deb` metadata checks pass; portal-based
+Wayland/X11 testing remains pending. Keep following groups separate:
+(1) Open Webcam/Analog TV/Digital TV; (2) Open DVD/Blu-ray; (3) Open
+FTP/WebDAV/HTTP and remote providers. For hardware groups, validate devices
+before claiming parity. Groups that only contain Windows APIs without Linux
+counterparts remain excluded rather than becoming porting work.
 
-Setelah setiap tahap yang disetujui, jalankan analisis statis dan tes terarah,
-build Linux release, `./dist/build.sh deb`, periksa metadata `.deb`, laporkan
-bentrok dependensi/API, perbarui tabel ini, dan berikan langkah uji manual.
-Paket apt baru belum diusulkan; jika implementasi yang disetujui membutuhkannya,
-catat paket runtime dan paket `-dev` build secara terpisah sebelum mengubah
-manifest. Verifikasi fisik Wayland/X11, V4L2/audio, DVB/EPG/timeshift, dan disc
-harus dilaporkan sebagai pending bila hardware/desktop pengujian tidak ada.
+Setelah setiap tahap, jalankan analisis statis dan tes terarah, build Linux
+release, `./dist/build.sh deb`, periksa metadata `.deb`, laporkan bentrok
+dependensi/API, perbarui tabel ini, dan berikan langkah uji manual. Tahap Screen
+Capture tidak menambah paket apt: `gstreamer1.0-plugins-base` menyediakan
+`videorate`, sedangkan `gstreamer1.0-plugins-bad` menyediakan `gaussianblur`;
+keduanya sudah dinyatakan di control file. Verifikasi fisik Wayland/X11,
+V4L2/audio, DVB/EPG/timeshift, dan disc harus dilaporkan sebagai pending bila
+hardware/desktop pengujian tidak ada.
 
-**Status:** Implementasi Navigator tahap pertama sudah ditambahkan, tetapi
-belum lulus validasi karena Flutter/Dart SDK tidak tersedia di lingkungan ini.
-Belum ada build release/`.deb`, commit, atau push. Perintah build `.deb`
-menghapus staging `build/deb_package`, men-strip bundle release, dan mengubah
-versi pada `dist/deb/DEBIAN/control`; periksa dan pulihkan perubahan versi yang
-dibuat oleh proses build.
+**Status:** Navigator sudah dipush sebelumnya pada `8c14f6c`. Screen Capture
+Linux controls sudah diimplementasikan; `flutter analyze`, tes terarah, Linux
+release build, `.deb` build, dan metadata package lolos. Tidak ada perubahan
+dependensi apt aplikasi; pipeline memakai paket plugins-base dan plugins-bad
+yang sudah tercantum di control file. Uji interaksi desktop portal dan uji
+manual gambar/CPU masih pending. `./dist/build.sh deb` men-strip bundle build
+dan membuat `build/deb_package`; paket hasil validasi tersedia di
+`build/reinplayer_1.1.0_linux_amd64.deb`.
 
 ### Video phases — portable portions implemented; VapourSynth mpv bridge added, visual validation remains
 
@@ -1033,7 +1038,10 @@ dependency of the `.deb`. Desktop GUI verification remains outstanding.
     frame-rate choices with `v4l2-ctl --list-formats-ext`; apply a supported
     mode and confirm a read-only control is not offered for editing. Open
     Screen Capture and verify that it saves a PNG; test Live Screen Capture
-    separately through the ScreenCast portal.
+    separately through the ScreenCast portal. In Screen Capture Settings, set
+    the live frame-rate cap to 1, 30, and 60 FPS and confirm the stream remains
+    responsive; toggle GStreamer Gaussian smoothing and compare CPU use and
+    image output. Confirm these options do not affect still screenshots or PIP.
 19. With a supported DVB adapter, choose an installed or custom scan table,
     scan for services, select a saved channel, and confirm GStreamer playback.
     DVB tables, signal, services, and EIT availability are region- and

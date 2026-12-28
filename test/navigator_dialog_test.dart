@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -97,7 +98,7 @@ void main() {
     final documentsDirectory = Directory('${directory.path}/Dokumente');
     await documentsDirectory.create();
     await File('${documentsDirectory.path}/document-video.mp4')
-      .writeAsBytes([]);
+        .writeAsBytes([]);
 
     await tester.pumpWidget(
       GetMaterialApp(
@@ -252,7 +253,11 @@ void main() {
 
     expect(thumbnailRequests, 0);
     final videoFinder = find.text('sample-video.mp4');
-    await tester.longPress(videoFinder, duration: const Duration(seconds: 1));
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer();
+    await mouse.moveTo(tester.getCenter(videoFinder));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(thumbnailRequests, 1);

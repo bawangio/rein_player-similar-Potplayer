@@ -149,6 +149,8 @@ struct PortalCaptureRequest {
   Plugin* plugin;
   FlMethodCall* call;
   GDBusConnection* connection;
+  int frame_rate = 30;
+  double smoothing_sigma = 0.0;
   gchar* expected_request_path = nullptr;
   gchar* session_handle = nullptr;
   guint signal_subscription = 0;
@@ -169,6 +171,8 @@ GtkWidget* browser_notebook = nullptr;
 bool create_live_screen_capture_pipeline(Plugin* plugin,
                                          int pipewire_fd,
                                          guint node_id,
+                                         int frame_rate,
+                                         double smoothing_sigma,
                                          std::string* error);
 void finish_portal_capture_request(PortalCaptureRequest* request,
                                   const gchar* error_message,
@@ -1245,6 +1249,8 @@ GstStateChangeReturn open_gstreamer_media(Plugin* plugin,
 bool create_live_screen_capture_pipeline(Plugin* plugin,
                                          int pipewire_fd,
                                          guint node_id,
+                                         int frame_rate,
+                                         double smoothing_sigma,
                                          std::string* error) {
   if (!gst_is_initialized()) {
     gst_init(nullptr, nullptr);
@@ -1252,18 +1258,37 @@ bool create_live_screen_capture_pipeline(Plugin* plugin,
 
   GstElement* pipeline = gst_pipeline_new("rein-player-screen-capture");
   GstElement* source = gst_element_factory_make("pipewiresrc", nullptr);
+  GstElement* rate = gst_element_factory_make("videorate", nullptr);
   GstElement* convert = gst_element_factory_make("videoconvert", nullptr);
+  GstElement* gaussian_blur =
+      smoothing_sigma > 0.0
+          ? gst_element_factory_make("gaussianblur", nullptr)
+          : nullptr;
+  GstElement* post_blur_convert =
+      smoothing_sigma > 0.0
+          ? gst_element_factory_make("videoconvert", nullptr)
+          : nullptr;
   GstElement* caps_filter = gst_element_factory_make("capsfilter", nullptr);
   GstElement* sink = gst_element_factory_make("appsink", nullptr);
-  if (pipeline == nullptr || source == nullptr || convert == nullptr ||
-      caps_filter == nullptr || sink == nullptr) {
+  if (pipeline == nullptr || source == nullptr || rate == nullptr ||
+      convert == nullptr || caps_filter == nullptr || sink == nullptr ||
+      (smoothing_sigma > 0.0 &&
+       (gaussian_blur == nullptr || post_blur_convert == nullptr))) {
     if (pipeline != nullptr) gst_object_unref(pipeline);
     if (source != nullptr) gst_object_unref(source);
+    if (rate != nullptr) gst_object_unref(rate);
     if (convert != nullptr) gst_object_unref(convert);
+    if (gaussian_blur != nullptr) gst_object_unref(gaussian_blur);
+    if (post_blur_convert != nullptr) gst_object_unref(post_blur_convert);
     if (caps_filter != nullptr) gst_object_unref(caps_filter);
     if (sink != nullptr) gst_object_unref(sink);
-    *error = "Live screen capture requires the GStreamer PipeWire plugin "
-             "(apt package gstreamer1.0-pipewire).";
+    *error =
+        smoothing_sigma > 0.0 && gaussian_blur == nullptr
+            ? "Live screen smoothing requires the GStreamer gaussianblur "
+              "element (apt package gstreamer1.0-plugins-bad)."
+            : "Live screen capture requires GStreamer PipeWire and video "
+              "rate elements (apt packages gstreamer1.0-pipewire and "
+              "gstreamer1.0-plugins-base).";
     return false;
   }
 
@@ -1276,7 +1301,10 @@ bool create_live_screen_capture_pipeline(Plugin* plugin,
       G_PARAM_SPEC_VALUE_TYPE(path_property) != G_TYPE_STRING) {
     gst_object_unref(pipeline);
     gst_object_unref(source);
+    gst_object_unref(rate);
     gst_object_unref(convert);
+    if (gaussian_blur != nullptr) gst_object_unref(gaussian_blur);
+    if (post_blur_convert != nullptr) gst_object_unref(post_blur_convert);
     gst_object_unref(caps_filter);
     gst_object_unref(sink);
     *error = "The installed GStreamer PipeWire source does not support "
@@ -1288,7 +1316,10 @@ bool create_live_screen_capture_pipeline(Plugin* plugin,
   if (source_fd < 0) {
     gst_object_unref(pipeline);
     gst_object_unref(source);
+    gst_object_unref(rate);
     gst_object_unref(convert);
+    if (gaussian_blur != nullptr) gst_object_unref(gaussian_blur);
+    if (post_blur_convert != nullptr) gst_object_unref(post_blur_convert);
     gst_object_unref(caps_filter);
     gst_object_unref(sink);
     *error = "Could not duplicate the desktop portal PipeWire connection.";
@@ -1298,8 +1329,13 @@ bool create_live_screen_capture_pipeline(Plugin* plugin,
   const std::string node_path = std::to_string(node_id);
   g_object_set(source, "fd", source_fd, "path", node_path.c_str(),
                "do-timestamp", TRUE, nullptr);
+  g_object_set(rate, "drop-only", TRUE, nullptr);
+  if (gaussian_blur != nullptr) {
+    g_object_set(gaussian_blur, "sigma", smoothing_sigma, nullptr);
+  }
   GstCaps* caps = gst_caps_new_simple(
-      "video/x-raw", "format", G_TYPE_STRING, "RGBA", nullptr);
+      "video/x-raw", "format", G_TYPE_STRING, "RGBA", "framerate",
+      GST_TYPE_FRACTION, frame_rate, 1, nullptr);
   g_object_set(caps_filter, "caps", caps, nullptr);
   gst_app_sink_set_caps(GST_APP_SINK(sink), caps);
   gst_caps_unref(caps);
@@ -1307,9 +1343,20 @@ bool create_live_screen_capture_pipeline(Plugin* plugin,
   gst_app_sink_set_drop(GST_APP_SINK(sink), TRUE);
   g_object_set(sink, "sync", FALSE, nullptr);
 
-  gst_bin_add_many(GST_BIN(pipeline), source, convert, caps_filter, sink,
-                   nullptr);
-  if (!gst_element_link_many(source, convert, caps_filter, sink, nullptr)) {
+  if (gaussian_blur != nullptr) {
+    gst_bin_add_many(GST_BIN(pipeline), source, rate, convert, gaussian_blur,
+                     post_blur_convert, caps_filter, sink, nullptr);
+  } else {
+    gst_bin_add_many(GST_BIN(pipeline), source, rate, convert, caps_filter,
+                     sink, nullptr);
+  }
+  const gboolean linked =
+      gaussian_blur != nullptr
+          ? gst_element_link_many(source, rate, convert, gaussian_blur,
+                                  post_blur_convert, caps_filter, sink, nullptr)
+          : gst_element_link_many(source, rate, convert, caps_filter, sink,
+                                  nullptr);
+  if (!linked) {
     gst_object_unref(pipeline);
     *error = "Could not link the PipeWire screen capture pipeline.";
     return false;
@@ -2848,7 +2895,8 @@ void on_live_capture_pipewire_remote_opened(GObject* object,
     } else {
       std::string pipeline_error;
       const bool pipeline_created = create_live_screen_capture_pipeline(
-          request->plugin, pipewire_fd, request->node_id, &pipeline_error);
+          request->plugin, pipewire_fd, request->node_id,
+          request->frame_rate, request->smoothing_sigma, &pipeline_error);
       close(pipewire_fd);
       if (!pipeline_created) {
         finish_portal_capture_request(request, pipeline_error.c_str());
@@ -2868,7 +2916,10 @@ void on_live_capture_pipewire_remote_opened(GObject* object,
   delete method_call;
 }
 
-void start_live_screen_capture(FlMethodCall* call, Plugin* plugin) {
+void start_live_screen_capture(FlMethodCall* call,
+                               Plugin* plugin,
+                               int frame_rate,
+                               double smoothing_sigma) {
   if (plugin->backend != Backend::kGStreamer) {
     respond_error(call, "unsupported_backend",
                   "Live desktop capture requires the GStreamer backend.");
@@ -2890,6 +2941,8 @@ void start_live_screen_capture(FlMethodCall* call, Plugin* plugin) {
 
   auto* request = new PortalCaptureRequest{
       plugin, FL_METHOD_CALL(g_object_ref(call)), connection};
+  request->frame_rate = frame_rate;
+  request->smoothing_sigma = smoothing_sigma;
   plugin->active_portal_capture_request = request;
   static std::atomic<uint64_t> next_session_token{1};
   gchar session_token[64];
@@ -3551,7 +3604,28 @@ void on_method_call(FlMethodChannel* channel,
     const gchar* audio_capture_device =
         get_string_argument(arguments, "audioCaptureDevice");
     if (g_strcmp0(source_device, kLiveScreenCaptureSourceDevice) == 0) {
-      start_live_screen_capture(call, plugin);
+      const double frame_rate =
+          get_number_argument(arguments, "captureFrameRate", 30);
+      const double smoothing_sigma =
+          get_number_argument(arguments, "captureSmoothingSigma", 0.0);
+      const bool supported_frame_rate =
+          frame_rate == 1 || frame_rate == 5 || frame_rate == 10 ||
+          frame_rate == 15 || frame_rate == 20 || frame_rate == 24 ||
+          frame_rate == 25 || frame_rate == 29 || frame_rate == 30 ||
+          frame_rate == 35 || frame_rate == 40 || frame_rate == 45 ||
+          frame_rate == 50 || frame_rate == 55 || frame_rate == 60;
+      if (!std::isfinite(frame_rate) || std::floor(frame_rate) != frame_rate ||
+          !supported_frame_rate ||
+          !std::isfinite(smoothing_sigma) || smoothing_sigma < 0 ||
+          smoothing_sigma > 5) {
+        respond_error(call, "invalid_screen_capture_settings",
+                      "Live screen capture frame rate must be one of the "
+                      "supported 1 to 60 FPS rates and "
+                      "smoothing sigma must be 0 to 5.");
+        return;
+      }
+      start_live_screen_capture(call, plugin, static_cast<int>(frame_rate),
+                                smoothing_sigma);
       return;
     }
     if (plugin->active_portal_capture_request != nullptr) {

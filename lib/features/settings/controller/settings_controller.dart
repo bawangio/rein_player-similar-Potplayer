@@ -617,7 +617,19 @@ class SettingsController extends GetxController {
     required int pipSizePercent,
     required int pipHorizontalPosition,
     required int pipVerticalPosition,
+    int? liveScreenCaptureFrameRate,
+    bool? liveScreenCaptureSmoothingEnabled,
   }) async {
+    if (liveScreenCaptureFrameRate != null &&
+        !Settings.liveScreenCaptureFrameRates.contains(
+          liveScreenCaptureFrameRate,
+        )) {
+      throw ArgumentError.value(
+        liveScreenCaptureFrameRate,
+        'liveScreenCaptureFrameRate',
+        'Unsupported live screen capture frame rate.',
+      );
+    }
     settings.captureArea1X = area1X;
     settings.captureArea1Y = area1Y;
     settings.captureArea1Width = area1Width;
@@ -632,6 +644,13 @@ class SettingsController extends GetxController {
     settings.capturePipSizePercent = pipSizePercent;
     settings.capturePipHorizontalPosition = pipHorizontalPosition;
     settings.capturePipVerticalPosition = pipVerticalPosition;
+    if (liveScreenCaptureFrameRate != null) {
+      settings.liveScreenCaptureFrameRate = liveScreenCaptureFrameRate;
+    }
+    if (liveScreenCaptureSmoothingEnabled != null) {
+      settings.liveScreenCaptureSmoothingEnabled =
+          liveScreenCaptureSmoothingEnabled;
+    }
     await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
     update();
   }

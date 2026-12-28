@@ -474,6 +474,11 @@ class IdTranslations {
       LocaleKeys.captureChooseOutputFolder: 'Pilih folder keluaran',
       LocaleKeys.captureAreaCoordinatesHelp:
           'Area memakai koordinat piksel desktop: X, Y, lebar, dan tinggi. Atur lebar dan tinggi ke 0 untuk menonaktifkan area.',
+      LocaleKeys.captureLiveSettingsTitle: 'Tangkapan desktop langsung (Linux)',
+      LocaleKeys.captureLiveFrameRate: 'Laju bingkai maksimum',
+      LocaleKeys.captureLiveSmoothingEnabled: 'Penghalusan Gaussian GStreamer',
+      LocaleKeys.captureLiveSettingsHelp:
+          'Opsi ini hanya berlaku untuk Tangkapan Layar Langsung, bukan tangkapan gambar diam. Penghalusan dapat meningkatkan penggunaan CPU.',
       LocaleKeys.capturePipPrimaryScreen: 'Layar utama',
       LocaleKeys.capturePipPrimaryAreaSelected:
           'Area utama PIP diatur ke Area Tangkapan @area.',

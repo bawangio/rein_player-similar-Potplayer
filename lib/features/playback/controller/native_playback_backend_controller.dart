@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
+import 'package:rein_player/features/settings/models/settings.dart';
 import 'package:rein_player/utils/helpers/linux_media_input_locations.dart';
 
 class LinuxAudioCaptureDevice {
@@ -235,11 +236,25 @@ class NativePlaybackBackendController extends GetxController {
   }) async {
     try {
       await _ensureInitialized();
+      final isLiveScreenCapture = sourceDevice ==
+          LinuxMediaInputLocations.liveScreenCaptureSourceDevice;
+      final captureSettings =
+          isLiveScreenCapture && Get.isRegistered<SettingsController>()
+              ? SettingsController.to.settings
+              : null;
       await _channel.invokeMethod<void>('open', {
         'location': location,
         if (sourceDevice != null) 'sourceDevice': sourceDevice,
         if (audioCaptureDevice != null)
           'audioCaptureDevice': audioCaptureDevice,
+        if (isLiveScreenCapture)
+          'captureFrameRate': captureSettings?.liveScreenCaptureFrameRate ??
+              Settings.defaultLiveScreenCaptureFrameRate,
+        if (isLiveScreenCapture)
+          'captureSmoothingSigma':
+              captureSettings?.liveScreenCaptureSmoothingEnabled == true
+                  ? 1.5
+                  : 0.0,
       });
       hasOpenedMedia = true;
       hasLiveAudioCapture = audioCaptureDevice != null;

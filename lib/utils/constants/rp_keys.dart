@@ -147,6 +147,10 @@ class RpKeysConstants {
       "capturePipHorizontalPositionKey";
   static const String capturePipVerticalPositionKey =
       "capturePipVerticalPositionKey";
+  static const String liveScreenCaptureFrameRateKey =
+      "liveScreenCaptureFrameRateKey";
+  static const String liveScreenCaptureSmoothingEnabledKey =
+      "liveScreenCaptureSmoothingEnabledKey";
   static const String videoFrameSequenceCountKey = "videoFrameSequenceCountKey";
   static const String videoFrameSequenceIntervalMsKey =
       "videoFrameSequenceIntervalMsKey";

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/playback/controller/native_playback_backend_controller.dart';
+import 'package:rein_player/utils/helpers/linux_media_input_locations.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -59,6 +60,26 @@ void main() {
 
     controller.onClose();
   });
+
+  test('passes Linux live capture rate and smoothing settings to native code',
+      () async {
+    final controller = NativePlaybackBackendController();
+    await controller.open(
+      '',
+      sourceDevice: LinuxMediaInputLocations.liveScreenCaptureSourceDevice,
+    );
+
+    expect(
+      calls.firstWhere((call) => call.method == 'open').arguments,
+      {
+        'location': '',
+        'sourceDevice': LinuxMediaInputLocations.liveScreenCaptureSourceDevice,
+        'captureFrameRate': 30,
+        'captureSmoothingSigma': 0.0,
+      },
+    );
+    controller.onClose();
+  }, skip: !Platform.isLinux);
 
   test('starts and stops V4L2 timeshift through the native bridge', () async {
     final controller = NativePlaybackBackendController();

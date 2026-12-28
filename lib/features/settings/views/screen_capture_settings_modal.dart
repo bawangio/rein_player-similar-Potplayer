@@ -1,8 +1,11 @@
+import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
+import 'package:rein_player/features/settings/models/settings.dart';
 import 'package:rein_player/features/tools/controller/tools_controller.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
@@ -26,6 +29,8 @@ class _ScreenCaptureSettingsModalState
   late int _pipSizePercent;
   late int _pipHorizontalPosition;
   late int _pipVerticalPosition;
+  late int _liveScreenCaptureFrameRate;
+  late bool _liveScreenCaptureSmoothingEnabled;
 
   @override
   void initState() {
@@ -52,6 +57,13 @@ class _ScreenCaptureSettingsModalState
         settings.capturePipHorizontalPosition.clamp(0, 100).toInt();
     _pipVerticalPosition =
         settings.capturePipVerticalPosition.clamp(0, 100).toInt();
+    _liveScreenCaptureFrameRate = Settings.liveScreenCaptureFrameRates.contains(
+      settings.liveScreenCaptureFrameRate,
+    )
+        ? settings.liveScreenCaptureFrameRate
+        : Settings.defaultLiveScreenCaptureFrameRate;
+    _liveScreenCaptureSmoothingEnabled =
+        settings.liveScreenCaptureSmoothingEnabled;
   }
 
   @override
@@ -113,6 +125,10 @@ class _ScreenCaptureSettingsModalState
       pipSizePercent: _pipSizePercent,
       pipHorizontalPosition: _pipHorizontalPosition,
       pipVerticalPosition: _pipVerticalPosition,
+      liveScreenCaptureFrameRate:
+          Platform.isLinux ? _liveScreenCaptureFrameRate : null,
+      liveScreenCaptureSmoothingEnabled:
+          Platform.isLinux ? _liveScreenCaptureSmoothingEnabled : null,
     );
     return true;
   }
@@ -216,6 +232,53 @@ class _ScreenCaptureSettingsModalState
                             value: _pipVerticalPosition,
                             onChanged: (value) =>
                                 setState(() => _pipVerticalPosition = value),
+                          ),
+                        ],
+                        if (Platform.isLinux) ...[
+                          const SizedBox(height: 18),
+                          Text(
+                            LocaleKeys.captureLiveSettingsTitle.tr,
+                            style: const TextStyle(
+                              color: RpColors.white,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          DropdownButtonFormField<int>(
+                            initialValue: _liveScreenCaptureFrameRate,
+                            decoration: InputDecoration(
+                              labelText: LocaleKeys.captureLiveFrameRate.tr,
+                            ),
+                            items: [
+                              for (final frameRate
+                                  in Settings.liveScreenCaptureFrameRates)
+                                DropdownMenuItem(
+                                  value: frameRate,
+                                  child: Text('$frameRate FPS'),
+                                ),
+                            ],
+                            onChanged: (value) {
+                              if (value != null) {
+                                setState(
+                                  () => _liveScreenCaptureFrameRate = value,
+                                );
+                              }
+                            },
+                          ),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(
+                              LocaleKeys.captureLiveSmoothingEnabled.tr,
+                              style: const TextStyle(color: RpColors.white),
+                            ),
+                            value: _liveScreenCaptureSmoothingEnabled,
+                            onChanged: (value) => setState(
+                              () => _liveScreenCaptureSmoothingEnabled = value,
+                            ),
+                          ),
+                          Text(
+                            LocaleKeys.captureLiveSettingsHelp.tr,
+                            style: const TextStyle(color: RpColors.white_300),
                           ),
                         ],
                         const SizedBox(height: 18),

@@ -57,6 +57,24 @@ class Settings {
   static const defaultNavigatorTextColor = 0xFFFFFFFF;
   static const defaultNavigatorSecondaryTextColor = 0xFFB0B0B0;
   static const maxNavigatorFontFamilyLength = 100;
+  static const defaultLiveScreenCaptureFrameRate = 30;
+  static const liveScreenCaptureFrameRates = [
+    1,
+    5,
+    10,
+    15,
+    20,
+    24,
+    25,
+    29,
+    30,
+    35,
+    40,
+    45,
+    50,
+    55,
+    60,
+  ];
 
   bool isSubtitleEnabled;
   SubtitleAutoLoadMode subtitleAutoLoadMode;
@@ -139,6 +157,8 @@ class Settings {
   int capturePipSizePercent;
   int capturePipHorizontalPosition;
   int capturePipVerticalPosition;
+  int liveScreenCaptureFrameRate;
+  bool liveScreenCaptureSmoothingEnabled;
   int videoFrameSequenceCount;
   int videoFrameSequenceIntervalMs;
   VideoFrameSequenceIntervalMode videoFrameSequenceIntervalMode;
@@ -275,6 +295,8 @@ class Settings {
     this.capturePipSizePercent = 50,
     this.capturePipHorizontalPosition = 50,
     this.capturePipVerticalPosition = 50,
+    this.liveScreenCaptureFrameRate = defaultLiveScreenCaptureFrameRate,
+    this.liveScreenCaptureSmoothingEnabled = false,
     this.videoFrameSequenceCount = defaultVideoFrameSequenceCount,
     this.videoFrameSequenceIntervalMs = defaultVideoFrameSequenceIntervalMs,
     this.videoFrameSequenceIntervalMode =
@@ -330,6 +352,16 @@ class Settings {
     this.navigatorSecondaryTextColor = defaultNavigatorSecondaryTextColor,
     this.navigatorFontFamily = '',
   });
+
+  static int _readLiveScreenCaptureFrameRate(Object? value) {
+    if (value is! num ||
+        !value.isFinite ||
+        value % 1 != 0 ||
+        !liveScreenCaptureFrameRates.contains(value.toInt())) {
+      return defaultLiveScreenCaptureFrameRate;
+    }
+    return value.toInt();
+  }
 
   factory Settings.fromJson(Map<String, dynamic> json) {
     PlaylistType savedPlaylistType = PlaylistType.values.byName(
@@ -637,6 +669,12 @@ class Settings {
           (json[RpKeysConstants.capturePipVerticalPositionKey] as num?)
                   ?.toInt() ??
               50,
+      liveScreenCaptureFrameRate: _readLiveScreenCaptureFrameRate(
+        json[RpKeysConstants.liveScreenCaptureFrameRateKey],
+      ),
+      liveScreenCaptureSmoothingEnabled:
+          json[RpKeysConstants.liveScreenCaptureSmoothingEnabledKey] as bool? ??
+              false,
       videoFrameSequenceCount: _boundedIntegerSetting(
         json[RpKeysConstants.videoFrameSequenceCountKey],
         min: minVideoFrameSequenceCount,
@@ -917,6 +955,9 @@ class Settings {
       RpKeysConstants.capturePipHorizontalPositionKey:
           capturePipHorizontalPosition,
       RpKeysConstants.capturePipVerticalPositionKey: capturePipVerticalPosition,
+      RpKeysConstants.liveScreenCaptureFrameRateKey: liveScreenCaptureFrameRate,
+      RpKeysConstants.liveScreenCaptureSmoothingEnabledKey:
+          liveScreenCaptureSmoothingEnabled,
       RpKeysConstants.videoFrameSequenceCountKey: videoFrameSequenceCount,
       RpKeysConstants.videoFrameSequenceIntervalMsKey:
           videoFrameSequenceIntervalMs,

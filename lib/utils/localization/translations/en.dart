@@ -382,6 +382,11 @@ class EnTranslations {
     LocaleKeys.captureChooseOutputFolder: 'Choose output folder',
     LocaleKeys.captureAreaCoordinatesHelp:
         'Areas use desktop pixel coordinates: X, Y, width, and height. Set width and height to 0 to disable that area.',
+    LocaleKeys.captureLiveSettingsTitle: 'Live desktop capture (Linux)',
+    LocaleKeys.captureLiveFrameRate: 'Maximum frame rate',
+    LocaleKeys.captureLiveSmoothingEnabled: 'GStreamer Gaussian smoothing',
+    LocaleKeys.captureLiveSettingsHelp:
+        'These options affect Live Screen Capture only, not still screenshots. Smoothing may increase CPU use.',
     LocaleKeys.capturePipPrimaryScreen: 'Primary screen',
     LocaleKeys.capturePipPrimaryAreaSelected:
         'PIP primary area set to Capture Area @area.',

@@ -360,6 +360,10 @@ class LocaleKeys {
   static const captureOutputFolderHint = 'capture.outputFolderHint';
   static const captureChooseOutputFolder = 'capture.chooseOutputFolder';
   static const captureAreaCoordinatesHelp = 'capture.areaCoordinatesHelp';
+  static const captureLiveSettingsTitle = 'capture.liveSettingsTitle';
+  static const captureLiveFrameRate = 'capture.liveFrameRate';
+  static const captureLiveSmoothingEnabled = 'capture.liveSmoothingEnabled';
+  static const captureLiveSettingsHelp = 'capture.liveSettingsHelp';
   static const capturePipPrimaryScreen = 'capture.pipPrimaryScreen';
   static const capturePipPrimaryAreaSelected = 'capture.pipPrimaryAreaSelected';
   static const capturePipWindowSize = 'capture.pipWindowSize';
