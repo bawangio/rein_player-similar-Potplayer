@@ -513,6 +513,15 @@ class KeyboardController extends GetxController {
         return;
       }
 
+      if (currentKey == keyBindings['remove_missing_playlist_items'] &&
+          isCtrlPressed &&
+          !isAltPressed &&
+          !isShiftPressed) {
+        await AlbumContentController.to
+            .removeMissingLocalItemsFromCurrentList();
+        return;
+      }
+
       // Playback speed controls
       if (currentKey == keyBindings['decrease_speed']) {
         PlaybackSpeedController.to.decreaseSpeed();

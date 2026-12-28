@@ -38,6 +38,7 @@ class KeyboardPreferencesController extends GetxController {
     'previous_track': LogicalKeyboardKey.pageUp,
     'delete_and_skip': LogicalKeyboardKey.delete, // With Shift
     'shuffle_playlist': LogicalKeyboardKey.keyS,
+    'remove_missing_playlist_items': LogicalKeyboardKey.keyT, // With Ctrl
     'add_bookmark': LogicalKeyboardKey.keyB, // With Ctrl
     'next_bookmark': LogicalKeyboardKey.keyB,
     'previous_bookmark': LogicalKeyboardKey.keyB, // With Shift
@@ -108,6 +109,8 @@ class KeyboardPreferencesController extends GetxController {
         'previous_track': LocaleKeys.kbdPreviousTrack.tr,
         'delete_and_skip': LocaleKeys.kbdDeleteAndSkip.tr,
         'shuffle_playlist': LocaleKeys.kbdShufflePlaylist.tr,
+        'remove_missing_playlist_items':
+            LocaleKeys.kbdRemoveUnavailablePlaylistItems.tr,
         'add_bookmark': LocaleKeys.kbdAddBookmark.tr,
         'next_bookmark': LocaleKeys.kbdNextBookmark.tr,
         'previous_bookmark': LocaleKeys.kbdPreviousBookmark.tr,
@@ -264,6 +267,7 @@ class KeyboardPreferencesController extends GetxController {
     'toggle_playlist': 1,
     'toggle_developer_log': 1,
     'toggle_keyboard_bindings': 1,
+    'remove_missing_playlist_items': 1,
     'add_bookmark': 1,
     'add_ab_loop_segment': 1,
     'open_file': 1,

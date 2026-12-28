@@ -377,6 +377,8 @@ class IdTranslations {
       LocaleKeys.keyboardHoldAlt: 'Tekan Alt + tombol',
       LocaleKeys.keyboardHoldCtrlAlt: 'Tekan Ctrl + Alt + tombol',
       LocaleKeys.kbdOpenFile: 'Buka File',
+      LocaleKeys.kbdRemoveUnavailablePlaylistItems:
+          'Hapus Item Lokal Playlist yang Tidak Tersedia',
       LocaleKeys.kbdAddCurrentItemToFavorites:
           'Tambahkan Item Saat Ini ke Favorit',
       LocaleKeys.kbdAddCurrentFolderToFavorites:

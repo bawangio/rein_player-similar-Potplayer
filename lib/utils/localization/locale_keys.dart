@@ -1005,6 +1005,8 @@ class LocaleKeys {
   static const kbdPreviousTrack = 'kbd.previousTrack';
   static const kbdDeleteAndSkip = 'kbd.deleteAndSkip';
   static const kbdShufflePlaylist = 'kbd.shufflePlaylist';
+  static const kbdRemoveUnavailablePlaylistItems =
+      'kbd.removeUnavailablePlaylistItems';
   static const kbdAddBookmark = 'kbd.addBookmark';
   static const kbdNextBookmark = 'kbd.nextBookmark';
   static const kbdPreviousBookmark = 'kbd.previousBookmark';

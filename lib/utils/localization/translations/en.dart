@@ -1072,6 +1072,8 @@ class EnTranslations {
     LocaleKeys.kbdPreviousTrack: 'Previous Track',
     LocaleKeys.kbdDeleteAndSkip: 'Delete Playlist Item and Skip to Next',
     LocaleKeys.kbdShufflePlaylist: 'Shuffle Playlist',
+    LocaleKeys.kbdRemoveUnavailablePlaylistItems:
+        'Remove Unavailable Local Playlist Items',
     LocaleKeys.kbdAddBookmark: 'Add Bookmark',
     LocaleKeys.kbdNextBookmark: 'Jump to Next Bookmark',
     LocaleKeys.kbdPreviousBookmark: 'Jump to Previous Bookmark',

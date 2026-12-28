@@ -311,6 +311,7 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
       'toggle_playlist',
       'toggle_developer_log',
       'toggle_keyboard_bindings',
+      'remove_missing_playlist_items',
       'add_bookmark',
       'add_ab_loop_segment',
       'open_file',

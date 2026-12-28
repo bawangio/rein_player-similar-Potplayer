@@ -87,6 +87,10 @@ void main() {
       bindings['cycle_video_bottom_margin'],
       LogicalKeyboardKey.keyB,
     );
+    expect(
+      bindings['remove_missing_playlist_items'],
+      LogicalKeyboardKey.keyT,
+    );
   });
 
   test('deleting a URL history entry preserves the other URLs', () async {
@@ -466,6 +470,26 @@ void main() {
         action: 'open_menu_navigator',
       ),
       'open_menu_navigator',
+    );
+  });
+
+  test('Ctrl+T cleanup is remappable without colliding with plain T', () {
+    final controller = KeyboardPreferencesController()
+      ..keyBindings.addAll(KeyboardPreferencesController.defaultBindings);
+
+    expect(
+      controller.getActionForKey(
+        LogicalKeyboardKey.keyT,
+        action: 'remove_missing_playlist_items',
+      ),
+      'remove_missing_playlist_items',
+    );
+    expect(
+      controller.getActionForKey(
+        LogicalKeyboardKey.keyT,
+        action: 'increase_video_contrast',
+      ),
+      'increase_video_contrast',
     );
   });
 
