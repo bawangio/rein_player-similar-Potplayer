@@ -130,6 +130,14 @@ as Rein Player defaults. Album Settings, file pickers, and URL dialogs overlap
 the separately inventoried Album/Favorites and Open groups; implement or
 extend them only in those owning stages.
 
+The Linux playlist sidebar now sorts its visible listing by natural filename,
+extension, duration once loaded, local file size, local modified time, or
+random order, with an ascending/descending control. Directories remain first,
+and unavailable metadata is placed last. This changes only the in-memory
+listing; it does not persist a custom playback queue or change disk order.
+Custom sort shortcuts, title-tag/release-date sorting, multi-select, and the
+remaining bulk playlist actions are still gaps.
+
 ## Pages 57–59: A-B / section repeat (overlap)
 
 The menu covers setting/resetting points A and B; moving either point and both

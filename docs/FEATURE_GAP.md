@@ -72,7 +72,7 @@ group and the English (US)/Indonesian language restriction are implemented.
 | Seamless playback and preload | `Playback.pdf` pp. 63–65 | Sebagian | Playback Settings enables a GStreamer `playbin` `about-to-finish` callback that sets the next `uri` on the existing pipeline; app playlist state follows the native stream-start event. mpv and VLC retain normal completion/open fallback; unsupported GStreamer sources also fall back when no transition event occurs. | Keep the setting opt-in and backend-specific; do not promise gapless output across codecs, containers, network/live sources, or other backends. Do not switch the selected backend implicitly. | Tinggi | P2 |
 | Playback settings and Windows-only actions | `Playback.pdf` pp. 1, 66–73 | Sebagian | [`playback_settings_modal.dart`](../lib/features/settings/views/playback_settings_modal.dart) and [`settings.dart`](../lib/features/settings/models/settings.dart) expose persisted repeat, shuffle, intro/outro seconds, GStreamer seamless playback, and hide-cursor preferences. Cursor hiding uses Flutter's Linux mouse cursor API while playing. Screen-saver inhibition, Windows Recycle Bin, Registry/INI and process-priority actions are not implemented. | Preserve Linux-native settings and defaults; do not claim screen-saver inhibition or Windows-only actions. | Sedang–tinggi | P2 |
 | Bookmark/A-B and Playlist/Album content in Playback PDF | `Playback.pdf` pp. 2–6, 16–59 | Sebagian | Existing bookmarks and A-B loop segments are implemented; pages 16–56 overlap Album/Playlist inventories. See [`Playback.md`](inventory/Playback.md), [`Album or Favorite.md`](inventory/Album-or-Favorite.md), and the Playlist gap row below. | Do not duplicate these implementations. Verify only additional bookmark/A-B timing settings in their owning feature group; handle Playlist/Album actions in their separately approved stages. | Sedang | P2 |
-| Playlist sorting and controls | `Main.pdf` pp. 50–67; `Playlist.pdf` p. 1 | Sebagian | Playlist and album controllers/UI exist; [`album_content_controller.dart`](../lib/features/playlist/controller/album_content_controller.dart) has one basic sort helper and shuffle. The screenshots show several sort keys, remove variants, add/edit/file operations, keyboard bindings, toolbar actions, and album navigator setup not all exposed as equivalent operations. | Add only missing sort/menu operations using current playlist state; retain Linux file pickers and avoid Windows-only Recycle Bin semantics. | Sedang | P2 |
+| Playlist sorting and controls | `Main.pdf` pp. 50–67; `Playback.pdf` pp. 16–56; `Playlist.pdf` p. 1 | Sebagian | [`video_collection_sources.dart`](../lib/features/playlist/views/video_collection_sources.dart) now exposes an in-memory sort menu for natural name, extension, loaded duration, local file size, local modified date, and random order, plus ascending/descending direction. Directories remain first; unavailable duration/file metadata sorts last. [`playlist_sort.dart`](../lib/features/playlist/models/playlist_sort.dart) contains the comparator. This sorts the visible current listing only and does not change album storage or filesystem order. Existing item context actions include play, open location, copy path, properties, remove from current listing, and confirmed delete from disk. Multi-selection, title-tag/release-date sorting, persistent custom queue ordering, keyboard sort bindings, search, most bulk remove/add/edit/reorder/file-copy actions, and the full settings dialog remain absent. | Keep current album and external/remote read-only models. Continue adding safe operations without implying that removing a scanned directory entry persists or deletes the file; deletion stays explicitly confirmed and never claims Windows Recycle Bin behavior. | Sedang | P2 |
 | Subtitle loading, visibility, and basic styling | `Main.pdf` pp. 3–10, 14, 17, 46–47; `Open.pdf` pp. 1, 74–80; [`Subtitles.pdf`](inventory/Subtitles.md) pp. 1–24, 84–96; `Tools.pdf` p. 6 | Sebagian | [`subtitle_controller.dart`](../lib/features/playback/controller/subtitle_controller.dart) loads/reloads local and remote SRT/VTT/ASS/SSA, combines SRT/WebVTT on mpv, and toggles/disables subtitles. [`subtitle_settings_modal.dart`](../lib/features/settings/views/subtitle_settings_modal.dart) and [`subtitle_styling_controller.dart`](../lib/features/settings/controller/subtitle_styling_controller.dart) persist basic font, position, alignment, color, and outline controls. Remote URL processing is limited to mpv and a 16 MiB response cap. Main.pdf shows translation/charset/style and second-subtitle menus, a 3D subtitle mode, the Control Panel Subtitle tab, and a font dialog. | Preserve current mpv behavior and style values. Add only Linux/backend-supported controls; do not imply GDI, DirectWrite, TV-OUT, VMR, or EVR parity. | Sedang | P1 |
 | Subtitle tracks, priority, sync, encoding, and auto-load | `Subtitles.pdf` pp. 1, 25–32, 84–96, 97–123; `Playback.pdf` pp. 57–59; `Tools.pdf` p. 6 | Sebagian | [`subtitle_controller.dart`](../lib/features/playback/controller/subtitle_controller.dart) selects tracks and adjusts/resets mpv `sub-delay`; Linux native GStreamer uses playbin `current-text`/`subtitle-offset`, and VLC uses libVLC `spu`/`spu_delay` through [`rein_player_backend_plugin.cc`](../linux/rein_player_backend_plugin.cc). [`subtitle_settings_modal.dart`](../lib/features/settings/views/subtitle_settings_modal.dart) applies `sub-auto`/`slang` and optional extra search folders to mpv while preserving its existing paths. An opt-in debounced watcher reloads manually loaded single/combined subtitle files only while mpv is active. Encoding and native-backend external subtitle loading remain gaps; automatically discovered subtitle files are not watched. | Preserve backend-specific APIs and defaults. Keep the new folder/watch controls mpv-only until other backends expose reliable equivalent APIs; retain file encoding and cue-level sync as separate gaps. | Sedang–tinggi | P1 |
 | Subtitle cue editor and save | `Subtitles.pdf` pp. 7–9, 97–123; `Tools.pdf` p. 6 | Sebagian | [`subtitle_editor_dialog.dart`](../lib/features/settings/views/subtitle_editor_dialog.dart) opens, edits, adds/deletes, and saves SRT, WebVTT, ASS, and SSA cues. [`subtitle_browser_dialog.dart`](../lib/features/settings/views/subtitle_browser_dialog.dart) opens a subtitle file for read-only cue browsing, seeks playback when a cue is selected, and highlights the cue at the current position. It does not change the active subtitle track. [`subtitle_document.dart`](../lib/utils/helpers/subtitle_document.dart) preserves cue IDs, timing syntax, ASS/SSA event fields, and non-cue metadata. Multi-track browsing, cue sync tools, preview/edit integration, and translated subtitle saving remain absent. | Keep editing independent of playback/backend and browsing read-only. Add sync/save actions only with explicit cue/time semantics; retain lossless format-specific serialization. | Sedang | P2 |
@@ -282,7 +282,7 @@ melaporkan langkah uji manual serta bentrok kompatibilitas.
 | Urutan usulan | Kelompok menu | Status/gap sasaran | Kesulitan / prioritas |
 |---:|---|---|---|
 | 1 | Control Panel | Selesai untuk scope tahap 1: empat tab dan shortcut F7 memakai controller/fitur yang sudah ada. Equalizer/preset dan kontrol PDF lain yang belum ada tetap menjadi gap. | Sedang / P1 |
-| 2 | Playlist | Pertahankan model album/playlist; lengkapi mode sort, operasi add/edit/remove dan shortcut yang portable. Jangan terapkan penghapusan Recycle Bin Windows pada Linux. | Sedang / P2 |
+| 2 | Playlist | Pengurutan tampilan saat ini tersedia untuk nama, ekstensi, durasi yang sudah dimuat, ukuran/tanggal file lokal, acak, dan arah naik/turun; tidak mengubah penyimpanan album. Lanjutkan aksi multi-pilih, hapus/duplikat, cari, operasi add/edit/reorder yang aman, dan shortcut setelah model daftar saat ini dipastikan. Jangan terapkan penghapusan Recycle Bin Windows pada Linux. | Sedang / P2 |
 | 3 | Audio | Track selection sudah ada; uji kelayakan equalizer/preset dan output/effects per backend sebelum membuat UI. | Tinggi / P2 |
 | 4 | Filters | Root menu belum ada; tampilkan hanya filter/decoder yang benar-benar didukung mpv/GStreamer/VLC. DirectShow/Windows filter tidak ditiru. | Tinggi / P2 |
 | 5 | Frame Size | Evaluasi hanya kontrol ukuran frame yang belum tercakup; pakai Video > Geometry/resize bila fungsi yang sama sudah ada. | Sedang / P2 |
@@ -507,8 +507,10 @@ packaging, and manual test steps before moving on.
 3. **Album/Favorites:** implemented editor management using existing album
    storage. Verify add/edit/order/play flows, URL favorites, and the Linux
    picker behavior before moving on.
-4. **Playlist:** implement missing sorting and playlist actions without
-   rewriting playlist storage.
+4. **Playlist:** visible-list sorting is implemented without changing
+   playlist storage. Add remaining safe actions incrementally; first establish
+   whether they operate on a scanned folder, a read-only external list, or a
+   mutable queue before exposing remove/reorder shortcuts.
 5. **Subtitles (phase 1 approved):** mpv track selection and subtitle delay
    controls are implemented; validate them on supported Linux builds before
    expanding the scope. Preserve mpv loading, SRT/WebVTT combination,
@@ -1018,6 +1020,24 @@ dependency of the `.deb`. Desktop GUI verification remains outstanding.
     with a test account; verify credentials are absent from URL history and
     persisted media locations. Provider services/codecs vary, so use test
     accounts only.
+
+## Manual verification — Playlist sorting
+
+1. Open a local folder/playlist with numbered filenames, subfolders, and media
+   of different extensions. Use the playlist header sort menu to choose Name,
+   Extension, Duration, File size, and Modified date. Confirm folders remain
+   first, available metadata sorts in the chosen direction, and items with
+   unavailable duration or filesystem metadata appear after known values.
+2. Toggle the direction control and confirm the selected criterion reverses.
+   Choose Random and confirm the order changes while the direction control is
+   disabled. Confirm the current playing item remains selected after a sort.
+3. Switch albums or reload the folder and verify that sorting affected only
+   the visible in-memory listing: it did not rename, move, or delete files, and
+   no custom playback order was written to album storage. Repeat with a
+   read-only external/remote listing; unsupported remote size/date metadata
+   must fall back after known values without changing the source.
+
+No apt runtime or build dependency was added.
 
 ## Manual verification — Playback
 

@@ -1213,6 +1213,13 @@ class EnTranslations {
     LocaleKeys.albumNa: 'N/A',
     LocaleKeys.albumFileNotFound: 'File not found',
     LocaleKeys.albumFailedGetProperties: 'Failed to get file properties',
+    LocaleKeys.playlistSort: 'Sort playlist',
+    LocaleKeys.playlistSortName: 'Name',
+    LocaleKeys.playlistSortExtension: 'Extension',
+    LocaleKeys.playlistSortDuration: 'Duration',
+    LocaleKeys.playlistSortSize: 'File size',
+    LocaleKeys.playlistSortModified: 'Modified date',
+    LocaleKeys.playlistSortRandom: 'Random',
 
     // About
     LocaleKeys.aboutViewOnGitHub: 'View on GitHub',

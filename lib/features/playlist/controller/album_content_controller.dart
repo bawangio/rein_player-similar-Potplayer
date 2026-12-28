@@ -10,6 +10,7 @@ import 'package:rein_player/features/playlist/controller/album_controller.dart';
 import 'package:rein_player/features/playlist/controller/remote_playlist_controller.dart';
 import 'package:rein_player/features/playlist/controller/playlist_controller.dart';
 import 'package:rein_player/features/playlist/models/playlist_item.dart';
+import 'package:rein_player/features/playlist/models/playlist_sort.dart';
 import 'package:rein_player/utils/constants/rp_extensions.dart';
 import 'package:rein_player/utils/extensions/media_extensions.dart';
 import 'package:rein_player/utils/helpers/duration_helper.dart';
@@ -23,6 +24,9 @@ class AlbumContentController extends GetxController {
   final RxBool isLoading = false.obs;
   final RxBool canNavigateBack = false.obs;
   final RxBool isReadOnly = false.obs;
+  final Rx<PlaylistSortCriterion> sortCriterion =
+      PlaylistSortCriterion.name.obs;
+  final RxBool sortAscending = true.obs;
 
   final List<String> _navigationStack = [];
 
@@ -33,6 +37,7 @@ class AlbumContentController extends GetxController {
   final RxBool isKeyboardNavigating = false.obs;
   final ScrollController scrollController = ScrollController();
   Timer? _selectionTimer;
+  int _sortRequestId = 0;
 
   Future<void> loadDirectory(String dirPath, {navDirection = "down"}) async {
     try {
@@ -228,8 +233,95 @@ class AlbumContentController extends GetxController {
     await AlbumController.to.dumpAllAlbumsToStorage();
   }
 
-  void sortPlaylistContent() {
-    currentContent.sort(RpMediaHelper.sortMediaFiles);
+  Future<void> sortPlaylistContent(PlaylistSortCriterion criterion) async {
+    final requestId = ++_sortRequestId;
+    sortCriterion.value = criterion;
+    if (criterion == PlaylistSortCriterion.random) {
+      final selectedLocation = _locationAt(selectedIndex.value);
+      final lastNavigationLocation = _locationAt(lastNavigationIndex.value);
+      currentContent.shuffle();
+      _restoreNavigationPosition(selectedLocation, lastNavigationLocation);
+      return;
+    }
+
+    final items = List<PlaylistItem>.of(currentContent);
+    final stats = <PlaylistItem, FileStat>{};
+    if (criterion == PlaylistSortCriterion.size ||
+        criterion == PlaylistSortCriterion.modified) {
+      for (var start = 0; start < items.length; start += 64) {
+        final batch = items.skip(start).take(64);
+        final results = await Future.wait(batch.map(_statForItem));
+        for (var index = 0; index < results.length; index++) {
+          final stat = results[index];
+          if (stat != null) stats[items[start + index]] = stat;
+        }
+      }
+    }
+
+    if (requestId != _sortRequestId ||
+        items.length != currentContent.length ||
+        items.asMap().entries.any(
+              (entry) => currentContent[entry.key] != entry.value,
+            )) {
+      return;
+    }
+
+    final selectedLocation = _locationAt(selectedIndex.value, items: items);
+    final lastNavigationLocation =
+        _locationAt(lastNavigationIndex.value, items: items);
+    final ordered = items.indexed.toList()
+      ..sort((first, second) {
+        final result = comparePlaylistItems(
+          first.$2,
+          second.$2,
+          criterion: criterion,
+          ascending: sortAscending.value,
+          firstStat: stats[first.$2],
+          secondStat: stats[second.$2],
+        );
+        return result != 0 ? result : first.$1.compareTo(second.$1);
+      });
+    currentContent.assignAll(ordered.map((entry) => entry.$2));
+    _restoreNavigationPosition(selectedLocation, lastNavigationLocation);
+  }
+
+  Future<FileStat?> _statForItem(PlaylistItem item) async {
+    if (item.isDirectory || Uri.tryParse(item.location)?.hasScheme == true) {
+      return null;
+    }
+    try {
+      return await FileStat.stat(item.location);
+    } on FileSystemException {
+      return null;
+    }
+  }
+
+  void toggleSortDirection() {
+    if (sortCriterion.value == PlaylistSortCriterion.random) return;
+    sortAscending.toggle();
+    sortPlaylistContent(sortCriterion.value);
+  }
+
+  String? _locationAt(int index, {List<PlaylistItem>? items}) {
+    final content = items ?? currentContent;
+    return index >= 0 && index < content.length
+        ? content[index].location
+        : null;
+  }
+
+  void _restoreNavigationPosition(
+    String? selectedLocation,
+    String? lastNavigationLocation,
+  ) {
+    if (selectedLocation != null) {
+      selectedIndex.value = currentContent
+          .indexWhere((item) => item.location == selectedLocation);
+      _scrollToSelected();
+    }
+    if (lastNavigationLocation != null) {
+      lastNavigationIndex.value = currentContent
+          .indexWhere((item) => item.location == lastNavigationLocation);
+    }
   }
 
   void shufflePlaylistContent() {
