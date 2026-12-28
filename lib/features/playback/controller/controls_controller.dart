@@ -429,7 +429,7 @@ class ControlsController extends GetxController {
     }
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
-      allowedExtensions: [bluRay ? 'mpls' : 'ifo'],
+      allowedExtensions: bluRay ? ['mpls', 'mpl'] : ['ifo'],
       allowMultiple: false,
     );
     final filePath = result?.files.single.path;
@@ -439,9 +439,18 @@ class ControlsController extends GetxController {
       throw FileSystemException(
           'Selected disc structure was not found.', filePath);
     }
-    final expectedExtension = bluRay ? '.mpls' : '.ifo';
-    if (path.extension(filePath).toLowerCase() != expectedExtension) {
+    final extension = path.extension(filePath).toLowerCase();
+    final expectedExtensions = bluRay ? {'.mpls', '.mpl'} : {'.ifo'};
+    if (!expectedExtensions.contains(extension)) {
       throw ArgumentError.value(filePath, 'filePath', 'Invalid disc structure');
+    }
+    final playlistId = bluRay ? path.basenameWithoutExtension(filePath) : null;
+    if (playlistId != null && !RegExp(r'^\d{1,5}$').hasMatch(playlistId)) {
+      throw ArgumentError.value(
+        filePath,
+        'filePath',
+        'The selected Blu-ray playlist must have a numeric MPLS filename.',
+      );
     }
     final selectedDirectory = file.parent;
     final discRoot = bluRay
@@ -450,7 +459,11 @@ class ControlsController extends GetxController {
     if (discRoot == null) {
       throw ArgumentError.value(filePath, 'filePath', 'Invalid disc structure');
     }
-    await _openLinuxDiscRoot(discRoot, bluRay: bluRay);
+    await _openLinuxDiscRoot(
+      discRoot,
+      bluRay: bluRay,
+      bluRayPlaylistId: playlistId,
+    );
   }
 
   Future<void> openLinuxDiscImage({required bool bluRay}) async {
@@ -542,6 +555,7 @@ class ControlsController extends GetxController {
   Future<void> _openLinuxDiscRoot(
     String discRoot, {
     required bool bluRay,
+    String? bluRayPlaylistId,
     bool preserveMountedDiscImage = false,
   }) async {
     if (!preserveMountedDiscImage) await _unmountDiscImage();
@@ -550,6 +564,7 @@ class ControlsController extends GetxController {
       backend: backend,
       devicePath: discRoot,
       bluRay: bluRay,
+      bluRayPlaylistId: bluRayPlaylistId,
     );
     if (backend == PlaybackBackendKind.mpv) {
       await VideoPlayer.getInstance.setProperty(

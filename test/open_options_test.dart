@@ -127,6 +127,33 @@ void main() {
     );
     expect(
       LinuxMediaInputLocations.opticalDisc(
+        backend: PlaybackBackendKind.mpv,
+        devicePath: '/media/disc',
+        bluRay: true,
+        bluRayPlaylistId: '00042',
+      ),
+      'bd://mpls/00042',
+    );
+    expect(
+      LinuxMediaInputLocations.opticalDisc(
+        backend: PlaybackBackendKind.vlc,
+        devicePath: '/dev/sr0',
+        bluRay: true,
+        bluRayPlaylistId: '00042',
+      ),
+      'bluray:///dev/sr0',
+    );
+    expect(
+      () => LinuxMediaInputLocations.opticalDisc(
+        backend: PlaybackBackendKind.mpv,
+        devicePath: '/media/disc',
+        bluRay: true,
+        bluRayPlaylistId: '../42',
+      ),
+      throwsArgumentError,
+    );
+    expect(
+      LinuxMediaInputLocations.opticalDisc(
         backend: PlaybackBackendKind.vlc,
         devicePath: '/dev/sr0',
         bluRay: false,

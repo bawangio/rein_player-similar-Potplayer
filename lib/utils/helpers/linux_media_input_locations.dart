@@ -25,9 +25,22 @@ class LinuxMediaInputLocations {
     required PlaybackBackendKind backend,
     required String devicePath,
     required bool bluRay,
+    String? bluRayPlaylistId,
   }) {
+    if (bluRayPlaylistId != null &&
+        (!bluRay || !RegExp(r'^\d{1,5}$').hasMatch(bluRayPlaylistId))) {
+      throw ArgumentError.value(
+        bluRayPlaylistId,
+        'bluRayPlaylistId',
+        'Blu-ray playlist IDs must contain one to five digits.',
+      );
+    }
     return switch (backend) {
-      PlaybackBackendKind.mpv => bluRay ? 'bd://' : 'dvd://',
+      PlaybackBackendKind.mpv => bluRayPlaylistId != null
+          ? 'bd://mpls/$bluRayPlaylistId'
+          : bluRay
+              ? 'bd://'
+              : 'dvd://',
       PlaybackBackendKind.vlc => _vlcDiscLocation(
           devicePath,
           bluRay: bluRay,
