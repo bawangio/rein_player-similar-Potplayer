@@ -1142,6 +1142,8 @@ class LocaleKeys {
   static const playlistInvertVisibleSelection =
       'playlist.invertVisibleSelection';
   static const playlistRemoveDuplicates = 'playlist.removeDuplicates';
+  static const playlistRemoveMissingLocalItems =
+      'playlist.removeMissingLocalItems';
   static const playlistRemoveSelected = 'playlist.removeSelected';
 
   // Album

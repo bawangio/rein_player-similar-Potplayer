@@ -143,6 +143,51 @@ class AlbumContentController extends GetxController {
     return originalLength - currentContent.length;
   }
 
+  Future<int> removeMissingLocalItemsFromCurrentList() async {
+    final items = List<PlaylistItem>.of(currentContent);
+    final missingLocations = <String>{};
+    for (var start = 0; start < items.length; start += 64) {
+      final batch = items.skip(start).take(64);
+      final results = await Future.wait(batch.map(_isMissingLocalItem));
+      for (var index = 0; index < results.length; index++) {
+        if (results[index]) {
+          missingLocations.add(items[start + index].location);
+        }
+      }
+    }
+
+    if (items.length != currentContent.length ||
+        items.asMap().entries.any(
+              (entry) => currentContent[entry.key] != entry.value,
+            ) ||
+        missingLocations.isEmpty) {
+      return 0;
+    }
+
+    final selectedLocation = _locationAt(selectedIndex.value);
+    final lastNavigationLocation = _locationAt(lastNavigationIndex.value);
+    final originalLength = currentContent.length;
+    currentContent.removeWhere(
+      (item) => missingLocations.contains(item.location),
+    );
+    selectedLocations.removeWhere(missingLocations.contains);
+    _restoreNavigationPosition(selectedLocation, lastNavigationLocation);
+    return originalLength - currentContent.length;
+  }
+
+  Future<bool> _isMissingLocalItem(PlaylistItem item) async {
+    if (Uri.tryParse(item.location)?.hasScheme == true ||
+        !path.isAbsolute(item.location)) {
+      return false;
+    }
+    try {
+      return await FileSystemEntity.type(item.location) ==
+          FileSystemEntityType.notFound;
+    } on FileSystemException {
+      return false;
+    }
+  }
+
   Future<void> loadDirectory(String dirPath, {navDirection = "down"}) async {
     try {
       final List<PlaylistItem> mediaFiles =

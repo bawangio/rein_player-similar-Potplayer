@@ -94,4 +94,21 @@ void main() {
     expect(controller.currentContent, [firstEntry, secondEntry]);
     expect(await File(duplicatePath).exists(), isTrue);
   });
+
+  test('missing-item cleanup only removes unavailable local paths', () async {
+    final controller = AlbumContentController.to;
+    final existing = item('existing.mkv');
+    final missing = item('missing.mkv');
+    final remote = PlaylistItem(
+      name: 'Remote stream',
+      location: 'https://example.test/stream',
+      isDirectory: false,
+    );
+    await File(existing.location).writeAsBytes([1]);
+    controller.currentContent.addAll([existing, missing, remote]);
+
+    expect(await controller.removeMissingLocalItemsFromCurrentList(), 1);
+    expect(controller.currentContent, [existing, remote]);
+    expect(await File(existing.location).exists(), isTrue);
+  });
 }

@@ -143,7 +143,9 @@ removing selected entries from the in-memory listing only. It never deletes
 the underlying file or modifies a read-only external playlist source; reload
 restores removed entries. It can also remove repeated exact locations from
 the current listing while keeping their first occurrence; this does not delete
-files or edit the source playlist. Other bulk playlist actions are still gaps.
+files or edit the source playlist. Unavailable local absolute paths can also
+be filtered from the temporary listing; remote URIs and filesystem errors are
+preserved. Other bulk playlist actions are still gaps.
 
 ## Pages 57–59: A-B / section repeat (overlap)
 
