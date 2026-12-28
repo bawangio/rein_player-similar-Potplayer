@@ -855,6 +855,7 @@ class ControlsController extends GetxController {
     AlbumController.to.updateSelectedAlbumIndex(0);
     AlbumController.to.updateAlbumCurrentItemToPlay("");
     AlbumController.to.setDefaultAlbum("");
+    AlbumContentController.to.clearPlaylistSelection();
     AlbumContentController.to.currentContent.clear();
   }
 
@@ -963,6 +964,7 @@ class ControlsController extends GetxController {
     final shouldClear = SettingsController.to.settings.playlistLoadBehavior ==
         PlaylistLoadBehavior.clearAndReplace;
     if (shouldClear) {
+      AlbumContentController.to.clearPlaylistSelection();
       AlbumContentController.to.currentContent.clear();
     }
     AlbumContentController.to.addToCurrentPlaylistContent(

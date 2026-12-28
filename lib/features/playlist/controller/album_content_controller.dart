@@ -30,6 +30,8 @@ class AlbumContentController extends GetxController {
   final RxBool sortAscending = true.obs;
   final RxBool isPlaylistSearchVisible = false.obs;
   final RxString playlistSearchQuery = ''.obs;
+  final RxBool isPlaylistSelectionMode = false.obs;
+  final RxSet<String> selectedLocations = <String>{}.obs;
   final TextEditingController playlistSearchController =
       TextEditingController();
 
@@ -65,6 +67,65 @@ class AlbumContentController extends GetxController {
     playlistSearchQuery.value = '';
   }
 
+  void togglePlaylistSelectionMode() {
+    isPlaylistSelectionMode.toggle();
+    clearPlaylistSelection();
+  }
+
+  void toggleItemSelection(String location) {
+    if (!isPlaylistSelectionMode.value) return;
+    if (!selectedLocations.add(location)) {
+      selectedLocations.remove(location);
+    }
+  }
+
+  void selectAllVisibleItems() {
+    selectedLocations.addAll(visibleContent.map((item) => item.location));
+  }
+
+  void invertVisibleItemSelection() {
+    for (final item in visibleContent) {
+      if (!selectedLocations.add(item.location)) {
+        selectedLocations.remove(item.location);
+      }
+    }
+  }
+
+  void clearPlaylistSelection() {
+    selectedLocations.clear();
+  }
+
+  int removeSelectedFromCurrentList() {
+    final selected = selectedLocations.toSet();
+    if (selected.isEmpty) return 0;
+
+    final selectedLocation = _locationAt(selectedIndex.value);
+    final lastNavigationLocation = _locationAt(lastNavigationIndex.value);
+    final oldLastNavigationIndex = lastNavigationIndex.value;
+    final removedCount =
+        currentContent.where((item) => selected.contains(item.location)).length;
+    currentContent.removeWhere((item) => selected.contains(item.location));
+    clearPlaylistSelection();
+
+    selectedIndex.value =
+        selectedLocation == null || selected.contains(selectedLocation)
+            ? -1
+            : currentContent
+                .indexWhere((item) => item.location == selectedLocation);
+    if (lastNavigationLocation == null) {
+      lastNavigationIndex.value = -1;
+    } else if (selected.contains(lastNavigationLocation)) {
+      lastNavigationIndex.value = currentContent.isEmpty
+          ? -1
+          : oldLastNavigationIndex.clamp(0, currentContent.length - 1).toInt();
+    } else {
+      lastNavigationIndex.value = currentContent
+          .indexWhere((item) => item.location == lastNavigationLocation);
+    }
+    if (selectedIndex.value >= 0) _scrollToSelected();
+    return removedCount;
+  }
+
   Future<void> loadDirectory(String dirPath, {navDirection = "down"}) async {
     try {
       final List<PlaylistItem> mediaFiles =
@@ -75,6 +136,7 @@ class AlbumContentController extends GetxController {
       }
 
       currentContent.value = mediaFiles;
+      clearPlaylistSelection();
 
       loadDurationsInBackground();
       _initializeNavigationPosition();
@@ -85,6 +147,7 @@ class AlbumContentController extends GetxController {
 
   void clearContent() {
     currentContent.clear();
+    clearPlaylistSelection();
   }
 
   void addToCurrentPlaylistContent(PlaylistItem item) {
@@ -97,6 +160,7 @@ class AlbumContentController extends GetxController {
     if (items.isEmpty) return;
     if (clearBefore) {
       currentContent.clear();
+      clearPlaylistSelection();
       // Reset navigation when clearing content
       lastNavigationIndex.value = -1;
       selectedIndex.value = -1;
@@ -431,6 +495,7 @@ class AlbumContentController extends GetxController {
   // Context menu actions
   void removeItemFromPlaylist(PlaylistItem item) {
     currentContent.removeWhere((media) => media.location == item.location);
+    selectedLocations.remove(item.location);
   }
 
   Future<bool> deleteItemFromDisk(PlaylistItem item) async {

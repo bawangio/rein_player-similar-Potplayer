@@ -36,10 +36,12 @@ class ExternalPlaylistController extends GetxController {
         ExternalSourceMode.playedItems => _loadPlayedItems(),
         ExternalSourceMode.bookmarkedItems => _loadBookmarkedItems(),
       };
+      content.clearPlaylistSelection();
       content.currentContent.value = items;
       content.canNavigateBack.value = false;
       content.clearNavigationStack();
     } catch (error) {
+      content.clearPlaylistSelection();
       content.currentContent.clear();
       RpSnackbar.error(message: 'Could not load external playlist: $error');
     } finally {

@@ -137,8 +137,11 @@ and unavailable metadata is placed last. This changes only the in-memory
 listing; it does not persist a custom playback queue or change disk order.
 The sidebar also filters its visible listing case-insensitively by displayed
 name or path; it does not inspect embedded title metadata. Custom sort/search
-shortcuts, title-tag/release-date sorting, multi-select, and the remaining bulk
-playlist actions are still gaps.
+shortcuts and title-tag/release-date sorting remain gaps. Selection mode
+supports selecting visible items, selecting/inverting all visible items, and
+removing selected entries from the in-memory listing only. It never deletes
+the underlying file or modifies a read-only external playlist source; reload
+restores removed entries. Other bulk playlist actions are still gaps.
 
 ## Pages 57–59: A-B / section repeat (overlap)
 

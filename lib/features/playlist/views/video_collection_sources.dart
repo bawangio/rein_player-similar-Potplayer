@@ -113,6 +113,23 @@ class RpVideoCollectionSources extends StatelessWidget {
                   onPressed: controller.togglePlaylistSearch,
                 ),
               ),
+              Obx(
+                () => IconButton(
+                  tooltip: LocaleKeys.playlistSelectionMode.tr,
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
+                  constraints:
+                      const BoxConstraints.tightFor(width: 28, height: 32),
+                  icon: Icon(
+                    controller.isPlaylistSelectionMode.value
+                        ? Icons.check_box
+                        : Icons.check_box_outline_blank,
+                    size: 18,
+                    color: RpColors.black_300,
+                  ),
+                  onPressed: controller.togglePlaylistSelectionMode,
+                ),
+              ),
             ],
           ),
         ),
@@ -146,6 +163,55 @@ class RpVideoCollectionSources extends StatelessWidget {
                             width: 28, height: 32),
                         icon: const Icon(Icons.close, size: 16),
                         onPressed: controller.togglePlaylistSearch,
+                      ),
+                    ],
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
+        Obx(
+          () => controller.isPlaylistSelectionMode.value
+              ? Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  child: Row(
+                    children: [
+                      Text(
+                        LocaleKeys.playlistSelectedCount.trParams({
+                          'count':
+                              controller.selectedLocations.length.toString(),
+                        }),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        tooltip: LocaleKeys.playlistSelectAllVisible.tr,
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(
+                            width: 28, height: 30),
+                        icon: const Icon(Icons.select_all, size: 17),
+                        onPressed: controller.selectAllVisibleItems,
+                      ),
+                      IconButton(
+                        tooltip: LocaleKeys.playlistInvertVisibleSelection.tr,
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(
+                            width: 28, height: 30),
+                        icon: const Icon(Icons.flip_to_back, size: 16),
+                        onPressed: controller.invertVisibleItemSelection,
+                      ),
+                      IconButton(
+                        tooltip: LocaleKeys.playlistRemoveSelected.tr,
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(
+                            width: 28, height: 30),
+                        icon: const Icon(Icons.playlist_remove, size: 17),
+                        onPressed: controller.selectedLocations.isEmpty
+                            ? null
+                            : controller.removeSelectedFromCurrentList,
                       ),
                     ],
                   ),

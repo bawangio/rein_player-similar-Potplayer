@@ -53,6 +53,7 @@ class RemotePlaylistController extends GetxController {
     content.isLoading.value = true;
     try {
       final items = await _backend.listDirectory(uri, album);
+      content.clearPlaylistSelection();
       content.currentContent.value = items
           .where((item) => _isWithinRoot(Uri.parse(item.location), root))
           .toList();

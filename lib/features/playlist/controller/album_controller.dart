@@ -39,6 +39,7 @@ class AlbumController extends GetxController {
     }
 
     AlbumContentController.to.clearNavigationStack();
+    AlbumContentController.to.clearPlaylistSelection();
     selectedAlbumIndex.value = index;
     AlbumContentController.to.currentContent.value = [];
     if (index == 0) {
@@ -142,6 +143,7 @@ class AlbumController extends GetxController {
     }
 
     AlbumContentController.to.clearNavigationStack();
+    AlbumContentController.to.clearPlaylistSelection();
     AlbumContentController.to.currentContent.value = [];
     final mediaInDirectory =
         await RpMediaHelper.getMediaFilesInDirectory(defaultAlbum.location);
@@ -231,6 +233,7 @@ class AlbumController extends GetxController {
     }
 
     AlbumContentController.to.clearNavigationStack();
+    AlbumContentController.to.clearPlaylistSelection();
     AlbumContentController.to.currentContent.value = [];
     await AlbumContentController.to.loadDirectory(defaultAlbum.location);
   }

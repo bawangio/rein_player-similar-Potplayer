@@ -1136,6 +1136,12 @@ class LocaleKeys {
   static const playlistSortRandom = 'playlist.sortRandom';
   static const playlistSearch = 'playlist.search';
   static const playlistSearchHint = 'playlist.searchHint';
+  static const playlistSelectionMode = 'playlist.selectionMode';
+  static const playlistSelectedCount = 'playlist.selectedCount';
+  static const playlistSelectAllVisible = 'playlist.selectAllVisible';
+  static const playlistInvertVisibleSelection =
+      'playlist.invertVisibleSelection';
+  static const playlistRemoveSelected = 'playlist.removeSelected';
 
   // Album
   static const albumPlay = 'album.play';

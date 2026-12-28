@@ -1222,6 +1222,11 @@ class EnTranslations {
     LocaleKeys.playlistSortRandom: 'Random',
     LocaleKeys.playlistSearch: 'Search playlist',
     LocaleKeys.playlistSearchHint: 'Search names and locations',
+    LocaleKeys.playlistSelectionMode: 'Select playlist items',
+    LocaleKeys.playlistSelectedCount: 'Selected: @count',
+    LocaleKeys.playlistSelectAllVisible: 'Select all visible items',
+    LocaleKeys.playlistInvertVisibleSelection: 'Invert visible selection',
+    LocaleKeys.playlistRemoveSelected: 'Remove selected from current list',
 
     // About
     LocaleKeys.aboutViewOnGitHub: 'View on GitHub',

@@ -243,17 +243,28 @@ class RpAlbumItems extends StatelessWidget {
 
           return Obx(() {
             final isSelected = controller.selectedIndex.value == contentIndex;
+            final isBulkSelected =
+                controller.selectedLocations.contains(media.location);
 
             return ContextMenuRegion(
               contextMenu: _createItemContextMenu(media, context),
               child: GestureDetector(
                 onTap: () {
+                  if (controller.isPlaylistSelectionMode.value) {
+                    controller.toggleItemSelection(media.location);
+                    NavigationContextController.to.switchToPlaylist();
+                    return;
+                  }
                   controller.selectedIndex.value = contentIndex;
                   // Update persistent position
                   controller.lastNavigationIndex.value = contentIndex;
                   NavigationContextController.to.switchToPlaylist();
                 },
-                onDoubleTap: () => controller.handleItemOnTap(media),
+                onDoubleTap: () {
+                  if (!controller.isPlaylistSelectionMode.value) {
+                    controller.handleItemOnTap(media);
+                  }
+                },
                 child: MouseRegion(
                   onEnter: (_) => isHovered.value = true,
                   onExit: (_) => isHovered.value = false,
@@ -281,8 +292,15 @@ class RpAlbumItems extends StatelessWidget {
                       children: [
                         const SizedBox(width: 5),
                         Icon(
-                          media.isDirectory ? Icons.folder : Icons.video_file,
-                          color: (isCurrentPlayingMedia ||
+                          controller.isPlaylistSelectionMode.value
+                              ? isBulkSelected
+                                  ? Icons.check_box
+                                  : Icons.check_box_outline_blank
+                              : media.isDirectory
+                                  ? Icons.folder
+                                  : Icons.video_file,
+                          color: (isBulkSelected ||
+                                  isCurrentPlayingMedia ||
                                   isHovered.value ||
                                   isSelected ||
                                   media.isDirectory ||
@@ -304,6 +322,7 @@ class RpAlbumItems extends StatelessWidget {
                                       color: (isCurrentPlayingMedia ||
                                               isHovered.value ||
                                               isSelected ||
+                                              isBulkSelected ||
                                               isAlbumCurrentItemToPlay ||
                                               isDirectoryInVideoPath ||
                                               isDirectoryContainsCurrentItem)
