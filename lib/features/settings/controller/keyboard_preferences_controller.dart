@@ -36,6 +36,9 @@ class KeyboardPreferencesController extends GetxController {
     'increase_speed': LogicalKeyboardKey.keyC,
     'next_track': LogicalKeyboardKey.pageDown,
     'previous_track': LogicalKeyboardKey.pageUp,
+    'remove_selected_playlist_items': LogicalKeyboardKey.delete,
+    'remove_unselected_playlist_items': LogicalKeyboardKey.delete,
+    'remove_all_playlist_items': LogicalKeyboardKey.delete,
     'delete_and_skip': LogicalKeyboardKey.delete, // With Shift
     'shuffle_playlist': LogicalKeyboardKey.keyS,
     'remove_missing_playlist_items': LogicalKeyboardKey.keyT, // With Ctrl
@@ -111,6 +114,10 @@ class KeyboardPreferencesController extends GetxController {
         'increase_speed': LocaleKeys.kbdIncreaseSpeed.tr,
         'next_track': LocaleKeys.kbdNextTrack.tr,
         'previous_track': LocaleKeys.kbdPreviousTrack.tr,
+        'remove_selected_playlist_items': LocaleKeys.playlistRemoveSelected.tr,
+        'remove_unselected_playlist_items':
+            LocaleKeys.playlistRemoveUnselected.tr,
+        'remove_all_playlist_items': LocaleKeys.playlistRemoveAll.tr,
         'delete_and_skip': LocaleKeys.kbdDeleteAndSkip.tr,
         'shuffle_playlist': LocaleKeys.kbdShufflePlaylist.tr,
         'remove_missing_playlist_items':
@@ -277,6 +284,8 @@ class KeyboardPreferencesController extends GetxController {
     'toggle_developer_log': 1,
     'toggle_keyboard_bindings': 1,
     'remove_missing_playlist_items': 1,
+    'remove_unselected_playlist_items': 1,
+    'remove_all_playlist_items': 4,
     'add_bookmark': 1,
     'add_ab_loop_segment': 1,
     'open_file': 1,

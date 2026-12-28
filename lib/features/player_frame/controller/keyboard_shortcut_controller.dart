@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:rein_player/common/widgets/rp_dialog.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/developer/controller/developer_log_controller.dart';
 import 'package:rein_player/features/playback/controller/ab_loop_controller.dart';
@@ -286,13 +287,55 @@ class KeyboardController extends GetxController {
         }
       }
 
+      // Get action context early for context-aware checks
+      final actionContext = NavigationContextController.to.currentContext.value;
+
+      if (!isTextInputFocused && actionContext == ActionContext.playlist) {
+        final playlistController = AlbumContentController.to;
+        if (playlistController.isPlaylistSelectionMode.value) {
+          if (currentKey == keyBindings['remove_selected_playlist_items'] &&
+              !isCtrlPressed &&
+              !isAltPressed &&
+              !isShiftPressed) {
+            playlistController.removeSelectedFromCurrentList();
+            return;
+          }
+          if (currentKey == keyBindings['remove_unselected_playlist_items'] &&
+              isCtrlPressed &&
+              !isAltPressed &&
+              !isShiftPressed) {
+            playlistController.removeUnselectedFromCurrentList();
+            return;
+          }
+          if (currentKey == keyBindings['remove_all_playlist_items'] &&
+              isAltPressed &&
+              !isCtrlPressed &&
+              !isShiftPressed) {
+            final context = Get.context;
+            if (context != null &&
+                playlistController.currentContent.isNotEmpty) {
+              final confirmed = await RpDialog.showConfirmation(
+                context: context,
+                title: LocaleKeys.playlistRemoveAllConfirmTitle.tr,
+                message: LocaleKeys.playlistRemoveAllConfirmMessage.tr,
+                confirmText: LocaleKeys.playlistRemoveAll.tr,
+              );
+              if (confirmed == true) {
+                playlistController.removeAllFromCurrentList();
+              }
+            }
+            return;
+          }
+        }
+      }
+
       if (!isTextInputFocused &&
           !isCtrlPressed &&
           !isAltPressed &&
           !isShiftPressed) {
         final videoColorActions = <String, Future<void> Function()>{
-          'toggle_video_color_controls':
-              VideoProcessingController.to.toggleColorControls,
+          'toggle_video_color_controls': () =>
+              VideoProcessingController.to.toggleColorControls(),
           'decrease_video_brightness': () =>
               VideoProcessingController.to.adjustColor(
                 VideoColorControl.brightness,
@@ -339,9 +382,6 @@ class KeyboardController extends GetxController {
           }
         }
       }
-
-      // Get action context early for context-aware checks
-      final actionContext = NavigationContextController.to.currentContext.value;
 
       // Play/Pause (only in player context to avoid conflicts with playlist Space)
       if (currentKey == keyBindings['play_pause'] &&

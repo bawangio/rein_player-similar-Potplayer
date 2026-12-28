@@ -573,6 +573,40 @@ void main() {
     );
   });
 
+  test('playlist removal shortcuts keep Delete modifiers distinct', () {
+    final controller = KeyboardPreferencesController()
+      ..keyBindings.addAll(KeyboardPreferencesController.defaultBindings);
+
+    expect(
+      controller.getActionForKey(
+        LogicalKeyboardKey.delete,
+        action: 'remove_selected_playlist_items',
+      ),
+      'remove_selected_playlist_items',
+    );
+    expect(
+      controller.getActionForKey(
+        LogicalKeyboardKey.delete,
+        action: 'remove_unselected_playlist_items',
+      ),
+      'remove_unselected_playlist_items',
+    );
+    expect(
+      controller.getActionForKey(
+        LogicalKeyboardKey.delete,
+        action: 'remove_all_playlist_items',
+      ),
+      'remove_all_playlist_items',
+    );
+    expect(
+      controller.getActionForKey(
+        LogicalKeyboardKey.delete,
+        action: 'delete_and_skip',
+      ),
+      'delete_and_skip',
+    );
+  });
+
   test('Ctrl+T cleanup is remappable without colliding with plain T', () {
     final controller = KeyboardPreferencesController()
       ..keyBindings.addAll(KeyboardPreferencesController.defaultBindings);

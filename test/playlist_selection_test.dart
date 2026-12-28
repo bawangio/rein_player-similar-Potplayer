@@ -1,9 +1,16 @@
 import 'dart:io';
 
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:rein_player/features/player_frame/controller/keyboard_shortcut_controller.dart';
+import 'package:rein_player/features/player_frame/controller/navigation_context_controller.dart';
 import 'package:rein_player/features/playlist/controller/album_content_controller.dart';
 import 'package:rein_player/features/playlist/models/playlist_item.dart';
+import 'package:rein_player/features/settings/controller/keyboard_preferences_controller.dart';
+import 'package:rein_player/utils/localization/app_translations.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -13,6 +20,12 @@ void main() {
   setUpAll(() async {
     temporaryDirectory =
         await Directory.systemTemp.createTemp('rein-player-playlist-tests-');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (_) async => temporaryDirectory.path,
+    );
+    await GetStorage.init();
   });
 
   setUp(() {
@@ -24,7 +37,13 @@ void main() {
   });
 
   tearDownAll(() async {
+    await GetStorage().erase();
     await temporaryDirectory.delete(recursive: true);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      null,
+    );
   });
 
   PlaylistItem item(String name) => PlaylistItem(
@@ -32,6 +51,27 @@ void main() {
         location: '${temporaryDirectory.path}/$name',
         isDirectory: false,
       );
+
+  KeyDownEvent deleteKeyDownEvent() => const KeyDownEvent(
+        physicalKey: PhysicalKeyboardKey.delete,
+        logicalKey: LogicalKeyboardKey.delete,
+        timeStamp: Duration.zero,
+      );
+
+  void setLargeTestView(WidgetTester tester) {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+  }
+
+  void registerPlaylistKeyboard() {
+    final preferences = Get.put(KeyboardPreferencesController());
+    preferences.keyBindings
+        .addAll(KeyboardPreferencesController.defaultBindings);
+    Get.put(NavigationContextController()).switchToPlaylist();
+    Get.put(KeyboardController());
+  }
 
   test('visible selection can be inverted without selecting hidden items', () {
     final controller = AlbumContentController.to;
@@ -164,5 +204,50 @@ void main() {
     expect(await controller.removeMissingLocalItemsFromCurrentList(), 1);
     expect(controller.currentContent, [existing, remote]);
     expect(await File(existing.location).exists(), isTrue);
+  });
+
+  test('Delete removes selected entries only in playlist selection mode', () {
+    registerPlaylistKeyboard();
+    final controller = AlbumContentController.to;
+    final selected = item('shortcut-selected.mkv');
+    final retained = item('shortcut-retained.mkv');
+    controller.currentContent.addAll([selected, retained]);
+    controller.selectedLocations.add(selected.location);
+
+    KeyboardController.to.handleKey(deleteKeyDownEvent());
+    expect(controller.currentContent, [selected, retained]);
+
+    controller.isPlaylistSelectionMode.value = true;
+    KeyboardController.to.handleKey(deleteKeyDownEvent());
+    expect(controller.currentContent, [retained]);
+    expect(controller.selectedLocations, isEmpty);
+  });
+
+  testWidgets('Ctrl+Delete removes unselected entries from the current list',
+      (tester) async {
+    setLargeTestView(tester);
+    await tester.pumpWidget(
+      GetMaterialApp(
+        translations: AppTranslations(),
+        locale: const Locale('en', 'US'),
+        fallbackLocale: const Locale('en', 'US'),
+        home: const Scaffold(body: Text('Playlist')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    registerPlaylistKeyboard();
+    final controller = AlbumContentController.to;
+    final unselected = item('shortcut-unselected.mkv');
+    final selected = item('shortcut-kept.mkv');
+    controller.isPlaylistSelectionMode.value = true;
+    controller.currentContent.addAll([unselected, selected]);
+    controller.selectedLocations.add(selected.location);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    KeyboardController.to.handleKey(deleteKeyDownEvent());
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+
+    expect(controller.currentContent, [selected]);
+    expect(controller.selectedLocations, {selected.location});
   });
 }
