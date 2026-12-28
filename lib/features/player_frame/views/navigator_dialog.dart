@@ -228,10 +228,10 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
     final entities = loadedEntities
         .where((entity) =>
             entity is Directory ||
-        (entity is File &&
-          (RpMediaHelper.isMediaFile(entity.path) ||
-            (_imagePreviewOnHover &&
-              _isPreviewableImage(entity.path))))
+            (entity is File &&
+                (RpMediaHelper.isMediaFile(entity.path) ||
+                    (_imagePreviewOnHover &&
+                        _isPreviewableImage(entity.path)))))
         .toList();
     entities.sort((first, second) {
       if ((first is Directory) != (second is Directory)) {
