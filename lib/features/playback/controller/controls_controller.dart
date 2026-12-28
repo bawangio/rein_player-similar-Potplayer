@@ -32,6 +32,7 @@ import 'package:rein_player/utils/helpers/linux_disc_image.dart';
 import 'package:rein_player/utils/helpers/linux_dvb.dart';
 import 'package:rein_player/utils/helpers/linux_dvb_timeshift.dart';
 import 'package:rein_player/utils/helpers/linux_media_input_locations.dart';
+import 'package:rein_player/utils/helpers/linux_v4l2_timeshift.dart';
 import 'package:rein_player/utils/helpers/duration_helper.dart';
 import 'package:rein_player/utils/local_storage/rp_local_storage.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
@@ -78,6 +79,11 @@ class ControlsController extends GetxController {
         debugPrint('Could not stop DVB timeshift during shutdown: $error');
       }),
     );
+    unawaited(
+      LinuxV4l2TimeshiftManager.stop().catchError((Object error) {
+        debugPrint('Could not stop V4L2 timeshift during shutdown: $error');
+      }),
+    );
     super.onClose();
   }
 
@@ -121,6 +127,7 @@ class ControlsController extends GetxController {
       await player.stop();
     }
     await LinuxDvbTimeshiftManager.stop();
+    await LinuxV4l2TimeshiftManager.stop();
     await _unmountDiscImage();
     resetPlayer();
   }
@@ -260,6 +267,7 @@ class ControlsController extends GetxController {
   Future<void> openLinuxVideoDevice(
     String devicePath, {
     String? audioCaptureDevice,
+    bool enableTimeshift = false,
   }) async {
     if (!Platform.isLinux ||
         !RegExp(r'^/dev/video\d+$').hasMatch(devicePath) ||
@@ -269,11 +277,24 @@ class ControlsController extends GetxController {
           devicePath, 'devicePath', 'Invalid V4L2 device');
     }
     final backend = SettingsController.to.settings.playbackBackend;
-    if (audioCaptureDevice != null &&
+    if (!enableTimeshift &&
+        audioCaptureDevice != null &&
         backend != PlaybackBackendKind.gstreamer) {
       throw UnsupportedError(
         'Synchronized V4L2 audio capture requires the GStreamer backend.',
       );
+    }
+    if (enableTimeshift) {
+      await VideoAndControlController.to.loadVideoFromUrl(
+        VideoOrAudioItem(
+          'V4L2 Timeshift',
+          devicePath,
+          sourceDevice: devicePath,
+          audioCaptureDevice: audioCaptureDevice,
+          isV4l2Timeshift: true,
+        ),
+      );
+      return;
     }
     await openUrl(
       LinuxMediaInputLocations.videoDevice(

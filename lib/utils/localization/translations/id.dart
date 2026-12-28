@@ -151,6 +151,8 @@ class IdTranslations {
       LocaleKeys.linuxVideoFormatSetFailed:
           'Tidak dapat menerapkan format video: @error',
       LocaleKeys.linuxPreviewAudio: 'Pratinjau audio',
+      LocaleKeys.linuxEnableV4l2Timeshift: 'Aktifkan timeshift',
+      LocaleKeys.linuxTimeshiftAudio: 'Sertakan audio dalam timeshift',
       LocaleKeys.linuxAudioCaptureSource: 'Sumber tangkapan audio',
       LocaleKeys.linuxNoAudioCaptureDevices:
           'Sumber tangkapan audio GStreamer tidak ditemukan.',

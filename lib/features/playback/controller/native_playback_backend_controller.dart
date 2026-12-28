@@ -169,6 +169,38 @@ class NativePlaybackBackendController extends GetxController {
         .toList(growable: false);
   }
 
+  Future<String> startV4l2Timeshift({
+    required String devicePath,
+    String? audioCaptureDevice,
+  }) async {
+    if (!Platform.isLinux) {
+      throw UnsupportedError('V4L2 timeshift is supported on Linux only.');
+    }
+    await _ensureInitialized();
+    final playlist = await _channel.invokeMethod<String>(
+      'startV4l2Timeshift',
+      {
+        'devicePath': devicePath,
+        if (audioCaptureDevice != null)
+          'audioCaptureDevice': audioCaptureDevice,
+      },
+    );
+    if (playlist == null || Uri.tryParse(playlist)?.scheme != 'file') {
+      throw StateError('The V4L2 timeshift playlist was not returned.');
+    }
+    return playlist;
+  }
+
+  Future<String> getV4l2TimeshiftError() async {
+    await _ensureInitialized();
+    return await _channel.invokeMethod<String>('getV4l2TimeshiftError') ?? '';
+  }
+
+  Future<void> stopV4l2Timeshift() async {
+    if (!Platform.isLinux || _initialization == null) return;
+    await _channel.invokeMethod<void>('stopV4l2Timeshift');
+  }
+
   Future<void> open(
     String location, {
     String? sourceDevice,

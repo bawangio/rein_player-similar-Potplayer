@@ -31,6 +31,7 @@ import 'package:rein_player/utils/constants/rp_keys.dart';
 import 'package:rein_player/utils/device/rp_device_utils.dart';
 import 'package:rein_player/utils/extensions/media_extensions.dart';
 import 'package:rein_player/utils/helpers/linux_media_input_locations.dart';
+import 'package:rein_player/utils/helpers/linux_v4l2_timeshift.dart';
 import 'package:rein_player/utils/helpers/disc_resume_policy.dart';
 import 'package:rein_player/utils/helpers/linux_dvb_timeshift.dart';
 import 'package:rein_player/utils/helpers/media_helper.dart';
@@ -120,6 +121,7 @@ class VideoAndControlController extends GetxController {
               LinuxMediaInputLocations.liveScreenCaptureSourceDevice ||
           video.audioCaptureDevice != null ||
           video.isDvbTimeshift ||
+          video.isV4l2Timeshift ||
           position == null) {
         return;
       }
@@ -165,11 +167,16 @@ class VideoAndControlController extends GetxController {
       {bool play = true, bool saveCurrentPosition = true}) async {
     final isLiveScreenCapture = media.sourceDevice ==
         LinuxMediaInputLocations.liveScreenCaptureSourceDevice;
-    final isLiveAudioCapture = media.audioCaptureDevice != null;
+    final isLiveAudioCapture =
+        media.audioCaptureDevice != null && !media.isV4l2Timeshift;
     final isLiveCapture = isLiveScreenCapture || isLiveAudioCapture;
-    final isLiveSource = isLiveCapture || media.isDvbTimeshift;
+    final isLiveSource =
+        isLiveCapture || media.isDvbTimeshift || media.isV4l2Timeshift;
     if (!media.isDvbTimeshift) {
       await LinuxDvbTimeshiftManager.stop();
+    }
+    if (!media.isV4l2Timeshift) {
+      await LinuxV4l2TimeshiftManager.stop();
     }
     await ControlsController.to.releaseDiscImageForPlayback(media.location);
     await SubtitleController.to.resetExternalSubtitleForMediaChange();
@@ -214,19 +221,38 @@ class VideoAndControlController extends GetxController {
       playbackBackend,
       videoSink: SettingsController.to.settings.gstreamerVideoSink,
     );
-    if (playbackBackend == PlaybackBackendKind.mpv) {
-      await SubtitleController.to.applyLoadingPreferences(
-        isOpticalDisc: LinuxMediaInputLocations.isOpticalDisc(media.location),
-      );
-      await videoPlayerController.player.open(
-        Media(media.playbackLocation ?? media.location),
-      );
-    } else {
-      await NativePlaybackBackendController.to.open(
-        media.playbackLocation ?? media.location,
-        sourceDevice: media.sourceDevice,
-        audioCaptureDevice: media.audioCaptureDevice,
-      );
+    try {
+      String? v4l2TimeshiftLocation;
+      if (media.isV4l2Timeshift) {
+        final devicePath = media.sourceDevice;
+        if (devicePath == null) {
+          throw StateError('The V4L2 timeshift device path is missing.');
+        }
+        v4l2TimeshiftLocation = await LinuxV4l2TimeshiftManager.start(
+          devicePath: devicePath,
+          audioCaptureDevice: media.audioCaptureDevice,
+        );
+      }
+      final playbackLocation =
+          v4l2TimeshiftLocation ?? media.playbackLocation ?? media.location;
+      if (playbackBackend == PlaybackBackendKind.mpv) {
+        await SubtitleController.to.applyLoadingPreferences(
+          isOpticalDisc: LinuxMediaInputLocations.isOpticalDisc(media.location),
+        );
+        await videoPlayerController.player.open(Media(playbackLocation));
+      } else {
+        await NativePlaybackBackendController.to.open(
+          playbackLocation,
+          sourceDevice: media.isV4l2Timeshift ? null : media.sourceDevice,
+          audioCaptureDevice:
+              media.isV4l2Timeshift ? null : media.audioCaptureDevice,
+        );
+      }
+    } catch (error) {
+      if (media.isV4l2Timeshift) {
+        await LinuxV4l2TimeshiftManager.stop();
+      }
+      rethrow;
     }
     if (!isLiveSource) {
       _lastSuccessfullyLoadedVideo = media;
@@ -434,7 +460,9 @@ class VideoAndControlController extends GetxController {
         !nativeController.hasOpenedMedia ||
         currentVideo.value?.sourceDevice ==
             LinuxMediaInputLocations.liveScreenCaptureSourceDevice ||
-        currentVideo.value?.audioCaptureDevice != null) {
+        currentVideo.value?.audioCaptureDevice != null ||
+        currentVideo.value?.isV4l2Timeshift == true ||
+        currentVideo.value?.isDvbTimeshift == true) {
       _preparedSeamlessNextItem = null;
       _hasPreparedNextSelection = false;
       return;

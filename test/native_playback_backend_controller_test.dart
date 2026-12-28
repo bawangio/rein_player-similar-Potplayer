@@ -19,6 +19,8 @@ void main() {
       return switch (call.method) {
         'initialize' => 17,
         'captureVideoFrame' => '/tmp/frame.png',
+        'startV4l2Timeshift' => 'file:///tmp/playlist.m3u8',
+        'getV4l2TimeshiftError' => '',
         'getState' => {
             'isPlaying': true,
             'completed': false,
@@ -57,6 +59,28 @@ void main() {
 
     controller.onClose();
   });
+
+  test('starts and stops V4L2 timeshift through the native bridge', () async {
+    final controller = NativePlaybackBackendController();
+    final playlist = await controller.startV4l2Timeshift(
+      devicePath: '/dev/video2',
+      audioCaptureDevice: 'alsa_input.test',
+    );
+    final error = await controller.getV4l2TimeshiftError();
+    await controller.stopV4l2Timeshift();
+
+    expect(playlist, 'file:///tmp/playlist.m3u8');
+    expect(error, isEmpty);
+    expect(
+      calls.firstWhere((call) => call.method == 'startV4l2Timeshift').arguments,
+      {
+        'devicePath': '/dev/video2',
+        'audioCaptureDevice': 'alsa_input.test',
+      },
+    );
+    expect(calls.map((call) => call.method), contains('stopV4l2Timeshift'));
+    controller.onClose();
+  }, skip: !Platform.isLinux);
 
   test('selects and persists the requested GStreamer output sink', () async {
     final controller = NativePlaybackBackendController();

@@ -150,6 +150,8 @@ class EnTranslations {
     LocaleKeys.linuxVideoFormatSetFailed:
         'Could not apply video format: @error',
     LocaleKeys.linuxPreviewAudio: 'Preview audio',
+    LocaleKeys.linuxEnableV4l2Timeshift: 'Enable timeshift',
+    LocaleKeys.linuxTimeshiftAudio: 'Include audio in timeshift',
     LocaleKeys.linuxAudioCaptureSource: 'Audio capture source',
     LocaleKeys.linuxNoAudioCaptureDevices:
         'No GStreamer audio capture sources were detected.',

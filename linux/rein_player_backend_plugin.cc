@@ -15,8 +15,10 @@
 #include <webkit2/webkit2.h>
 #include <gdk/gdkwayland.h>
 #include <gdk/gdkx.h>
+#include <glib/gstdio.h>
 
 #include <algorithm>
+#include <cerrno>
 #include <array>
 #include <atomic>
 #include <cmath>
@@ -105,6 +107,10 @@ struct Plugin {
   gchar* live_capture_session_handle = nullptr;
   bool live_screen_capture = false;
   bool live_v4l2_audio_capture = false;
+  GstElement* v4l2_timeshift_pipeline = nullptr;
+  guint v4l2_timeshift_bus_watch_id = 0;
+  std::string v4l2_timeshift_directory;
+  std::string v4l2_timeshift_error;
   PortalCaptureRequest* active_portal_capture_request = nullptr;
 };
 
@@ -1543,6 +1549,262 @@ bool create_live_v4l2_audio_capture_pipeline(Plugin* plugin,
   return true;
 }
 
+gboolean on_v4l2_timeshift_bus_message(GstBus* bus,
+                                      GstMessage* message,
+                                      gpointer user_data) {
+  static_cast<void>(bus);
+  if (GST_MESSAGE_TYPE(message) == GST_MESSAGE_ERROR) {
+    auto* plugin = static_cast<Plugin*>(user_data);
+    GError* error = nullptr;
+    gchar* debug = nullptr;
+    gst_message_parse_error(message, &error, &debug);
+    plugin->v4l2_timeshift_error =
+        error == nullptr ? "GStreamer V4L2 timeshift failed."
+                         : error->message;
+    g_clear_error(&error);
+    g_free(debug);
+  }
+  return G_SOURCE_CONTINUE;
+}
+
+void remove_v4l2_timeshift_files(const std::string& directory) {
+  if (directory.empty()) return;
+  GError* error = nullptr;
+  GDir* entries = g_dir_open(directory.c_str(), 0, &error);
+  if (entries != nullptr) {
+    const gchar* name = nullptr;
+    while ((name = g_dir_read_name(entries)) != nullptr) {
+      gchar* path = g_build_filename(directory.c_str(), name, nullptr);
+      if (g_remove(path) != 0 && errno != ENOENT) {
+        g_warning("Could not remove a V4L2 timeshift file: %s",
+                  g_strerror(errno));
+      }
+      g_free(path);
+    }
+    g_dir_close(entries);
+  }
+  g_clear_error(&error);
+  if (g_rmdir(directory.c_str()) != 0 && errno != ENOENT) {
+    g_warning("Could not remove the V4L2 timeshift directory: %s",
+              g_strerror(errno));
+  }
+}
+
+void stop_v4l2_timeshift(Plugin* plugin) {
+  if (plugin->v4l2_timeshift_pipeline != nullptr) {
+    gst_element_set_state(plugin->v4l2_timeshift_pipeline, GST_STATE_NULL);
+    if (plugin->v4l2_timeshift_bus_watch_id != 0) {
+      g_source_remove(plugin->v4l2_timeshift_bus_watch_id);
+      plugin->v4l2_timeshift_bus_watch_id = 0;
+    }
+    gst_object_unref(plugin->v4l2_timeshift_pipeline);
+    plugin->v4l2_timeshift_pipeline = nullptr;
+  }
+  remove_v4l2_timeshift_files(plugin->v4l2_timeshift_directory);
+  plugin->v4l2_timeshift_directory.clear();
+  plugin->v4l2_timeshift_error.clear();
+}
+
+void on_v4l2_timeshift_decode_pad(GstElement* decodebin,
+                                 GstPad* source_pad,
+                                 gpointer user_data) {
+  static_cast<void>(decodebin);
+  auto* converter = GST_ELEMENT(user_data);
+  GstCaps* caps = gst_pad_get_current_caps(source_pad);
+  if (caps == nullptr) caps = gst_pad_query_caps(source_pad, nullptr);
+  if (caps == nullptr || gst_caps_is_empty(caps)) {
+    if (caps != nullptr) gst_caps_unref(caps);
+    return;
+  }
+  const GstStructure* structure = gst_caps_get_structure(caps, 0);
+  const gchar* media_type = gst_structure_get_name(structure);
+  if (g_str_has_prefix(media_type, "video/")) {
+    GstPad* sink_pad = gst_element_get_static_pad(converter, "sink");
+    if (sink_pad != nullptr && !gst_pad_is_linked(sink_pad)) {
+      gst_pad_link(source_pad, sink_pad);
+    }
+    if (sink_pad != nullptr) gst_object_unref(sink_pad);
+  }
+  gst_caps_unref(caps);
+}
+
+bool create_v4l2_timeshift_pipeline(Plugin* plugin,
+                                   const std::string& device_path,
+                                   const std::string& audio_device_id,
+                                   std::string* playback_uri,
+                                   std::string* error) {
+  if (!gst_is_initialized()) gst_init(nullptr, nullptr);
+  GError* directory_error = nullptr;
+  gchar* directory = g_dir_make_tmp("rein-player-v4l2-timeshift-XXXXXX",
+                                    &directory_error);
+  if (directory == nullptr) {
+    *error = directory_error == nullptr
+                 ? "Could not create a temporary V4L2 timeshift directory."
+                 : directory_error->message;
+    g_clear_error(&directory_error);
+    return false;
+  }
+  g_clear_error(&directory_error);
+  plugin->v4l2_timeshift_directory = directory;
+  g_free(directory);
+
+  GstDevice* audio_device = nullptr;
+  if (!audio_device_id.empty()) {
+    audio_device = find_audio_capture_device(audio_device_id, error);
+    if (audio_device == nullptr) {
+      stop_v4l2_timeshift(plugin);
+      return false;
+    }
+  }
+
+  GstElement* pipeline = gst_pipeline_new("rein-player-v4l2-timeshift");
+  GstElement* source = gst_element_factory_make("v4l2src", nullptr);
+  GstElement* decoder = gst_element_factory_make("decodebin", nullptr);
+  GstElement* convert = gst_element_factory_make("videoconvert", nullptr);
+  GstElement* caps_filter = gst_element_factory_make("capsfilter", nullptr);
+  GstElement* encoder = gst_element_factory_make("x264enc", nullptr);
+  GstElement* parser = gst_element_factory_make("h264parse", nullptr);
+  GstElement* video_queue = gst_element_factory_make("queue", nullptr);
+  GstElement* hls_sink = gst_element_factory_make("hlssink2", nullptr);
+  GstElement* audio_source =
+      audio_device == nullptr
+          ? nullptr
+          : gst_device_create_element(audio_device, "audio-capture-source");
+  if (audio_device != nullptr) gst_object_unref(audio_device);
+  if (!audio_device_id.empty() && audio_source == nullptr) {
+    stop_v4l2_timeshift(plugin);
+    *error = "The selected audio capture device could not be opened.";
+    return false;
+  }
+  GstElement* audio_queue =
+      audio_source == nullptr ? nullptr
+                              : gst_element_factory_make("queue", nullptr);
+  GstElement* audio_convert =
+      audio_source == nullptr
+          ? nullptr
+          : gst_element_factory_make("audioconvert", nullptr);
+  GstElement* audio_resample =
+      audio_source == nullptr
+          ? nullptr
+          : gst_element_factory_make("audioresample", nullptr);
+  GstElement* audio_encoder =
+      audio_source == nullptr
+          ? nullptr
+          : gst_element_factory_make("avenc_aac", nullptr);
+  GstElement* audio_parser =
+      audio_source == nullptr
+          ? nullptr
+          : gst_element_factory_make("aacparse", nullptr);
+  const bool elements_created =
+      pipeline != nullptr && source != nullptr && decoder != nullptr &&
+      convert != nullptr && caps_filter != nullptr && encoder != nullptr &&
+      parser != nullptr && video_queue != nullptr && hls_sink != nullptr &&
+      (audio_source == nullptr ||
+       (audio_queue != nullptr && audio_convert != nullptr &&
+        audio_resample != nullptr && audio_encoder != nullptr &&
+        audio_parser != nullptr));
+  if (!elements_created) {
+    if (pipeline != nullptr) gst_object_unref(pipeline);
+    if (source != nullptr) gst_object_unref(source);
+    if (decoder != nullptr) gst_object_unref(decoder);
+    if (convert != nullptr) gst_object_unref(convert);
+    if (caps_filter != nullptr) gst_object_unref(caps_filter);
+    if (encoder != nullptr) gst_object_unref(encoder);
+    if (parser != nullptr) gst_object_unref(parser);
+    if (video_queue != nullptr) gst_object_unref(video_queue);
+    if (hls_sink != nullptr) gst_object_unref(hls_sink);
+    if (audio_source != nullptr) gst_object_unref(audio_source);
+    if (audio_queue != nullptr) gst_object_unref(audio_queue);
+    if (audio_convert != nullptr) gst_object_unref(audio_convert);
+    if (audio_resample != nullptr) gst_object_unref(audio_resample);
+    if (audio_encoder != nullptr) gst_object_unref(audio_encoder);
+    if (audio_parser != nullptr) gst_object_unref(audio_parser);
+    stop_v4l2_timeshift(plugin);
+    *error =
+        "V4L2 timeshift requires GStreamer x264/HLS plugins (apt packages "
+        "gstreamer1.0-plugins-ugly and gstreamer1.0-plugins-bad). Audio "
+        "timeshift also requires gstreamer1.0-libav.";
+    return false;
+  }
+
+  const std::string playlist_path =
+      plugin->v4l2_timeshift_directory + "/playlist.m3u8";
+  const std::string segment_pattern =
+      plugin->v4l2_timeshift_directory + "/segment-%08d.ts";
+  g_object_set(source, "device", device_path.c_str(), nullptr);
+  GstCaps* video_caps =
+      gst_caps_new_simple("video/x-raw", "format", G_TYPE_STRING, "I420",
+                          nullptr);
+  g_object_set(caps_filter, "caps", video_caps, nullptr);
+  gst_caps_unref(video_caps);
+  gst_util_set_object_arg(G_OBJECT(encoder), "speed-preset", "ultrafast");
+  gst_util_set_object_arg(G_OBJECT(encoder), "tune", "zerolatency");
+  gst_util_set_object_arg(G_OBJECT(encoder), "pass", "cbr");
+  g_object_set(encoder, "bitrate", 3500, "key-int-max", 120,
+               "vbv-buf-capacity", 2000, nullptr);
+  g_object_set(hls_sink, "location", segment_pattern.c_str(),
+               "playlist-location", playlist_path.c_str(), "target-duration",
+               4, "playlist-length", 900, "max-files", 902, nullptr);
+  gst_bin_add_many(GST_BIN(pipeline), source, decoder, convert, caps_filter,
+                   encoder, parser, video_queue, hls_sink, nullptr);
+  g_signal_connect(decoder, "pad-added",
+                   G_CALLBACK(on_v4l2_timeshift_decode_pad), convert);
+  bool linked = gst_element_link(source, decoder) &&
+                gst_element_link_many(convert, caps_filter, encoder, parser,
+                                      video_queue, hls_sink, nullptr);
+  if (audio_source != nullptr) {
+    g_object_set(audio_encoder, "bitrate", 128000, nullptr);
+    gst_bin_add_many(GST_BIN(pipeline), audio_source, audio_queue,
+                     audio_convert, audio_resample, audio_encoder,
+                     audio_parser, nullptr);
+    linked = linked &&
+             gst_element_link_many(audio_source, audio_queue, audio_convert,
+                                   audio_resample, audio_encoder, audio_parser,
+                                   hls_sink, nullptr);
+  }
+  if (!linked) {
+    gst_object_unref(pipeline);
+    stop_v4l2_timeshift(plugin);
+    *error = "Could not link the V4L2 timeshift capture pipeline.";
+    return false;
+  }
+
+  GstBus* bus = gst_element_get_bus(pipeline);
+  plugin->v4l2_timeshift_bus_watch_id =
+      gst_bus_add_watch(bus, on_v4l2_timeshift_bus_message, plugin);
+  gst_object_unref(bus);
+  if (plugin->v4l2_timeshift_bus_watch_id == 0) {
+    gst_element_set_state(pipeline, GST_STATE_NULL);
+    gst_object_unref(pipeline);
+    stop_v4l2_timeshift(plugin);
+    *error = "Could not monitor the V4L2 timeshift recorder.";
+    return false;
+  }
+  if (gst_element_set_state(pipeline, GST_STATE_PLAYING) ==
+      GST_STATE_CHANGE_FAILURE) {
+    gst_element_set_state(pipeline, GST_STATE_NULL);
+    g_source_remove(plugin->v4l2_timeshift_bus_watch_id);
+    plugin->v4l2_timeshift_bus_watch_id = 0;
+    gst_object_unref(pipeline);
+    stop_v4l2_timeshift(plugin);
+    *error = "The V4L2 timeshift capture pipeline could not be started.";
+    return false;
+  }
+  plugin->v4l2_timeshift_pipeline = pipeline;
+  GError* uri_error = nullptr;
+  gchar* uri = g_filename_to_uri(playlist_path.c_str(), nullptr, &uri_error);
+  if (uri == nullptr) {
+    stop_v4l2_timeshift(plugin);
+    *error = uri_error == nullptr ? "Could not open the timeshift playlist."
+                                  : uri_error->message;
+    g_clear_error(&uri_error);
+    return false;
+  }
+  *playback_uri = uri;
+  g_free(uri);
+  return true;
+}
+
 unsigned vlc_video_setup(void** opaque,
                         char* chroma,
                         unsigned* width,
@@ -1784,6 +2046,7 @@ void stop_native_player(Plugin* plugin) {
         plugin->active_portal_capture_request,
         "Live screen capture was interrupted.", true);
   }
+  stop_v4l2_timeshift(plugin);
   destroy_gstreamer_pipeline(plugin);
   if (plugin->vlc_player != nullptr) {
     libvlc_media_player_stop(plugin->vlc_player);
@@ -3122,6 +3385,44 @@ void on_method_call(FlMethodChannel* channel,
     } else {
       respond_error(call, "invalid_backend", "Unknown playback backend.");
     }
+    return;
+  }
+  if (g_strcmp0(method, "startV4l2Timeshift") == 0) {
+    const gchar* device_path = get_string_argument(arguments, "devicePath");
+    const gchar* audio_device_id =
+        get_string_argument(arguments, "audioCaptureDevice");
+    const std::string path = device_path == nullptr ? "" : device_path;
+    const std::string prefix = "/dev/video";
+    const bool valid_path =
+        path.compare(0, prefix.size(), prefix) == 0 &&
+        path.size() > prefix.size() &&
+        std::all_of(path.begin() + prefix.size(), path.end(),
+                    [](char value) { return value >= '0' && value <= '9'; });
+    if (!valid_path) {
+      respond_error(call, "invalid_argument",
+                    "A valid V4L2 device path is required.");
+      return;
+    }
+    stop_v4l2_timeshift(plugin);
+    std::string playback_uri;
+    std::string error;
+    if (!create_v4l2_timeshift_pipeline(
+            plugin, path,
+            audio_device_id == nullptr ? "" : audio_device_id, &playback_uri,
+            &error)) {
+      respond_error(call, "timeshift_start_failed", error);
+    } else {
+      respond(call, fl_value_new_string(playback_uri.c_str()));
+    }
+    return;
+  }
+  if (g_strcmp0(method, "stopV4l2Timeshift") == 0) {
+    stop_v4l2_timeshift(plugin);
+    respond(call, fl_value_new_bool(true));
+    return;
+  }
+  if (g_strcmp0(method, "getV4l2TimeshiftError") == 0) {
+    respond(call, fl_value_new_string(plugin->v4l2_timeshift_error.c_str()));
     return;
   }
   if (g_strcmp0(method, "open") == 0) {

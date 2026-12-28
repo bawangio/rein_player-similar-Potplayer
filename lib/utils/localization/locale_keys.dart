@@ -136,6 +136,8 @@ class LocaleKeys {
   static const linuxVideoFormatSetFailed =
       'linuxMediaInput.videoFormatSetFailed';
   static const linuxPreviewAudio = 'linuxMediaInput.previewAudio';
+  static const linuxEnableV4l2Timeshift = 'linuxMediaInput.enableV4l2Timeshift';
+  static const linuxTimeshiftAudio = 'linuxMediaInput.timeshiftAudio';
   static const linuxAudioCaptureSource = 'linuxMediaInput.audioCaptureSource';
   static const linuxNoAudioCaptureDevices =
       'linuxMediaInput.noAudioCaptureDevices';

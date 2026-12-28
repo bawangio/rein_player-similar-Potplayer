@@ -12,6 +12,16 @@ import 'package:rein_player/utils/constants/rp_colors.dart';
 import 'package:rein_player/utils/helpers/linux_video_devices.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
 
+class _LinuxDeviceSettingsSelection {
+  const _LinuxDeviceSettingsSelection({
+    required this.enableTimeshift,
+    required this.audioCaptureDevice,
+  });
+
+  final bool enableTimeshift;
+  final LinuxAudioCaptureDevice? audioCaptureDevice;
+}
+
 class LinuxMediaInputDialog {
   LinuxMediaInputDialog._();
 
@@ -36,6 +46,7 @@ class LinuxMediaInputDialog {
     if (!context.mounted) return;
     var selectedPath = devices.isEmpty ? null : devices.first.path;
     LinuxAudioCaptureDevice? selectedAudioCaptureDevice;
+    var enableTimeshift = false;
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
@@ -102,15 +113,17 @@ class LinuxMediaInputDialog {
                       final device = devices.firstWhere(
                         (candidate) => candidate.path == selectedPath,
                       );
-                      final audioCaptureDevice = await _showDeviceControls(
+                      final selection = await _showDeviceControls(
                         context,
                         device,
                         analogTuner: analogTuner,
                       );
                       if (dialogContext.mounted) {
-                        setState(
-                          () => selectedAudioCaptureDevice = audioCaptureDevice,
-                        );
+                        setState(() {
+                          selectedAudioCaptureDevice =
+                              selection?.audioCaptureDevice;
+                          enableTimeshift = selection?.enableTimeshift ?? false;
+                        });
                       }
                     },
               child: Text(LocaleKeys.linuxDeviceSettings.tr),
@@ -127,6 +140,7 @@ class LinuxMediaInputDialog {
                         await ControlsController.to.openLinuxVideoDevice(
                           selectedPath!,
                           audioCaptureDevice: selectedAudioCaptureDevice?.id,
+                          enableTimeshift: enableTimeshift,
                         );
                         if (dialogContext.mounted) {
                           Navigator.pop(dialogContext);
@@ -149,7 +163,7 @@ class LinuxMediaInputDialog {
   static Future<void> showDeviceSettings(BuildContext context) =>
       showVideoDevices(context, analogTuner: false);
 
-  static Future<LinuxAudioCaptureDevice?> _showDeviceControls(
+  static Future<_LinuxDeviceSettingsSelection?> _showDeviceControls(
     BuildContext context,
     LinuxVideoDevice device, {
     required bool analogTuner,
@@ -157,12 +171,13 @@ class LinuxMediaInputDialog {
     var controls = LinuxVideoDevice.readControls(device.path);
     final videoModes = LinuxVideoDevice.readVideoModes(device.path);
     final backend = SettingsController.to.settings.playbackBackend;
-    final audioCaptureDevices = backend == PlaybackBackendKind.gstreamer
+    var audioCaptureDevices = backend == PlaybackBackendKind.gstreamer
         ? NativePlaybackBackendController.to.listAudioCaptureDevices()
         : Future<List<LinuxAudioCaptureDevice>>.value(const []);
     LinuxV4l2VideoMode? selectedVideoMode;
     LinuxAudioCaptureDevice? selectedAudioCaptureDevice;
     var previewAudio = false;
+    var enableTimeshift = false;
     final frequencyController = TextEditingController();
     try {
       await showDialog<void>(
@@ -304,7 +319,31 @@ class LinuxMediaInputDialog {
                         },
                       ),
                       const SizedBox(height: 12),
-                      if (backend != PlaybackBackendKind.gstreamer)
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          LocaleKeys.linuxEnableV4l2Timeshift.tr,
+                          style: const TextStyle(color: RpColors.white),
+                        ),
+                        value: enableTimeshift,
+                        onChanged: (enabled) {
+                          setState(() {
+                            enableTimeshift = enabled;
+                            if (enabled &&
+                                backend != PlaybackBackendKind.gstreamer) {
+                              audioCaptureDevices =
+                                  NativePlaybackBackendController.to
+                                      .listAudioCaptureDevices();
+                            } else if (!enabled &&
+                                backend != PlaybackBackendKind.gstreamer) {
+                              previewAudio = false;
+                              selectedAudioCaptureDevice = null;
+                            }
+                          });
+                        },
+                      ),
+                      if (backend != PlaybackBackendKind.gstreamer &&
+                          !enableTimeshift)
                         Text(
                           LocaleKeys.linuxAudioCaptureRequiresGStreamer.tr,
                           style: const TextStyle(color: RpColors.white_300),
@@ -342,7 +381,9 @@ class LinuxMediaInputDialog {
                                 SwitchListTile(
                                   contentPadding: EdgeInsets.zero,
                                   title: Text(
-                                    LocaleKeys.linuxPreviewAudio.tr,
+                                    enableTimeshift
+                                        ? LocaleKeys.linuxTimeshiftAudio.tr
+                                        : LocaleKeys.linuxPreviewAudio.tr,
                                     style: const TextStyle(
                                       color: RpColors.white,
                                     ),
@@ -492,7 +533,10 @@ class LinuxMediaInputDialog {
           ),
         ),
       );
-      return previewAudio ? selectedAudioCaptureDevice : null;
+      return _LinuxDeviceSettingsSelection(
+        enableTimeshift: enableTimeshift,
+        audioCaptureDevice: previewAudio ? selectedAudioCaptureDevice : null,
+      );
     } finally {
       frequencyController.dispose();
     }
