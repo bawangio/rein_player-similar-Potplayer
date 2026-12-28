@@ -111,6 +111,9 @@ class LocaleKeys {
   static const linuxDiscAudioLanguages = 'linuxMediaInput.discAudioLanguages';
   static const linuxDiscAudioLanguagesHelp =
       'linuxMediaInput.discAudioLanguagesHelp';
+  static const linuxDiscSubtitlesEnabled =
+      'linuxMediaInput.discSubtitlesEnabled';
+  static const linuxDiscSubtitlesHelp = 'linuxMediaInput.discSubtitlesHelp';
   static const linuxDiscResumeBehavior = 'linuxMediaInput.discResumeBehavior';
   static const linuxDiscResumeAutomatic = 'linuxMediaInput.discResumeAutomatic';
   static const linuxDiscResumePrompt = 'linuxMediaInput.discResumePrompt';

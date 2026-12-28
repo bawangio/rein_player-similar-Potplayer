@@ -39,6 +39,7 @@ class SubtitleController extends GetxController {
   String? _baseMpvSubtitleSearchPaths;
   String? _mpvAudioLanguagesBeforeDisc;
   bool _discAudioLanguagesApplied = false;
+  String? _mpvSubtitleVisibilityBeforeDisc;
   List<String> _activeExternalSubtitlePaths = const [];
   late final SubtitleFileAutoReloader _subtitleFileAutoReloader =
       SubtitleFileAutoReloader(
@@ -201,6 +202,17 @@ class SubtitleController extends GetxController {
       await mpv.setProperty('alang', _mpvAudioLanguagesBeforeDisc!);
       _mpvAudioLanguagesBeforeDisc = null;
       _discAudioLanguagesApplied = false;
+    }
+    if (isOpticalDisc && !settings.discSubtitlesEnabled) {
+      _mpvSubtitleVisibilityBeforeDisc ??=
+          await mpv.getProperty('sub-visibility');
+      await mpv.setProperty('sub-visibility', 'no');
+    } else if (_mpvSubtitleVisibilityBeforeDisc != null) {
+      await mpv.setProperty(
+        'sub-visibility',
+        _mpvSubtitleVisibilityBeforeDisc!,
+      );
+      _mpvSubtitleVisibilityBeforeDisc = null;
     }
     if (settings.subtitleSearchPaths.isNotEmpty &&
         _baseMpvSubtitleSearchPaths == null) {
@@ -514,7 +526,7 @@ class SubtitleController extends GetxController {
     return false;
   }
 
-  Future<void> disableSubtitle() async {
+  Future<void> disableSubtitle({bool persistPreference = true}) async {
     try {
       if (SettingsController.to.settings.playbackBackend ==
           PlaybackBackendKind.mpv) {
@@ -525,7 +537,7 @@ class SubtitleController extends GetxController {
       }
       currentSubtitleTrack.value = SubtitleTrack.no();
       isSubtitleEnabled.value = false;
-      await _saveSubtitleEnabled(false);
+      if (persistPreference) await _saveSubtitleEnabled(false);
     } catch (error) {
       _showSubtitleOperationError(error);
     }

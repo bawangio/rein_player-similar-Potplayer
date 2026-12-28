@@ -126,6 +126,9 @@ class EnTranslations {
     LocaleKeys.linuxDiscAudioLanguages: 'Preferred audio languages',
     LocaleKeys.linuxDiscAudioLanguagesHelp:
         'Comma-separated language codes (for example: eng,ind). This preference applies to DVD/Blu-ray playback with mpv. Subtitle language selection uses the existing Subtitle settings.',
+    LocaleKeys.linuxDiscSubtitlesEnabled: 'Display disc subtitles',
+    LocaleKeys.linuxDiscSubtitlesHelp:
+        'Applies to DVD/Blu-ray playback. Existing subtitle enablement remains the default for upgraded settings.',
     LocaleKeys.linuxDiscResumeBehavior: 'Resume behavior',
     LocaleKeys.linuxDiscResumeAutomatic: 'Resume automatically',
     LocaleKeys.linuxDiscResumePrompt: 'Ask before resuming',

@@ -66,17 +66,27 @@ void main() {
     expect(restored.seamlessPlayback, isTrue);
   });
 
-  test('disc audio language preference defaults empty and persists', () {
+  test('disc playback preferences default and persist', () {
+    expect(Settings().discSubtitlesEnabled, isTrue);
     expect(Settings.fromJson({}).discPreferredAudioLanguages, isEmpty);
+    expect(Settings.fromJson({}).discSubtitlesEnabled, isFalse);
+    expect(
+      Settings.fromJson({
+        RpKeysConstants.subtitleEnabledStorageKey: true,
+      }).discSubtitlesEnabled,
+      isTrue,
+    );
 
     final restored = Settings.fromJson(
       Settings(
         discPreferredAudioLanguages: 'eng,ind',
+        discSubtitlesEnabled: true,
         discResumeBehavior: DiscResumeBehavior.prompt,
       ).toJson(),
     );
 
     expect(restored.discPreferredAudioLanguages, 'eng,ind');
+    expect(restored.discSubtitlesEnabled, isTrue);
     expect(restored.discResumeBehavior, DiscResumeBehavior.prompt);
     expect(
       Settings.fromJson({}).discResumeBehavior,

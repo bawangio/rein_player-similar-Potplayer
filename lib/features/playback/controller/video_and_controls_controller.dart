@@ -172,6 +172,11 @@ class VideoAndControlController extends GetxController {
     final isLiveCapture = isLiveScreenCapture || isLiveAudioCapture;
     final isLiveSource =
         isLiveCapture || media.isDvbTimeshift || media.isV4l2Timeshift;
+    final isOpticalDisc = Platform.isLinux &&
+        LinuxMediaInputLocations.isOpticalDisc(media.location);
+    final subtitleDisplayEnabled = isOpticalDisc
+        ? SettingsController.to.settings.discSubtitlesEnabled
+        : SettingsController.to.settings.isSubtitleEnabled;
     if (!media.isDvbTimeshift) {
       await LinuxDvbTimeshiftManager.stop();
     }
@@ -180,6 +185,7 @@ class VideoAndControlController extends GetxController {
     }
     await ControlsController.to.releaseDiscImageForPlayback(media.location);
     await SubtitleController.to.resetExternalSubtitleForMediaChange();
+    SubtitleController.to.isSubtitleEnabled.value = subtitleDisplayEnabled;
     // Save position of previous video before switching
     if (saveCurrentPosition) await _saveCurrentPosition();
     _preparedSeamlessNextItem = null;
@@ -270,8 +276,6 @@ class VideoAndControlController extends GetxController {
     if (!isLiveScreenCapture) await VolumeController.to.ensureVolume();
 
     // Restore saved position (wait a bit for player to be ready)
-    final isOpticalDisc = Platform.isLinux &&
-        LinuxMediaInputLocations.isOpticalDisc(media.location);
     final discResumeBehavior =
         SettingsController.to.settings.discResumeBehavior;
     final storedPosition =
@@ -324,8 +328,9 @@ class VideoAndControlController extends GetxController {
       }
     }
 
-    if (!isLiveSource && !SubtitleController.to.isSubtitleEnabled.value) {
-      await SubtitleController.to.disableSubtitle();
+    if (!isLiveSource && !subtitleDisplayEnabled) {
+      await SubtitleController.to
+          .disableSubtitle(persistPreference: !isOpticalDisc);
     }
 
     if (play) {

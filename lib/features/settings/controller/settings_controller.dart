@@ -345,10 +345,12 @@ class SettingsController extends GetxController {
 
   Future<void> updateDiscPreferences({
     required String preferredAudioLanguages,
+    required bool subtitlesEnabled,
     required DiscResumeBehavior resumeBehavior,
   }) async {
     settings.discPreferredAudioLanguages =
         normalizeSubtitlePreferredLanguages(preferredAudioLanguages);
+    settings.discSubtitlesEnabled = subtitlesEnabled;
     settings.discResumeBehavior = resumeBehavior;
     await _saveSettings();
   }

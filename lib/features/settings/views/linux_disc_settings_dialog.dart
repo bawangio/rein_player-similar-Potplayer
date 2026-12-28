@@ -20,6 +20,7 @@ class LinuxDiscSettingsDialog {
       text: SettingsController.to.settings.discPreferredAudioLanguages,
     );
     var resumeBehavior = SettingsController.to.settings.discResumeBehavior;
+    var subtitlesEnabled = SettingsController.to.settings.discSubtitlesEnabled;
     try {
       await showDialog<void>(
         context: context,
@@ -47,6 +48,21 @@ class LinuxDiscSettingsDialog {
                   const SizedBox(height: 12),
                   Text(
                     LocaleKeys.linuxDiscAudioLanguagesHelp.tr,
+                    style: const TextStyle(color: RpColors.white_300),
+                  ),
+                  const SizedBox(height: 16),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      LocaleKeys.linuxDiscSubtitlesEnabled.tr,
+                      style: const TextStyle(color: RpColors.white),
+                    ),
+                    value: subtitlesEnabled,
+                    onChanged: (enabled) =>
+                        setState(() => subtitlesEnabled = enabled),
+                  ),
+                  Text(
+                    LocaleKeys.linuxDiscSubtitlesHelp.tr,
                     style: const TextStyle(color: RpColors.white_300),
                   ),
                   const SizedBox(height: 16),
@@ -87,6 +103,7 @@ class LinuxDiscSettingsDialog {
                   try {
                     await SettingsController.to.updateDiscPreferences(
                       preferredAudioLanguages: languagesController.text,
+                      subtitlesEnabled: subtitlesEnabled,
                       resumeBehavior: resumeBehavior,
                     );
                     if (!dialogContext.mounted) return;

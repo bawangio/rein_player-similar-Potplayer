@@ -127,6 +127,9 @@ class IdTranslations {
       LocaleKeys.linuxDiscAudioLanguages: 'Bahasa audio pilihan',
       LocaleKeys.linuxDiscAudioLanguagesHelp:
           'Kode bahasa dipisahkan koma (contoh: eng,ind). Preferensi ini berlaku untuk pemutaran DVD/Blu-ray dengan mpv. Pemilihan bahasa subtitle menggunakan Pengaturan Subtitle yang sudah ada.',
+      LocaleKeys.linuxDiscSubtitlesEnabled: 'Tampilkan subtitle disc',
+      LocaleKeys.linuxDiscSubtitlesHelp:
+          'Berlaku untuk pemutaran DVD/Blu-ray. Pengaturan lama mengikuti preferensi subtitle yang sudah ada.',
       LocaleKeys.linuxDiscResumeBehavior: 'Perilaku melanjutkan pemutaran',
       LocaleKeys.linuxDiscResumeAutomatic: 'Lanjutkan otomatis',
       LocaleKeys.linuxDiscResumePrompt: 'Tanya sebelum melanjutkan',
