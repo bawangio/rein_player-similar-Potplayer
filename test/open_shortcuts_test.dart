@@ -175,6 +175,11 @@ void main() {
     expect(defaults.navigatorShowAlbumSection, isTrue);
     expect(defaults.navigatorShowUrlSection, isTrue);
     expect(defaults.navigatorShowMenuSection, isTrue);
+    expect(defaults.navigatorShowSubtitleSection, isTrue);
+    expect(defaults.navigatorShowRemoteSection, isTrue);
+    expect(defaults.navigatorShowBookmarkSection, isTrue);
+    expect(defaults.navigatorShowCurrentFileSection, isTrue);
+    expect(defaults.navigatorShowChapterSection, isTrue);
     expect(defaults.navigatorImagePreviewOnHover, isFalse);
     expect(defaults.navigatorTileView, isFalse);
     expect(defaults.navigatorDetailsView, isFalse);
@@ -197,6 +202,10 @@ void main() {
     expect(
       defaults.navigatorTextColor,
       Settings.defaultNavigatorTextColor,
+    );
+    expect(
+      defaults.navigatorSecondaryTextColor,
+      Settings.defaultNavigatorSecondaryTextColor,
     );
     expect(defaults.navigatorFontFamily, isEmpty);
     expect(
@@ -251,6 +260,11 @@ void main() {
       showAlbumSection: false,
       showUrlSection: true,
       showMenuSection: false,
+      showSubtitleSection: false,
+      showRemoteSection: true,
+      showBookmarkSection: false,
+      showCurrentFileSection: true,
+      showChapterSection: false,
       imagePreviewOnHover: true,
       tileView: false,
       detailsView: true,
@@ -259,6 +273,7 @@ void main() {
       backgroundColor: 0xFF345678,
       sidebarColor: 0xFF654321,
       textColor: 0xFF00FF00,
+      secondaryTextColor: 0xFF112233,
       fontFamily: '  DejaVu Sans  ',
     );
 
@@ -276,6 +291,11 @@ void main() {
     expect(controller.settings.navigatorShowAlbumSection, isFalse);
     expect(controller.settings.navigatorShowUrlSection, isTrue);
     expect(controller.settings.navigatorShowMenuSection, isFalse);
+    expect(controller.settings.navigatorShowSubtitleSection, isFalse);
+    expect(controller.settings.navigatorShowRemoteSection, isTrue);
+    expect(controller.settings.navigatorShowBookmarkSection, isFalse);
+    expect(controller.settings.navigatorShowCurrentFileSection, isTrue);
+    expect(controller.settings.navigatorShowChapterSection, isFalse);
     expect(controller.settings.navigatorImagePreviewOnHover, isTrue);
     expect(controller.settings.navigatorTileView, isFalse);
     expect(controller.settings.navigatorDetailsView, isTrue);
@@ -287,6 +307,7 @@ void main() {
     expect(controller.settings.navigatorBackgroundColor, 0xFF345678);
     expect(controller.settings.navigatorSidebarColor, 0xFF654321);
     expect(controller.settings.navigatorTextColor, 0xFF00FF00);
+    expect(controller.settings.navigatorSecondaryTextColor, 0xFF112233);
     expect(controller.settings.navigatorFontFamily, 'DejaVu Sans');
 
     final restored = Settings.fromJson(
@@ -306,6 +327,11 @@ void main() {
     expect(restored.navigatorShowAlbumSection, isFalse);
     expect(restored.navigatorShowUrlSection, isTrue);
     expect(restored.navigatorShowMenuSection, isFalse);
+    expect(restored.navigatorShowSubtitleSection, isFalse);
+    expect(restored.navigatorShowRemoteSection, isTrue);
+    expect(restored.navigatorShowBookmarkSection, isFalse);
+    expect(restored.navigatorShowCurrentFileSection, isTrue);
+    expect(restored.navigatorShowChapterSection, isFalse);
     expect(restored.navigatorImagePreviewOnHover, isTrue);
     expect(restored.navigatorTileView, isFalse);
     expect(restored.navigatorDetailsView, isTrue);
@@ -317,6 +343,7 @@ void main() {
     expect(restored.navigatorBackgroundColor, 0xFF345678);
     expect(restored.navigatorSidebarColor, 0xFF654321);
     expect(restored.navigatorTextColor, 0xFF00FF00);
+    expect(restored.navigatorSecondaryTextColor, 0xFF112233);
     expect(restored.navigatorFontFamily, 'DejaVu Sans');
 
     await expectLater(
@@ -336,6 +363,11 @@ void main() {
         showAlbumSection: false,
         showUrlSection: true,
         showMenuSection: false,
+        showSubtitleSection: false,
+        showRemoteSection: true,
+        showBookmarkSection: false,
+        showCurrentFileSection: true,
+        showChapterSection: false,
         imagePreviewOnHover: true,
         tileView: false,
         detailsView: true,
@@ -344,6 +376,7 @@ void main() {
         backgroundColor: 0xFF345678,
         sidebarColor: 0xFF654321,
         textColor: 0xFF00FF00,
+        secondaryTextColor: 0xFF112233,
         fontFamily: 'DejaVu Sans',
       ),
       throwsRangeError,
@@ -366,6 +399,11 @@ void main() {
         showAlbumSection: false,
         showUrlSection: true,
         showMenuSection: false,
+        showSubtitleSection: false,
+        showRemoteSection: true,
+        showBookmarkSection: false,
+        showCurrentFileSection: true,
+        showChapterSection: false,
         imagePreviewOnHover: true,
         tileView: false,
         detailsView: true,
@@ -374,6 +412,7 @@ void main() {
         backgroundColor: 0xFF345678,
         sidebarColor: 0xFF654321,
         textColor: 0xFF00FF00,
+        secondaryTextColor: 0xFF112233,
         fontFamily: 'DejaVu Sans',
       ),
       throwsRangeError,
@@ -395,6 +434,11 @@ void main() {
         showAlbumSection: false,
         showUrlSection: true,
         showMenuSection: false,
+        showSubtitleSection: false,
+        showRemoteSection: true,
+        showBookmarkSection: false,
+        showCurrentFileSection: true,
+        showChapterSection: false,
         imagePreviewOnHover: true,
         tileView: false,
         detailsView: true,
@@ -403,6 +447,7 @@ void main() {
         backgroundColor: 0xFF345678,
         sidebarColor: 0xFF654321,
         textColor: 0xFF00FF00,
+        secondaryTextColor: 0xFF112233,
         fontFamily: List.filled(
           Settings.maxNavigatorFontFamilyLength + 1,
           'x',

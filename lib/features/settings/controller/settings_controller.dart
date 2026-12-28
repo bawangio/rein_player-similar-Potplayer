@@ -401,6 +401,11 @@ class SettingsController extends GetxController {
       showAlbumSection: settings.navigatorShowAlbumSection,
       showUrlSection: settings.navigatorShowUrlSection,
       showMenuSection: settings.navigatorShowMenuSection,
+      showSubtitleSection: settings.navigatorShowSubtitleSection,
+      showRemoteSection: settings.navigatorShowRemoteSection,
+      showBookmarkSection: settings.navigatorShowBookmarkSection,
+      showCurrentFileSection: settings.navigatorShowCurrentFileSection,
+      showChapterSection: settings.navigatorShowChapterSection,
       imagePreviewOnHover: settings.navigatorImagePreviewOnHover,
       tileView: settings.navigatorTileView,
       detailsView: settings.navigatorDetailsView,
@@ -409,6 +414,7 @@ class SettingsController extends GetxController {
       backgroundColor: settings.navigatorBackgroundColor,
       sidebarColor: settings.navigatorSidebarColor,
       textColor: settings.navigatorTextColor,
+      secondaryTextColor: settings.navigatorSecondaryTextColor,
       fontFamily: settings.navigatorFontFamily,
     );
   }
@@ -429,6 +435,11 @@ class SettingsController extends GetxController {
     required bool showAlbumSection,
     required bool showUrlSection,
     required bool showMenuSection,
+    required bool showSubtitleSection,
+    required bool showRemoteSection,
+    required bool showBookmarkSection,
+    required bool showCurrentFileSection,
+    required bool showChapterSection,
     required bool imagePreviewOnHover,
     required bool tileView,
     required bool detailsView,
@@ -437,6 +448,7 @@ class SettingsController extends GetxController {
     required int backgroundColor,
     required int sidebarColor,
     required int textColor,
+    required int secondaryTextColor,
     required String fontFamily,
   }) async {
     if (sidebarWidth < Settings.minNavigatorSidebarWidth ||
@@ -514,6 +526,11 @@ class SettingsController extends GetxController {
     settings.navigatorShowAlbumSection = showAlbumSection;
     settings.navigatorShowUrlSection = showUrlSection;
     settings.navigatorShowMenuSection = showMenuSection;
+    settings.navigatorShowSubtitleSection = showSubtitleSection;
+    settings.navigatorShowRemoteSection = showRemoteSection;
+    settings.navigatorShowBookmarkSection = showBookmarkSection;
+    settings.navigatorShowCurrentFileSection = showCurrentFileSection;
+    settings.navigatorShowChapterSection = showChapterSection;
     settings.navigatorImagePreviewOnHover = imagePreviewOnHover;
     settings.navigatorTileView = tileView;
     settings.navigatorDetailsView = detailsView;
@@ -522,6 +539,7 @@ class SettingsController extends GetxController {
     settings.navigatorBackgroundColor = backgroundColor;
     settings.navigatorSidebarColor = sidebarColor;
     settings.navigatorTextColor = textColor;
+    settings.navigatorSecondaryTextColor = secondaryTextColor;
     settings.navigatorFontFamily = trimmedFontFamily;
     await _saveSettings();
   }

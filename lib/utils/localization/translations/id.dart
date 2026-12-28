@@ -892,6 +892,27 @@ class IdTranslations {
       LocaleKeys.navigatorAlbum: 'Penjelajah Album',
       LocaleKeys.navigatorUrl: 'Penjelajah URL',
       LocaleKeys.navigatorMenu: 'Penjelajah Menu',
+      LocaleKeys.navigatorSubtitles: 'Penjelajah Subtitle',
+      LocaleKeys.navigatorRemoteServers: 'Server FTP/WebDAV/HTTP',
+      LocaleKeys.navigatorBookmarks: 'Penanda',
+      LocaleKeys.navigatorCurrentFile: 'File Saat Ini',
+      LocaleKeys.navigatorChapters: 'Bab',
+      LocaleKeys.navigatorNoCurrentFile: 'Tidak ada media yang sedang diputar.',
+      LocaleKeys.navigatorNoBookmarks:
+          'Tidak ada penanda untuk media saat ini.',
+      LocaleKeys.navigatorNoSubtitleTracks:
+          'Tidak ada track subtitle untuk media saat ini.',
+      LocaleKeys.navigatorNoChapters: 'Tidak ada bab yang tersedia.',
+      LocaleKeys.navigatorChaptersMpvOnly:
+          'Judul bab saat ini hanya tersedia dengan backend mpv.',
+      LocaleKeys.navigatorCouldNotLoadChapters:
+          'Tidak dapat memuat daftar bab: @error',
+      LocaleKeys.navigatorCouldNotSeekChapter:
+          'Tidak dapat menuju bab: @error',
+      LocaleKeys.navigatorOpenContainingFolder: 'Buka folder yang memuat file',
+      LocaleKeys.navigatorPreviewOnHover: 'Pratinjau media saat diarahkan',
+      LocaleKeys.navigatorThumbnailFailed:
+          'Tidak dapat membuat thumbnail video ini: @error',
       LocaleKeys.navigatorHome: 'Beranda',
       LocaleKeys.navigatorDesktop: 'Desktop',
       LocaleKeys.navigatorDownloads: 'Unduhan',
@@ -948,6 +969,8 @@ class IdTranslations {
       LocaleKeys.navigatorBackgroundColor: 'Warna latar Navigator',
       LocaleKeys.navigatorSidebarColor: 'Warna panel navigasi',
       LocaleKeys.navigatorTextColor: 'Warna teks Navigator',
+      LocaleKeys.navigatorSecondaryTextColor:
+          'Warna teks sekunder Navigator',
       LocaleKeys.navigatorFontFamily: 'Keluarga font',
       LocaleKeys.navigatorFontFamilyHint:
           'Kosongkan untuk font default aplikasi; masukkan font yang terpasang di sistem.',

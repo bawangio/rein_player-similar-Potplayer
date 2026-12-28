@@ -55,6 +55,7 @@ class Settings {
   static const defaultNavigatorBackgroundColor = 0xFF1D1D1D;
   static const defaultNavigatorSidebarColor = defaultNavigatorBackgroundColor;
   static const defaultNavigatorTextColor = 0xFFFFFFFF;
+  static const defaultNavigatorSecondaryTextColor = 0xFFB0B0B0;
   static const maxNavigatorFontFamilyLength = 100;
 
   bool isSubtitleEnabled;
@@ -175,6 +176,11 @@ class Settings {
   bool navigatorShowAlbumSection;
   bool navigatorShowUrlSection;
   bool navigatorShowMenuSection;
+  bool navigatorShowSubtitleSection;
+  bool navigatorShowRemoteSection;
+  bool navigatorShowBookmarkSection;
+  bool navigatorShowCurrentFileSection;
+  bool navigatorShowChapterSection;
   bool navigatorImagePreviewOnHover;
   bool navigatorTileView;
   bool navigatorDetailsView;
@@ -183,6 +189,7 @@ class Settings {
   int navigatorBackgroundColor;
   int navigatorSidebarColor;
   int navigatorTextColor;
+  int navigatorSecondaryTextColor;
   String navigatorFontFamily;
 
   Settings({
@@ -307,6 +314,11 @@ class Settings {
     this.navigatorShowAlbumSection = true,
     this.navigatorShowUrlSection = true,
     this.navigatorShowMenuSection = true,
+    this.navigatorShowSubtitleSection = true,
+    this.navigatorShowRemoteSection = true,
+    this.navigatorShowBookmarkSection = true,
+    this.navigatorShowCurrentFileSection = true,
+    this.navigatorShowChapterSection = true,
     this.navigatorImagePreviewOnHover = false,
     this.navigatorTileView = false,
     this.navigatorDetailsView = false,
@@ -315,6 +327,7 @@ class Settings {
     this.navigatorBackgroundColor = defaultNavigatorBackgroundColor,
     this.navigatorSidebarColor = defaultNavigatorSidebarColor,
     this.navigatorTextColor = defaultNavigatorTextColor,
+    this.navigatorSecondaryTextColor = defaultNavigatorSecondaryTextColor,
     this.navigatorFontFamily = '',
   });
 
@@ -746,27 +759,39 @@ class Settings {
           json[RpKeysConstants.navigatorShowVideosKey] as bool? ?? true,
       navigatorShowMusic:
           json[RpKeysConstants.navigatorShowMusicKey] as bool? ?? true,
-        navigatorShowPictures:
+      navigatorShowPictures:
           json[RpKeysConstants.navigatorShowPicturesKey] as bool? ?? true,
-          navigatorShowDocuments:
-            json[RpKeysConstants.navigatorShowDocumentsKey] as bool? ?? true,
-        navigatorShowSearch:
+      navigatorShowDocuments:
+          json[RpKeysConstants.navigatorShowDocumentsKey] as bool? ?? true,
+      navigatorShowSearch:
           json[RpKeysConstants.navigatorShowSearchKey] as bool? ?? true,
-          navigatorShowMountedLocations:
-            json[RpKeysConstants.navigatorShowMountedLocationsKey] as bool? ??
+      navigatorShowMountedLocations:
+          json[RpKeysConstants.navigatorShowMountedLocationsKey] as bool? ??
               true,
-            navigatorShowAlbumSection:
-              json[RpKeysConstants.navigatorShowAlbumSectionKey] as bool? ?? true,
-            navigatorShowUrlSection:
-              json[RpKeysConstants.navigatorShowUrlSectionKey] as bool? ?? true,
-            navigatorShowMenuSection:
-              json[RpKeysConstants.navigatorShowMenuSectionKey] as bool? ?? true,
-              navigatorImagePreviewOnHover:
-                json[RpKeysConstants.navigatorImagePreviewOnHoverKey] as bool? ??
-                  false,
+      navigatorShowAlbumSection:
+          json[RpKeysConstants.navigatorShowAlbumSectionKey] as bool? ?? true,
+      navigatorShowUrlSection:
+          json[RpKeysConstants.navigatorShowUrlSectionKey] as bool? ?? true,
+      navigatorShowMenuSection:
+          json[RpKeysConstants.navigatorShowMenuSectionKey] as bool? ?? true,
+      navigatorShowSubtitleSection:
+          json[RpKeysConstants.navigatorShowSubtitleSectionKey] as bool? ?? true,
+      navigatorShowRemoteSection:
+          json[RpKeysConstants.navigatorShowRemoteSectionKey] as bool? ?? true,
+      navigatorShowBookmarkSection:
+          json[RpKeysConstants.navigatorShowBookmarkSectionKey] as bool? ??
+              true,
+      navigatorShowCurrentFileSection:
+          json[RpKeysConstants.navigatorShowCurrentFileSectionKey] as bool? ??
+              true,
+      navigatorShowChapterSection:
+          json[RpKeysConstants.navigatorShowChapterSectionKey] as bool? ?? true,
+      navigatorImagePreviewOnHover:
+          json[RpKeysConstants.navigatorImagePreviewOnHoverKey] as bool? ??
+              false,
       navigatorTileView:
           json[RpKeysConstants.navigatorTileViewKey] as bool? ?? false,
-        navigatorDetailsView:
+      navigatorDetailsView:
           json[RpKeysConstants.navigatorDetailsViewKey] as bool? ?? false,
       navigatorWindowSizePreset: _enumSetting(
         NavigatorWindowSizePreset.values,
@@ -782,12 +807,15 @@ class Settings {
       navigatorBackgroundColor:
           json[RpKeysConstants.navigatorBackgroundColorKey] as int? ??
               defaultNavigatorBackgroundColor,
-        navigatorSidebarColor:
+      navigatorSidebarColor:
           json[RpKeysConstants.navigatorSidebarColorKey] as int? ??
-            defaultNavigatorSidebarColor,
-          navigatorTextColor:
-            json[RpKeysConstants.navigatorTextColorKey] as int? ??
+              defaultNavigatorSidebarColor,
+      navigatorTextColor:
+          json[RpKeysConstants.navigatorTextColorKey] as int? ??
               defaultNavigatorTextColor,
+      navigatorSecondaryTextColor:
+          json[RpKeysConstants.navigatorSecondaryTextColorKey] as int? ??
+              defaultNavigatorSecondaryTextColor,
       navigatorFontFamily:
           json[RpKeysConstants.navigatorFontFamilyKey] is String
               ? json[RpKeysConstants.navigatorFontFamilyKey] as String
@@ -931,14 +959,22 @@ class Settings {
       RpKeysConstants.navigatorShowPicturesKey: navigatorShowPictures,
       RpKeysConstants.navigatorShowDocumentsKey: navigatorShowDocuments,
       RpKeysConstants.navigatorShowSearchKey: navigatorShowSearch,
-        RpKeysConstants.navigatorShowMountedLocationsKey:
+      RpKeysConstants.navigatorShowMountedLocationsKey:
           navigatorShowMountedLocations,
-          RpKeysConstants.navigatorShowAlbumSectionKey:
-            navigatorShowAlbumSection,
-          RpKeysConstants.navigatorShowUrlSectionKey: navigatorShowUrlSection,
-          RpKeysConstants.navigatorShowMenuSectionKey: navigatorShowMenuSection,
-            RpKeysConstants.navigatorImagePreviewOnHoverKey:
-              navigatorImagePreviewOnHover,
+      RpKeysConstants.navigatorShowAlbumSectionKey: navigatorShowAlbumSection,
+      RpKeysConstants.navigatorShowUrlSectionKey: navigatorShowUrlSection,
+      RpKeysConstants.navigatorShowMenuSectionKey: navigatorShowMenuSection,
+      RpKeysConstants.navigatorShowSubtitleSectionKey:
+          navigatorShowSubtitleSection,
+      RpKeysConstants.navigatorShowRemoteSectionKey: navigatorShowRemoteSection,
+      RpKeysConstants.navigatorShowBookmarkSectionKey:
+          navigatorShowBookmarkSection,
+      RpKeysConstants.navigatorShowCurrentFileSectionKey:
+          navigatorShowCurrentFileSection,
+      RpKeysConstants.navigatorShowChapterSectionKey:
+          navigatorShowChapterSection,
+      RpKeysConstants.navigatorImagePreviewOnHoverKey:
+          navigatorImagePreviewOnHover,
       RpKeysConstants.navigatorTileViewKey: navigatorTileView,
       RpKeysConstants.navigatorDetailsViewKey: navigatorDetailsView,
       RpKeysConstants.navigatorWindowSizePresetKey:
@@ -947,6 +983,8 @@ class Settings {
       RpKeysConstants.navigatorBackgroundColorKey: navigatorBackgroundColor,
       RpKeysConstants.navigatorSidebarColorKey: navigatorSidebarColor,
       RpKeysConstants.navigatorTextColorKey: navigatorTextColor,
+      RpKeysConstants.navigatorSecondaryTextColorKey:
+          navigatorSecondaryTextColor,
       RpKeysConstants.navigatorFontFamilyKey: navigatorFontFamily,
     };
   }

@@ -762,6 +762,23 @@ class LocaleKeys {
   static const navigatorAlbum = 'navigator.album';
   static const navigatorUrl = 'navigator.url';
   static const navigatorMenu = 'navigator.menu';
+  static const navigatorSubtitles = 'navigator.subtitles';
+  static const navigatorRemoteServers = 'navigator.remoteServers';
+  static const navigatorBookmarks = 'navigator.bookmarks';
+  static const navigatorCurrentFile = 'navigator.currentFile';
+  static const navigatorChapters = 'navigator.chapters';
+  static const navigatorNoCurrentFile = 'navigator.noCurrentFile';
+  static const navigatorNoBookmarks = 'navigator.noBookmarks';
+  static const navigatorNoSubtitleTracks = 'navigator.noSubtitleTracks';
+  static const navigatorNoChapters = 'navigator.noChapters';
+  static const navigatorChaptersMpvOnly = 'navigator.chaptersMpvOnly';
+  static const navigatorCouldNotLoadChapters =
+      'navigator.couldNotLoadChapters';
+  static const navigatorCouldNotSeekChapter = 'navigator.couldNotSeekChapter';
+  static const navigatorOpenContainingFolder =
+      'navigator.openContainingFolder';
+  static const navigatorPreviewOnHover = 'navigator.previewOnHover';
+  static const navigatorThumbnailFailed = 'navigator.thumbnailFailed';
   static const navigatorHome = 'navigator.home';
   static const navigatorDesktop = 'navigator.desktop';
   static const navigatorDownloads = 'navigator.downloads';
@@ -810,6 +827,7 @@ class LocaleKeys {
   static const navigatorBackgroundColor = 'navigator.backgroundColor';
   static const navigatorSidebarColor = 'navigator.sidebarColor';
   static const navigatorTextColor = 'navigator.textColor';
+  static const navigatorSecondaryTextColor = 'navigator.secondaryTextColor';
   static const navigatorFontFamily = 'navigator.fontFamily';
   static const navigatorFontFamilyHint = 'navigator.fontFamilyHint';
   static const navigatorChooseHomeFolder = 'navigator.chooseHomeFolder';

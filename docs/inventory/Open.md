@@ -64,7 +64,7 @@ additions, not entries inventoried from this PDF.
 | 15–16 | Default Open Action submenu: Files, Open URL, Open Folder, Open File Navigator | The screenshot's selected radio item is Open File Navigator. The app's factory default is Files. |
 | 17, 19, 21, 23, 25–26 | Navigate submenu: Files (F12), Subtitles, Albums, URLs, FTP/WebDAV/HTTP Servers, Bookmarks, Menus (Ctrl+F12), Current File, Navigation Settings | Menus (Ctrl+F12) opens Menu Navigator directly in Rein Player. FTP/WebDAV/HTTP Servers, Bookmarks, and Current File appear disabled in the screenshot. |
 | 18, 20, 22, 24 | File, Subtitle, Album, and URL Navigator windows | Sidebar shows last-played folder, common locations, and navigator sections. On Linux, File Navigator also offers mounted local/network paths from `/proc/self/mountinfo` in place of drive letters. Album view contains Default/This PC; URL view shows saved Radio.asx, TV.asx, and a YouTube entry. The shown content panes say “File not found.” |
-| 27–28 | Navigation settings: color/view, opacity, navigation-pane width/type, preview/search, content-pane type, rollover behavior, home folder, font, size, line spacing, thumbnails, add-to-playlist actions, categories, and system locations | Screenshot values include opacity 100%, pane width 22%, preview/search/rollover/video thumbnails on, font Segoe UI 18, Custom window size 80%, line spacing 6. Add-to-playlist toggles and most listed navigator categories/locations are checked. Rein Player persists a custom home folder, pane width (120–440 px), opacity (10–100%), text scale (75–150%), visibility for Desktop/Downloads/Videos/Music/Pictures/Documents quick locations (visible by default when present), mounted/network location visibility (enabled by default), file-search visibility (enabled by default), List/Tiles/Details file layouts (List default; Details shows file type, size, and modified time), window presets, a custom base background color (default `#1D1D1D`), a separate sidebar color (same as the base color by default), primary text color (white by default), and an optional system font family. Secondary text colors, preview/rollover, video thumbnails, and other source categories remain absent; screenshot values are not assumed app defaults. |
+| 27–28 | Navigation settings: color/view, opacity, navigation-pane width/type, preview/search, content-pane type, rollover behavior, home folder, font, size, line spacing, thumbnails, add-to-playlist actions, categories, and system locations | Screenshot values include opacity 100%, pane width 22%, preview/search/rollover/video thumbnails on, font Segoe UI 18, Custom window size 80%, line spacing 6. Add-to-playlist toggles and most listed navigator categories/locations are checked. Rein Player persists a custom home folder, pane width (120–440 px), opacity (10–100%), text scale (75–150%), visibility for Desktop/Downloads/Videos/Music/Pictures/Documents quick locations (visible by default when present), mounted/network location visibility (enabled by default), file-search visibility (enabled by default), List/Tiles/Details file layouts (List default; Details shows file type, size, and modified time), window presets, a custom base background color (default `#1D1D1D`), a separate sidebar color (same as the base color by default), primary text color (white by default), secondary text color (default `#B0B0B0`), and an optional system font family. Hover preview is available but defaults off: local BMP/GIF/JPEG/PNG/WebP images display directly, and local video thumbnails are extracted on demand with the already-required `.deb` ffmpeg dependency. Subtitle, Remote Servers, Bookmarks, Current File, and Chapters are independently hideable Navigator sections, visible by default. Subtitle Navigator uses existing tracks/picker; the chapter list uses mpv metadata and is unavailable without an active mpv item/chapter metadata. The preview does not implement every PotPlayer rollover/source behavior, and chapter title matching is not implemented. Screenshot values are not assumed app defaults. |
 | 29–32 | Color picker; opacity list; Normal/List/Tile view selectors; window-size selector | Opacity choices are 10–100%; window choices include 640×480, 800×600, 1024×768, 1280×1024, 1920×1080, Fullscreen, and Custom. Rein Player supports these sizes plus Automatic (default) and Custom 40–100% (default 80%); fixed presets are constrained to the available display. Screenshot values are not assumed to be app defaults. |
 | 34, 36, 38, 40 | Screen-capture loading view and missing-device errors for webcam, analog TV, and BDA digital TV | Error screenshots report no video device/audio capture filter or no BDA device; they show no configurable default. |
 | 41–44 | Device Settings tabs and screen-capture method | Tabs: Screen Capture, Webcam, Analog TV, Digital TV, DVD/Blu-ray. Capture shows Fixed Area via DXGI 1.2 selected; methods also include Specific Window, Fixed Area via DirectDraw, and Game Capture (D3D8–12, DirectDraw, OpenGL, Vulkan). These Windows capture modes have no direct implementation in Rein Player's Linux screenshot path. |
@@ -97,15 +97,18 @@ the URL as media.
   playlists. All five PDF filter categories are selectable.
 - Navigator Settings can customize the sidebar background independently; it
   defaults to the base Navigator background color.
-- Navigator Settings can customize primary text color independently; the
-  setting applies to labels and content names, while muted secondary text and
-  icons retain their existing colors.
+- Navigator Settings can customize primary and secondary text colors
+  independently. The primary color applies to labels and content names; the
+  secondary color applies to muted labels and icons.
 - Removable and network mount shortcuts can be hidden from the Navigator;
   they remain visible by default.
-- Album, URL, and Menu Navigator sections have persisted visibility toggles;
-  the File section remains available.
-- Optional hover previews display local BMP, GIF, JPEG, PNG, and WebP images;
-  they do not generate video thumbnails.
+- Album, URL, Menu, Subtitle, Remote Servers, Bookmarks, Current File, and
+  Chapters Navigator sections have persisted visibility toggles; the File
+  section remains available.
+- Optional hover previews display local BMP, GIF, JPEG, PNG, and WebP images
+  and extract local video thumbnails on demand using the existing `.deb`
+  `ffmpeg` dependency. These are not a complete implementation of every
+  PotPlayer rollover/source behavior.
 - Opening an MPLS file selects its exact numeric playlist ID with mpv's
   `bd://mpls/<ID>` URI. This is an mpv-specific feature; VLC retains its
   disc-level title selection, and GStreamer Blu-ray input is unsupported.

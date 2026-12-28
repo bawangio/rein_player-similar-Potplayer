@@ -34,6 +34,11 @@ class _NavigatorSettingsDialogState extends State<NavigatorSettingsDialog> {
   late bool _showAlbumSection;
   late bool _showUrlSection;
   late bool _showMenuSection;
+  late bool _showSubtitleSection;
+  late bool _showRemoteSection;
+  late bool _showBookmarkSection;
+  late bool _showCurrentFileSection;
+  late bool _showChapterSection;
   late bool _imagePreviewOnHover;
   late NavigatorFileView _fileView;
   late NavigatorWindowSizePreset _windowSizePreset;
@@ -41,6 +46,7 @@ class _NavigatorSettingsDialogState extends State<NavigatorSettingsDialog> {
   late int _backgroundColor;
   late int _sidebarColor;
   late int _textColor;
+  late int _secondaryTextColor;
 
   @override
   void initState() {
@@ -66,6 +72,11 @@ class _NavigatorSettingsDialogState extends State<NavigatorSettingsDialog> {
     _showAlbumSection = settings.navigatorShowAlbumSection;
     _showUrlSection = settings.navigatorShowUrlSection;
     _showMenuSection = settings.navigatorShowMenuSection;
+    _showSubtitleSection = settings.navigatorShowSubtitleSection;
+    _showRemoteSection = settings.navigatorShowRemoteSection;
+    _showBookmarkSection = settings.navigatorShowBookmarkSection;
+    _showCurrentFileSection = settings.navigatorShowCurrentFileSection;
+    _showChapterSection = settings.navigatorShowChapterSection;
     _imagePreviewOnHover = settings.navigatorImagePreviewOnHover;
     _fileView = settings.navigatorDetailsView
       ? NavigatorFileView.details
@@ -77,6 +88,7 @@ class _NavigatorSettingsDialogState extends State<NavigatorSettingsDialog> {
     _backgroundColor = settings.navigatorBackgroundColor;
     _sidebarColor = settings.navigatorSidebarColor;
     _textColor = settings.navigatorTextColor;
+    _secondaryTextColor = settings.navigatorSecondaryTextColor;
   }
 
   @override
@@ -163,6 +175,11 @@ class _NavigatorSettingsDialogState extends State<NavigatorSettingsDialog> {
         showAlbumSection: _showAlbumSection,
         showUrlSection: _showUrlSection,
         showMenuSection: _showMenuSection,
+        showSubtitleSection: _showSubtitleSection,
+        showRemoteSection: _showRemoteSection,
+        showBookmarkSection: _showBookmarkSection,
+        showCurrentFileSection: _showCurrentFileSection,
+        showChapterSection: _showChapterSection,
         imagePreviewOnHover: _imagePreviewOnHover,
         tileView: _fileView == NavigatorFileView.tiles,
         detailsView: _fileView == NavigatorFileView.details,
@@ -171,6 +188,7 @@ class _NavigatorSettingsDialogState extends State<NavigatorSettingsDialog> {
         backgroundColor: _backgroundColor,
         sidebarColor: _sidebarColor,
         textColor: _textColor,
+        secondaryTextColor: _secondaryTextColor,
         fontFamily: _fontFamilyController.text,
       );
       RpSnackbar.success(message: LocaleKeys.navigatorSettingsSaved.tr);
@@ -319,12 +337,12 @@ class _NavigatorSettingsDialogState extends State<NavigatorSettingsDialog> {
                 onSelectionChanged: (selection) =>
                     setState(() => _fileView = selection.first),
               ),
-                    _locationVisibilityToggle(
-                      label: LocaleKeys.navigatorImagePreviewOnHover.tr,
-                      value: _imagePreviewOnHover,
-                      onChanged: (value) =>
-                      setState(() => _imagePreviewOnHover = value ?? false),
-                    ),
+              _locationVisibilityToggle(
+                label: LocaleKeys.navigatorPreviewOnHover.tr,
+                value: _imagePreviewOnHover,
+                onChanged: (value) =>
+                    setState(() => _imagePreviewOnHover = value ?? false),
+              ),
               _locationVisibilityToggle(
                 label: LocaleKeys.navigatorShowSearch.tr,
                 value: _showSearch,
@@ -361,6 +379,36 @@ class _NavigatorSettingsDialogState extends State<NavigatorSettingsDialog> {
                 value: _showMenuSection,
                 onChanged: (value) =>
                     setState(() => _showMenuSection = value ?? false),
+              ),
+              _locationVisibilityToggle(
+                label: LocaleKeys.navigatorSubtitles.tr,
+                value: _showSubtitleSection,
+                onChanged: (value) =>
+                    setState(() => _showSubtitleSection = value ?? false),
+              ),
+              _locationVisibilityToggle(
+                label: LocaleKeys.navigatorRemoteServers.tr,
+                value: _showRemoteSection,
+                onChanged: (value) =>
+                    setState(() => _showRemoteSection = value ?? false),
+              ),
+              _locationVisibilityToggle(
+                label: LocaleKeys.navigatorBookmarks.tr,
+                value: _showBookmarkSection,
+                onChanged: (value) =>
+                    setState(() => _showBookmarkSection = value ?? false),
+              ),
+              _locationVisibilityToggle(
+                label: LocaleKeys.navigatorCurrentFile.tr,
+                value: _showCurrentFileSection,
+                onChanged: (value) =>
+                    setState(() => _showCurrentFileSection = value ?? false),
+              ),
+              _locationVisibilityToggle(
+                label: LocaleKeys.navigatorChapters.tr,
+                value: _showChapterSection,
+                onChanged: (value) =>
+                    setState(() => _showChapterSection = value ?? false),
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<NavigatorWindowSizePreset>(
@@ -481,6 +529,29 @@ class _NavigatorSettingsDialogState extends State<NavigatorSettingsDialog> {
                     height: 36,
                     decoration: BoxDecoration(
                       color: Color(_textColor),
+                      border: Border.all(color: RpColors.white_300),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                ),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(LocaleKeys.navigatorSecondaryTextColor.tr),
+                subtitle: Text(
+                  '#${_secondaryTextColor.toRadixString(16).padLeft(8, '0').toUpperCase()}',
+                ),
+                trailing: InkWell(
+                  onTap: () => _chooseColor(
+                    initialColor: _secondaryTextColor,
+                    title: LocaleKeys.navigatorSecondaryTextColor.tr,
+                    onSelected: (value) => _secondaryTextColor = value,
+                  ),
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: Color(_secondaryTextColor),
                       border: Border.all(color: RpColors.white_300),
                       borderRadius: BorderRadius.circular(4),
                     ),

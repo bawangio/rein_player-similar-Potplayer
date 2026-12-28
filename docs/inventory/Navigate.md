@@ -30,19 +30,35 @@ labels below were read from the rendered pages.
 - Navigator Settings supports a persistent custom home folder (blank restores
   system home), sidebar width (120–440 px, default 235), window opacity
   (10–100%, default 100), text scale (75–150%, default 100), and visibility
-  toggles for Desktop, Downloads, Videos, and Music quick locations (all
-  visible by default). File Navigator supports persistent List and Tiles
-  layouts; List remains the default. Window size supports Automatic (default),
-  640×480, 800×600, 1024×768, 1280×1024, 1920×1080, Fullscreen, and Custom
-  (40–100%, default 80%). Presets are constrained to the available display
-  area. The base Navigator background color is customizable and defaults to
-  the existing `#1D1D1D`. Font family accepts an installed system font name;
-  blank uses the app default. These settings apply to F3, Navigate > Files, and
-  Default Open Action > File Navigator. Home remains visible.
-- Separate sidebar/text colors, view/pane types beyond List/Tiles,
-  preview/rollover, video thumbnails, and other category visibility are not
-  implemented. The PDF's 22% pane width is adapted to a pixel width because
-  the existing Linux Navigator uses a fixed-width sidebar.
+  toggles for Desktop, Downloads, Videos, Music, Pictures, and Documents quick
+  locations (visible by default when present). Removable/network locations,
+  search, and Album/URL/Menu sections also have visibility settings; File and
+  Home remain available. File Navigator supports List, Tiles, and Details
+  layouts (List is the default); Details shows file type, size, and modified
+  time. Subtitle, Remote Servers, Bookmarks, Current File, and Chapters are
+  also separate sections, each visible by default and independently hideable.
+  Subtitle Navigator lists active subtitle tracks and can open the existing
+  subtitle picker. Chapters lists mpv chapter titles and timestamps and seeks
+  when selected; it is unavailable without an active mpv item and chapter
+  metadata. A local image/video hover preview is optional and defaults off; it
+  supports BMP/GIF/JPEG/PNG/WebP images and extracts one video frame with the
+  existing `.deb` `ffmpeg` dependency. Video previews are loaded on demand and
+  cached for the open Navigator. Window size supports Automatic
+  (default), 640×480, 800×600, 1024×768, 1280×1024, 1920×1080, Fullscreen, and
+  Custom (40–100%, default 80%). Presets are constrained to the available
+  display area. The base background color defaults to `#1D1D1D`; a separate
+  sidebar color defaults to the base color, primary text color defaults to
+  white, and secondary text color defaults to `#B0B0B0`. Font family accepts
+  an installed system font name; blank uses the app default. These settings
+  apply to F3, Navigate > Files, and Default Open Action > File Navigator.
+  Quick-location paths follow XDG `user-dirs.dirs` with Linux standard-folder
+  fallbacks. No apt dependency was added; `ffmpeg` was already required by the
+  `.deb` package.
+- The preview implementation covers local images and video thumbnails, not
+  every arbitrary media/source rollover shown by PotPlayer. Chapter title
+  matching/automatic title-based skipping is not implemented. The PDF's 22%
+  pane width is adapted to a pixel width because the existing Linux Navigator
+  uses a fixed-width sidebar.
 - Reuse the current album/playlist state for Album Navigator.
 - Keep URL entries user-configured; the screenshot does not provide usable
   URLs for its radio/TV examples.
@@ -80,3 +96,16 @@ labels below were read from the rendered pages.
 13. Mount a removable volume under `/media`, `/mnt`, or `/run/media` and a
     supported network filesystem; verify each appears as a quick location and
     opens at its mount path.
+14. Change the secondary text color, save, and verify muted labels and icons
+    update; restart Navigator and confirm the color persists.
+15. Hide and restore Subtitle, Remote Servers, Bookmarks, Current File, and
+    Chapters separately; confirm File remains available.
+16. With subtitle tracks loaded, open Subtitle Navigator, select a track, and
+    verify the active subtitle changes. Use a short local video with embedded
+    chapters on mpv, open Chapters, select a title, and confirm playback seeks
+    to its timestamp. Confirm the chapter section reports its limitation on
+    other backends or when no media is playing.
+17. Enable preview-on-hover, hover an image and a local video, and verify the
+    image preview still works and one video-frame preview appears. Confirm a
+    list of videos does not launch ffmpeg until a preview is opened; disable
+    the setting and verify previews stop.

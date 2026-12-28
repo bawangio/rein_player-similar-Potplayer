@@ -96,9 +96,12 @@ unchecked on p. 13 and checked on p. 15.
   not exact parity. Online subtitle providers and scene databases require
   separate source/service decisions; the screenshots show only empty tabs.
 - **Control Panel distinction:** the surrounding menu shows Control Panel
-  (F7), but the current Rein Player dialog is a video-adjustment panel only.
-  The Audio, Video, Subtitle, and Playback tabs visible in `Main.pdf` pp. 22–29
-  are not all implemented.
+  (F7). Rein Player now has Audio, Video, Subtitle, and Playback tabs, matching
+  the four-tab structure visible in `Main.pdf` pp. 15–18 and 25–48. The tabs
+  reuse current track, volume, video-adjustment, subtitle, seek, speed, and
+  A-B controls; the screenshot's full set of equalizer presets and detailed
+  settings is not implemented. Do not treat this partial coverage as a reason
+  to duplicate the existing owning features.
 
 ### Existing-code evidence
 

@@ -811,6 +811,26 @@ class EnTranslations {
     LocaleKeys.navigatorAlbum: 'Album Navigator',
     LocaleKeys.navigatorUrl: 'URL Navigator',
     LocaleKeys.navigatorMenu: 'Menu Navigator',
+    LocaleKeys.navigatorSubtitles: 'Subtitle Navigator',
+    LocaleKeys.navigatorRemoteServers: 'FTP/WebDAV/HTTP Servers',
+    LocaleKeys.navigatorBookmarks: 'Bookmarks',
+    LocaleKeys.navigatorCurrentFile: 'Current File',
+    LocaleKeys.navigatorChapters: 'Chapters',
+    LocaleKeys.navigatorNoCurrentFile: 'No media is currently playing.',
+    LocaleKeys.navigatorNoBookmarks: 'No bookmarks for the current media.',
+    LocaleKeys.navigatorNoSubtitleTracks:
+        'No subtitle tracks are available for the current media.',
+    LocaleKeys.navigatorNoChapters: 'No chapters are available.',
+    LocaleKeys.navigatorChaptersMpvOnly:
+        'Chapter titles are currently available with the mpv backend.',
+    LocaleKeys.navigatorCouldNotLoadChapters:
+        'Could not load chapter list: @error',
+    LocaleKeys.navigatorCouldNotSeekChapter:
+        'Could not seek to chapter: @error',
+    LocaleKeys.navigatorOpenContainingFolder: 'Open containing folder',
+    LocaleKeys.navigatorPreviewOnHover: 'Preview media on hover',
+    LocaleKeys.navigatorThumbnailFailed:
+        'Could not create this video thumbnail: @error',
     LocaleKeys.navigatorHome: 'Home',
     LocaleKeys.navigatorDesktop: 'Desktop',
     LocaleKeys.navigatorDownloads: 'Downloads',
@@ -848,7 +868,7 @@ class EnTranslations {
     LocaleKeys.navigatorShowSearch: 'Show file search',
     LocaleKeys.navigatorMountedLocations: 'Mounted and network locations',
     LocaleKeys.navigatorSections: 'Navigator sections',
-    LocaleKeys.navigatorImagePreviewOnHover: 'Preview images on hover',
+    LocaleKeys.navigatorImagePreviewOnHover: 'Preview media on hover',
     LocaleKeys.navigatorListView: 'List',
     LocaleKeys.navigatorTileView: 'Tiles',
     LocaleKeys.navigatorDetailsView: 'Details',
@@ -862,6 +882,8 @@ class EnTranslations {
     LocaleKeys.navigatorBackgroundColor: 'Navigator background color',
     LocaleKeys.navigatorSidebarColor: 'Navigation pane color',
     LocaleKeys.navigatorTextColor: 'Navigator text color',
+    LocaleKeys.navigatorSecondaryTextColor:
+        'Navigator secondary text color',
     LocaleKeys.navigatorFontFamily: 'Font family',
     LocaleKeys.navigatorFontFamilyHint:
         'Leave blank for the app default; enter a font installed on your system.',

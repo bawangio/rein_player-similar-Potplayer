@@ -94,29 +94,40 @@ class RpKeysConstants {
   static const String navigatorShowDownloadsKey = "navigatorShowDownloadsKey";
   static const String navigatorShowVideosKey = "navigatorShowVideosKey";
   static const String navigatorShowMusicKey = "navigatorShowMusicKey";
-    static const String navigatorShowPicturesKey = "navigatorShowPicturesKey";
-    static const String navigatorShowDocumentsKey = "navigatorShowDocumentsKey";
-    static const String navigatorShowSearchKey = "navigatorShowSearchKey";
-    static const String navigatorShowMountedLocationsKey =
-            "navigatorShowMountedLocationsKey";
-      static const String navigatorShowAlbumSectionKey =
-          "navigatorShowAlbumSectionKey";
-      static const String navigatorShowUrlSectionKey =
-          "navigatorShowUrlSectionKey";
-      static const String navigatorShowMenuSectionKey =
-          "navigatorShowMenuSectionKey";
-      static const String navigatorImagePreviewOnHoverKey =
-          "navigatorImagePreviewOnHoverKey";
+  static const String navigatorShowPicturesKey = "navigatorShowPicturesKey";
+  static const String navigatorShowDocumentsKey = "navigatorShowDocumentsKey";
+  static const String navigatorShowSearchKey = "navigatorShowSearchKey";
+  static const String navigatorShowMountedLocationsKey =
+      "navigatorShowMountedLocationsKey";
+  static const String navigatorShowAlbumSectionKey =
+      "navigatorShowAlbumSectionKey";
+  static const String navigatorShowUrlSectionKey = "navigatorShowUrlSectionKey";
+  static const String navigatorShowMenuSectionKey =
+      "navigatorShowMenuSectionKey";
+  static const String navigatorShowSubtitleSectionKey =
+      "navigatorShowSubtitleSectionKey";
+  static const String navigatorShowRemoteSectionKey =
+      "navigatorShowRemoteSectionKey";
+  static const String navigatorShowBookmarkSectionKey =
+      "navigatorShowBookmarkSectionKey";
+  static const String navigatorShowCurrentFileSectionKey =
+      "navigatorShowCurrentFileSectionKey";
+  static const String navigatorShowChapterSectionKey =
+      "navigatorShowChapterSectionKey";
+  static const String navigatorImagePreviewOnHoverKey =
+      "navigatorImagePreviewOnHoverKey";
   static const String navigatorTileViewKey = "navigatorTileViewKey";
-    static const String navigatorDetailsViewKey = "navigatorDetailsViewKey";
+  static const String navigatorDetailsViewKey = "navigatorDetailsViewKey";
   static const String navigatorWindowSizePresetKey =
       "navigatorWindowSizePresetKey";
   static const String navigatorCustomSizePercentKey =
       "navigatorCustomSizePercentKey";
   static const String navigatorBackgroundColorKey =
       "navigatorBackgroundColorKey";
-    static const String navigatorSidebarColorKey = "navigatorSidebarColorKey";
-    static const String navigatorTextColorKey = "navigatorTextColorKey";
+  static const String navigatorSidebarColorKey = "navigatorSidebarColorKey";
+  static const String navigatorTextColorKey = "navigatorTextColorKey";
+  static const String navigatorSecondaryTextColorKey =
+      "navigatorSecondaryTextColorKey";
   static const String navigatorFontFamilyKey = "navigatorFontFamilyKey";
 
   /// screen capture

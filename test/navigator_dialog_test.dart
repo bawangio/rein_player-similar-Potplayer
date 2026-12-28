@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -35,6 +36,7 @@ void main() {
           backgroundColor: 0xFF123456,
           sidebarColor: 0xFF654321,
           textColor: 0xFFABCDEF,
+          secondaryTextColor: 0xFF123ABC,
           directoryLoader: (path) async =>
               Directory(path).listSync(followLinks: false),
         ),
@@ -56,6 +58,10 @@ void main() {
     expect(
       tester.widget<Text>(find.text('sample-video.mp4')).style?.color,
       const Color(0xFFABCDEF),
+    );
+    expect(
+      tester.widget<Text>(find.text('.MP4')).style?.color,
+      const Color(0xFF123ABC),
     );
 
     await tester.enterText(find.byType(TextField).last, 'sample-video');
@@ -219,6 +225,77 @@ void main() {
     expect(find.text('cover.png'), findsNothing);
   });
 
+  testWidgets('video thumbnails load only when the file preview is opened', (
+    tester,
+  ) async {
+    var thumbnailRequests = 0;
+    await tester.pumpWidget(
+      GetMaterialApp(
+        translations: AppTranslations(),
+        locale: const Locale('id'),
+        fallbackLocale: const Locale('en', 'US'),
+        home: NavigatorDialog(
+          initialDirectory: directory.path,
+          imagePreviewOnHover: true,
+          directoryLoader: (path) async =>
+              Directory(path).listSync(followLinks: false),
+          videoThumbnailLoader: (_) async {
+            thumbnailRequests++;
+            return base64Decode(
+              'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l9sAAAAASUVORK5CYII=',
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(thumbnailRequests, 0);
+    final videoFinder = find.text('sample-video.mp4');
+    await tester.longPress(videoFinder, duration: const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(thumbnailRequests, 1);
+    expect(find.byType(Image), findsOneWidget);
+  });
+
+  testWidgets('chapter list loads and seeks to the selected chapter', (
+    tester,
+  ) async {
+    Duration? soughtPosition;
+    await tester.pumpWidget(
+      GetMaterialApp(
+        translations: AppTranslations(),
+        locale: const Locale('id'),
+        fallbackLocale: const Locale('en', 'US'),
+        home: NavigatorDialog(
+          initialDirectory: directory.path,
+          chapterLoader: () async => const [
+            NavigatorChapter(
+              index: 0,
+              title: 'Opening',
+              position: Duration(seconds: 12),
+            ),
+          ],
+          chapterSeeker: (position) async {
+            soughtPosition = position;
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final chaptersSection = find.text('Bab').first;
+    await tester.ensureVisible(chaptersSection);
+    await tester.tap(chaptersSection);
+    await tester.pumpAndSettle();
+    expect(find.text('Opening'), findsOneWidget);
+    expect(find.text('00:12'), findsOneWidget);
+
+    await tester.tap(find.text('Opening'));
+    expect(soughtPosition, const Duration(seconds: 12));
+  });
+
   testWidgets('hides optional Navigator sections when disabled', (
     tester,
   ) async {
@@ -232,6 +309,11 @@ void main() {
           showAlbumSection: false,
           showUrlSection: false,
           showMenuSection: false,
+          showSubtitleSection: false,
+          showRemoteSection: false,
+          showBookmarkSection: false,
+          showCurrentFileSection: false,
+          showChapterSection: false,
         ),
       ),
     );
@@ -240,6 +322,11 @@ void main() {
     expect(find.text('Penjelajah Album'), findsNothing);
     expect(find.text('Penjelajah URL'), findsNothing);
     expect(find.text('Penjelajah Menu'), findsNothing);
+    expect(find.text('Penjelajah Subtitle'), findsNothing);
+    expect(find.text('Server FTP/WebDAV/HTTP'), findsNothing);
+    expect(find.text('Penanda'), findsNothing);
+    expect(find.text('File Saat Ini'), findsNothing);
+    expect(find.text('Bab'), findsNothing);
     expect(find.text('Penjelajah File'), findsNWidgets(2));
   });
 
