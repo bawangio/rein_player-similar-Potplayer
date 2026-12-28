@@ -66,6 +66,38 @@ void main() {
     expect(await File(selected.location).exists(), isTrue);
   });
 
+  test('removing unselected entries keeps selected items and their files',
+      () async {
+    final controller = AlbumContentController.to;
+    final selected = item('selected-for-keep.mkv');
+    final unselected = item('unselected-for-removal.mkv');
+    await File(selected.location).writeAsBytes([1]);
+    await File(unselected.location).writeAsBytes([1]);
+    controller.currentContent.addAll([unselected, selected]);
+    controller.selectedLocations.add(selected.location);
+    controller.selectedIndex.value = 1;
+    controller.lastNavigationIndex.value = 0;
+
+    expect(controller.removeUnselectedFromCurrentList(), 1);
+    expect(controller.currentContent, [selected]);
+    expect(controller.selectedLocations, {selected.location});
+    expect(controller.selectedIndex.value, 0);
+    expect(controller.lastNavigationIndex.value, -1);
+    expect(await File(selected.location).exists(), isTrue);
+    expect(await File(unselected.location).exists(), isTrue);
+  });
+
+  test('removing unselected entries is a no-op without a current selection',
+      () {
+    final controller = AlbumContentController.to;
+    final first = item('first.mkv');
+    final second = item('second.mkv');
+    controller.currentContent.addAll([first, second]);
+
+    expect(controller.removeUnselectedFromCurrentList(), 0);
+    expect(controller.currentContent, [first, second]);
+  });
+
   test('duplicate removal keeps the first entry without deleting its file',
       () async {
     final controller = AlbumContentController.to;

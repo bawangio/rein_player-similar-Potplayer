@@ -234,6 +234,18 @@ class RpVideoCollectionSources extends StatelessWidget {
                             ? null
                             : controller.removeSelectedFromCurrentList,
                       ),
+                      IconButton(
+                        tooltip: LocaleKeys.playlistRemoveUnselected.tr,
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(
+                            width: 28, height: 30),
+                        icon:
+                            const Icon(Icons.indeterminate_check_box, size: 16),
+                        onPressed: controller.selectedLocations.isEmpty
+                            ? null
+                            : controller.removeUnselectedFromCurrentList,
+                      ),
                     ],
                   ),
                 )

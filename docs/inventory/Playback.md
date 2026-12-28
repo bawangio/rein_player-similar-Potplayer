@@ -145,7 +145,9 @@ restores removed entries. It can also remove repeated exact locations from
 the current listing while keeping their first occurrence; this does not delete
 files or edit the source playlist. Unavailable local absolute paths can also
 be filtered from the temporary listing; remote URIs and filesystem errors are
-preserved. Other bulk playlist actions are still gaps.
+preserved. Removing unselected entries is also available when at least one
+entry is selected; it retains the selected entries without deleting files.
+Other bulk playlist actions are still gaps.
 
 ## Pages 57–59: A-B / section repeat (overlap)
 

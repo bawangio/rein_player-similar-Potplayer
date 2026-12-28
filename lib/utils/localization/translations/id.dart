@@ -642,6 +642,8 @@ class IdTranslations {
       LocaleKeys.playlistRemoveMissingLocalItems:
           'Hapus item lokal yang tidak tersedia dari daftar saat ini',
       LocaleKeys.playlistRemoveSelected: 'Hapus pilihan dari daftar saat ini',
+      LocaleKeys.playlistRemoveUnselected:
+          'Hapus item yang tidak dipilih dari daftar saat ini',
       LocaleKeys.playbackSettingsTitle: 'Pengaturan Pemutaran',
       LocaleKeys.playbackSkipIntroSeconds: 'Lewati intro (0–3600 detik)',
       LocaleKeys.playbackSkipOutroSeconds: 'Lewati outro (0–3600 detik)',

@@ -1145,6 +1145,7 @@ class LocaleKeys {
   static const playlistRemoveMissingLocalItems =
       'playlist.removeMissingLocalItems';
   static const playlistRemoveSelected = 'playlist.removeSelected';
+  static const playlistRemoveUnselected = 'playlist.removeUnselected';
 
   // Album
   static const albumPlay = 'album.play';

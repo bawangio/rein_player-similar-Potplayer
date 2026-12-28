@@ -1231,6 +1231,7 @@ class EnTranslations {
     LocaleKeys.playlistRemoveMissingLocalItems:
         'Remove unavailable local items from current list',
     LocaleKeys.playlistRemoveSelected: 'Remove selected from current list',
+    LocaleKeys.playlistRemoveUnselected: 'Remove unselected from current list',
 
     // About
     LocaleKeys.aboutViewOnGitHub: 'View on GitHub',

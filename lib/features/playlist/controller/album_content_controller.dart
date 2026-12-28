@@ -126,6 +126,28 @@ class AlbumContentController extends GetxController {
     return removedCount;
   }
 
+  int removeUnselectedFromCurrentList() {
+    final selected = selectedLocations.toSet();
+    if (selected.isEmpty ||
+        !currentContent.any((item) => selected.contains(item.location))) {
+      return 0;
+    }
+
+    final selectedLocation = _locationAt(selectedIndex.value);
+    final lastNavigationLocation = _locationAt(lastNavigationIndex.value);
+    final originalLength = currentContent.length;
+    currentContent.removeWhere(
+      (item) => !selected.contains(item.location),
+    );
+    final remainingLocations =
+        currentContent.map((item) => item.location).toSet();
+    selectedLocations.removeWhere(
+      (location) => !remainingLocations.contains(location),
+    );
+    _restoreNavigationPosition(selectedLocation, lastNavigationLocation);
+    return originalLength - currentContent.length;
+  }
+
   int removeDuplicateEntriesFromCurrentList() {
     final selectedLocation = _locationAt(selectedIndex.value);
     final lastNavigationLocation = _locationAt(lastNavigationIndex.value);
