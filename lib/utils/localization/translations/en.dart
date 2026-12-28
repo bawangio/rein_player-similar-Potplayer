@@ -1230,6 +1230,11 @@ class EnTranslations {
         'Remove duplicate entries from current list',
     LocaleKeys.playlistRemoveMissingLocalItems:
         'Remove unavailable local items from current list',
+    LocaleKeys.playlistMoreRemoveActions: 'More remove actions',
+    LocaleKeys.playlistRemoveAll: 'Remove all from current list',
+    LocaleKeys.playlistRemoveAllConfirmTitle: 'Remove all items?',
+    LocaleKeys.playlistRemoveAllConfirmMessage:
+        'This clears items from the current view only. Files and saved album or playlist sources are not changed.',
     LocaleKeys.playlistRemoveSelected: 'Remove selected from current list',
     LocaleKeys.playlistRemoveUnselected: 'Remove unselected from current list',
 

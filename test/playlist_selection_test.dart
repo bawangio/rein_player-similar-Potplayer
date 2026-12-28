@@ -98,6 +98,28 @@ void main() {
     expect(controller.currentContent, [first, second]);
   });
 
+  test('removing all entries clears only the current listing and selection',
+      () async {
+    final controller = AlbumContentController.to;
+    final first = item('clear-first.mkv');
+    final second = item('clear-second.mkv');
+    await File(first.location).writeAsBytes([1]);
+    await File(second.location).writeAsBytes([1]);
+    controller.currentContent.addAll([first, second]);
+    controller.selectedLocations.add(first.location);
+    controller.selectedIndex.value = 0;
+    controller.lastNavigationIndex.value = 1;
+
+    expect(controller.removeAllFromCurrentList(), 2);
+    expect(controller.currentContent, isEmpty);
+    expect(controller.selectedLocations, isEmpty);
+    expect(controller.selectedIndex.value, -1);
+    expect(controller.lastNavigationIndex.value, -1);
+    expect(await File(first.location).exists(), isTrue);
+    expect(await File(second.location).exists(), isTrue);
+    expect(controller.removeAllFromCurrentList(), 0);
+  });
+
   test('duplicate removal keeps the first entry without deleting its file',
       () async {
     final controller = AlbumContentController.to;

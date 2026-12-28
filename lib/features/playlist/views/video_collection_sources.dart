@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:rein_player/common/widgets/rp_dialog.dart';
 import 'package:rein_player/features/playlist/controller/album_content_controller.dart';
 import 'package:rein_player/features/playlist/models/playlist_sort.dart';
 
 import '../../../utils/constants/rp_colors.dart';
 import '../../../utils/localization/locale_keys.dart';
+
+enum _PlaylistBulkAction {
+  removeDuplicates,
+  removeMissingLocalItems,
+  removeAll,
+}
 
 class RpVideoCollectionSources extends StatelessWidget {
   const RpVideoCollectionSources({
@@ -202,26 +209,54 @@ class RpVideoCollectionSources extends StatelessWidget {
                         icon: const Icon(Icons.flip_to_back, size: 16),
                         onPressed: controller.invertVisibleItemSelection,
                       ),
-                      IconButton(
-                        tooltip: LocaleKeys.playlistRemoveDuplicates.tr,
-                        visualDensity: VisualDensity.compact,
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints.tightFor(
-                            width: 28, height: 30),
-                        icon: const Icon(Icons.content_copy, size: 16),
-                        onPressed:
-                            controller.removeDuplicateEntriesFromCurrentList,
-                      ),
-                      IconButton(
-                        tooltip: LocaleKeys.playlistRemoveMissingLocalItems.tr,
-                        visualDensity: VisualDensity.compact,
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints.tightFor(
-                            width: 28, height: 30),
-                        icon: const Icon(Icons.find_in_page, size: 16),
-                        onPressed: () {
-                          controller.removeMissingLocalItemsFromCurrentList();
+                      PopupMenuButton<_PlaylistBulkAction>(
+                        tooltip: LocaleKeys.playlistMoreRemoveActions.tr,
+                        icon: const Icon(Icons.more_vert, size: 17),
+                        onSelected: (action) async {
+                          switch (action) {
+                            case _PlaylistBulkAction.removeDuplicates:
+                              controller
+                                  .removeDuplicateEntriesFromCurrentList();
+                              break;
+                            case _PlaylistBulkAction.removeMissingLocalItems:
+                              await controller
+                                  .removeMissingLocalItemsFromCurrentList();
+                              break;
+                            case _PlaylistBulkAction.removeAll:
+                              if (controller.currentContent.isEmpty) return;
+                              final confirmed = await RpDialog.showConfirmation(
+                                context: context,
+                                title:
+                                    LocaleKeys.playlistRemoveAllConfirmTitle.tr,
+                                message: LocaleKeys
+                                    .playlistRemoveAllConfirmMessage.tr,
+                                confirmText: LocaleKeys.playlistRemoveAll.tr,
+                              );
+                              if (confirmed == true) {
+                                controller.removeAllFromCurrentList();
+                              }
+                              break;
+                          }
                         },
+                        itemBuilder: (context) => [
+                          PopupMenuItem(
+                            value: _PlaylistBulkAction.removeDuplicates,
+                            child: Text(
+                              LocaleKeys.playlistRemoveDuplicates.tr,
+                            ),
+                          ),
+                          PopupMenuItem(
+                            value: _PlaylistBulkAction.removeMissingLocalItems,
+                            child: Text(
+                              LocaleKeys.playlistRemoveMissingLocalItems.tr,
+                            ),
+                          ),
+                          PopupMenuItem(
+                            value: _PlaylistBulkAction.removeAll,
+                            enabled: controller.currentContent.isNotEmpty,
+                            child: Text(LocaleKeys.playlistRemoveAll.tr),
+                          ),
+                        ],
                       ),
                       IconButton(
                         tooltip: LocaleKeys.playlistRemoveSelected.tr,

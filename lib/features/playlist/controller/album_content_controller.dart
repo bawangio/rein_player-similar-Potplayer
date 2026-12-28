@@ -148,6 +148,17 @@ class AlbumContentController extends GetxController {
     return originalLength - currentContent.length;
   }
 
+  int removeAllFromCurrentList() {
+    final removedCount = currentContent.length;
+    if (removedCount == 0) return 0;
+
+    currentContent.clear();
+    clearPlaylistSelection();
+    selectedIndex.value = -1;
+    lastNavigationIndex.value = -1;
+    return removedCount;
+  }
+
   int removeDuplicateEntriesFromCurrentList() {
     final selectedLocation = _locationAt(selectedIndex.value);
     final lastNavigationLocation = _locationAt(lastNavigationIndex.value);

@@ -1144,6 +1144,11 @@ class LocaleKeys {
   static const playlistRemoveDuplicates = 'playlist.removeDuplicates';
   static const playlistRemoveMissingLocalItems =
       'playlist.removeMissingLocalItems';
+  static const playlistMoreRemoveActions = 'playlist.moreRemoveActions';
+  static const playlistRemoveAll = 'playlist.removeAll';
+  static const playlistRemoveAllConfirmTitle = 'playlist.removeAllConfirmTitle';
+  static const playlistRemoveAllConfirmMessage =
+      'playlist.removeAllConfirmMessage';
   static const playlistRemoveSelected = 'playlist.removeSelected';
   static const playlistRemoveUnselected = 'playlist.removeUnselected';
 

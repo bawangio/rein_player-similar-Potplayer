@@ -147,7 +147,9 @@ files or edit the source playlist. Unavailable local absolute paths can also
 be filtered from the temporary listing; remote URIs and filesystem errors are
 preserved. Removing unselected entries is also available when at least one
 entry is selected; it retains the selected entries without deleting files.
-Other bulk playlist actions are still gaps.
+The overflow menu also offers Remove all after confirmation; this clears the
+temporary listing and resets keyboard navigation without deleting files or
+editing the source playlist. Other bulk playlist actions are still gaps.
 
 ## Pages 57–59: A-B / section repeat (overlap)
 

@@ -641,6 +641,11 @@ class IdTranslations {
           'Hapus entri duplikat dari daftar saat ini',
       LocaleKeys.playlistRemoveMissingLocalItems:
           'Hapus item lokal yang tidak tersedia dari daftar saat ini',
+      LocaleKeys.playlistMoreRemoveActions: 'Aksi penghapusan lainnya',
+      LocaleKeys.playlistRemoveAll: 'Hapus semua dari daftar saat ini',
+      LocaleKeys.playlistRemoveAllConfirmTitle: 'Hapus semua item?',
+      LocaleKeys.playlistRemoveAllConfirmMessage:
+          'Item hanya dihapus dari tampilan saat ini. Berkas dan sumber album atau playlist tersimpan tidak diubah.',
       LocaleKeys.playlistRemoveSelected: 'Hapus pilihan dari daftar saat ini',
       LocaleKeys.playlistRemoveUnselected:
           'Hapus item yang tidak dipilih dari daftar saat ini',
