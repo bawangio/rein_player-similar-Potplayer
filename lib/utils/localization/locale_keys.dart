@@ -37,6 +37,7 @@ class LocaleKeys {
   static const remoteInvalidPort = 'remote.invalidPort';
   static const remoteInvalidAddress = 'remote.invalidAddress';
   static const remoteCredentialStoreFailed = 'remote.credentialStoreFailed';
+  static const remoteConnectionFailed = 'remote.connectionFailed';
   static const remoteS3Bucket = 'remote.s3Bucket';
   static const remoteS3Endpoint = 'remote.s3Endpoint';
   static const remoteS3Region = 'remote.s3Region';
@@ -120,6 +121,10 @@ class LocaleKeys {
       'linuxMediaInput.discBluRayMinimumTitleLengthHelp';
   static const linuxDiscBluRayMinimumTitleLengthInvalid =
       'linuxMediaInput.discBluRayMinimumTitleLengthInvalid';
+  static const linuxDiscSelectMainBluRayPlaylist =
+      'linuxMediaInput.discSelectMainBluRayPlaylist';
+  static const linuxDiscSelectMainBluRayPlaylistHelp =
+      'linuxMediaInput.discSelectMainBluRayPlaylistHelp';
   static const linuxDiscResumeBehavior = 'linuxMediaInput.discResumeBehavior';
   static const linuxDiscResumeAutomatic = 'linuxMediaInput.discResumeAutomatic';
   static const linuxDiscResumePrompt = 'linuxMediaInput.discResumePrompt';

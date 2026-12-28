@@ -258,8 +258,9 @@ class PlaylistController extends GetxController {
       rememberPlaybackPositions: rememberPlaybackPositions.value,
     );
     if (type == AlbumType.remoteFileNavigator) {
+      late final Uri remoteRoot;
       try {
-        RemoteBackend.buildRootUri(album);
+        remoteRoot = RemoteBackend.buildRootUri(album);
       } on FormatException catch (error) {
         RpSnackbar.error(
           message: LocaleKeys.remoteInvalidAddress.trParams({
@@ -267,6 +268,22 @@ class PlaylistController extends GetxController {
           }),
         );
         return;
+      }
+      if (openRemoteNavigator) {
+        try {
+          await RemoteBackend().listDirectory(
+            remoteRoot,
+            album,
+            passwordOverride: remotePassword.value,
+          );
+        } catch (error) {
+          RpSnackbar.error(
+            message: LocaleKeys.remoteConnectionFailed.trParams({
+              'error': error.toString(),
+            }),
+          );
+          return;
+        }
       }
       if (remotePassword.value.isNotEmpty) {
         try {

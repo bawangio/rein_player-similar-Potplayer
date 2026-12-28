@@ -116,14 +116,20 @@ class RemoteBackend {
 
   Future<List<PlaylistItem>> listDirectory(
     Uri directory,
-    Album album,
-  ) async {
+    Album album, {
+    String? passwordOverride,
+  }) async {
     if (album.remoteProtocol == 's3' || album.remoteProtocol == 'rclone') {
-      return _listRcloneDirectory(directory, album);
+      return _listRcloneDirectory(
+        directory,
+        album,
+        passwordOverride: passwordOverride,
+      );
     }
-    final password = album.remoteKeyringAccount.isEmpty
-        ? null
-        : await readPassword(album.remoteKeyringAccount);
+    final password = passwordOverride ??
+        (album.remoteKeyringAccount.isEmpty
+            ? null
+            : await readPassword(album.remoteKeyringAccount));
     final body = await _curl(
       directory,
       album,
@@ -177,10 +183,14 @@ class RemoteBackend {
 
   Future<List<PlaylistItem>> _listRcloneDirectory(
     Uri directory,
-    Album album,
-  ) async {
+    Album album, {
+    String? passwordOverride,
+  }) async {
     final remotePath = _rclonePath(directory, album);
-    final environment = await _rcloneEnvironment(album);
+    final environment = await _rcloneEnvironment(
+      album,
+      passwordOverride: passwordOverride,
+    );
     final result = await _runRclone(
       [
         'lsjson',
@@ -243,12 +253,18 @@ class RemoteBackend {
     return destination;
   }
 
-  Future<Map<String, String>> _rcloneEnvironment(Album album) async {
+  Future<Map<String, String>> _rcloneEnvironment(
+    Album album, {
+    String? passwordOverride,
+  }) async {
     if (album.remoteProtocol != 's3') return Platform.environment;
-    if (album.remoteUsername.isEmpty || album.remoteKeyringAccount.isEmpty) {
+    if (album.remoteUsername.isEmpty) {
       throw const FormatException('S3 access key credentials are required.');
     }
-    final secret = await readPassword(album.remoteKeyringAccount);
+    final secret = passwordOverride ??
+        (album.remoteKeyringAccount.isEmpty
+            ? null
+            : await readPassword(album.remoteKeyringAccount));
     if (secret == null || secret.isEmpty) {
       throw StateError('The S3 secret key is missing from the keyring.');
     }

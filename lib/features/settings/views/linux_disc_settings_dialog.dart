@@ -27,12 +27,15 @@ class LinuxDiscSettingsDialog {
     );
     var resumeBehavior = SettingsController.to.settings.discResumeBehavior;
     var subtitlesEnabled = SettingsController.to.settings.discSubtitlesEnabled;
+    var selectMainBluRayPlaylist =
+        SettingsController.to.settings.discSelectMainBluRayPlaylist;
     try {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => StatefulBuilder(
           builder: (context, setState) => AlertDialog(
             backgroundColor: RpColors.gray_900,
+            scrollable: true,
             title: Text(
               LocaleKeys.linuxDiscSettings.tr,
               style: const TextStyle(color: RpColors.white),
@@ -70,6 +73,22 @@ class LinuxDiscSettingsDialog {
                   const SizedBox(height: 8),
                   Text(
                     LocaleKeys.linuxDiscBluRayMinimumTitleLengthHelp.tr,
+                    style: const TextStyle(color: RpColors.white_300),
+                  ),
+                  const SizedBox(height: 16),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      LocaleKeys.linuxDiscSelectMainBluRayPlaylist.tr,
+                      style: const TextStyle(color: RpColors.white),
+                    ),
+                    value: selectMainBluRayPlaylist,
+                    onChanged: (enabled) => setState(
+                      () => selectMainBluRayPlaylist = enabled,
+                    ),
+                  ),
+                  Text(
+                    LocaleKeys.linuxDiscSelectMainBluRayPlaylistHelp.tr,
                     style: const TextStyle(color: RpColors.white_300),
                   ),
                   const SizedBox(height: 16),
@@ -130,6 +149,7 @@ class LinuxDiscSettingsDialog {
                       bluRayMinimumTitleLengthSeconds: _parseMinimumTitleLength(
                         minimumTitleLengthController.text,
                       ),
+                      selectMainBluRayPlaylist: selectMainBluRayPlaylist,
                     );
                     if (!dialogContext.mounted) return;
                     Navigator.pop(dialogContext);

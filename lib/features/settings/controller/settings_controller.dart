@@ -348,6 +348,7 @@ class SettingsController extends GetxController {
     required bool subtitlesEnabled,
     required DiscResumeBehavior resumeBehavior,
     required int bluRayMinimumTitleLengthSeconds,
+    required bool selectMainBluRayPlaylist,
   }) async {
     if (bluRayMinimumTitleLengthSeconds <
             Settings.minDiscBluRayMinimumTitleLengthSeconds ||
@@ -366,6 +367,7 @@ class SettingsController extends GetxController {
     settings.discResumeBehavior = resumeBehavior;
     settings.discBluRayMinimumTitleLengthSeconds =
         bluRayMinimumTitleLengthSeconds;
+    settings.discSelectMainBluRayPlaylist = selectMainBluRayPlaylist;
     await _saveSettings();
   }
 

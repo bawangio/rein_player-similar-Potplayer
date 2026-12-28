@@ -40,6 +40,8 @@ class IdTranslations {
           'Masukkan host dan jalur jarak jauh yang valid: @error',
       LocaleKeys.remoteCredentialStoreFailed:
           'Tidak dapat menyimpan kredensial jarak jauh: @error',
+      LocaleKeys.remoteConnectionFailed:
+          'Tidak dapat terhubung atau membaca folder akar jarak jauh: @error',
       LocaleKeys.remoteS3Bucket: 'Bucket S3',
       LocaleKeys.remoteS3Endpoint: 'Endpoint kompatibel S3 (opsional)',
       LocaleKeys.remoteS3Region: 'Wilayah',
@@ -136,6 +138,10 @@ class IdTranslations {
           'Hanya untuk mpv. Isi 0 untuk mempertahankan pemilihan judul saat ini; 180 detik menyaring playlist yang lebih pendek. Jika tidak ada yang memenuhi, judul terpanjang tetap digunakan. File MPLS yang dipilih manual selalu diputar langsung.',
       LocaleKeys.linuxDiscBluRayMinimumTitleLengthInvalid:
           'Masukkan bilangan bulat dari 0 hingga 3600 detik.',
+      LocaleKeys.linuxDiscSelectMainBluRayPlaylist:
+          'Pilih playlist Blu-ray terpanjang langsung (mpv)',
+      LocaleKeys.linuxDiscSelectMainBluRayPlaylistHelp:
+          'Dapat melewati menu disc interaktif dengan membuka playlist relevan terpanjang. Playlist terpilih bergantung pada metadata disc; file MPLS yang dipilih manual tidak terpengaruh.',
       LocaleKeys.linuxDiscResumeBehavior: 'Perilaku melanjutkan pemutaran',
       LocaleKeys.linuxDiscResumeAutomatic: 'Lanjutkan otomatis',
       LocaleKeys.linuxDiscResumePrompt: 'Tanya sebelum melanjutkan',

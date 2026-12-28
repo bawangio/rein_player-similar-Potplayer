@@ -603,9 +603,13 @@ class ControlsController extends GetxController {
         backend != PlaybackBackendKind.mpv) {
       return requestedPlaylistId;
     }
+    final settings = SettingsController.to.settings;
     final minimumTitleLengthSeconds =
-        SettingsController.to.settings.discBluRayMinimumTitleLengthSeconds;
-    if (minimumTitleLengthSeconds == 0) return null;
+        settings.discBluRayMinimumTitleLengthSeconds;
+    if (minimumTitleLengthSeconds == 0 &&
+        !settings.discSelectMainBluRayPlaylist) {
+      return null;
+    }
     final playlistId =
         await NativePlaybackBackendController.to.findBluRayMainPlaylist(
       devicePath: devicePath,

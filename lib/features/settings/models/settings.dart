@@ -83,6 +83,7 @@ class Settings {
   bool discSubtitlesEnabled;
   DiscResumeBehavior discResumeBehavior;
   int discBluRayMinimumTitleLengthSeconds;
+  bool discSelectMainBluRayPlaylist;
   List<String> subtitleSearchPaths;
   bool subtitleAutoReload;
   PlaylistType playlistType;
@@ -222,6 +223,7 @@ class Settings {
     this.discResumeBehavior = DiscResumeBehavior.resumeAutomatically,
     this.discBluRayMinimumTitleLengthSeconds =
         defaultDiscBluRayMinimumTitleLengthSeconds,
+    this.discSelectMainBluRayPlaylist = false,
     this.subtitleSearchPaths = const [],
     this.subtitleAutoReload = false,
     this.playlistType = PlaylistType.defaultPlaylistType,
@@ -447,6 +449,9 @@ class Settings {
         max: maxDiscBluRayMinimumTitleLengthSeconds,
         fallback: defaultDiscBluRayMinimumTitleLengthSeconds,
       ),
+      discSelectMainBluRayPlaylist:
+          json[RpKeysConstants.discSelectMainBluRayPlaylistKey] as bool? ??
+              false,
       subtitleSearchPaths:
           (json[RpKeysConstants.subtitleSearchPathsKey] as List<dynamic>?)
                   ?.whereType<String>()
@@ -876,6 +881,8 @@ class Settings {
       RpKeysConstants.discResumeBehaviorKey: discResumeBehavior.name,
       RpKeysConstants.discBluRayMinimumTitleLengthSecondsKey:
           discBluRayMinimumTitleLengthSeconds,
+      RpKeysConstants.discSelectMainBluRayPlaylistKey:
+          discSelectMainBluRayPlaylist,
       RpKeysConstants.subtitleSearchPathsKey: subtitleSearchPaths,
       RpKeysConstants.subtitleAutoReloadKey: subtitleAutoReload,
       RpKeysConstants.playlistTypeStorageKey: playlistType.name,

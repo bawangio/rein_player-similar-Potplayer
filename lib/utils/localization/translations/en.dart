@@ -42,6 +42,8 @@ class EnTranslations {
         'Enter a valid remote host and path: @error',
     LocaleKeys.remoteCredentialStoreFailed:
         'Could not save remote credentials: @error',
+    LocaleKeys.remoteConnectionFailed:
+        'Could not connect or list the remote root: @error',
     LocaleKeys.remoteS3Bucket: 'S3 bucket',
     LocaleKeys.remoteS3Endpoint: 'S3-compatible endpoint (optional)',
     LocaleKeys.remoteS3Region: 'Region',
@@ -135,6 +137,10 @@ class EnTranslations {
         'mpv only. Set to 0 to keep the current title selection; 180 seconds filters shorter playlists. If none qualify, the longest available title is used. A manually selected MPLS file is always played directly.',
     LocaleKeys.linuxDiscBluRayMinimumTitleLengthInvalid:
         'Enter a whole number from 0 to 3600 seconds.',
+    LocaleKeys.linuxDiscSelectMainBluRayPlaylist:
+        'Select the longest Blu-ray playlist directly (mpv)',
+    LocaleKeys.linuxDiscSelectMainBluRayPlaylistHelp:
+        'May bypass interactive disc menus by opening the longest relevant playlist. The selected playlist depends on disc metadata; manually selected MPLS files are unaffected.',
     LocaleKeys.linuxDiscResumeBehavior: 'Resume behavior',
     LocaleKeys.linuxDiscResumeAutomatic: 'Resume automatically',
     LocaleKeys.linuxDiscResumePrompt: 'Ask before resuming',
