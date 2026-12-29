@@ -289,9 +289,8 @@ class VideoAndControlController extends GetxController {
     if (!isLiveSource && Get.isRegistered<VideoProcessingController>()) {
       await VideoProcessingController.to.applyToActiveBackend();
     }
-    if (!isLiveSource && playbackBackend != PlaybackBackendKind.mpv) {
-      await NativePlaybackBackendController.to
-          .setRate(PlaybackSpeedController.to.currentSpeed.value);
+    if (!isLiveSource) {
+      await PlaybackSpeedController.to.applyCurrentSpeed();
     }
     if (!isLiveScreenCapture) await VolumeController.to.ensureVolume();
 
@@ -325,9 +324,12 @@ class VideoAndControlController extends GetxController {
         await NativePlaybackBackendController.to.seek(savedPosition.toDouble());
       }
     } else {
-      final introSeconds = isLiveSource || startOpticalDiscFromBeginning
+      final settings = SettingsController.to.settings;
+      final introSeconds = isLiveSource ||
+              startOpticalDiscFromBeginning ||
+              !settings.skipFeatureEnabled
           ? 0
-          : SettingsController.to.settings.skipIntroSeconds;
+          : settings.skipIntroSeconds;
       if (introSeconds > 0) {
         final duration = ControlsController.to.videoDuration.value;
         final requestedPosition = Duration(seconds: introSeconds);
@@ -630,7 +632,9 @@ class VideoAndControlController extends GetxController {
   void _handleOutroSkip(Duration position) {
     final video = currentVideo.value;
     final duration = ControlsController.to.videoDuration.value;
-    final skipOutroSeconds = SettingsController.to.settings.skipOutroSeconds;
+    final settings = SettingsController.to.settings;
+    final skipOutroSeconds =
+        settings.skipFeatureEnabled ? settings.skipOutroSeconds : 0;
     if (video == null ||
         video.isDvbTimeshift ||
         isVideoCompleted.value ||
@@ -662,7 +666,8 @@ class VideoAndControlController extends GetxController {
       _checkedChapterTitleIndexes.clear();
       _lastChapterTitleSkipCheckSecond = null;
     }
-    if (!settings.navigatorAutoSkipMatchingChapters ||
+    if (!settings.skipFeatureEnabled ||
+        !settings.navigatorAutoSkipMatchingChapters ||
         settings.playbackBackend != PlaybackBackendKind.mpv ||
         video == null ||
         video.location != _chapterTitleSkipMediaLocation ||

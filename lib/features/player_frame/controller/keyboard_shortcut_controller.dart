@@ -29,6 +29,7 @@ import 'package:rein_player/features/settings/views/control_panel_modal.dart';
 import 'package:rein_player/features/settings/views/keyboard_bindings_modal.dart';
 import 'package:rein_player/features/settings/views/open_url_dialog.dart';
 import 'package:rein_player/features/settings/views/playback_system_info_dialog.dart';
+import 'package:rein_player/features/settings/views/playback_jump_time_dialog.dart';
 import 'package:rein_player/features/settings/views/screen_capture_settings_modal.dart';
 import 'package:rein_player/features/settings/views/linux_media_input_dialog.dart';
 import 'package:rein_player/features/settings/views/linux_dvb_dialog.dart';
@@ -173,6 +174,14 @@ class KeyboardController extends GetxController {
           !isShiftPressed &&
           currentKey == keyBindings['default_open_action']) {
         await OpenActionController.executeDefaultOpenAction();
+        return;
+      }
+      if (!isTextInputFocused &&
+          !isCtrlPressed &&
+          !isAltPressed &&
+          !isShiftPressed &&
+          currentKey == keyBindings['jump_to_time']) {
+        await PlaybackJumpTimeDialog.show();
         return;
       }
       if (!isTextInputFocused) {

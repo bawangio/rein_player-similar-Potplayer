@@ -34,6 +34,7 @@ class KeyboardPreferencesController extends GetxController {
     'toggle_keyboard_bindings': LogicalKeyboardKey.keyK, // With Ctrl
     'decrease_speed': LogicalKeyboardKey.keyX,
     'increase_speed': LogicalKeyboardKey.keyC,
+    'jump_to_time': LogicalKeyboardKey.keyG,
     'next_track': LogicalKeyboardKey.pageDown,
     'previous_track': LogicalKeyboardKey.pageUp,
     'remove_selected_playlist_items': LogicalKeyboardKey.delete,
@@ -122,6 +123,7 @@ class KeyboardPreferencesController extends GetxController {
         'toggle_keyboard_bindings': LocaleKeys.kbdToggleKeyboardBindings.tr,
         'decrease_speed': LocaleKeys.kbdDecreaseSpeed.tr,
         'increase_speed': LocaleKeys.kbdIncreaseSpeed.tr,
+        'jump_to_time': LocaleKeys.playbackJumpToTime.tr,
         'next_track': LocaleKeys.kbdNextTrack.tr,
         'previous_track': LocaleKeys.kbdPreviousTrack.tr,
         'remove_selected_playlist_items': LocaleKeys.playlistRemoveSelected.tr,

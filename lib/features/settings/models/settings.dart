@@ -95,11 +95,18 @@ class Settings {
   PlaylistLoadBehavior playlistLoadBehavior;
   PlaylistEndBehavior playlistEndBehavior;
   PlaybackRepeatMode playbackRepeatMode;
+  double playbackSpeed;
+  bool keepPlaybackSpeedChanges;
   bool shufflePlayback;
   int skipIntroSeconds;
   int skipOutroSeconds;
+  bool skipFeatureEnabled;
   bool hideMouseCursorDuringPlayback;
   bool seamlessPlayback;
+  int abQuickRepeatIntervalMs;
+  bool pauseWhenSeekingWithMouse;
+  bool showSeekThumbnailPreview;
+  bool showSeekTimeTooltip;
   PlaybackBackendKind playbackBackend;
   String mpvAudioOutputDevice;
   String gstreamerAudioOutputDevice;
@@ -246,11 +253,18 @@ class Settings {
     this.playlistLoadBehavior = PlaylistLoadBehavior.clearAndReplace,
     this.playlistEndBehavior = PlaylistEndBehavior.showHomeScreen,
     this.playbackRepeatMode = PlaybackRepeatMode.off,
+    this.playbackSpeed = 1.0,
+    this.keepPlaybackSpeedChanges = false,
     this.shufflePlayback = false,
     this.skipIntroSeconds = 0,
     this.skipOutroSeconds = 0,
+    this.skipFeatureEnabled = true,
     this.hideMouseCursorDuringPlayback = false,
     this.seamlessPlayback = false,
+    this.abQuickRepeatIntervalMs = 5000,
+    this.pauseWhenSeekingWithMouse = false,
+    this.showSeekThumbnailPreview = true,
+    this.showSeekTimeTooltip = true,
     this.playbackBackend = PlaybackBackendKind.mpv,
     this.mpvAudioOutputDevice = 'auto',
     this.gstreamerAudioOutputDevice = '',
@@ -503,6 +517,14 @@ class Settings {
       playlistLoadBehavior: savedPlaylistLoadBehavior,
       playlistEndBehavior: savedPlaylistEndBehavior,
       playbackRepeatMode: playbackRepeatMode,
+      playbackSpeed: _boundedDoubleSetting(
+        json[RpKeysConstants.playbackSpeedKey],
+        min: 0.25,
+        max: 2.0,
+        fallback: 1.0,
+      ),
+      keepPlaybackSpeedChanges:
+          json[RpKeysConstants.keepPlaybackSpeedChangesKey] as bool? ?? false,
       shufflePlayback:
           json[RpKeysConstants.shufflePlaybackKey] as bool? ?? false,
       skipIntroSeconds: _nonNegativeSeconds(
@@ -511,11 +533,25 @@ class Settings {
       skipOutroSeconds: _nonNegativeSeconds(
         json[RpKeysConstants.skipOutroSecondsKey],
       ),
+      skipFeatureEnabled:
+          json[RpKeysConstants.skipFeatureEnabledKey] as bool? ?? true,
       hideMouseCursorDuringPlayback:
           json[RpKeysConstants.hideMouseCursorDuringPlaybackKey] as bool? ??
               false,
       seamlessPlayback:
           json[RpKeysConstants.seamlessPlaybackKey] as bool? ?? false,
+      abQuickRepeatIntervalMs: _boundedIntegerSetting(
+        json[RpKeysConstants.abQuickRepeatIntervalMsKey],
+        min: 100,
+        max: 600000,
+        fallback: 5000,
+      ),
+      pauseWhenSeekingWithMouse:
+          json[RpKeysConstants.pauseWhenSeekingWithMouseKey] as bool? ?? false,
+      showSeekThumbnailPreview:
+          json[RpKeysConstants.showSeekThumbnailPreviewKey] as bool? ?? true,
+      showSeekTimeTooltip:
+          json[RpKeysConstants.showSeekTimeTooltipKey] as bool? ?? true,
       playbackBackend: savedPlaybackBackend,
       mpvAudioOutputDevice:
           json[RpKeysConstants.mpvAudioOutputDeviceKey] is String
@@ -965,12 +1001,19 @@ class Settings {
       RpKeysConstants.playlistLoadBehaviorKey: playlistLoadBehavior.name,
       RpKeysConstants.playlistEndBehaviorKey: playlistEndBehavior.name,
       RpKeysConstants.playbackRepeatModeKey: playbackRepeatMode.name,
+      RpKeysConstants.playbackSpeedKey: playbackSpeed,
+      RpKeysConstants.keepPlaybackSpeedChangesKey: keepPlaybackSpeedChanges,
       RpKeysConstants.shufflePlaybackKey: shufflePlayback,
       RpKeysConstants.skipIntroSecondsKey: skipIntroSeconds,
       RpKeysConstants.skipOutroSecondsKey: skipOutroSeconds,
+      RpKeysConstants.skipFeatureEnabledKey: skipFeatureEnabled,
       RpKeysConstants.hideMouseCursorDuringPlaybackKey:
           hideMouseCursorDuringPlayback,
       RpKeysConstants.seamlessPlaybackKey: seamlessPlayback,
+      RpKeysConstants.abQuickRepeatIntervalMsKey: abQuickRepeatIntervalMs,
+      RpKeysConstants.pauseWhenSeekingWithMouseKey: pauseWhenSeekingWithMouse,
+      RpKeysConstants.showSeekThumbnailPreviewKey: showSeekThumbnailPreview,
+      RpKeysConstants.showSeekTimeTooltipKey: showSeekTimeTooltip,
       RpKeysConstants.playbackBackendKey: playbackBackend.name,
       RpKeysConstants.mpvAudioOutputDeviceKey: mpvAudioOutputDevice,
       RpKeysConstants.gstreamerAudioOutputDeviceKey: gstreamerAudioOutputDevice,

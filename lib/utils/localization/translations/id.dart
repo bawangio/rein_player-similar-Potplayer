@@ -17,6 +17,21 @@ class IdTranslations {
       LocaleKeys.ok: 'Oke',
       LocaleKeys.save: 'Simpan',
       LocaleKeys.delete: 'Hapus',
+      LocaleKeys.bookmarkEditorTitle: 'Edit penanda',
+      LocaleKeys.bookmarkCurrentFile: 'Berkas saat ini',
+      LocaleKeys.bookmarkCurrentPlaylist: 'Daftar putar saat ini',
+      LocaleKeys.bookmarkSearch: 'Cari penanda',
+      LocaleKeys.bookmarkNoResults: 'Penanda tidak ditemukan',
+      LocaleKeys.bookmarkEditTime: 'Ubah waktu',
+      LocaleKeys.bookmarkBatchChangeTime: 'Geser waktu yang dipilih',
+      LocaleKeys.bookmarkBatchOffsetLabel:
+          'Selisih dalam detik (positif atau negatif)',
+      LocaleKeys.bookmarkBatchOffsetInvalid:
+          'Masukkan selisih bilangan bulat maksimal 24 jam.',
+      LocaleKeys.bookmarkSelectForBatch: 'Pilih penanda yang akan digeser.',
+      LocaleKeys.bookmarkTimeAlreadyExists:
+          'Penanda pada waktu tersebut sudah ada di berkas ini.',
+      LocaleKeys.bookmarkSaveFailed: 'Perubahan penanda gagal disimpan: @error',
       LocaleKeys.clearAll: 'Hapus Semua',
       LocaleKeys.noVideoPlaying: 'Tidak ada video yang sedang diputar',
       LocaleKeys.menuNavigate: 'Navigasi',
@@ -726,6 +741,12 @@ class IdTranslations {
       LocaleKeys.playbackSkipIntroSeconds: 'Lewati intro (0–3600 detik)',
       LocaleKeys.playbackSkipOutroSeconds: 'Lewati outro (0–3600 detik)',
       LocaleKeys.playbackHideMouseCursor: 'Sembunyikan kursor saat memutar',
+      LocaleKeys.playbackSeekThumbnailPreview:
+          'Tampilkan pratinjau gambar saat mencari',
+      LocaleKeys.playbackSeekTimeTooltip:
+          'Tampilkan waktu pada pratinjau pencarian',
+      LocaleKeys.playbackPauseWhenSeekingWithMouse:
+          'Jeda saat mencari dengan tetikus',
       LocaleKeys.playbackSeamless: 'Pemutaran tanpa jeda (GStreamer)',
       LocaleKeys.playbackSeamlessHelp:
           'Upaya terbaik di GStreamer jika item selanjutnya tersedia; backend lain memakai transisi normal.',
@@ -733,6 +754,47 @@ class IdTranslations {
       LocaleKeys.playbackPreviousChapter: 'Bab Sebelumnya',
       LocaleKeys.playbackChapterUnavailable:
           'Navigasi bab tidak tersedia untuk media ini.',
+      LocaleKeys.playbackJumpMenu: 'Lompat',
+      LocaleKeys.playbackJumpToStart: 'Lompat ke awal',
+      LocaleKeys.playbackJumpToMiddle: 'Lompat ke tengah',
+      LocaleKeys.playbackJumpBeforeEnd: '30 detik sebelum akhir',
+      LocaleKeys.playbackJumpBackwardSeconds: 'Mundur %s detik',
+      LocaleKeys.playbackJumpForwardSeconds: 'Maju %s detik',
+      LocaleKeys.playbackJumpToTime: 'Lompat ke waktu...',
+      LocaleKeys.playbackJumpToTimeTitle: 'Lompat ke waktu',
+      LocaleKeys.playbackJumpTimeLabel: 'Waktu (detik, MM:SS, atau HH:MM:SS)',
+      LocaleKeys.playbackJumpTimeInvalid:
+          'Masukkan detik, MM:SS, atau HH:MM:SS dengan nilai menit dan detik yang valid.',
+      LocaleKeys.playbackPreviousFrame: 'Frame sebelumnya (mpv)',
+      LocaleKeys.playbackNextFrame: 'Frame berikutnya (mpv)',
+      LocaleKeys.playbackKeepSpeedChanges:
+          'Ingat perubahan kecepatan pemutaran',
+      LocaleKeys.playbackSpeed: 'Kecepatan: %s',
+      LocaleKeys.playbackSpeedOption: '%s×',
+      LocaleKeys.playbackSpeedDecrease: 'Kurangi kecepatan',
+      LocaleKeys.playbackSpeedIncrease: 'Tambah kecepatan',
+      LocaleKeys.playbackSkipEnabled: 'Aktifkan fitur lewati',
+      LocaleKeys.playbackABQuickRepeatInterval: 'Interval ulang cepat',
+      LocaleKeys.playbackABQuickRepeatValidation:
+          'Masukkan nilai 100 sampai 600000 milidetik.',
+      LocaleKeys.playbackABQuickRepeatMpvOnly:
+          'Ulang cepat saat ini memerlukan backend mpv.',
+      LocaleKeys.playbackABStopBeforeQuickRepeat:
+          'Hentikan pengulangan A-B aktif sebelum memulai ulang cepat.',
+      LocaleKeys.playbackABRepeatMenu: 'Ulangi A-B',
+      LocaleKeys.playbackABQuickRepeat: 'Ulangi interval terakhir yang diatur',
+      LocaleKeys.playbackABStart: 'Mulai pengulangan A-B',
+      LocaleKeys.playbackABStop: 'Hentikan pengulangan A-B',
+      LocaleKeys.playbackABPointEarlier:
+          'Geser titik A dan B 0,1 detik lebih awal',
+      LocaleKeys.playbackABPointLater:
+          'Geser titik A dan B 0,1 detik lebih akhir',
+      LocaleKeys.playbackABPointAEarlier: 'Geser titik A 0,1 detik lebih awal',
+      LocaleKeys.playbackABPointALater: 'Geser titik A 0,1 detik lebih akhir',
+      LocaleKeys.playbackABPointBEarlier: 'Geser titik B 0,1 detik lebih awal',
+      LocaleKeys.playbackABPointBLater: 'Geser titik B 0,1 detik lebih akhir',
+      LocaleKeys.abLoopInvalidPointAdjustment:
+          'Perubahan ini membuat rentang A-B tidak valid.',
       LocaleKeys.playbackSkipHelp:
           'Skip intro berlaku saat memulai item baru, kecuali posisi tersimpan dipulihkan. Skip outro melanjutkan pemutaran sesuai mode ulang. Isi 0 untuk menonaktifkan.',
       LocaleKeys.playbackSecondsValidation:

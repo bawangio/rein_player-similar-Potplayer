@@ -35,6 +35,9 @@ class RpVideoProgressBar extends StatelessWidget {
         SeekPreviewController.to.hidePreview();
       },
       child: GestureDetector(
+        onPanStart: (_) async {
+          await ControlsController.to.beginMouseSeek();
+        },
         onPanUpdate: (details) {
           RenderBox box =
               progressBarKey.currentContext!.findRenderObject() as RenderBox;
@@ -43,6 +46,9 @@ class RpVideoProgressBar extends StatelessWidget {
         },
         onPanEnd: (details) async {
           await ControlsController.to.videoOnPanEnd();
+        },
+        onPanCancel: () async {
+          await ControlsController.to.cancelMouseSeek();
         },
         onTapDown: (details) async {
           RenderBox box =

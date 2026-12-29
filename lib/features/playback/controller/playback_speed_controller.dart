@@ -27,6 +27,19 @@ class PlaybackSpeedController extends GetxController {
 
   Timer? _overlayTimer;
 
+  @override
+  void onInit() {
+    super.onInit();
+    final settings = SettingsController.to.settings;
+    if (settings.keepPlaybackSpeedChanges) {
+      final savedIndex = speedOptions.indexOf(settings.playbackSpeed);
+      if (savedIndex >= 0) {
+        currentSpeedIndex.value = savedIndex;
+        currentSpeed.value = settings.playbackSpeed;
+      }
+    }
+  }
+
   void increaseSpeed() {
     if (currentSpeedIndex.value < speedOptions.length - 1) {
       currentSpeedIndex.value++;
@@ -48,19 +61,33 @@ class PlaybackSpeedController extends GetxController {
       return;
     }
     currentSpeed.value = speed;
+    final index = speedOptions.indexOf(speed);
+    if (index >= 0) currentSpeedIndex.value = index;
+    unawaited(SettingsController.to.updatePlaybackSpeed(speed));
     if (SettingsController.to.settings.playbackBackend ==
         PlaybackBackendKind.mpv) {
       unawaited(VideoPlayer.getInstance.player.setRate(speed));
     } else {
       unawaited(NativePlaybackBackendController.to.setRate(speed));
     }
-
     showOverlay.value = true;
 
     _overlayTimer?.cancel();
     _overlayTimer = Timer(const Duration(seconds: 2), () {
       showOverlay.value = false;
     });
+  }
+
+  Future<void> applyCurrentSpeed() async {
+    if (SettingsController.to.settings.playbackBackend ==
+        PlaybackBackendKind.mpv) {
+      await VideoPlayer.getInstance.player.setRate(currentSpeed.value);
+    } else {
+      final nativeController = NativePlaybackBackendController.to;
+      if (!nativeController.hasLiveAudioCapture) {
+        await nativeController.setRate(currentSpeed.value);
+      }
+    }
   }
 
   String get speedText => '${currentSpeed.value}x';

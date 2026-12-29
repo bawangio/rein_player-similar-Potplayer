@@ -815,6 +815,11 @@ class EnTranslations {
     LocaleKeys.playbackSkipIntroSeconds: 'Skip intro (0–3600 seconds)',
     LocaleKeys.playbackSkipOutroSeconds: 'Skip outro (0–3600 seconds)',
     LocaleKeys.playbackHideMouseCursor: 'Hide mouse cursor while playing',
+    LocaleKeys.playbackSeekThumbnailPreview:
+        'Show thumbnail preview while seeking',
+    LocaleKeys.playbackSeekTimeTooltip: 'Show time on seek preview',
+    LocaleKeys.playbackPauseWhenSeekingWithMouse:
+        'Pause while seeking with the mouse',
     LocaleKeys.playbackSeamless: 'Seamless playback (GStreamer)',
     LocaleKeys.playbackSeamlessHelp:
         'Best effort on GStreamer when the next item is available; other backends use normal transitions.',
@@ -822,6 +827,44 @@ class EnTranslations {
     LocaleKeys.playbackPreviousChapter: 'Previous Chapter',
     LocaleKeys.playbackChapterUnavailable:
         'Chapter navigation is not available for this media.',
+    LocaleKeys.playbackJumpMenu: 'Jump',
+    LocaleKeys.playbackJumpToStart: 'Jump to start',
+    LocaleKeys.playbackJumpToMiddle: 'Jump to middle',
+    LocaleKeys.playbackJumpBeforeEnd: '30 seconds before end',
+    LocaleKeys.playbackJumpBackwardSeconds: 'Jump backward %s seconds',
+    LocaleKeys.playbackJumpForwardSeconds: 'Jump forward %s seconds',
+    LocaleKeys.playbackJumpToTime: 'Jump to time...',
+    LocaleKeys.playbackJumpToTimeTitle: 'Jump to time',
+    LocaleKeys.playbackJumpTimeLabel: 'Time (seconds, MM:SS, or HH:MM:SS)',
+    LocaleKeys.playbackJumpTimeInvalid:
+        'Enter seconds, MM:SS, or HH:MM:SS with valid minute and second values.',
+    LocaleKeys.playbackPreviousFrame: 'Previous frame (mpv)',
+    LocaleKeys.playbackNextFrame: 'Next frame (mpv)',
+    LocaleKeys.playbackKeepSpeedChanges: 'Remember playback speed changes',
+    LocaleKeys.playbackSpeed: 'Speed: %s',
+    LocaleKeys.playbackSpeedOption: '%s×',
+    LocaleKeys.playbackSpeedDecrease: 'Decrease speed',
+    LocaleKeys.playbackSpeedIncrease: 'Increase speed',
+    LocaleKeys.playbackSkipEnabled: 'Enable skip feature',
+    LocaleKeys.playbackABQuickRepeatInterval: 'Quick repeat interval',
+    LocaleKeys.playbackABQuickRepeatValidation:
+        'Enter a value from 100 to 600000 milliseconds.',
+    LocaleKeys.playbackABQuickRepeatMpvOnly:
+        'Quick repeat currently requires the mpv backend.',
+    LocaleKeys.playbackABStopBeforeQuickRepeat:
+        'Stop the active A-B repeat before starting quick repeat.',
+    LocaleKeys.playbackABRepeatMenu: 'A-B repeat',
+    LocaleKeys.playbackABQuickRepeat: 'Repeat the last configured interval',
+    LocaleKeys.playbackABStart: 'Start A-B repeat',
+    LocaleKeys.playbackABStop: 'Stop A-B repeat',
+    LocaleKeys.playbackABPointEarlier: 'Move A and B 0.1 seconds earlier',
+    LocaleKeys.playbackABPointLater: 'Move A and B 0.1 seconds later',
+    LocaleKeys.playbackABPointAEarlier: 'Move point A 0.1 seconds earlier',
+    LocaleKeys.playbackABPointALater: 'Move point A 0.1 seconds later',
+    LocaleKeys.playbackABPointBEarlier: 'Move point B 0.1 seconds earlier',
+    LocaleKeys.playbackABPointBLater: 'Move point B 0.1 seconds later',
+    LocaleKeys.abLoopInvalidPointAdjustment:
+        'This adjustment would make the A-B interval invalid.',
     LocaleKeys.playbackSkipHelp:
         'A non-zero intro skip applies when starting a new item, unless a saved position is restored. Outro skip advances using the selected repeat mode. Set either value to 0 to disable it.',
     LocaleKeys.playbackSecondsValidation:
@@ -1287,6 +1330,21 @@ class EnTranslations {
     LocaleKeys.bookmarkEditNameTooltip: 'Edit name',
     LocaleKeys.bookmarkDeleteTooltip: 'Delete bookmark',
     LocaleKeys.bookmarkClearAllTooltip: 'Clear all bookmarks',
+    LocaleKeys.bookmarkEditorTitle: 'Edit bookmarks',
+    LocaleKeys.bookmarkCurrentFile: 'Current file',
+    LocaleKeys.bookmarkCurrentPlaylist: 'Current playlist',
+    LocaleKeys.bookmarkSearch: 'Search bookmarks',
+    LocaleKeys.bookmarkNoResults: 'No matching bookmarks',
+    LocaleKeys.bookmarkEditTime: 'Edit time',
+    LocaleKeys.bookmarkBatchChangeTime: 'Shift selected times',
+    LocaleKeys.bookmarkBatchOffsetLabel:
+        'Offset in seconds (negative or positive)',
+    LocaleKeys.bookmarkBatchOffsetInvalid:
+        'Enter a whole-number offset within 24 hours.',
+    LocaleKeys.bookmarkSelectForBatch: 'Select bookmarks to shift first.',
+    LocaleKeys.bookmarkTimeAlreadyExists:
+        'A bookmark already exists at that time in this file.',
+    LocaleKeys.bookmarkSaveFailed: 'Could not save bookmark changes: @error',
 
     // Audio
     LocaleKeys.audioTrack: 'Track %d',

@@ -19,6 +19,9 @@ void main() {
     expect(settings.skipOutroSeconds, 0);
     expect(settings.hideMouseCursorDuringPlayback, isFalse);
     expect(settings.seamlessPlayback, isFalse);
+    expect(settings.pauseWhenSeekingWithMouse, isFalse);
+    expect(settings.showSeekThumbnailPreview, isTrue);
+    expect(settings.showSeekTimeTooltip, isTrue);
   });
 
   test('per-backend audio output choices survive settings serialization', () {
@@ -111,6 +114,9 @@ void main() {
       skipOutroSeconds: 30,
       hideMouseCursorDuringPlayback: true,
       seamlessPlayback: true,
+      pauseWhenSeekingWithMouse: true,
+      showSeekThumbnailPreview: false,
+      showSeekTimeTooltip: false,
     );
 
     final restored = Settings.fromJson(settings.toJson());
@@ -121,6 +127,9 @@ void main() {
     expect(restored.skipOutroSeconds, 30);
     expect(restored.hideMouseCursorDuringPlayback, isTrue);
     expect(restored.seamlessPlayback, isTrue);
+    expect(restored.pauseWhenSeekingWithMouse, isTrue);
+    expect(restored.showSeekThumbnailPreview, isFalse);
+    expect(restored.showSeekTimeTooltip, isFalse);
   });
 
   test('disc playback preferences default and persist', () {

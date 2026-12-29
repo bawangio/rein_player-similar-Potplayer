@@ -4,6 +4,7 @@ import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
+import 'package:rein_player/features/settings/controller/settings_controller.dart';
 
 class SeekPreviewController extends GetxController {
   static SeekPreviewController get to => Get.find();
@@ -17,6 +18,10 @@ class SeekPreviewController extends GetxController {
 
   VideoController? _previewVideoController;
   VideoController? get previewVideoController => _previewVideoController;
+  bool get showThumbnailPreview =>
+      SettingsController.to.settings.showSeekThumbnailPreview;
+  bool get showTimeTooltip =>
+      SettingsController.to.settings.showSeekTimeTooltip;
 
   @override
   void onInit() {
@@ -104,6 +109,10 @@ class SeekPreviewController extends GetxController {
     required double progress,
     required RenderBox progressBarBox,
   }) {
+    if (!showThumbnailPreview) {
+      hidePreview();
+      return;
+    }
     if (!isPreviewVisible.value) {
       showPreview(
         position: position,

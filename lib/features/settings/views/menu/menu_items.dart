@@ -10,9 +10,11 @@ import 'package:rein_player/features/playback/controller/audio_track_controller.
 import 'package:file_picker/file_picker.dart';
 import 'package:rein_player/features/playback/controller/ab_loop_controller.dart';
 import 'package:rein_player/features/playback/controller/bookmark_controller.dart';
+import 'package:rein_player/features/playback/views/bookmark_editor_modal.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
 import 'package:rein_player/features/playback/controller/native_playback_backend_controller.dart';
 import 'package:rein_player/features/playback/controller/playlist_type_controller.dart';
+import 'package:rein_player/features/playback/controller/playback_speed_controller.dart';
 import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/playback/controller/video_processing_controller.dart';
@@ -32,6 +34,7 @@ import 'package:rein_player/features/settings/views/open_subtitles_dialog.dart';
 import 'package:rein_player/features/settings/views/subtitle_translation_dialog.dart';
 import 'package:rein_player/features/settings/views/subtitle_transcription_dialog.dart';
 import 'package:rein_player/features/settings/views/playback_settings_modal.dart';
+import 'package:rein_player/features/settings/views/playback_jump_time_dialog.dart';
 import 'package:rein_player/features/settings/views/seek_settings_modal.dart';
 import 'package:rein_player/features/settings/views/control_panel_modal.dart';
 import 'package:rein_player/features/settings/views/playback_system_info_dialog.dart';
@@ -55,6 +58,7 @@ import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
 import 'package:rein_player/utils/localization/app_languages.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
+import 'package:rein_player/utils/localization/tr_args.dart';
 
 Future<void> _selectMpvVapourSynthScript() async {
   final confirmed = await Get.dialog<bool>(
@@ -967,6 +971,116 @@ List<RpMenuItem> get defaultMenuData {
           onTap: () => VideoAndControlController.to.skipChapter(forward: true),
         ),
         RpMenuItem(
+          icon: Icons.fast_rewind,
+          text: LocaleKeys.playbackJumpMenu.tr,
+          subMenuItems: [
+            RpMenuItem(
+              icon: Icons.first_page,
+              text: LocaleKeys.playbackJumpToStart.tr,
+              onTap: ControlsController.to.seekToStart,
+            ),
+            RpMenuItem(
+              icon: Icons.more_horiz,
+              text: LocaleKeys.playbackJumpToMiddle.tr,
+              onTap: ControlsController.to.jumpToMiddle,
+            ),
+            RpMenuItem(
+              icon: Icons.last_page,
+              text: LocaleKeys.playbackJumpBeforeEnd.tr,
+              onTap: () => ControlsController.to
+                  .jumpBeforeEnd(const Duration(seconds: 30)),
+            ),
+            RpMenuItem(
+              icon: Icons.replay_5,
+              text: LocaleKeys.playbackJumpBackwardSeconds.trArgsFmt([5]),
+              onTap: () =>
+                  ControlsController.to.jumpBy(const Duration(seconds: -5)),
+            ),
+            RpMenuItem(
+              icon: Icons.replay_10,
+              text: LocaleKeys.playbackJumpBackwardSeconds.trArgsFmt([30]),
+              onTap: () =>
+                  ControlsController.to.jumpBy(const Duration(seconds: -30)),
+            ),
+            RpMenuItem(
+              icon: Icons.replay,
+              text: LocaleKeys.playbackJumpBackwardSeconds.trArgsFmt([60]),
+              onTap: () =>
+                  ControlsController.to.jumpBy(const Duration(minutes: -1)),
+            ),
+            RpMenuItem(
+              icon: Icons.forward_5,
+              text: LocaleKeys.playbackJumpForwardSeconds.trArgsFmt([5]),
+              onTap: () =>
+                  ControlsController.to.jumpBy(const Duration(seconds: 5)),
+            ),
+            RpMenuItem(
+              icon: Icons.forward_10,
+              text: LocaleKeys.playbackJumpForwardSeconds.trArgsFmt([30]),
+              onTap: () =>
+                  ControlsController.to.jumpBy(const Duration(seconds: 30)),
+            ),
+            RpMenuItem(
+              icon: Icons.forward,
+              text: LocaleKeys.playbackJumpForwardSeconds.trArgsFmt([60]),
+              onTap: () =>
+                  ControlsController.to.jumpBy(const Duration(minutes: 1)),
+            ),
+            RpMenuItem(
+              icon: Icons.timer,
+              text: LocaleKeys.playbackJumpToTime.tr,
+              shortcut: videoShortcut('jump_to_time'),
+              onTap: PlaybackJumpTimeDialog.show,
+            ),
+            if (Platform.isLinux &&
+                SettingsController.to.settings.playbackBackend ==
+                    PlaybackBackendKind.mpv) ...[
+              RpMenuItem(
+                icon: Icons.skip_previous,
+                text: LocaleKeys.playbackPreviousFrame.tr,
+                onTap: () => ControlsController.to.stepFrame(forward: false),
+              ),
+              RpMenuItem(
+                icon: Icons.skip_next,
+                text: LocaleKeys.playbackNextFrame.tr,
+                onTap: () => ControlsController.to.stepFrame(forward: true),
+              ),
+            ],
+          ],
+        ),
+        RpMenuItem(
+          icon: Icons.speed,
+          text: LocaleKeys.playbackSpeed.trArgsFmt(
+            [PlaybackSpeedController.to.speedText],
+          ),
+          subMenuItems: [
+            RpMenuItem(
+              icon: Icons.remove,
+              text: LocaleKeys.playbackSpeedDecrease.tr,
+              shortcut: videoShortcut('decrease_speed'),
+              onTap: PlaybackSpeedController.to.decreaseSpeed,
+            ),
+            RpMenuItem(
+              icon: Icons.add,
+              text: LocaleKeys.playbackSpeedIncrease.tr,
+              shortcut: videoShortcut('increase_speed'),
+              onTap: PlaybackSpeedController.to.increaseSpeed,
+            ),
+            for (final speed in PlaybackSpeedController.to.speedOptions)
+              RpMenuItem(
+                icon: PlaybackSpeedController.to.currentSpeed.value == speed
+                    ? Icons.check
+                    : Icons.speed,
+                text: LocaleKeys.playbackSpeedOption.trArgsFmt([
+                  speed == speed.roundToDouble()
+                      ? speed.toStringAsFixed(0)
+                      : speed.toString(),
+                ]),
+                onTap: () => PlaybackSpeedController.to.updateSpeed(speed),
+              ),
+          ],
+        ),
+        RpMenuItem(
           icon: Icons.shuffle,
           text: LocaleKeys.menuShufflePlaylist.tr,
           onTap: () {
@@ -1000,6 +1114,72 @@ List<RpMenuItem> get defaultMenuData {
               PlaybackRepeatMode.currentItem,
               LocaleKeys.playbackRepeatCurrentItem.tr,
               playbackRepeatMode,
+            ),
+          ],
+        ),
+        RpMenuItem(
+          icon: Icons.repeat_one,
+          text: LocaleKeys.playbackABRepeatMenu.tr,
+          subMenuItems: [
+            if (SettingsController.to.settings.playbackBackend ==
+                PlaybackBackendKind.mpv)
+              RpMenuItem(
+                icon: Icons.replay,
+                text: LocaleKeys.playbackABQuickRepeat.tr,
+                onTap: ABLoopController.to.startQuickRepeat,
+              ),
+            RpMenuItem(
+              icon: ABLoopController.to.isABLoopActive.value
+                  ? Icons.stop
+                  : Icons.play_arrow,
+              text: ABLoopController.to.isABLoopActive.value
+                  ? LocaleKeys.playbackABStop.tr
+                  : LocaleKeys.playbackABStart.tr,
+              onTap: ABLoopController.to.toggleABLoopPlayback,
+            ),
+            RpMenuItem(
+              icon: Icons.keyboard_double_arrow_left,
+              text: LocaleKeys.playbackABPointEarlier.tr,
+              onTap: () => ABLoopController.to.adjustCurrentSegmentPoints(
+                startDeltaMs: -100,
+                endDeltaMs: -100,
+              ),
+            ),
+            RpMenuItem(
+              icon: Icons.keyboard_double_arrow_right,
+              text: LocaleKeys.playbackABPointLater.tr,
+              onTap: () => ABLoopController.to.adjustCurrentSegmentPoints(
+                startDeltaMs: 100,
+                endDeltaMs: 100,
+              ),
+            ),
+            RpMenuItem(
+              icon: Icons.first_page,
+              text: LocaleKeys.playbackABPointAEarlier.tr,
+              onTap: () => ABLoopController.to.adjustCurrentSegmentPoints(
+                startDeltaMs: -100,
+              ),
+            ),
+            RpMenuItem(
+              icon: Icons.last_page,
+              text: LocaleKeys.playbackABPointALater.tr,
+              onTap: () => ABLoopController.to.adjustCurrentSegmentPoints(
+                startDeltaMs: 100,
+              ),
+            ),
+            RpMenuItem(
+              icon: Icons.remove,
+              text: LocaleKeys.playbackABPointBEarlier.tr,
+              onTap: () => ABLoopController.to.adjustCurrentSegmentPoints(
+                endDeltaMs: -100,
+              ),
+            ),
+            RpMenuItem(
+              icon: Icons.add,
+              text: LocaleKeys.playbackABPointBLater.tr,
+              onTap: () => ABLoopController.to.adjustCurrentSegmentPoints(
+                endDeltaMs: 100,
+              ),
             ),
           ],
         ),
@@ -2113,6 +2293,13 @@ List<RpMenuItem> get defaultMenuData {
           text: LocaleKeys.menuShowBookmarks.tr,
           onTap: () {
             BookmarkController.to.toggleBookmarkOverlay();
+          },
+        ),
+        RpMenuItem(
+          icon: Icons.edit_note,
+          text: LocaleKeys.bookmarkEditorTitle.tr,
+          onTap: () {
+            Get.dialog(const BookmarkEditorModal());
           },
         ),
         RpMenuItem(

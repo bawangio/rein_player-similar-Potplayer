@@ -55,12 +55,22 @@ class RpKeysConstants {
   static const String mpvHardwareDecodingEnabledKey =
       "mpvHardwareDecodingEnabledKey";
   static const String playbackRepeatModeKey = "playbackRepeatModeKey";
+  static const String playbackSpeedKey = "playbackSpeedKey";
+  static const String keepPlaybackSpeedChangesKey =
+      "keepPlaybackSpeedChangesKey";
+  static const String abQuickRepeatIntervalMsKey = "abQuickRepeatIntervalMsKey";
   static const String shufflePlaybackKey = "shufflePlaybackKey";
   static const String skipIntroSecondsKey = "skipIntroSecondsKey";
   static const String skipOutroSecondsKey = "skipOutroSecondsKey";
+  static const String skipFeatureEnabledKey = "skipFeatureEnabledKey";
   static const String hideMouseCursorDuringPlaybackKey =
       "hideMouseCursorDuringPlaybackKey";
   static const String seamlessPlaybackKey = "seamlessPlaybackKey";
+  static const String pauseWhenSeekingWithMouseKey =
+      "pauseWhenSeekingWithMouseKey";
+  static const String showSeekThumbnailPreviewKey =
+      "showSeekThumbnailPreviewKey";
+  static const String showSeekTimeTooltipKey = "showSeekTimeTooltipKey";
 
   /// seek settings
   static const String seekSettingsKey = "seekSettingsKey";

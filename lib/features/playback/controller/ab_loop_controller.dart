@@ -4,13 +4,16 @@ import 'package:file_picker/file_picker.dart';
 import 'package:get/get.dart';
 import 'package:path/path.dart' as path;
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
+import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/playback/models/ab_loop_segment.dart';
+import 'package:rein_player/features/playback/controller/ab_loop_policy.dart';
 import 'package:rein_player/features/playback/models/pbf_bookmark_file.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
 import 'package:rein_player/utils/local_storage/rp_local_storage.dart';
 import 'package:rein_player/features/playback/views/ab_loop_editor_modal.dart';
+import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
 import 'package:rein_player/utils/localization/tr_args.dart';
 import 'package:rein_player/utils/parsers/pbf_parser.dart';
@@ -35,6 +38,7 @@ class ABLoopController extends GetxController {
   StreamSubscription? _positionSubscription;
   bool _isLooping = false;
   bool _isPausedForDelay = false;
+  ABLoopSegment? _quickRepeatSegment;
 
   @override
   void onInit() {
@@ -110,7 +114,7 @@ class ABLoopController extends GetxController {
       }
     } else {
       loadSegmentsForVideo(videoPath);
-      
+
       // Auto-start if segments exist in storage
       if (segments.isNotEmpty && !isABLoopActive.value) {
         startABLoopPlayback();
@@ -350,6 +354,7 @@ class ABLoopController extends GetxController {
     }
 
     isABLoopActive.value = true;
+    _quickRepeatSegment = null;
     currentSegmentIndex.value = 0;
     currentLoopIteration.value = 0;
 
@@ -368,6 +373,7 @@ class ABLoopController extends GetxController {
   /// Stop A-B loop playback
   void stopABLoopPlayback() {
     isABLoopActive.value = false;
+    _quickRepeatSegment = null;
     _positionSubscription?.cancel();
     _positionSubscription = null;
     _isPausedForDelay = false;
@@ -382,6 +388,64 @@ class ABLoopController extends GetxController {
     } else {
       startABLoopPlayback();
     }
+  }
+
+  Future<void> adjustCurrentSegmentPoints({
+    int startDeltaMs = 0,
+    int endDeltaMs = 0,
+  }) async {
+    if (segments.isEmpty) return;
+    final index =
+        currentSegmentIndex.value.clamp(0, segments.length - 1).toInt();
+    final duration = ControlsController.to.videoDuration.value?.inMilliseconds;
+    final adjusted = adjustABLoopSegmentPoints(
+      segment: segments[index],
+      startDeltaMs: startDeltaMs,
+      endDeltaMs: endDeltaMs,
+      mediaDurationMs: duration,
+    );
+    if (adjusted == null) {
+      RpSnackbar.warning(message: LocaleKeys.abLoopInvalidPointAdjustment.tr);
+      return;
+    }
+    await updateSegment(index, adjusted);
+  }
+
+  Future<void> startQuickRepeat() async {
+    if (SettingsController.to.settings.playbackBackend !=
+        PlaybackBackendKind.mpv) {
+      RpSnackbar.warning(message: LocaleKeys.playbackABQuickRepeatMpvOnly.tr);
+      return;
+    }
+    if (isABLoopActive.value) {
+      RpSnackbar.warning(
+          message: LocaleKeys.playbackABStopBeforeQuickRepeat.tr);
+      return;
+    }
+    final position = ControlsController.to.videoPosition.value;
+    if (position == null) {
+      RpSnackbar.warning(message: LocaleKeys.snackUnableGetPosition.tr);
+      return;
+    }
+    final intervalMs = SettingsController.to.settings.abQuickRepeatIntervalMs;
+    final endMs = position.inMilliseconds;
+    final startMs = (endMs - intervalMs).clamp(0, endMs).toInt();
+    if (endMs - startMs < 100) {
+      RpSnackbar.warning(message: LocaleKeys.abLoopInvalidPointAdjustment.tr);
+      return;
+    }
+
+    _positionSubscription?.cancel();
+    _quickRepeatSegment = ABLoopSegment(
+      sequenceIndex: 0,
+      startTimeMs: startMs,
+      durationMs: endMs - startMs,
+      loopCount: 1,
+      title: 'Quick repeat',
+    );
+    isABLoopActive.value = true;
+    _startPositionMonitoring();
+    await ControlsController.to.seekTo(Duration(milliseconds: startMs));
   }
 
   /// Toggle overlay visibility
@@ -404,8 +468,8 @@ class ABLoopController extends GetxController {
     await VideoAndControlController.to.player.seek(segment.startTime);
 
     RpSnackbar.info(
-      message:
-          LocaleKeys.snackJumpedToSegment.trArgsFmt([currentSegmentIndex.value + 1]),
+      message: LocaleKeys.snackJumpedToSegment
+          .trArgsFmt([currentSegmentIndex.value + 1]),
     );
   }
 
@@ -424,8 +488,8 @@ class ABLoopController extends GetxController {
     await VideoAndControlController.to.player.seek(segment.startTime);
 
     RpSnackbar.info(
-      message:
-          LocaleKeys.snackJumpedToSegment.trArgsFmt([currentSegmentIndex.value + 1]),
+      message: LocaleKeys.snackJumpedToSegment
+          .trArgsFmt([currentSegmentIndex.value + 1]),
     );
   }
 
@@ -449,7 +513,19 @@ class ABLoopController extends GetxController {
   }
 
   void _onPositionUpdate(Duration position) {
-    if (!isABLoopActive.value || segments.isEmpty || _isLooping) return;
+    if (!isABLoopActive.value || _isLooping) return;
+    final quickRepeatSegment = _quickRepeatSegment;
+    if (quickRepeatSegment != null) {
+      if (position.inMilliseconds >= quickRepeatSegment.endTimeMs) {
+        unawaited(
+          VideoAndControlController.to.player.seek(
+            Duration(milliseconds: quickRepeatSegment.startTimeMs),
+          ),
+        );
+      }
+      return;
+    }
+    if (segments.isEmpty) return;
     if (_isPausedForDelay) return;
 
     final segment = segments[currentSegmentIndex.value];

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:rein_player/features/playback/controller/seek_preview_controller.dart';
+import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
 
 class SeekPreviewOverlay extends StatelessWidget {
@@ -9,37 +10,40 @@ class SeekPreviewOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() {
-      final controller = SeekPreviewController.to;
+    return GetBuilder<SettingsController>(
+      builder: (_) => Obx(() {
+        final controller = SeekPreviewController.to;
 
-      if (!controller.isPreviewVisible.value ||
-          controller.previewVideoController == null) {
-        return const SizedBox.shrink();
-      }
+        if (!controller.showThumbnailPreview ||
+            !controller.isPreviewVisible.value ||
+            controller.previewVideoController == null) {
+          return const SizedBox.shrink();
+        }
 
-      const double previewWidth = 200;
-      const double previewHeight = 112;
-      const double padding = 8.0;
+        const double previewWidth = 200;
+        const double previewHeight = 112;
+        const double padding = 8.0;
 
-      final cursorX = controller.previewPosition.value.dx;
-      final cursorY = controller.previewPosition.value.dy;
+        final cursorX = controller.previewPosition.value.dx;
+        final cursorY = controller.previewPosition.value.dy;
 
-      final screenWidth = MediaQuery.of(context).size.width;
-      double left = (cursorX - previewWidth / 2)
-          .clamp(padding, screenWidth - previewWidth - padding);
+        final screenWidth = MediaQuery.of(context).size.width;
+        double left = (cursorX - previewWidth / 2)
+            .clamp(padding, screenWidth - previewWidth - padding);
 
-      double top = cursorY - previewHeight - 60;
+        double top = cursorY - previewHeight - 60;
 
-      return Positioned(
-        left: left,
-        top: top,
-        child: _PreviewCard(
-          controller: controller,
-          width: previewWidth,
-          height: previewHeight,
-        ),
-      );
-    });
+        return Positioned(
+          left: left,
+          top: top,
+          child: _PreviewCard(
+            controller: controller,
+            width: previewWidth,
+            height: previewHeight,
+          ),
+        );
+      }),
+    );
   }
 }
 
@@ -91,27 +95,27 @@ class _PreviewCard extends StatelessWidget {
             ),
           ),
 
-          // Timestamp
-          Container(
-            width: width,
-            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
-            decoration: const BoxDecoration(
-              color: RpColors.gray_900,
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(6),
-                bottomRight: Radius.circular(6),
+          if (controller.showTimeTooltip)
+            Container(
+              width: width,
+              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+              decoration: const BoxDecoration(
+                color: RpColors.gray_900,
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(6),
+                  bottomRight: Radius.circular(6),
+                ),
+              ),
+              child: Text(
+                controller.getFormattedPreviewTime(),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
-            child: Text(
-              controller.getFormattedPreviewTime(),
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
         ],
       ),
     );

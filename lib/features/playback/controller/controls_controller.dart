@@ -12,6 +12,7 @@ import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/core/video_player.dart';
 import 'package:rein_player/features/playback/controller/native_playback_backend_controller.dart';
+import 'package:rein_player/features/playback/controller/playback_jump_policy.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/playback/controller/volume_controller.dart';
 import 'package:rein_player/features/playback/models/blu_ray_playlist_info.dart';
@@ -51,6 +52,9 @@ class ControlsController extends GetxController {
       VideoAndControlController.to.videoPlayerController.player;
 
   Timer? _seekDebounceTimer;
+  String? _mouseSeekResumeLocation;
+  PlaybackBackendKind? _mouseSeekResumeBackend;
+  bool _resumeAfterMouseSeek = false;
   LinuxDiscImageMount? _mountedDiscImage;
   String? _mountedDiscPlaybackLocation;
 
@@ -103,6 +107,54 @@ class ControlsController extends GetxController {
   Future<void> seekToStart() => _seek(Duration.zero);
 
   Future<void> seekTo(Duration position) => _seek(position);
+
+  Future<void> jumpBy(Duration offset) async {
+    if (VideoAndControlController.to.currentVideo.value == null) return;
+    final target = resolvePlaybackJumpTarget(
+      position: videoPosition.value ?? Duration.zero,
+      offset: offset,
+      duration: videoDuration.value,
+    );
+    await _seek(target);
+  }
+
+  Future<void> jumpToMiddle() async {
+    final duration = videoDuration.value;
+    if (duration == null ||
+        VideoAndControlController.to.currentVideo.value == null) {
+      return;
+    }
+    await _seek(playbackMiddlePosition(duration));
+  }
+
+  Future<void> jumpBeforeEnd(Duration offset) async {
+    final duration = videoDuration.value;
+    if (duration == null ||
+        VideoAndControlController.to.currentVideo.value == null) {
+      return;
+    }
+    await _seek(playbackPositionBeforeEnd(duration, offset));
+  }
+
+  Future<void> jumpToPosition(Duration position) async {
+    if (VideoAndControlController.to.currentVideo.value == null) return;
+    await _seek(
+      resolvePlaybackJumpTarget(
+        position: Duration.zero,
+        offset: position,
+        duration: videoDuration.value,
+      ),
+    );
+  }
+
+  Future<void> stepFrame({required bool forward}) async {
+    if (_usesNativeBackend) return;
+    final platform = player.platform;
+    if (platform is! NativePlayer) {
+      throw UnsupportedError('Frame stepping is unavailable.');
+    }
+    await platform.command([forward ? 'frame-step' : 'frame-back-step']);
+  }
 
   void play() async {
     final currentVideoUrl = VideoAndControlController.to.currentVideoUrl;
@@ -341,9 +393,7 @@ class ControlsController extends GetxController {
           pip
               ? LocaleKeys.menuOpenLivePipCapture.tr
               : LocaleKeys.menuOpenLiveScreenCapture.tr,
-          pip
-              ? 'screen-capture://desktop-pip'
-              : 'screen-capture://desktop',
+          pip ? 'screen-capture://desktop-pip' : 'screen-capture://desktop',
           sourceDevice: LinuxMediaInputLocations.liveScreenCaptureSourceDevice,
         ),
       );
@@ -845,16 +895,78 @@ class ControlsController extends GetxController {
     isProgressIndicatorOnDrag.value = true;
   }
 
-  Future<void> videoOnPanEnd() async {
-    if (VideoAndControlController.to.currentVideo.value == null) return;
-    final progress = currentVideoProgress.value;
-    if (videoDuration.value == null) return;
-    final duration = videoDuration.value!;
-    final seekPosition =
-        Duration(seconds: (progress * duration.inSeconds).toInt());
+  Future<void> beginMouseSeek() async {
+    final settings = SettingsController.to.settings;
+    final currentVideo = VideoAndControlController.to.currentVideo.value;
+    if (!settings.pauseWhenSeekingWithMouse ||
+        currentVideo == null ||
+        videoDuration.value == null ||
+        videoDuration.value == Duration.zero ||
+        !VideoAndControlController.to.isVideoPlaying.value) {
+      return;
+    }
+    if (_usesNativeBackend &&
+        NativePlaybackBackendController.to.hasLiveAudioCapture) {
+      return;
+    }
 
-    await _seek(seekPosition);
+    _mouseSeekResumeLocation = currentVideo.location;
+    _mouseSeekResumeBackend = settings.playbackBackend;
+    _resumeAfterMouseSeek = true;
+    try {
+      if (_usesNativeBackend) {
+        await NativePlaybackBackendController.to.pause();
+      } else {
+        await player.pause();
+      }
+    } catch (_) {
+      _clearMouseSeekResumeState();
+      rethrow;
+    }
+  }
+
+  Future<void> cancelMouseSeek() async {
     isProgressIndicatorOnDrag.value = false;
+    await _resumeAfterMouseSeekIfNeeded();
+  }
+
+  Future<void> videoOnPanEnd() async {
+    try {
+      if (VideoAndControlController.to.currentVideo.value != null &&
+          videoDuration.value != null) {
+        final progress = currentVideoProgress.value;
+        final duration = videoDuration.value!;
+        final seekPosition =
+            Duration(seconds: (progress * duration.inSeconds).toInt());
+        await _seek(seekPosition);
+      }
+    } finally {
+      isProgressIndicatorOnDrag.value = false;
+      await _resumeAfterMouseSeekIfNeeded();
+    }
+  }
+
+  Future<void> _resumeAfterMouseSeekIfNeeded() async {
+    final resume = _resumeAfterMouseSeek;
+    final location = _mouseSeekResumeLocation;
+    final backend = _mouseSeekResumeBackend;
+    _clearMouseSeekResumeState();
+    if (!resume ||
+        location != VideoAndControlController.to.currentVideo.value?.location ||
+        backend != SettingsController.to.settings.playbackBackend) {
+      return;
+    }
+    if (backend == PlaybackBackendKind.mpv) {
+      await player.play();
+    } else {
+      await NativePlaybackBackendController.to.play();
+    }
+  }
+
+  void _clearMouseSeekResumeState() {
+    _resumeAfterMouseSeek = false;
+    _mouseSeekResumeLocation = null;
+    _mouseSeekResumeBackend = null;
   }
 
   Future<void> videoOnTapDown(RenderBox box, TapDownDetails details) async {

@@ -774,11 +774,50 @@ class LocaleKeys {
   static const playbackSkipIntroSeconds = 'playback.skipIntroSeconds';
   static const playbackSkipOutroSeconds = 'playback.skipOutroSeconds';
   static const playbackHideMouseCursor = 'playback.hideMouseCursor';
+  static const playbackSeekThumbnailPreview = 'playback.seekThumbnailPreview';
+  static const playbackSeekTimeTooltip = 'playback.seekTimeTooltip';
+  static const playbackPauseWhenSeekingWithMouse =
+      'playback.pauseWhenSeekingWithMouse';
   static const playbackSeamless = 'playback.seamless';
   static const playbackSeamlessHelp = 'playback.seamlessHelp';
   static const playbackNextChapter = 'playback.nextChapter';
   static const playbackPreviousChapter = 'playback.previousChapter';
   static const playbackChapterUnavailable = 'playback.chapterUnavailable';
+  static const playbackJumpMenu = 'playback.jumpMenu';
+  static const playbackJumpToStart = 'playback.jumpToStart';
+  static const playbackJumpToMiddle = 'playback.jumpToMiddle';
+  static const playbackJumpBeforeEnd = 'playback.jumpBeforeEnd';
+  static const playbackJumpBackwardSeconds = 'playback.jumpBackwardSeconds';
+  static const playbackJumpForwardSeconds = 'playback.jumpForwardSeconds';
+  static const playbackJumpToTime = 'playback.jumpToTime';
+  static const playbackJumpToTimeTitle = 'playback.jumpToTimeTitle';
+  static const playbackJumpTimeLabel = 'playback.jumpTimeLabel';
+  static const playbackJumpTimeInvalid = 'playback.jumpTimeInvalid';
+  static const playbackPreviousFrame = 'playback.previousFrame';
+  static const playbackNextFrame = 'playback.nextFrame';
+  static const playbackKeepSpeedChanges = 'playback.keepSpeedChanges';
+  static const playbackSpeed = 'playback.speed';
+  static const playbackSpeedOption = 'playback.speedOption';
+  static const playbackSpeedDecrease = 'playback.speedDecrease';
+  static const playbackSpeedIncrease = 'playback.speedIncrease';
+  static const playbackSkipEnabled = 'playback.skipEnabled';
+  static const playbackABQuickRepeatInterval = 'playback.abQuickRepeatInterval';
+  static const playbackABQuickRepeatValidation =
+      'playback.abQuickRepeatValidation';
+  static const playbackABQuickRepeatMpvOnly = 'playback.abQuickRepeatMpvOnly';
+  static const playbackABStopBeforeQuickRepeat =
+      'playback.abStopBeforeQuickRepeat';
+  static const playbackABRepeatMenu = 'playback.abRepeatMenu';
+  static const playbackABQuickRepeat = 'playback.abQuickRepeat';
+  static const playbackABStart = 'playback.abStart';
+  static const playbackABStop = 'playback.abStop';
+  static const playbackABPointEarlier = 'playback.abPointEarlier';
+  static const playbackABPointLater = 'playback.abPointLater';
+  static const playbackABPointAEarlier = 'playback.abPointAEarlier';
+  static const playbackABPointALater = 'playback.abPointALater';
+  static const playbackABPointBEarlier = 'playback.abPointBEarlier';
+  static const playbackABPointBLater = 'playback.abPointBLater';
+  static const abLoopInvalidPointAdjustment = 'playback.abInvalidAdjustment';
   static const playbackSkipHelp = 'playback.skipHelp';
   static const playbackSecondsValidation = 'playback.secondsValidation';
   static const playbackSettingsSaved = 'playback.settingsSaved';
@@ -1216,6 +1255,18 @@ class LocaleKeys {
   static const bookmarkEditNameTooltip = 'bookmark.editNameTooltip';
   static const bookmarkDeleteTooltip = 'bookmark.deleteTooltip';
   static const bookmarkClearAllTooltip = 'bookmark.clearAllTooltip';
+  static const bookmarkEditorTitle = 'bookmark.editorTitle';
+  static const bookmarkCurrentFile = 'bookmark.currentFile';
+  static const bookmarkCurrentPlaylist = 'bookmark.currentPlaylist';
+  static const bookmarkSearch = 'bookmark.search';
+  static const bookmarkNoResults = 'bookmark.noResults';
+  static const bookmarkEditTime = 'bookmark.editTime';
+  static const bookmarkBatchChangeTime = 'bookmark.batchChangeTime';
+  static const bookmarkBatchOffsetLabel = 'bookmark.batchOffsetLabel';
+  static const bookmarkBatchOffsetInvalid = 'bookmark.batchOffsetInvalid';
+  static const bookmarkSelectForBatch = 'bookmark.selectForBatch';
+  static const bookmarkTimeAlreadyExists = 'bookmark.timeAlreadyExists';
+  static const bookmarkSaveFailed = 'bookmark.saveFailed';
 
   // Audio
   static const audioTrack = 'audio.track';

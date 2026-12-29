@@ -73,13 +73,26 @@ class SettingsController extends GetxController {
     await _saveSettings();
   }
 
+  Future<void> updatePlaybackSpeed(double speed) async {
+    if (!settings.keepPlaybackSpeedChanges) return;
+    settings.playbackSpeed = speed;
+    await _saveSettings();
+  }
+
   Future<void> updatePlaybackPreferences({
     required PlaybackRepeatMode repeatMode,
     required bool shufflePlayback,
     required int skipIntroSeconds,
     required int skipOutroSeconds,
+    required bool skipFeatureEnabled,
     required bool hideMouseCursorDuringPlayback,
     required bool seamlessPlayback,
+    required int abQuickRepeatIntervalMs,
+    required bool pauseWhenSeekingWithMouse,
+    required bool showSeekThumbnailPreview,
+    required bool showSeekTimeTooltip,
+    required bool keepPlaybackSpeedChanges,
+    required double playbackSpeed,
   }) async {
     if (skipIntroSeconds < 0 || skipIntroSeconds > 3600) {
       throw RangeError.range(skipIntroSeconds, 0, 3600, 'skipIntroSeconds');
@@ -91,8 +104,23 @@ class SettingsController extends GetxController {
     settings.shufflePlayback = shufflePlayback;
     settings.skipIntroSeconds = skipIntroSeconds;
     settings.skipOutroSeconds = skipOutroSeconds;
+    settings.skipFeatureEnabled = skipFeatureEnabled;
     settings.hideMouseCursorDuringPlayback = hideMouseCursorDuringPlayback;
     settings.seamlessPlayback = seamlessPlayback;
+    if (abQuickRepeatIntervalMs < 100 || abQuickRepeatIntervalMs > 600000) {
+      throw RangeError.range(
+        abQuickRepeatIntervalMs,
+        100,
+        600000,
+        'abQuickRepeatIntervalMs',
+      );
+    }
+    settings.abQuickRepeatIntervalMs = abQuickRepeatIntervalMs;
+    settings.pauseWhenSeekingWithMouse = pauseWhenSeekingWithMouse;
+    settings.showSeekThumbnailPreview = showSeekThumbnailPreview;
+    settings.showSeekTimeTooltip = showSeekTimeTooltip;
+    settings.keepPlaybackSpeedChanges = keepPlaybackSpeedChanges;
+    settings.playbackSpeed = playbackSpeed;
     this.hideMouseCursorDuringPlayback.value = hideMouseCursorDuringPlayback;
     await _saveSettings();
   }
