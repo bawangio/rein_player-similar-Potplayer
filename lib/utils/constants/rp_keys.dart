@@ -59,6 +59,10 @@ class RpKeysConstants {
   static const String keepPlaybackSpeedChangesKey =
       "keepPlaybackSpeedChangesKey";
   static const String abQuickRepeatIntervalMsKey = "abQuickRepeatIntervalMsKey";
+  static const String subtitleSectionRepeatPreferencesKey =
+      "subtitleSectionRepeatPreferencesKey";
+  static const String markedSectionRepeatPreferencesKey =
+      "markedSectionRepeatPreferencesKey";
   static const String shufflePlaybackKey = "shufflePlaybackKey";
   static const String skipIntroSecondsKey = "skipIntroSecondsKey";
   static const String skipOutroSecondsKey = "skipOutroSecondsKey";

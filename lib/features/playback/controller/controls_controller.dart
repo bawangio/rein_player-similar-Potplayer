@@ -175,6 +175,26 @@ class ControlsController extends GetxController {
     }
   }
 
+  bool get isPlaybackPlaying => _usesNativeBackend
+      ? NativePlaybackBackendController.to.isPlaying.value
+      : player.state.playing;
+
+  Future<void> pausePlayback() async {
+    if (_usesNativeBackend) {
+      await NativePlaybackBackendController.to.pause();
+    } else {
+      await player.pause();
+    }
+  }
+
+  Future<void> resumePlayback() async {
+    if (_usesNativeBackend) {
+      await NativePlaybackBackendController.to.play();
+    } else {
+      await player.play();
+    }
+  }
+
   Future<void> stop() async {
     if (_usesNativeBackend) {
       await NativePlaybackBackendController.to.stop();

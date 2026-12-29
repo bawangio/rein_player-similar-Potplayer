@@ -104,4 +104,60 @@ void main() {
       isNull,
     );
   });
+
+  test('zero loops are unlimited and finite loops count the first play', () {
+    expect(shouldRepeatSection(loopCount: 0, completedPlays: 100), isTrue);
+    expect(shouldRepeatSection(loopCount: 1, completedPlays: 1), isFalse);
+    expect(shouldRepeatSection(loopCount: 3, completedPlays: 2), isTrue);
+  });
+
+  test('next section advances only when enabled and another section exists',
+      () {
+    expect(
+      nextSectionRepeatIndex(
+        repeatNextSection: true,
+        currentIndex: 0,
+        sectionCount: 3,
+      ),
+      1,
+    );
+    expect(
+      nextSectionRepeatIndex(
+        repeatNextSection: false,
+        currentIndex: 0,
+        sectionCount: 3,
+      ),
+      isNull,
+    );
+    expect(
+      nextSectionRepeatIndex(
+        repeatNextSection: true,
+        currentIndex: 2,
+        sectionCount: 3,
+      ),
+      isNull,
+    );
+  });
+
+  test('section shifts are clamped and reject an empty resulting range', () {
+    expect(
+      adjustedSectionRepeatRange(
+        startMilliseconds: 1000,
+        endMilliseconds: 4000,
+        startShiftMilliseconds: -2000,
+        endShiftMilliseconds: 500,
+        durationMilliseconds: 3500,
+      ),
+      (start: Duration.zero, end: const Duration(milliseconds: 3500)),
+    );
+    expect(
+      adjustedSectionRepeatRange(
+        startMilliseconds: 1000,
+        endMilliseconds: 2000,
+        startShiftMilliseconds: 1500,
+        endShiftMilliseconds: 0,
+      ),
+      isNull,
+    );
+  });
 }

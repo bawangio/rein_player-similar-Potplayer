@@ -3,6 +3,42 @@ import 'package:rein_player/utils/helpers/subtitle_document.dart';
 
 enum SectionRepeatNavigation { current, previous, next }
 
+bool shouldRepeatSection({
+  required int loopCount,
+  required int completedPlays,
+}) =>
+    loopCount == 0 || completedPlays < loopCount;
+
+int? nextSectionRepeatIndex({
+  required bool repeatNextSection,
+  required int currentIndex,
+  required int sectionCount,
+}) {
+  if (!repeatNextSection || currentIndex + 1 >= sectionCount) return null;
+  return currentIndex + 1;
+}
+
+({Duration start, Duration end})? adjustedSectionRepeatRange({
+  required int startMilliseconds,
+  required int endMilliseconds,
+  required int startShiftMilliseconds,
+  required int endShiftMilliseconds,
+  int? durationMilliseconds,
+}) {
+  final maximum = durationMilliseconds != null && durationMilliseconds > 0
+      ? durationMilliseconds
+      : 0x7fffffffffffffff;
+  final start =
+      (startMilliseconds + startShiftMilliseconds).clamp(0, maximum).toInt();
+  final end =
+      (endMilliseconds + endShiftMilliseconds).clamp(0, maximum).toInt();
+  if (end <= start) return null;
+  return (
+    start: Duration(milliseconds: start),
+    end: Duration(milliseconds: end),
+  );
+}
+
 int? subtitleCueIndexForRepeat({
   required List<SubtitleCue> cues,
   required int positionMilliseconds,

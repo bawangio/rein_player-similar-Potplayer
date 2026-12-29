@@ -3,6 +3,7 @@ import 'package:rein_player/utils/constants/rp_keys.dart';
 import 'package:rein_player/utils/helpers/video_frame_sequence_filename.dart';
 import 'package:rein_player/utils/localization/app_languages.dart';
 import 'package:rein_player/core/playback_backend.dart';
+import 'package:rein_player/features/settings/models/section_repeat_preferences.dart';
 
 class Settings {
   static const minDiscBluRayMinimumTitleLengthSeconds = 0;
@@ -104,6 +105,8 @@ class Settings {
   bool hideMouseCursorDuringPlayback;
   bool seamlessPlayback;
   int abQuickRepeatIntervalMs;
+  SectionRepeatPreferences subtitleSectionRepeatPreferences;
+  SectionRepeatPreferences markedSectionRepeatPreferences;
   bool pauseWhenSeekingWithMouse;
   bool showSeekThumbnailPreview;
   bool showSeekTimeTooltip;
@@ -262,6 +265,8 @@ class Settings {
     this.hideMouseCursorDuringPlayback = false,
     this.seamlessPlayback = false,
     this.abQuickRepeatIntervalMs = 5000,
+    this.subtitleSectionRepeatPreferences = const SectionRepeatPreferences(),
+    this.markedSectionRepeatPreferences = const SectionRepeatPreferences(),
     this.pauseWhenSeekingWithMouse = false,
     this.showSeekThumbnailPreview = true,
     this.showSeekTimeTooltip = true,
@@ -545,6 +550,12 @@ class Settings {
         min: 100,
         max: 600000,
         fallback: 5000,
+      ),
+      subtitleSectionRepeatPreferences: SectionRepeatPreferences.fromJson(
+        json[RpKeysConstants.subtitleSectionRepeatPreferencesKey],
+      ),
+      markedSectionRepeatPreferences: SectionRepeatPreferences.fromJson(
+        json[RpKeysConstants.markedSectionRepeatPreferencesKey],
       ),
       pauseWhenSeekingWithMouse:
           json[RpKeysConstants.pauseWhenSeekingWithMouseKey] as bool? ?? false,
@@ -1011,6 +1022,10 @@ class Settings {
           hideMouseCursorDuringPlayback,
       RpKeysConstants.seamlessPlaybackKey: seamlessPlayback,
       RpKeysConstants.abQuickRepeatIntervalMsKey: abQuickRepeatIntervalMs,
+      RpKeysConstants.subtitleSectionRepeatPreferencesKey:
+          subtitleSectionRepeatPreferences.toJson(),
+      RpKeysConstants.markedSectionRepeatPreferencesKey:
+          markedSectionRepeatPreferences.toJson(),
       RpKeysConstants.pauseWhenSeekingWithMouseKey: pauseWhenSeekingWithMouse,
       RpKeysConstants.showSeekThumbnailPreviewKey: showSeekThumbnailPreview,
       RpKeysConstants.showSeekTimeTooltipKey: showSeekTimeTooltip,

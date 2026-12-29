@@ -9,8 +9,22 @@ import 'package:rein_player/features/playback/controller/ab_loop_controller.dart
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
 import 'package:rein_player/features/playback/controller/playback_section_repeat_policy.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
+import 'package:rein_player/features/settings/controller/settings_controller.dart';
+import 'package:rein_player/features/settings/models/section_repeat_preferences.dart';
 import 'package:rein_player/utils/helpers/subtitle_document.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
+
+class _RepeatableSection {
+  const _RepeatableSection({
+    required this.startMilliseconds,
+    required this.endMilliseconds,
+    required this.label,
+  });
+
+  final int startMilliseconds;
+  final int endMilliseconds;
+  final String label;
+}
 
 class PlaybackSectionRepeatController extends GetxController {
   static PlaybackSectionRepeatController get to => Get.find();
@@ -22,8 +36,15 @@ class PlaybackSectionRepeatController extends GetxController {
   Duration? _repeatStart;
   Duration? _repeatEnd;
   String? _repeatMediaLocation;
-  bool _isSeeking = false;
+  List<_RepeatableSection> _repeatSections = const [];
+  int _activeSectionIndex = 0;
+  int _completedPlays = 0;
+  SectionRepeatPreferences? _activePreferences;
   bool _awaitingLoopReset = false;
+  bool _isTransitioning = false;
+  bool _pausedForDelay = false;
+  bool _resumeAfterDelay = false;
+  int _operationToken = 0;
   Worker? _positionWorker;
   Worker? _mediaWorker;
 
@@ -39,7 +60,7 @@ class PlaybackSectionRepeatController extends GetxController {
       (media) {
         final location = media?.location;
         if (_repeatMediaLocation != null && location != _repeatMediaLocation) {
-          stopRepeat();
+          stopRepeat(resumePlayback: false);
         }
         if (_subtitleMediaLocation != null &&
             location != _subtitleMediaLocation) {
@@ -123,13 +144,21 @@ class PlaybackSectionRepeatController extends GetxController {
       RpSnackbar.info(message: LocaleKeys.playbackSectionNotFound.tr);
       return;
     }
-    final cue = _subtitleCues[index];
+    final sections = [
+      for (var cueIndex = 0; cueIndex < _subtitleCues.length; cueIndex++)
+        _RepeatableSection(
+          startMilliseconds: _subtitleCues[cueIndex].startMilliseconds,
+          endMilliseconds: _subtitleCues[cueIndex].endMilliseconds,
+          label: LocaleKeys.subtitleRepeatSectionLabel.trParams({
+            'index': (cueIndex + 1).toString(),
+          }),
+        ),
+    ];
     await _startRepeat(
-      Duration(milliseconds: cue.startMilliseconds),
-      Duration(milliseconds: cue.endMilliseconds),
-      LocaleKeys.subtitleRepeatSectionLabel.trParams({
-        'index': (index + 1).toString(),
-      }),
+      sections: sections,
+      index: index,
+      preferences:
+          SettingsController.to.settings.subtitleSectionRepeatPreferences,
     );
   }
 
@@ -156,40 +185,51 @@ class PlaybackSectionRepeatController extends GetxController {
       RpSnackbar.info(message: LocaleKeys.playbackSectionNotFound.tr);
       return;
     }
-    final section = sections[index];
+    final repeatSections = [
+      for (var sectionIndex = 0; sectionIndex < sections.length; sectionIndex++)
+        _RepeatableSection(
+          startMilliseconds: sections[sectionIndex].startTimeMs,
+          endMilliseconds: sections[sectionIndex].endTimeMs,
+          label: sections[sectionIndex].title?.isNotEmpty == true
+              ? sections[sectionIndex].title!
+              : LocaleKeys.markedSectionRepeatLabel.trParams({
+                  'index': (sectionIndex + 1).toString(),
+                }),
+        ),
+    ];
     await _startRepeat(
-      section.startTime,
-      section.endTime,
-      section.title?.isNotEmpty == true
-          ? section.title!
-          : LocaleKeys.markedSectionRepeatLabel.trParams({
-              'index': (index + 1).toString(),
-            }),
+      sections: repeatSections,
+      index: index,
+      preferences:
+          SettingsController.to.settings.markedSectionRepeatPreferences,
     );
   }
 
-  Future<void> _startRepeat(
-    Duration start,
-    Duration end,
-    String label,
-  ) async {
-    if (end <= start) {
-      RpSnackbar.warning(message: LocaleKeys.playbackSectionNotFound.tr);
-      return;
-    }
+  Future<void> _startRepeat({
+    required List<_RepeatableSection> sections,
+    required int index,
+    required SectionRepeatPreferences preferences,
+  }) async {
+    if (isRepeating.value) stopRepeat();
     if (ABLoopController.to.isABLoopActive.value) {
       ABLoopController.to.stopABLoopPlayback();
     }
-    _repeatStart = start;
-    _repeatEnd = end;
+    _repeatSections = List.unmodifiable(sections);
+    _activeSectionIndex = index;
+    _activePreferences = preferences;
+    _completedPlays = preferences.loopCount == 0 ? 0 : 1;
     _repeatMediaLocation =
         VideoAndControlController.to.currentVideo.value?.location;
-    repeatLabel.value = label;
+    if (!_setActiveSectionRange()) {
+      stopRepeat();
+      RpSnackbar.warning(message: LocaleKeys.playbackSectionNotFound.tr);
+      return;
+    }
     isRepeating.value = true;
-    _awaitingLoopReset = false;
-    RpSnackbar.info(message: label);
+    _awaitingLoopReset = true;
+    RpSnackbar.info(message: repeatLabel.value);
     try {
-      await ControlsController.to.seekTo(start);
+      await ControlsController.to.seekTo(_repeatStart!);
     } catch (error) {
       stopRepeat();
       RpSnackbar.error(
@@ -200,14 +240,49 @@ class PlaybackSectionRepeatController extends GetxController {
     }
   }
 
-  void stopRepeat() {
+  bool _setActiveSectionRange() {
+    final preferences = _activePreferences;
+    if (preferences == null ||
+        _activeSectionIndex < 0 ||
+        _activeSectionIndex >= _repeatSections.length) {
+      return false;
+    }
+    final section = _repeatSections[_activeSectionIndex];
+    final durationMilliseconds =
+        ControlsController.to.videoDuration.value?.inMilliseconds;
+    final range = adjustedSectionRepeatRange(
+      startMilliseconds: section.startMilliseconds,
+      endMilliseconds: section.endMilliseconds,
+      startShiftMilliseconds: preferences.startShiftMs,
+      endShiftMilliseconds: preferences.endShiftMs,
+      durationMilliseconds: durationMilliseconds,
+    );
+    if (range == null) return false;
+    _repeatStart = range.start;
+    _repeatEnd = range.end;
+    repeatLabel.value = section.label;
+    return true;
+  }
+
+  void stopRepeat({bool resumePlayback = true}) {
+    _operationToken++;
+    final shouldResume = resumePlayback && _pausedForDelay && _resumeAfterDelay;
     isRepeating.value = false;
     repeatLabel.value = '';
     _repeatStart = null;
     _repeatEnd = null;
     _repeatMediaLocation = null;
-    _isSeeking = false;
+    _repeatSections = const [];
+    _activeSectionIndex = 0;
+    _completedPlays = 0;
+    _activePreferences = null;
     _awaitingLoopReset = false;
+    _isTransitioning = false;
+    _pausedForDelay = false;
+    _resumeAfterDelay = false;
+    if (shouldResume) {
+      unawaited(ControlsController.to.resumePlayback());
+    }
   }
 
   void _onPositionChanged(Duration? position) {
@@ -219,17 +294,65 @@ class PlaybackSectionRepeatController extends GetxController {
       if (position < end) _awaitingLoopReset = false;
       return;
     }
-    if (_isSeeking || position < end) return;
-    final start = _repeatStart;
-    if (start == null) return;
-    _isSeeking = true;
+    if (_isTransitioning || position < end) return;
     _awaitingLoopReset = true;
-    unawaited(_seekToRepeatStart(start));
+    unawaited(_handleSectionBoundary());
   }
 
-  Future<void> _seekToRepeatStart(Duration start) async {
+  Future<void> _handleSectionBoundary() async {
+    if (_isTransitioning) return;
+    final preferences = _activePreferences;
+    final currentIndex = _activeSectionIndex;
+    if (preferences == null) return;
+
+    final repeatsCurrent = shouldRepeatSection(
+      loopCount: preferences.loopCount,
+      completedPlays: _completedPlays,
+    );
+    final nextIndex = repeatsCurrent
+        ? currentIndex
+        : nextSectionRepeatIndex(
+            repeatNextSection: preferences.repeatNextSection,
+            currentIndex: currentIndex,
+            sectionCount: _repeatSections.length,
+          );
+    if (nextIndex == null) {
+      stopRepeat(resumePlayback: false);
+      return;
+    }
+
+    _isTransitioning = true;
+    final operationToken = ++_operationToken;
     try {
-      await ControlsController.to.seekTo(start);
+      if (preferences.delayAtEnd && preferences.repeatDelayMs > 0) {
+        _resumeAfterDelay = ControlsController.to.isPlaybackPlaying;
+        if (_resumeAfterDelay) {
+          _pausedForDelay = true;
+          await ControlsController.to.pausePlayback();
+        }
+        await Future<void>.delayed(
+          Duration(milliseconds: preferences.repeatDelayMs),
+        );
+        if (operationToken != _operationToken || !isRepeating.value) return;
+      }
+
+      _activeSectionIndex = nextIndex;
+      if (repeatsCurrent) {
+        if (preferences.loopCount > 0) _completedPlays++;
+      } else {
+        _completedPlays = preferences.loopCount == 0 ? 0 : 1;
+      }
+      if (!_setActiveSectionRange()) {
+        stopRepeat();
+        RpSnackbar.warning(message: LocaleKeys.playbackSectionNotFound.tr);
+        return;
+      }
+      await ControlsController.to.seekTo(_repeatStart!);
+      if (_pausedForDelay && _resumeAfterDelay) {
+        await ControlsController.to.resumePlayback();
+      }
+      _pausedForDelay = false;
+      _resumeAfterDelay = false;
     } catch (error) {
       stopRepeat();
       RpSnackbar.error(
@@ -238,10 +361,13 @@ class PlaybackSectionRepeatController extends GetxController {
         }),
       );
     } finally {
-      _isSeeking = false;
+      _isTransitioning = false;
       final end = _repeatEnd;
       final position = ControlsController.to.videoPosition.value;
-      if (end != null && position != null && position < end) {
+      if (isRepeating.value &&
+          end != null &&
+          position != null &&
+          position < end) {
         _awaitingLoopReset = false;
       }
     }

@@ -804,6 +804,28 @@ class IdTranslations {
       LocaleKeys.playbackSectionRepeatStop: 'Hentikan pengulangan bagian',
       LocaleKeys.playbackSectionRepeatFailed:
           'Tidak dapat mengulangi bagian ini: @error',
+      LocaleKeys.playbackSectionRepeatSettingsTitle:
+          'Pengaturan pengulangan bagian',
+      LocaleKeys.playbackSubtitleSectionRepeatSettingsTitle:
+          'Pengulangan bagian subtitle',
+      LocaleKeys.playbackMarkedSectionRepeatSettingsTitle:
+          'Pengulangan bagian bertanda',
+      LocaleKeys.playbackSectionRepeatSettingsHelp:
+          'Jumlah loop mencakup pemutaran awal; 0 berarti berulang tanpa batas. Pergeseran mengubah batas cue atau bagian bertanda. Lanjut ke bagian berikutnya berlaku setelah jumlah terbatas selesai.',
+      LocaleKeys.playbackSectionRepeatLoopCount:
+          'Jumlah loop (0 = tanpa batas)',
+      LocaleKeys.playbackSectionRepeatDelay: 'Jeda pengulangan',
+      LocaleKeys.playbackSectionRepeatStartShift: 'Pergeseran awal',
+      LocaleKeys.playbackSectionRepeatEndShift: 'Pergeseran akhir',
+      LocaleKeys.playbackSectionRepeatDelayAtEnd: 'Jeda di akhir pengulangan',
+      LocaleKeys.playbackSectionRepeatNextSection:
+          'Ulangi bagian berikutnya setelah selesai',
+      LocaleKeys.playbackSectionRepeatLoopCountInvalid:
+          'Masukkan jumlah loop dari 0 sampai 1000.',
+      LocaleKeys.playbackSectionRepeatDelayInvalid:
+          'Masukkan jeda dari 0 sampai 600000 milidetik.',
+      LocaleKeys.playbackSectionRepeatShiftInvalid:
+          'Masukkan pergeseran batas dari -600000 sampai 600000 milidetik.',
       LocaleKeys.playbackKeepSpeedChanges:
           'Ingat perubahan kecepatan pemutaran',
       LocaleKeys.playbackSpeed: 'Kecepatan: %s',

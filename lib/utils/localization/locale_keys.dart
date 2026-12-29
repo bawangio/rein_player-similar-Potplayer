@@ -826,6 +826,30 @@ class LocaleKeys {
   static const playbackSectionNotFound = 'playback.sectionNotFound';
   static const playbackSectionRepeatStop = 'playback.sectionRepeatStop';
   static const playbackSectionRepeatFailed = 'playback.sectionRepeatFailed';
+  static const playbackSectionRepeatSettingsTitle =
+      'playback.sectionRepeatSettingsTitle';
+  static const playbackSubtitleSectionRepeatSettingsTitle =
+      'playback.subtitleSectionRepeatSettingsTitle';
+  static const playbackMarkedSectionRepeatSettingsTitle =
+      'playback.markedSectionRepeatSettingsTitle';
+  static const playbackSectionRepeatSettingsHelp =
+      'playback.sectionRepeatSettingsHelp';
+  static const playbackSectionRepeatLoopCount =
+      'playback.sectionRepeatLoopCount';
+  static const playbackSectionRepeatDelay = 'playback.sectionRepeatDelay';
+  static const playbackSectionRepeatStartShift =
+      'playback.sectionRepeatStartShift';
+  static const playbackSectionRepeatEndShift = 'playback.sectionRepeatEndShift';
+  static const playbackSectionRepeatDelayAtEnd =
+      'playback.sectionRepeatDelayAtEnd';
+  static const playbackSectionRepeatNextSection =
+      'playback.sectionRepeatNextSection';
+  static const playbackSectionRepeatLoopCountInvalid =
+      'playback.sectionRepeatLoopCountInvalid';
+  static const playbackSectionRepeatDelayInvalid =
+      'playback.sectionRepeatDelayInvalid';
+  static const playbackSectionRepeatShiftInvalid =
+      'playback.sectionRepeatShiftInvalid';
   static const playbackKeepSpeedChanges = 'playback.keepSpeedChanges';
   static const playbackSpeed = 'playback.speed';
   static const playbackSpeedOption = 'playback.speedOption';

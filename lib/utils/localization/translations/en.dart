@@ -873,6 +873,26 @@ class EnTranslations {
     LocaleKeys.playbackSectionRepeatStop: 'Stop section repeat',
     LocaleKeys.playbackSectionRepeatFailed:
         'Could not repeat this section: @error',
+    LocaleKeys.playbackSectionRepeatSettingsTitle: 'Section repeat settings',
+    LocaleKeys.playbackSubtitleSectionRepeatSettingsTitle:
+        'Subtitle section repeat',
+    LocaleKeys.playbackMarkedSectionRepeatSettingsTitle:
+        'Marked section repeat',
+    LocaleKeys.playbackSectionRepeatSettingsHelp:
+        'Loop count includes the initial play; 0 repeats indefinitely. Shifts adjust cue or marked-section boundaries. Advancing applies after a finite count.',
+    LocaleKeys.playbackSectionRepeatLoopCount: 'Loop count (0 = infinite)',
+    LocaleKeys.playbackSectionRepeatDelay: 'Repeat delay',
+    LocaleKeys.playbackSectionRepeatStartShift: 'Start shift',
+    LocaleKeys.playbackSectionRepeatEndShift: 'End shift',
+    LocaleKeys.playbackSectionRepeatDelayAtEnd: 'Delay at the end of repeat',
+    LocaleKeys.playbackSectionRepeatNextSection:
+        'Repeat the next section when done',
+    LocaleKeys.playbackSectionRepeatLoopCountInvalid:
+        'Enter a loop count from 0 to 1000.',
+    LocaleKeys.playbackSectionRepeatDelayInvalid:
+        'Enter a delay from 0 to 600000 milliseconds.',
+    LocaleKeys.playbackSectionRepeatShiftInvalid:
+        'Enter a boundary shift from -600000 to 600000 milliseconds.',
     LocaleKeys.playbackKeepSpeedChanges: 'Remember playback speed changes',
     LocaleKeys.playbackSpeed: 'Speed: %s',
     LocaleKeys.playbackSpeedOption: '%s×',

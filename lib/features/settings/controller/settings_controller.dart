@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:get/get.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/settings/models/settings.dart';
+import 'package:rein_player/features/settings/models/section_repeat_preferences.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/local_storage/rp_local_storage.dart';
 import 'package:rein_player/utils/helpers/video_frame_sequence_filename.dart';
@@ -93,6 +94,8 @@ class SettingsController extends GetxController {
     required bool showSeekTimeTooltip,
     required bool keepPlaybackSpeedChanges,
     required double playbackSpeed,
+    required SectionRepeatPreferences subtitleSectionRepeatPreferences,
+    required SectionRepeatPreferences markedSectionRepeatPreferences,
   }) async {
     if (skipIntroSeconds < 0 || skipIntroSeconds > 3600) {
       throw RangeError.range(skipIntroSeconds, 0, 3600, 'skipIntroSeconds');
@@ -100,6 +103,14 @@ class SettingsController extends GetxController {
     if (skipOutroSeconds < 0 || skipOutroSeconds > 3600) {
       throw RangeError.range(skipOutroSeconds, 0, 3600, 'skipOutroSeconds');
     }
+    _validateSectionRepeatPreferences(
+      subtitleSectionRepeatPreferences,
+      'subtitleSectionRepeatPreferences',
+    );
+    _validateSectionRepeatPreferences(
+      markedSectionRepeatPreferences,
+      'markedSectionRepeatPreferences',
+    );
     settings.playbackRepeatMode = repeatMode;
     settings.shufflePlayback = shufflePlayback;
     settings.skipIntroSeconds = skipIntroSeconds;
@@ -116,6 +127,9 @@ class SettingsController extends GetxController {
       );
     }
     settings.abQuickRepeatIntervalMs = abQuickRepeatIntervalMs;
+    settings.subtitleSectionRepeatPreferences =
+        subtitleSectionRepeatPreferences;
+    settings.markedSectionRepeatPreferences = markedSectionRepeatPreferences;
     settings.pauseWhenSeekingWithMouse = pauseWhenSeekingWithMouse;
     settings.showSeekThumbnailPreview = showSeekThumbnailPreview;
     settings.showSeekTimeTooltip = showSeekTimeTooltip;
@@ -123,6 +137,44 @@ class SettingsController extends GetxController {
     settings.playbackSpeed = playbackSpeed;
     this.hideMouseCursorDuringPlayback.value = hideMouseCursorDuringPlayback;
     await _saveSettings();
+  }
+
+  void _validateSectionRepeatPreferences(
+    SectionRepeatPreferences preferences,
+    String name,
+  ) {
+    if (preferences.loopCount < SectionRepeatPreferences.minLoopCount ||
+        preferences.loopCount > SectionRepeatPreferences.maxLoopCount) {
+      throw RangeError.range(
+        preferences.loopCount,
+        SectionRepeatPreferences.minLoopCount,
+        SectionRepeatPreferences.maxLoopCount,
+        '$name.loopCount',
+      );
+    }
+    if (preferences.repeatDelayMs < SectionRepeatPreferences.minRepeatDelayMs ||
+        preferences.repeatDelayMs > SectionRepeatPreferences.maxRepeatDelayMs) {
+      throw RangeError.range(
+        preferences.repeatDelayMs,
+        SectionRepeatPreferences.minRepeatDelayMs,
+        SectionRepeatPreferences.maxRepeatDelayMs,
+        '$name.repeatDelayMs',
+      );
+    }
+    for (final (label, shift) in [
+      ('startShiftMs', preferences.startShiftMs),
+      ('endShiftMs', preferences.endShiftMs),
+    ]) {
+      if (shift < SectionRepeatPreferences.minShiftMs ||
+          shift > SectionRepeatPreferences.maxShiftMs) {
+        throw RangeError.range(
+          shift,
+          SectionRepeatPreferences.minShiftMs,
+          SectionRepeatPreferences.maxShiftMs,
+          '$name.$label',
+        );
+      }
+    }
   }
 
   Future<void> updatePlaybackBackend(PlaybackBackendKind backend) async {

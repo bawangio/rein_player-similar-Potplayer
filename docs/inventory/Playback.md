@@ -251,9 +251,13 @@ repeat is now available across the active playback backend. Subtitle sections
 are parsed from a user-selected SRT/VTT/ASS/SSA file; marked sections reuse
 saved A-B segments. Current means the cue/segment containing the playback
 position; previous/next select the adjacent cue/segment. Starting section
-repeat stops an active general A-B playback loop. Configurable per-section loop
-count, timing shifts/delays, and advance-to-next policies remain unimplemented.
-Preserve existing segment storage and editor.
+repeat stops an active general A-B playback loop. Playback Settings now has
+separate Subtitle and Marked Section Repeat groups for loop count, repeat
+delay, start/end shifts, delaying at the end, and advancing to the next
+section. A count of 0 is unlimited; finite counts include the initial play.
+General A-B continues to use its existing per-segment loop count/delay and
+point controls rather than a second global configuration. Preserve existing
+segment storage and editor.
 
 ## Pages 60–62: Repeat Playback
 
@@ -376,7 +380,7 @@ Windows priority or shell deletion to Linux process/nuke operations.
 | Playback-rate step controls | Sebagian | Backend rate controls and reset/direct choices exist; persistence is opt-in. Named audio time-stretch/pitch algorithms remain unsupported across backends. |
 | Time-based intro/outro and chapter navigation | Sebagian | Intro/outro values and per-backend chapter navigation remain; master toggle defaults on. Arbitrary custom interval lists remain absent. |
 | Bookmark storage and editor | Sebagian (editor expanded) | Existing per-video storage now supports file/playlist filter, search, rename, time edit, selected batch shift, and delete. Thumbnail mode, auto-delete, prompt, manual sort, and bookmark PBF are absent. |
-| A-B segment playback | Sebagian | Segment duration/count/delay/title/import/export remain; temporary mpv-only quick-repeat and A/B point nudging are added. Current/previous/next subtitle-cue and marked-A-B-section repeat now use the shared position/seek path; configurable section timing/count policies remain absent. |
+| A-B segment playback | Sebagian | Segment duration/count/delay/title/import/export remain; temporary mpv-only quick-repeat and A/B point nudging are added. Subtitle-cue and marked-section repeat now use the shared position/seek path with persisted independent loop/delay/shift/advance settings. General A-B still uses its existing per-segment policy, not a second global settings group. |
 | Playlist/current-item repeat and shuffle | Ada (with different surface) | Off/playlist/current-item repeat and persistent random-next policy work; separate stream-level video/audio repeat/shuffle are absent. |
 | Seamless transition | Sebagian | Opt-in GStreamer same-pipeline `about-to-finish` only; no multi-file preload/combine controls and no parity claim for mpv/VLC. |
 | Position persistence and hover thumbnail | Sebagian | Video resume remains automatic; hover preview and timestamp now have persisted controls, default on. Audio-position persistence is absent. |

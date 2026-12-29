@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
+import 'package:rein_player/features/settings/models/section_repeat_preferences.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/playback/controller/playback_speed_controller.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
@@ -20,6 +21,14 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
   late final TextEditingController _skipIntroController;
   late final TextEditingController _skipOutroController;
   late final TextEditingController _abQuickRepeatController;
+  late final TextEditingController _subtitleLoopCountController;
+  late final TextEditingController _subtitleRepeatDelayController;
+  late final TextEditingController _subtitleStartShiftController;
+  late final TextEditingController _subtitleEndShiftController;
+  late final TextEditingController _markedLoopCountController;
+  late final TextEditingController _markedRepeatDelayController;
+  late final TextEditingController _markedStartShiftController;
+  late final TextEditingController _markedEndShiftController;
   late PlaybackRepeatMode _repeatMode;
   late bool _hideMouseCursor;
   late bool _seamlessPlayback;
@@ -28,6 +37,10 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
   late bool _pauseWhenSeekingWithMouse;
   late bool _showSeekThumbnailPreview;
   late bool _showSeekTimeTooltip;
+  late bool _subtitleDelayAtEnd;
+  late bool _subtitleRepeatNextSection;
+  late bool _markedDelayAtEnd;
+  late bool _markedRepeatNextSection;
 
   @override
   void initState() {
@@ -38,7 +51,31 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
     _skipOutroController =
         TextEditingController(text: settings.skipOutroSeconds.toString());
     _abQuickRepeatController = TextEditingController(
-        text: settings.abQuickRepeatIntervalMs.toString());
+      text: settings.abQuickRepeatIntervalMs.toString(),
+    );
+    final subtitleRepeat = settings.subtitleSectionRepeatPreferences;
+    _subtitleLoopCountController =
+        TextEditingController(text: subtitleRepeat.loopCount.toString());
+    _subtitleRepeatDelayController =
+        TextEditingController(text: subtitleRepeat.repeatDelayMs.toString());
+    _subtitleStartShiftController =
+        TextEditingController(text: subtitleRepeat.startShiftMs.toString());
+    _subtitleEndShiftController =
+        TextEditingController(text: subtitleRepeat.endShiftMs.toString());
+    _subtitleDelayAtEnd = subtitleRepeat.delayAtEnd;
+    _subtitleRepeatNextSection = subtitleRepeat.repeatNextSection;
+
+    final markedRepeat = settings.markedSectionRepeatPreferences;
+    _markedLoopCountController =
+        TextEditingController(text: markedRepeat.loopCount.toString());
+    _markedRepeatDelayController =
+        TextEditingController(text: markedRepeat.repeatDelayMs.toString());
+    _markedStartShiftController =
+        TextEditingController(text: markedRepeat.startShiftMs.toString());
+    _markedEndShiftController =
+        TextEditingController(text: markedRepeat.endShiftMs.toString());
+    _markedDelayAtEnd = markedRepeat.delayAtEnd;
+    _markedRepeatNextSection = markedRepeat.repeatNextSection;
     _repeatMode = settings.playbackRepeatMode;
     _hideMouseCursor = settings.hideMouseCursorDuringPlayback;
     _seamlessPlayback = settings.seamlessPlayback;
@@ -54,6 +91,14 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
     _skipIntroController.dispose();
     _skipOutroController.dispose();
     _abQuickRepeatController.dispose();
+    _subtitleLoopCountController.dispose();
+    _subtitleRepeatDelayController.dispose();
+    _subtitleStartShiftController.dispose();
+    _subtitleEndShiftController.dispose();
+    _markedLoopCountController.dispose();
+    _markedRepeatDelayController.dispose();
+    _markedStartShiftController.dispose();
+    _markedEndShiftController.dispose();
     super.dispose();
   }
 
@@ -73,6 +118,22 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
       showSeekThumbnailPreview: _showSeekThumbnailPreview,
       showSeekTimeTooltip: _showSeekTimeTooltip,
       playbackSpeed: PlaybackSpeedController.to.currentSpeed.value,
+      subtitleSectionRepeatPreferences: SectionRepeatPreferences(
+        loopCount: int.parse(_subtitleLoopCountController.text.trim()),
+        repeatDelayMs: int.parse(_subtitleRepeatDelayController.text.trim()),
+        startShiftMs: int.parse(_subtitleStartShiftController.text.trim()),
+        endShiftMs: int.parse(_subtitleEndShiftController.text.trim()),
+        delayAtEnd: _subtitleDelayAtEnd,
+        repeatNextSection: _subtitleRepeatNextSection,
+      ),
+      markedSectionRepeatPreferences: SectionRepeatPreferences(
+        loopCount: int.parse(_markedLoopCountController.text.trim()),
+        repeatDelayMs: int.parse(_markedRepeatDelayController.text.trim()),
+        startShiftMs: int.parse(_markedStartShiftController.text.trim()),
+        endShiftMs: int.parse(_markedEndShiftController.text.trim()),
+        delayAtEnd: _markedDelayAtEnd,
+        repeatNextSection: _markedRepeatNextSection,
+      ),
     );
     if (Get.isRegistered<VideoAndControlController>()) {
       await VideoAndControlController.to.refreshSeamlessQueue();
@@ -176,6 +237,51 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
                     ),
                     validator: _validateQuickRepeatInterval,
                   ),
+                  const SizedBox(height: 18),
+                  Text(
+                    LocaleKeys.playbackSectionRepeatSettingsTitle.tr,
+                    style: const TextStyle(
+                      color: RpColors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    LocaleKeys.playbackSectionRepeatSettingsHelp.tr,
+                    style: const TextStyle(color: RpColors.white_300),
+                  ),
+                  const SizedBox(height: 12),
+                  _buildSectionRepeatGroup(
+                    title: LocaleKeys
+                        .playbackSubtitleSectionRepeatSettingsTitle.tr,
+                    loopCountController: _subtitleLoopCountController,
+                    repeatDelayController: _subtitleRepeatDelayController,
+                    startShiftController: _subtitleStartShiftController,
+                    endShiftController: _subtitleEndShiftController,
+                    delayAtEnd: _subtitleDelayAtEnd,
+                    onDelayAtEndChanged: (value) =>
+                        setState(() => _subtitleDelayAtEnd = value),
+                    repeatNextSection: _subtitleRepeatNextSection,
+                    onRepeatNextSectionChanged: (value) =>
+                        setState(() => _subtitleRepeatNextSection = value),
+                  ),
+                  const Divider(color: RpColors.black_600),
+                  _buildSectionRepeatGroup(
+                    title:
+                        LocaleKeys.playbackMarkedSectionRepeatSettingsTitle.tr,
+                    loopCountController: _markedLoopCountController,
+                    repeatDelayController: _markedRepeatDelayController,
+                    startShiftController: _markedStartShiftController,
+                    endShiftController: _markedEndShiftController,
+                    delayAtEnd: _markedDelayAtEnd,
+                    onDelayAtEndChanged: (value) =>
+                        setState(() => _markedDelayAtEnd = value),
+                    repeatNextSection: _markedRepeatNextSection,
+                    onRepeatNextSectionChanged: (value) =>
+                        setState(() => _markedRepeatNextSection = value),
+                  ),
+                  const SizedBox(height: 12),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(
@@ -283,6 +389,140 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
     final milliseconds = int.tryParse(value?.trim() ?? '');
     if (milliseconds == null || milliseconds < 100 || milliseconds > 600000) {
       return LocaleKeys.playbackABQuickRepeatValidation.tr;
+    }
+    return null;
+  }
+
+  Widget _buildSectionRepeatGroup({
+    required String title,
+    required TextEditingController loopCountController,
+    required TextEditingController repeatDelayController,
+    required TextEditingController startShiftController,
+    required TextEditingController endShiftController,
+    required bool delayAtEnd,
+    required ValueChanged<bool> onDelayAtEndChanged,
+    required bool repeatNextSection,
+    required ValueChanged<bool> onRepeatNextSectionChanged,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            color: RpColors.white,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: _sectionRepeatNumberField(
+                controller: loopCountController,
+                label: LocaleKeys.playbackSectionRepeatLoopCount.tr,
+                validator: _validateSectionLoopCount,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _sectionRepeatNumberField(
+                controller: repeatDelayController,
+                label: LocaleKeys.playbackSectionRepeatDelay.tr,
+                suffix: 'ms',
+                validator: _validateSectionRepeatDelay,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: _sectionRepeatNumberField(
+                controller: startShiftController,
+                label: LocaleKeys.playbackSectionRepeatStartShift.tr,
+                suffix: 'ms',
+                allowNegative: true,
+                validator: _validateSectionRepeatShift,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _sectionRepeatNumberField(
+                controller: endShiftController,
+                label: LocaleKeys.playbackSectionRepeatEndShift.tr,
+                suffix: 'ms',
+                allowNegative: true,
+                validator: _validateSectionRepeatShift,
+              ),
+            ),
+          ],
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(
+            LocaleKeys.playbackSectionRepeatDelayAtEnd.tr,
+            style: const TextStyle(color: RpColors.white),
+          ),
+          value: delayAtEnd,
+          onChanged: onDelayAtEndChanged,
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(
+            LocaleKeys.playbackSectionRepeatNextSection.tr,
+            style: const TextStyle(color: RpColors.white),
+          ),
+          value: repeatNextSection,
+          onChanged: onRepeatNextSectionChanged,
+        ),
+      ],
+    );
+  }
+
+  Widget _sectionRepeatNumberField({
+    required TextEditingController controller,
+    required String label,
+    required String? Function(String?) validator,
+    String? suffix,
+    bool allowNegative = false,
+  }) {
+    return TextFormField(
+      controller: controller,
+      keyboardType: TextInputType.numberWithOptions(signed: allowNegative),
+      style: const TextStyle(color: RpColors.white),
+      decoration: InputDecoration(labelText: label, suffixText: suffix),
+      validator: validator,
+    );
+  }
+
+  String? _validateSectionLoopCount(String? value) {
+    final count = int.tryParse(value?.trim() ?? '');
+    if (count == null ||
+        count < SectionRepeatPreferences.minLoopCount ||
+        count > SectionRepeatPreferences.maxLoopCount) {
+      return LocaleKeys.playbackSectionRepeatLoopCountInvalid.tr;
+    }
+    return null;
+  }
+
+  String? _validateSectionRepeatDelay(String? value) {
+    final delay = int.tryParse(value?.trim() ?? '');
+    if (delay == null ||
+        delay < SectionRepeatPreferences.minRepeatDelayMs ||
+        delay > SectionRepeatPreferences.maxRepeatDelayMs) {
+      return LocaleKeys.playbackSectionRepeatDelayInvalid.tr;
+    }
+    return null;
+  }
+
+  String? _validateSectionRepeatShift(String? value) {
+    final shift = int.tryParse(value?.trim() ?? '');
+    if (shift == null ||
+        shift < SectionRepeatPreferences.minShiftMs ||
+        shift > SectionRepeatPreferences.maxShiftMs) {
+      return LocaleKeys.playbackSectionRepeatShiftInvalid.tr;
     }
     return null;
   }
