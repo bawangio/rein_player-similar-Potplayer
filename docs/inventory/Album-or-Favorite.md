@@ -1,78 +1,173 @@
-# Album or Favorite.pdf inventory
+# PotPlayer `Album or Favorite.pdf` inventory
 
-This inventory covers the seven pages of `PotPlayer/Album or Favorite.pdf`.
-The screenshots are Windows UI references; Windows-specific picker chrome is
-not a Linux implementation requirement.
+## Source and scope
 
-## Pages 1–2: Album/Favorites menu
+[`PotPlayer/Album or Favorite.pdf`](../../PotPlayer/Album%20or%20Favorite.pdf)
+has 7 screenshot pages. The screenshots show the Windows PotPlayer UI and
+native Windows dialog chrome. Their captured states establish visible menu
+labels and dialog controls, but not factory defaults unless a control state
+is visibly selected or disabled.
 
-| Item | Screenshot detail | Shortcut / default |
-|---|---|---|
-| Default | Current default album is selected | Default album |
-| This PC | Opens the local computer/file view | No shortcut shown |
-| Add Current Item to Favorites | Disabled in the screenshot because no media is playing | `Alt+Insert` |
-| Add Current Folder to Favorites | Disabled in the screenshot because no media is playing | `Ctrl+Insert` |
-| Edit Favorites... | Opens Favorites Editor | No shortcut shown |
+This inventory is limited to the Linux `.deb` implementation. Windows menu
+chrome and Windows-only "This PC"/native picker appearance are not reproduced
+exactly. Linux uses GTK/file-picker dialogs and the existing Rein Player album,
+file, and URL/history architecture.
 
-Page 2 shows the same submenu with **Edit Favorites...** highlighted.
+## Page 1: Album/Favorites menu
+
+The page shows the main PotPlayer menu and the **Album/Favorites** submenu.
+
+| Menu/submenu item | Shortcut shown | Captured state | Linux `.deb` status |
+|---|---:|---|---|
+| Album/Favorites | None | Submenu opened | Implemented; [`menu_items.dart`](../../lib/features/settings/views/menu/menu_items.dart) builds the menu. |
+| Default | None | Selected/highlighted album entry; represented by a blue dot | The app has a protected `Default` internal album. It is not exposed as a separate submenu row, but album selection/loading is implemented. |
+| This PC | None | Normal entry | No exact Windows "This PC" branch. Rein Player's existing local file navigator/album UI is the Linux equivalent. |
+| Add Current Item to Favorites | Alt+Insert | Disabled because no media is playing | Implemented; enabled or executes only when a current media item exists. |
+| Add Current Folder to Favorites | Ctrl+Insert | Disabled because no media is playing | Implemented for local files; refuses URI/network/empty locations. |
+| Edit Favorites... | None | Normal entry | Implemented with `EditFavoritesModal`. |
+
+The disabled state on page 1 is a media-state condition, not a default setting.
+No favorite entries are visible in the screenshot.
+
+## Page 2: highlighted Edit Favorites entry
+
+The page repeats the Album/Favorites submenu and highlights **Edit Favorites...**
+as the active menu row.
+
+| Observed item | Result |
+|---|---|
+| Edit Favorites... | Opens the Favorites Editor; no shortcut is shown. |
+| Add Current Item to Favorites | Remains `Alt+Insert` and is disabled without current media. |
+| Add Current Folder to Favorites | Remains `Ctrl+Insert` and is disabled without current media. |
+
+This is a submenu-state screenshot, not a second independent menu.
 
 ## Page 3: Favorites Editor
 
-The editor displays favorite **Title** and **Path** columns and these actions:
+The page shows an empty Favorites Editor dialog.
 
-| Action | Default / behavior visible in PDF |
+| Control/column | Screenshot state | Visible behavior | Linux `.deb` status |
+|---|---|---|---|
+| Title | Column header | Favorite display name | Implemented. |
+| Path | Column header | File/folder/URL location | Implemented; URL and local paths are shown. |
+| Add file(s)... | Enabled when dialog is open | Opens a multi-file picker | Implemented for `file_picker`; no duplicate entry is added. |
+| Add folder... | Enabled when dialog is open | Opens a folder picker | Implemented. |
+| Add URL... | Enabled when dialog is open | Opens Add/Open URL dialog | Implemented, but the full URL option set is only partial. |
+| Delete | Visible | Removes the selected favorite | Implemented as staged local deletion until OK. |
+| Edit... | Visible | Renames the selected favorite | Implemented. |
+| Up | Visible | Moves the selected favorite earlier | Implemented. |
+| Down | Visible | Moves the selected favorite later | Implemented. |
+| Add to playlist | Visible | Adds the selected favorite to the current playlist | Implemented immediately to the staged current playlist content; canceled editor changes do not roll back that playlist action. |
+| Play | Visible | Plays the selected favorite | Implemented for local files, folders, and URI favorites. |
+| OK | Bottom action | Applies staged editor changes | Implemented. |
+| Cancel | Bottom action | Discards staged editor changes | Implemented for favorite data; the separate Add to playlist action is not reverted. |
+| X/close | Window control | Dismisses the dialog | Implemented as cancellation. |
+
+The list is empty in the screenshot, so no initial entries or selection can be
+claimed as a PotPlayer default.
+
+## Page 4: Add file(s) picker
+
+The Windows native file picker shows a multi-selection dialog.
+
+| Visible choice | State |
 |---|---|
-| Add file(s)... | Opens a multi-file picker |
-| Add folder... | Opens a folder picker |
-| Add URL... | Opens the URL dialog on pages 6–7 |
-| Delete | Removes the selected favorite |
-| Edit... | Edits the selected favorite |
-| Up / Down | Reorders the selected favorite |
-| Add to playlist | Adds the selected favorite to the playlist |
-| Play | Plays the selected favorite |
-| OK / Cancel | Confirms or discards editor changes |
+| All supported files | Selected/highlighted |
+| Video files | Listed |
+| Audio files | Listed |
+| Playlist files | Listed |
+| All files (*.*) | Listed |
+| Open | File selection action |
+| Cancel | Dismissal action |
 
-The screenshot shows an empty list, so no initial favorite or selected-row
-defaults are specified.
+Linux implementation status:
 
-## Pages 4–5: File and folder pickers
+- Multi-file selection is implemented through `file_picker`.
+- Linux does not reproduce every Windows filter label exactly; it can still
+  select multiple files, and the app stores supported or selected paths.
+- Explicit supported-media/video/audio/playlist/all-file filter groups are not
+  fully wired in the favorite editor. The PDF filter is not proof that every
+  type is accepted by the backend, so the implementation should preserve the
+  existing Rein Player media helpers and validate each selected file.
+- Native GTK/KDE picker chrome is supplied by `file_picker`; no WebKit or
+  separate system package is required.
 
-- Page 4 is a multi-file picker. Its filter choices are **All supported files**
-  (selected/default), **Video files**, **Audio files**, **Playlist files**, and
-  **All files (*.*)**.
-- Page 5 is a folder picker with **Select Folder** and **Cancel**. No default
-  folder is specified.
+## Page 5: Add folder picker
 
-These native dialogs are supplied by the existing Linux `file_picker` plugin;
-their Windows navigation chrome is not reproduced.
+The page shows **Please select a folder!** and **Select Folder** / **Cancel**.
 
-## Pages 6–7: Add URL dialog and history
-
-The dialog includes a URL input and these options:
-
-| Option / control | Default shown |
+| Control | State |
 |---|---|
-| Store only entered URLs (prevents storing URLs played in playlist) | Unchecked |
-| Auto paste URLs from clipboard | Unchecked |
-| Process subtitles | Unchecked |
-| File URL List / Recent URL List | File URL List is selected on page 6; Recent URL List on page 7 |
-| Open file location | Shown for a selected file URL |
-| Clear all / Delete selected | Shown for Recent URL List |
-| OK / Cancel | Confirm or dismiss |
+| Folder tree/navigation | Windows-native sample view |
+| Folder: text field | Empty |
+| Select Folder | Enabled action in the screenshot |
+| Cancel | Dismisses picker |
 
-No default URL is entered in either screenshot. The two history lists do not
-show entries in the captured states.
+Linux implementation status:
 
-## Linux implementation notes
+- `file_picker.getDirectoryPath()` opens the platform folder picker.
+- An empty or canceled selection is ignored.
+- The chosen folder is staged as a `favoriteFolder` using its basename as title.
 
-- The editor supports adding files, folders, and URL favorites; deleting,
-  renaming, reordering, adding to the current playlist, and playing a selected
-  favorite. Changes are staged until **OK**; **Cancel** discards editor
-  changes.
-- The URL picker reuses the app's recent/file URL history, without opening or
-  playing the URL while adding it as a favorite.
-- PotPlayer's **This PC** and Windows picker chrome have no exact Linux UI
-  equivalent. The app's existing album/file navigation remains the Linux
-  navigation path.
-- No new system package is required. `file_picker` and URL-history storage are
-  already present in the application.
+## Page 6: Add URL dialog, File URL List
+
+The page shows **Open URL** and **Favorites Editor** underneath.
+
+| Control/option | Screenshot state | Linux `.deb` status |
+|---|---|---|
+| Open URL title | Dialog title | Implemented in the separate main Open URL dialog; the Favorites URL subdialog currently uses a smaller variant. |
+| Input/help text | No entered URL; example `https://www.kakao.com/test.mp3` | Implemented with validation and a generic example. |
+| Store only entered URLs (prevents storing URLs played in playlist) | Unchecked | Implemented in main Open URL settings and history policy. Not present in the favorite-editor URL subdialog. |
+| Auto paste URLs from clipboard | Unchecked | Implemented in main Open URL dialog and settings. Not present in the favorite-editor URL subdialog. |
+| Process subtitles | Unchecked | Implemented in main Open URL dialog as an mpv-only remote-subtitle mode. Not present in the favorite-editor URL subdialog. |
+| File URL List / Recent URL List | File URL List selected | Main Open URL and favorite URL subdialog expose file/recent segmented history, but favorite subdialog lacks file-list actions. |
+| Radio.asx | Visible sample file in the URL-list combobox | No PotPlayer fixture/provider is assumed. This is a screenshot state only. |
+| Open file location | Shown for a selected file URL | Implemented in main Open URL dialog. Missing from favorite URL subdialog. |
+| Title/URL columns | Header shown | Implemented in the URL history dropdown only; no separate favorite URL grid. |
+| OK | Opens/accepts the URL | Adds the URL as a staged favorite in the editor. |
+| Cancel | Dismisses dialog | Implemented. |
+
+No URL is entered and no history row is shown, so the screenshot establishes
+no default URL or provider.
+
+## Page 7: Recent URL List
+
+The page repeats the URL dialog with **Recent URL List** selected.
+
+| Control/option | Screenshot state | Linux `.deb` status |
+|---|---|---|
+| Recent URL List | Selected | Implemented in URL/history filtering. |
+| Clear all | Visible | Implemented in main Open URL dialog; missing from favorite URL subdialog. |
+| Delete selected | Visible | Implemented in main Open URL dialog; missing from favorite URL subdialog. |
+| File/recent switch | Main switch remains visible | Implemented in both URL surfaces at a basic level. |
+| Other URL options | Same checkbox states as page 6 | Main dialog implements these settings; favorite subdialog does not expose them. |
+
+The list is empty, so no prior URL/default/recent entry is established.
+
+## Consolidated gap assessment
+
+| Feature | Assessment | Evidence and note |
+|---|---|---|
+| Album/Favorites menu group | Ada/Sebagian | Group and Alt+Insert/Ctrl+Insert/Edit entries exist. "Default" is represented by an internal album rather than a submenu row; "This PC" is not reproduced literally. |
+| Add Current Item to Favorites | Ada | `addCurrentItemToFavorites()` and keyboard/menu wiring exist. |
+| Add Current Folder to Favorites | Ada | `addCurrentFolderToFavorites()` exists and rejects remote schemes. |
+| Favorites Editor data model | Ada | File/folder/URI favorites use `AlbumType.favoriteItem` or `favoriteFolder`, persist via `replaceFavorites()`, and survive storage. |
+| Add files/folders | Ada | Multi-file and folder pickers exist. Add file(s) provides All supported, Video, Audio, Playlist, and All files Linux filters. |
+| Add URL favorite | Ada | URL validation, staged favorite creation, URL/file history, open location, delete/clear, clipboard paste, history settings, and remote subtitle-mode preference are implemented. |
+| Edit/delete/reorder | Ada | Rename, staged delete, and Up/Down actions exist. |
+| Add to playlist / Play | Ada | Both actions exist for files, folders, and URI items. |
+| OK/Cancel staged editing | Ada | OK replaces favorites; Cancel closes without replacement. |
+| URL history behavior | Ada/Sebagian | Main Open URL and Favorite Add URL share equivalent history controls, settings, file/recent filtering, open-location, delete, and clear actions. Process subtitles is preserved as a persisted favorite play mode. |
+| Default album/This PC | Ada/Sebagian | Default album is protected and loadable. Linux local navigation replaces exact Windows This PC behavior. |
+| Exact Windows native picker chrome | Tidak bisa di Linux | Native behavior is provided by `file_picker`/GTK, not Windows dialog emulation. |
+| Windows-only favorites provider or COM integration | Tidak bisa di Linux | No PotPlayer/Windows provider is identified or required; existing storage and URI/local paths are used. |
+
+## Dependencies
+
+No new apt package is expected for the existing feature set:
+
+- `file_picker` supplies Linux file/folder dialogs.
+- Existing URL history uses `GetStorage`/`SettingsController`.
+- Existing remote-subtitle loading uses the current mpv/subtitle path.
+- `url_launcher` supplies **Open file location** in the existing main Open URL
+  dialog and requires no additional apt package for its desktop launch mode.

@@ -12,6 +12,7 @@ void main() {
     );
     expect(defaults.liveScreenCaptureSmoothingEnabled, isFalse);
     expect(defaults.liveScreenCaptureIncludeCursor, isTrue);
+    expect(defaults.liveScreenCaptureSplitEnabled, isFalse);
     expect(
       Settings.fromJson({}).liveScreenCaptureIncludeCursor,
       isTrue,
@@ -22,12 +23,14 @@ void main() {
       RpKeysConstants.liveScreenCaptureFrameRateKey: 60,
       RpKeysConstants.liveScreenCaptureSmoothingEnabledKey: true,
       RpKeysConstants.liveScreenCaptureIncludeCursorKey: false,
+      RpKeysConstants.liveScreenCaptureSplitEnabledKey: true,
     });
     final restored = Settings.fromJson(saved.toJson());
 
     expect(restored.liveScreenCaptureFrameRate, 60);
     expect(restored.liveScreenCaptureSmoothingEnabled, isTrue);
     expect(restored.liveScreenCaptureIncludeCursor, isFalse);
+    expect(restored.liveScreenCaptureSplitEnabled, isTrue);
   });
 
   test('restored live capture frame rate remains within supported bounds', () {

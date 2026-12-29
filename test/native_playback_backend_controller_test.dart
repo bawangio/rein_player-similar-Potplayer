@@ -108,6 +108,8 @@ void main() {
         'sourceDevice': LinuxMediaInputLocations.liveScreenCaptureSourceDevice,
         'captureFrameRate': 30,
         'captureSmoothingSigma': 0.0,
+        'captureIncludeCursor': true,
+        'captureSplit': false,
       },
     );
     controller.onClose();
@@ -132,6 +134,7 @@ void main() {
       capturePipSizePercent: 35,
       capturePipHorizontalPosition: 75,
       capturePipVerticalPosition: 25,
+      liveScreenCaptureSplitEnabled: true,
     );
     final controller = NativePlaybackBackendController();
     await controller.open(
@@ -159,6 +162,8 @@ void main() {
         'capturePipSizePercent': 35,
         'capturePipHorizontalPosition': 75,
         'capturePipVerticalPosition': 25,
+        'captureIncludeCursor': true,
+        'captureSplit': true,
       },
     );
     controller.onClose();

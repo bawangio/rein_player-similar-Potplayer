@@ -23,6 +23,7 @@ class Album {
     this.remotePassive = true,
     this.externalSource = '',
     this.externalSourceMode = ExternalSourceMode.fileSelection,
+    this.processSubtitles = false,
   }) : id = id ?? _uuid.v4();
 
   String name, location, id, currentItemToPlay;
@@ -41,6 +42,7 @@ class Album {
   bool remotePassive;
   String externalSource;
   ExternalSourceMode externalSourceMode;
+  bool processSubtitles;
 
   Map<String, dynamic> toJson() {
     return {
@@ -63,6 +65,7 @@ class Album {
       'remotePassive': remotePassive,
       'externalSource': externalSource,
       'externalSourceMode': externalSourceMode.name,
+      'processSubtitles': processSubtitles,
     };
   }
 
@@ -91,6 +94,7 @@ class Album {
       externalSourceMode: ExternalSourceMode.values.byName(
         json["externalSourceMode"] ?? ExternalSourceMode.fileSelection.name,
       ),
+      processSubtitles: json["processSubtitles"] == true,
     );
   }
 }

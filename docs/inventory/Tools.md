@@ -90,6 +90,9 @@ unchecked on p. 13 and checked on p. 15.
   composed PNG in the screenshot action; live PIP is a separate player
   viewport mode and requires both saved areas to fit on the one monitor
   selected in the portal. Existing rectangle fields default to 0 (disabled);
+  Live desktop capture now also supports a Linux broadcast split that divides
+  the selected monitor horizontally into left and right frames. The split uses
+  GStreamer crops/compositor and is independent of still screenshots.
   PIP defaults off with Area 1
   primary and size/H/V at 50%. An empty output-directory setting falls back to
   `~/Pictures/ReinPlayer`. The Browser's PotPlayer-specific Menu, Subtitles,

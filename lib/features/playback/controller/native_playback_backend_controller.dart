@@ -386,6 +386,9 @@ class NativePlaybackBackendController extends GetxController {
         if (isLiveScreenCapture)
           'captureIncludeCursor':
               captureSettings?.liveScreenCaptureIncludeCursor ?? true,
+        if (isLiveScreenCapture)
+          'captureSplit':
+              captureSettings?.liveScreenCaptureSplitEnabled ?? false,
         if (isLivePipCapture) 'capturePip': true,
         if (isLivePipCapture)
           'captureArea1X': captureSettings?.captureArea1X ?? 0,

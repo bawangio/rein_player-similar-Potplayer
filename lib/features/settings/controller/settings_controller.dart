@@ -675,6 +675,7 @@ class SettingsController extends GetxController {
     int? liveScreenCaptureFrameRate,
     bool? liveScreenCaptureSmoothingEnabled,
     bool? liveScreenCaptureIncludeCursor,
+    bool? liveScreenCaptureSplitEnabled,
   }) async {
     if (liveScreenCaptureFrameRate != null &&
         !Settings.liveScreenCaptureFrameRates.contains(
@@ -709,6 +710,9 @@ class SettingsController extends GetxController {
     }
     if (liveScreenCaptureIncludeCursor != null) {
       settings.liveScreenCaptureIncludeCursor = liveScreenCaptureIncludeCursor;
+    }
+    if (liveScreenCaptureSplitEnabled != null) {
+      settings.liveScreenCaptureSplitEnabled = liveScreenCaptureSplitEnabled;
     }
     await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
     update();

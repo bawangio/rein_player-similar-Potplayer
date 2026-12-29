@@ -8,6 +8,8 @@ import 'package:rein_player/features/playlist/controller/album_content_controlle
 import 'package:rein_player/features/playlist/controller/album_controller.dart';
 import 'package:rein_player/features/playlist/models/album.dart';
 import 'package:rein_player/features/playlist/models/playlist_item.dart';
+import 'package:rein_player/features/playlist/helpers/favorite_file_filter.dart';
+import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
 
 void main() {
@@ -15,13 +17,14 @@ void main() {
   late Directory storageDirectory;
 
   setUpAll(() async {
-    storageDirectory =
-        await Directory.systemTemp.createTemp('rein-player-favorites-tests-');
+    storageDirectory = await Directory.systemTemp.createTemp(
+      'rein-player-favorites-tests-',
+    );
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel('plugins.flutter.io/path_provider'),
-      (_) async => storageDirectory.path,
-    );
+          const MethodChannel('plugins.flutter.io/path_provider'),
+          (_) async => storageDirectory.path,
+        );
     await GetStorage.init();
   });
 
@@ -38,9 +41,9 @@ void main() {
     await storageDirectory.delete(recursive: true);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel('plugins.flutter.io/path_provider'),
-      null,
-    );
+          const MethodChannel('plugins.flutter.io/path_provider'),
+          null,
+        );
   });
 
   test('playlist recognizes URL favorites as playable items', () {
@@ -57,84 +60,124 @@ void main() {
     );
     expect(
       controller.isPlayableItem(
-        PlaylistItem(
-          name: 'Folder',
-          location: '/tmp/media',
-          isDirectory: true,
-        ),
+        PlaylistItem(name: 'Folder', location: '/tmp/media', isDirectory: true),
       ),
       isFalse,
     );
   });
 
-  test('favorite removal uses ID and replacement preserves requested order',
-      () async {
-    final controller = AlbumController();
-    final defaultAlbum = Album(
-      name: 'Default',
-      location: '',
-      id: RpKeysConstants.defaultAlbumKey,
-      rememberPlaybackPositions: true,
-    );
-    final firstFavorite = Album(
-      name: 'First',
-      location: '/shared/location',
-      id: 'favorite-first',
-      type: AlbumType.favoriteItem,
-    );
-    final secondFavorite = Album(
-      name: 'Second',
-      location: '/shared/location',
-      id: 'favorite-second',
-      type: AlbumType.favoriteItem,
-    );
-    controller.albums.assignAll([defaultAlbum, firstFavorite, secondFavorite]);
-    controller.selectedAlbumIndex.value = 2;
+  test(
+    'favorite removal uses ID and replacement preserves requested order',
+    () async {
+      final controller = AlbumController();
+      final defaultAlbum = Album(
+        name: 'Default',
+        location: '',
+        id: RpKeysConstants.defaultAlbumKey,
+        rememberPlaybackPositions: true,
+      );
+      final firstFavorite = Album(
+        name: 'First',
+        location: '/shared/location',
+        id: 'favorite-first',
+        type: AlbumType.favoriteItem,
+      );
+      final secondFavorite = Album(
+        name: 'Second',
+        location: '/shared/location',
+        id: 'favorite-second',
+        type: AlbumType.favoriteItem,
+      );
+      controller.albums.assignAll([
+        defaultAlbum,
+        firstFavorite,
+        secondFavorite,
+      ]);
+      controller.selectedAlbumIndex.value = 2;
 
-    await controller.removeAlbumFromList(firstFavorite);
+      await controller.removeAlbumFromList(firstFavorite);
 
-    expect(controller.albums.map((album) => album.id), [
-      RpKeysConstants.defaultAlbumKey,
-      'favorite-second',
-    ]);
-    expect(controller.selectedAlbumIndex.value, 1);
-    AlbumContentController.to.addToCurrentPlaylistContent(
-      PlaylistItem(
-        name: 'Queued',
-        location: '/queued',
-        isDirectory: false,
-      ),
-    );
+      expect(controller.albums.map((album) => album.id), [
+        RpKeysConstants.defaultAlbumKey,
+        'favorite-second',
+      ]);
+      expect(controller.selectedAlbumIndex.value, 1);
+      AlbumContentController.to.addToCurrentPlaylistContent(
+        PlaylistItem(name: 'Queued', location: '/queued', isDirectory: false),
+      );
 
-    final replacement = Album(
-      name: 'Renamed second',
-      location: '/shared/location',
-      id: 'favorite-second',
-      type: AlbumType.favoriteItem,
-    );
-    final addedFavorite = Album(
-      name: 'Added',
-      location: '/added',
-      id: 'favorite-added',
-      type: AlbumType.favoriteItem,
-    );
-    await controller.replaceFavorites([addedFavorite, replacement]);
+      final replacement = Album(
+        name: 'Renamed second',
+        location: '/shared/location',
+        id: 'favorite-second',
+        type: AlbumType.favoriteItem,
+      );
+      final addedFavorite = Album(
+        name: 'Added',
+        location: '/added',
+        id: 'favorite-added',
+        type: AlbumType.favoriteItem,
+      );
+      await controller.replaceFavorites([addedFavorite, replacement]);
 
-    expect(controller.albums.map((album) => album.id), [
-      RpKeysConstants.defaultAlbumKey,
-      'favorite-added',
-      'favorite-second',
-    ]);
-    expect(controller.selectedAlbumIndex.value, 2);
+      expect(controller.albums.map((album) => album.id), [
+        RpKeysConstants.defaultAlbumKey,
+        'favorite-added',
+        'favorite-second',
+      ]);
+      expect(controller.selectedAlbumIndex.value, 2);
+      expect(
+        AlbumContentController.to.currentContent.map((item) => item.location),
+        contains('/queued'),
+      );
+      final storedAlbums = GetStorage().read<List<dynamic>>(
+        RpKeysConstants.allAlbumsKey,
+      );
+      expect(
+        storedAlbums!.map((album) => album['id']),
+        controller.albums.map((album) => album.id),
+      );
+    },
+  );
+
+  test('favorite file filters map to Linux file-picker extensions', () {
     expect(
-      AlbumContentController.to.currentContent.map((item) => item.location),
-      contains('/queued'),
+      FavoriteFileFilter.allowedExtensions(OpenFileFilter.video),
+      contains('mp4'),
     );
-    final storedAlbums =
-        GetStorage().read<List<dynamic>>(RpKeysConstants.allAlbumsKey);
     expect(
-      storedAlbums!.map((album) => album['id']),
-      controller.albums.map((album) => album.id),
+      FavoriteFileFilter.allowedExtensions(OpenFileFilter.audio),
+      contains('flac'),
+    );
+    expect(FavoriteFileFilter.allowedExtensions(OpenFileFilter.playlists), [
+      'm3u',
+      'm3u8',
+      'pls',
+    ]);
+    expect(
+      FavoriteFileFilter.allowedExtensions(OpenFileFilter.supported),
+      containsAll(['mp4', 'mp3', 'm3u8']),
+    );
+    expect(FavoriteFileFilter.allowedExtensions(OpenFileFilter.all), isNull);
+  });
+
+  test('favorite subtitle URL preference survives album storage', () {
+    final favorite = Album(
+      name: 'Subtitles',
+      location: 'https://example.test/subtitles.srt',
+      type: AlbumType.favoriteItem,
+      processSubtitles: true,
+    );
+
+    final restored = Album.fromJson(favorite.toJson());
+
+    expect(restored.processSubtitles, isTrue);
+    expect(
+      Album.fromJson({
+        ...favorite.toJson(),
+        'processSubtitles': false,
+      }).processSubtitles,
+      isFalse,
     );
   });
 }

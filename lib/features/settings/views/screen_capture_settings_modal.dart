@@ -32,6 +32,7 @@ class _ScreenCaptureSettingsModalState
   late int _liveScreenCaptureFrameRate;
   late bool _liveScreenCaptureSmoothingEnabled;
   late bool _liveScreenCaptureIncludeCursor;
+  late bool _liveScreenCaptureSplitEnabled;
 
   @override
   void initState() {
@@ -66,6 +67,7 @@ class _ScreenCaptureSettingsModalState
     _liveScreenCaptureSmoothingEnabled =
         settings.liveScreenCaptureSmoothingEnabled;
     _liveScreenCaptureIncludeCursor = settings.liveScreenCaptureIncludeCursor;
+    _liveScreenCaptureSplitEnabled = settings.liveScreenCaptureSplitEnabled;
   }
 
   @override
@@ -133,6 +135,8 @@ class _ScreenCaptureSettingsModalState
           Platform.isLinux ? _liveScreenCaptureSmoothingEnabled : null,
       liveScreenCaptureIncludeCursor:
           Platform.isLinux ? _liveScreenCaptureIncludeCursor : null,
+      liveScreenCaptureSplitEnabled:
+          Platform.isLinux ? _liveScreenCaptureSplitEnabled : null,
     );
     return true;
   }
@@ -293,6 +297,17 @@ class _ScreenCaptureSettingsModalState
                           Text(
                             LocaleKeys.captureLiveSettingsHelp.tr,
                             style: const TextStyle(color: RpColors.white_300),
+                          ),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(
+                              LocaleKeys.captureLiveSplitEnabled.tr,
+                              style: const TextStyle(color: RpColors.white),
+                            ),
+                            value: _liveScreenCaptureSplitEnabled,
+                            onChanged: (value) => setState(
+                              () => _liveScreenCaptureSplitEnabled = value,
+                            ),
                           ),
                         ],
                         const SizedBox(height: 18),

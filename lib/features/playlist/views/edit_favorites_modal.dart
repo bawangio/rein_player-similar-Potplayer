@@ -1,16 +1,23 @@
+import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:path/path.dart' as path;
+import 'package:url_launcher/url_launcher.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
+import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
 import 'package:rein_player/features/playlist/controller/album_content_controller.dart';
 import 'package:rein_player/features/playlist/controller/album_controller.dart';
 import 'package:rein_player/features/playlist/models/album.dart';
 import 'package:rein_player/features/playlist/models/playlist_item.dart';
 import 'package:rein_player/features/playlist/models/playlist_item_type.dart';
+import 'package:rein_player/features/playlist/helpers/favorite_file_filter.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
+import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/helpers/media_helper.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
 
@@ -31,21 +38,24 @@ class _EditFavoritesModalState extends State<EditFavoritesModal> {
   void initState() {
     super.initState();
     _favorites = _albumController.albums
-        .where((album) =>
-            album.type == AlbumType.favoriteItem ||
-            album.type == AlbumType.favoriteFolder)
+        .where(
+          (album) =>
+              album.type == AlbumType.favoriteItem ||
+              album.type == AlbumType.favoriteFolder,
+        )
         .map(_copyFavorite)
         .toList();
   }
 
   Album _copyFavorite(Album album) => Album(
-        name: album.name,
-        location: album.location,
-        id: album.id,
-        currentItemToPlay: album.currentItemToPlay,
-        type: album.type,
-        rememberPlaybackPositions: album.rememberPlaybackPositions,
-      );
+    name: album.name,
+    location: album.location,
+    id: album.id,
+    currentItemToPlay: album.currentItemToPlay,
+    type: album.type,
+    rememberPlaybackPositions: album.rememberPlaybackPositions,
+    processSubtitles: album.processSubtitles,
+  );
 
   Album? get _selectedFavorite {
     final index = _favorites.indexWhere(
@@ -55,8 +65,10 @@ class _EditFavoritesModalState extends State<EditFavoritesModal> {
   }
 
   void _addFavorite(Album favorite) {
-    if (_favorites.any((item) =>
-        item.type == favorite.type && item.location == favorite.location)) {
+    if (_favorites.any(
+      (item) =>
+          item.type == favorite.type && item.location == favorite.location,
+    )) {
       RpSnackbar.info(message: LocaleKeys.favoriteAlreadyExists.tr);
       return;
     }
@@ -68,11 +80,44 @@ class _EditFavoritesModalState extends State<EditFavoritesModal> {
 
   Future<void> _addFiles() async {
     try {
-      final result = await FilePicker.platform.pickFiles(allowMultiple: true);
+      final selectedFilter = await showDialog<OpenFileFilter>(
+        context: context,
+        builder: (dialogContext) => SimpleDialog(
+          backgroundColor: RpColors.gray_900,
+          title: Text(
+            LocaleKeys.menuOpenFileFilter.tr,
+            style: const TextStyle(color: RpColors.white),
+          ),
+          children: [
+            for (final filter in OpenFileFilter.values)
+              SimpleDialogOption(
+                onPressed: () => Navigator.pop(dialogContext, filter),
+                child: Text(switch (filter) {
+                  OpenFileFilter.supported => LocaleKeys.openFilterSupported.tr,
+                  OpenFileFilter.video => LocaleKeys.openFilterVideo.tr,
+                  OpenFileFilter.audio => LocaleKeys.openFilterAudio.tr,
+                  OpenFileFilter.playlists => LocaleKeys.openFilterPlaylists.tr,
+                  OpenFileFilter.all => LocaleKeys.openFilterAll.tr,
+                }, style: const TextStyle(color: RpColors.white)),
+              ),
+          ],
+        ),
+      );
+      if (selectedFilter == null || !mounted) return;
+      final allowedExtensions = FavoriteFileFilter.allowedExtensions(
+        selectedFilter,
+      );
+      final result = await FilePicker.platform.pickFiles(
+        type: allowedExtensions == null ? FileType.any : FileType.custom,
+        allowedExtensions: allowedExtensions,
+        allowMultiple: true,
+      );
       if (result == null || !mounted) return;
       final selectedFiles = result.files;
-      final files =
-          selectedFiles.map((file) => file.path).whereType<String>().toList();
+      final files = selectedFiles
+          .map((file) => file.path)
+          .whereType<String>()
+          .toList();
       if (files.length != selectedFiles.length) {
         throw StateError('The file picker did not return every selected path.');
       }
@@ -86,9 +131,11 @@ class _EditFavoritesModalState extends State<EditFavoritesModal> {
             currentItemToPlay: file,
             rememberPlaybackPositions: true,
           );
-          if (!_favorites.any((item) =>
-              item.type == favorite.type &&
-              item.location == favorite.location)) {
+          if (!_favorites.any(
+            (item) =>
+                item.type == favorite.type &&
+                item.location == favorite.location,
+          )) {
             _favorites.add(favorite);
             _selectedFavoriteId = favorite.id;
           }
@@ -96,8 +143,9 @@ class _EditFavoritesModalState extends State<EditFavoritesModal> {
       });
     } catch (error) {
       RpSnackbar.error(
-        message: LocaleKeys.favoriteActionFailed
-            .trParams({'error': error.toString()}),
+        message: LocaleKeys.favoriteActionFailed.trParams({
+          'error': error.toString(),
+        }),
       );
     }
   }
@@ -116,15 +164,17 @@ class _EditFavoritesModalState extends State<EditFavoritesModal> {
       );
     } catch (error) {
       RpSnackbar.error(
-        message: LocaleKeys.favoriteActionFailed
-            .trParams({'error': error.toString()}),
+        message: LocaleKeys.favoriteActionFailed.trParams({
+          'error': error.toString(),
+        }),
       );
     }
   }
 
   Future<void> _addUrl() async {
-    final url = await _showAddUrlDialog();
-    if (url == null || !mounted) return;
+    final result = await _showAddUrlDialog();
+    if (result == null || !mounted) return;
+    final url = result.url;
     final uri = Uri.tryParse(url);
     if (uri == null ||
         uri.scheme.isEmpty ||
@@ -135,8 +185,8 @@ class _EditFavoritesModalState extends State<EditFavoritesModal> {
     final name = uri.pathSegments.isNotEmpty
         ? uri.pathSegments.last
         : uri.host.isNotEmpty
-            ? uri.host
-            : url;
+        ? uri.host
+        : url;
     _addFavorite(
       Album(
         name: name,
@@ -144,17 +194,29 @@ class _EditFavoritesModalState extends State<EditFavoritesModal> {
         type: AlbumType.favoriteItem,
         currentItemToPlay: uri.toString(),
         rememberPlaybackPositions: true,
+        processSubtitles: result.processSubtitles,
       ),
     );
   }
 
-  Future<String?> _showAddUrlDialog() async {
-    final urlController = TextEditingController();
+  Future<({String url, bool processSubtitles})?> _showAddUrlDialog() async {
+    final settingsController = SettingsController.to;
+    final initialUrl = settingsController.settings.autoPasteUrlFromClipboard
+        ? (await Clipboard.getData(Clipboard.kTextPlain))?.text?.trim() ?? ''
+        : '';
+    if (!mounted) return null;
+    final urlController = TextEditingController(text: initialUrl);
     final formKey = GlobalKey<FormState>();
-    final history = SettingsController.to.settings.urlHistory;
+    final history = settingsController.settings.urlHistory;
     var showFileUrls = false;
+    var rememberHistory = settingsController.settings.rememberUrlHistory;
+    var storeOnlyEnteredUrls = settingsController.settings.storeOnlyEnteredUrls;
+    var autoPasteClipboard =
+        settingsController.settings.autoPasteUrlFromClipboard;
+    var processSubtitles = false;
+    String? selectedHistoryUrl;
 
-    final url = await showDialog<String>(
+    final result = await showDialog<({String url, bool processSubtitles})>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
@@ -190,7 +252,10 @@ class _EditFavoritesModalState extends State<EditFavoritesModal> {
                     },
                     onFieldSubmitted: (_) {
                       if (formKey.currentState?.validate() == true) {
-                        Navigator.pop(dialogContext, urlController.text.trim());
+                        Navigator.pop(dialogContext, (
+                          url: urlController.text.trim(),
+                          processSubtitles: processSubtitles,
+                        ));
                       }
                     },
                   ),
@@ -209,40 +274,144 @@ class _EditFavoritesModalState extends State<EditFavoritesModal> {
                       ),
                     ],
                     selected: {showFileUrls},
-                    onSelectionChanged: (selection) => setDialogState(
-                      () => showFileUrls = selection.single,
-                    ),
+                    onSelectionChanged: (selection) => setDialogState(() {
+                      showFileUrls = selection.single;
+                      selectedHistoryUrl = null;
+                    }),
                   ),
-                  DropdownButton<String>(
-                    isExpanded: true,
-                    value: null,
-                    hint: Text(LocaleKeys.openUrlRecent.tr),
-                    items: history
-                        .where(
-                          (entry) =>
-                              (Uri.tryParse(entry)?.scheme == 'file') ==
-                              showFileUrls,
-                        )
-                        .map(
-                          (entry) => DropdownMenuItem(
-                            value: entry,
-                            child: Text(
-                              entry,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: (entry) {
-                      if (entry == null) return;
-                      urlController
-                        ..text = entry
-                        ..selection = TextSelection.collapsed(
-                          offset: entry.length,
-                        );
-                    },
+                  Row(
+                    children: [
+                      Expanded(
+                        child: DropdownButton<String>(
+                          isExpanded: true,
+                          value: null,
+                          hint: Text(LocaleKeys.openUrlRecent.tr),
+                          items: history
+                              .where(
+                                (entry) =>
+                                    (Uri.tryParse(entry)?.scheme == 'file') ==
+                                    showFileUrls,
+                              )
+                              .map(
+                                (entry) => DropdownMenuItem(
+                                  value: entry,
+                                  child: Text(
+                                    entry,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (entry) {
+                            if (entry == null) return;
+                            setDialogState(() {
+                              selectedHistoryUrl = entry;
+                              urlController
+                                ..text = entry
+                                ..selection = TextSelection.collapsed(
+                                  offset: entry.length,
+                                );
+                            });
+                          },
+                        ),
+                      ),
+                      if (selectedHistoryUrl != null &&
+                          Uri.tryParse(selectedHistoryUrl!)?.scheme == 'file')
+                        IconButton(
+                          tooltip: LocaleKeys.openUrlOpenFileLocation.tr,
+                          onPressed: () async {
+                            try {
+                              final uri = Uri.parse(selectedHistoryUrl!);
+                              final opened = await launchUrl(
+                                File.fromUri(uri).parent.uri,
+                                mode: LaunchMode.externalApplication,
+                              );
+                              if (!opened) {
+                                throw StateError(
+                                  'The system could not open the file location.',
+                                );
+                              }
+                            } catch (error) {
+                              RpSnackbar.error(
+                                message: LocaleKeys.openUrlCouldNotOpenLocation
+                                    .trParams({'error': error.toString()}),
+                              );
+                            }
+                          },
+                          icon: const Icon(Icons.folder_open),
+                        ),
+                      IconButton(
+                        tooltip: LocaleKeys.openUrlDeleteSelected.tr,
+                        onPressed: selectedHistoryUrl == null
+                            ? null
+                            : () async {
+                                await settingsController.removeUrlFromHistory(
+                                  selectedHistoryUrl!,
+                                );
+                                setDialogState(() => selectedHistoryUrl = null);
+                              },
+                        icon: const Icon(Icons.remove_circle_outline),
+                      ),
+                      IconButton(
+                        tooltip: LocaleKeys.openUrlClearHistory.tr,
+                        onPressed: () async {
+                          await settingsController.clearUrlHistory();
+                          setDialogState(() => selectedHistoryUrl = null);
+                        },
+                        icon: const Icon(Icons.delete_outline),
+                      ),
+                    ],
                   ),
                 ],
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: rememberHistory,
+                  title: Text(LocaleKeys.openUrlRememberHistory.tr),
+                  onChanged: (value) async {
+                    rememberHistory = value ?? false;
+                    await settingsController.updateUrlHistoryOptions(
+                      rememberHistory: rememberHistory,
+                      autoPasteFromClipboard: autoPasteClipboard,
+                      storeOnlyEnteredUrls: storeOnlyEnteredUrls,
+                    );
+                    setDialogState(() {});
+                  },
+                ),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: storeOnlyEnteredUrls,
+                  title: Text(LocaleKeys.openUrlStoreOnlyEntered.tr),
+                  onChanged: (value) async {
+                    storeOnlyEnteredUrls = value ?? false;
+                    await settingsController.updateUrlHistoryOptions(
+                      rememberHistory: rememberHistory,
+                      autoPasteFromClipboard: autoPasteClipboard,
+                      storeOnlyEnteredUrls: storeOnlyEnteredUrls,
+                    );
+                    setDialogState(() {});
+                  },
+                ),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: autoPasteClipboard,
+                  title: Text(LocaleKeys.openUrlAutoPasteClipboard.tr),
+                  onChanged: (value) async {
+                    autoPasteClipboard = value ?? false;
+                    await settingsController.updateUrlHistoryOptions(
+                      rememberHistory: rememberHistory,
+                      autoPasteFromClipboard: autoPasteClipboard,
+                      storeOnlyEnteredUrls: storeOnlyEnteredUrls,
+                    );
+                    setDialogState(() {});
+                  },
+                ),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: processSubtitles,
+                  title: Text(LocaleKeys.openUrlProcessSubtitles.tr),
+                  onChanged: (value) =>
+                      setDialogState(() => processSubtitles = value ?? false),
+                ),
               ],
             ),
           ),
@@ -254,7 +423,10 @@ class _EditFavoritesModalState extends State<EditFavoritesModal> {
             ElevatedButton(
               onPressed: () {
                 if (formKey.currentState?.validate() == true) {
-                  Navigator.pop(dialogContext, urlController.text.trim());
+                  Navigator.pop(dialogContext, (
+                    url: urlController.text.trim(),
+                    processSubtitles: processSubtitles,
+                  ));
                 }
               },
               child: Text(LocaleKeys.ok.tr),
@@ -264,7 +436,11 @@ class _EditFavoritesModalState extends State<EditFavoritesModal> {
       ),
     );
     urlController.dispose();
-    return url;
+    if (result == null) return null;
+    if (rememberHistory && !storeOnlyEnteredUrls) {
+      await settingsController.addUrlToHistory(result.url);
+    }
+    return result;
   }
 
   Future<void> _renameFavorite(Album favorite) async {
@@ -343,8 +519,8 @@ class _EditFavoritesModalState extends State<EditFavoritesModal> {
       type: isFolder
           ? PlaylistItemType.directory
           : hasUriScheme
-              ? PlaylistItemType.video
-              : RpMediaHelper.getPlaylistItemType(favorite.location),
+          ? PlaylistItemType.video
+          : RpMediaHelper.getPlaylistItemType(favorite.location),
     );
     AlbumContentController.to.addToCurrentPlaylistContent(item);
     _pendingPlaylistItems.add(item);
@@ -366,6 +542,14 @@ class _EditFavoritesModalState extends State<EditFavoritesModal> {
           throw StateError('The selected folder contains no supported media.');
         }
         await ControlsController.to.openFilePath(firstMedia.location);
+      } else if (favorite.processSubtitles &&
+          Uri.tryParse(favorite.location)?.hasScheme == true) {
+        final loaded = await SubtitleController.to.loadSubtitleFromUrl(
+          favorite.location,
+        );
+        if (!loaded) {
+          throw StateError('The favorite subtitle URL could not be loaded.');
+        }
       } else if (Uri.tryParse(favorite.location)?.hasScheme == true) {
         await ControlsController.to.openUrl(
           favorite.location,
@@ -378,8 +562,9 @@ class _EditFavoritesModalState extends State<EditFavoritesModal> {
       }
     } catch (error) {
       RpSnackbar.error(
-        message: LocaleKeys.favoriteActionFailed
-            .trParams({'error': error.toString()}),
+        message: LocaleKeys.favoriteActionFailed.trParams({
+          'error': error.toString(),
+        }),
       );
     }
   }
@@ -393,8 +578,9 @@ class _EditFavoritesModalState extends State<EditFavoritesModal> {
       if (mounted) Navigator.pop(context);
     } catch (error) {
       RpSnackbar.error(
-        message: LocaleKeys.favoriteActionFailed
-            .trParams({'error': error.toString()}),
+        message: LocaleKeys.favoriteActionFailed.trParams({
+          'error': error.toString(),
+        }),
       );
     }
   }
@@ -542,8 +728,9 @@ class _EditFavoritesModalState extends State<EditFavoritesModal> {
                     label: Text(LocaleKeys.favoriteEdit.tr),
                   ),
                   OutlinedButton.icon(
-                    onPressed:
-                        selected == null ? null : () => _moveSelected(-1),
+                    onPressed: selected == null
+                        ? null
+                        : () => _moveSelected(-1),
                     icon: const Icon(Icons.arrow_upward),
                     label: Text(LocaleKeys.favoriteMoveUp.tr),
                   ),

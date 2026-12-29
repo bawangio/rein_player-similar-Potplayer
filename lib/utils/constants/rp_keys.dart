@@ -169,6 +169,8 @@ class RpKeysConstants {
       "liveScreenCaptureSmoothingEnabledKey";
   static const String liveScreenCaptureIncludeCursorKey =
       "liveScreenCaptureIncludeCursorKey";
+  static const String liveScreenCaptureSplitEnabledKey =
+      "liveScreenCaptureSplitEnabledKey";
   static const String videoFrameSequenceCountKey = "videoFrameSequenceCountKey";
   static const String videoFrameSequenceIntervalMsKey =
       "videoFrameSequenceIntervalMsKey";

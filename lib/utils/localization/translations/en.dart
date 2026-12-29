@@ -420,6 +420,8 @@ class EnTranslations {
     LocaleKeys.captureLiveFrameRate: 'Maximum frame rate',
     LocaleKeys.captureLiveSmoothingEnabled: 'GStreamer Gaussian smoothing',
     LocaleKeys.captureLiveIncludeCursor: 'Include mouse cursor in live capture',
+    LocaleKeys.captureLiveSplitEnabled:
+        'Divide live capture into two frames (broadcast split)',
     LocaleKeys.captureLiveSettingsHelp:
         'These options affect Live Screen Capture only, not still screenshots. Smoothing may increase CPU use.',
     LocaleKeys.capturePipPrimaryScreen: 'Primary screen',

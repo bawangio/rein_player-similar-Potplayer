@@ -516,6 +516,8 @@ class IdTranslations {
       LocaleKeys.captureLiveSmoothingEnabled: 'Penghalusan Gaussian GStreamer',
       LocaleKeys.captureLiveIncludeCursor:
           'Sertakan kursor mouse pada tangkapan langsung',
+      LocaleKeys.captureLiveSplitEnabled:
+          'Bagi tangkapan langsung menjadi dua bingkai (siaran)',
       LocaleKeys.captureLiveSettingsHelp:
           'Opsi ini hanya berlaku untuk Tangkapan Layar Langsung, bukan tangkapan gambar diam. Penghalusan dapat meningkatkan penggunaan CPU.',
       LocaleKeys.capturePipPrimaryScreen: 'Layar utama',

@@ -402,6 +402,7 @@ class LocaleKeys {
   static const captureLiveFrameRate = 'capture.liveFrameRate';
   static const captureLiveSmoothingEnabled = 'capture.liveSmoothingEnabled';
   static const captureLiveIncludeCursor = 'capture.liveIncludeCursor';
+  static const captureLiveSplitEnabled = 'capture.liveSplitEnabled';
   static const captureLiveSettingsHelp = 'capture.liveSettingsHelp';
   static const capturePipPrimaryScreen = 'capture.pipPrimaryScreen';
   static const capturePipPrimaryAreaSelected = 'capture.pipPrimaryAreaSelected';

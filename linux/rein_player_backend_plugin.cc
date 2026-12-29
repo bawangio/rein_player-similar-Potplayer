@@ -292,6 +292,7 @@ struct PortalCaptureRequest {
   int frame_rate = 30;
   double smoothing_sigma = 0.0;
   bool include_cursor = true;
+  bool split = false;
   int display_x = 0;
   int display_y = 0;
   int display_width = 0;
@@ -1609,6 +1610,247 @@ GstPad* request_gstreamer_pad(GstElement* element, const gchar* template_name) {
 #else
   return gst_element_get_request_pad(element, template_name);
 #endif
+}
+
+bool create_live_screen_split_capture_pipeline(
+    Plugin* plugin, int pipewire_fd, guint node_id, int frame_rate,
+    double smoothing_sigma, int display_width, int display_height,
+    std::string* error) {
+  if (display_width <= 0 || display_height <= 0) {
+    *error = "Live split capture requires valid monitor dimensions.";
+    return false;
+  }
+  if (!gst_is_initialized()) {
+    gst_init(nullptr, nullptr);
+  }
+
+  GstElement* pipeline = gst_pipeline_new("rein-player-live-split-capture");
+  GstElement* source = gst_element_factory_make("pipewiresrc", nullptr);
+  GstElement* rate = gst_element_factory_make("videorate", nullptr);
+  GstElement* source_convert =
+      gst_element_factory_make("videoconvert", nullptr);
+  GstElement* gaussian_blur =
+      smoothing_sigma > 0.0 ? gst_element_factory_make("gaussianblur", nullptr)
+                            : nullptr;
+  GstElement* post_blur_convert =
+      smoothing_sigma > 0.0 ? gst_element_factory_make("videoconvert", nullptr)
+                            : nullptr;
+  GstElement* tee = gst_element_factory_make("tee", nullptr);
+  GstElement* left_queue = gst_element_factory_make("queue", nullptr);
+  GstElement* left_crop = gst_element_factory_make("videocrop", nullptr);
+  GstElement* left_convert =
+      gst_element_factory_make("videoconvert", nullptr);
+  GstElement* left_scale = gst_element_factory_make("videoscale", nullptr);
+  GstElement* left_caps_filter =
+      gst_element_factory_make("capsfilter", nullptr);
+  GstElement* right_queue = gst_element_factory_make("queue", nullptr);
+  GstElement* right_crop = gst_element_factory_make("videocrop", nullptr);
+  GstElement* right_convert =
+      gst_element_factory_make("videoconvert", nullptr);
+  GstElement* right_scale = gst_element_factory_make("videoscale", nullptr);
+  GstElement* right_caps_filter =
+      gst_element_factory_make("capsfilter", nullptr);
+  GstElement* compositor = gst_element_factory_make("compositor", nullptr);
+  GstElement* output_convert =
+      gst_element_factory_make("videoconvert", nullptr);
+  GstElement* output_caps_filter =
+      gst_element_factory_make("capsfilter", nullptr);
+  GstElement* sink = gst_element_factory_make("appsink", nullptr);
+
+  std::vector<GstElement*> elements = {
+      pipeline, source, rate, source_convert, gaussian_blur,
+      post_blur_convert, tee, left_queue, left_crop, left_convert,
+      left_scale, left_caps_filter, right_queue, right_crop, right_convert,
+      right_scale, right_caps_filter, compositor, output_convert,
+      output_caps_filter, sink,
+  };
+  const bool required =
+      pipeline != nullptr && source != nullptr && rate != nullptr &&
+      source_convert != nullptr && tee != nullptr &&
+      left_queue != nullptr && left_crop != nullptr &&
+      left_convert != nullptr && left_scale != nullptr &&
+      left_caps_filter != nullptr && right_queue != nullptr &&
+      right_crop != nullptr && right_convert != nullptr &&
+      right_scale != nullptr && right_caps_filter != nullptr &&
+      compositor != nullptr && output_convert != nullptr &&
+      output_caps_filter != nullptr && sink != nullptr &&
+      (smoothing_sigma == 0.0 ||
+       (gaussian_blur != nullptr && post_blur_convert != nullptr));
+  if (!required) {
+    for (GstElement* element : elements) {
+      if (element != nullptr) gst_object_unref(element);
+    }
+    *error =
+        smoothing_sigma > 0.0 && gaussian_blur == nullptr
+            ? "Live split capture smoothing requires GStreamer gaussianblur."
+            : "Live split capture requires GStreamer PipeWire, compositor, "
+              "crop, scale, and video-rate elements.";
+    return false;
+  }
+
+  GParamSpec* fd_property =
+      g_object_class_find_property(G_OBJECT_GET_CLASS(source), "fd");
+  GParamSpec* path_property =
+      g_object_class_find_property(G_OBJECT_GET_CLASS(source), "path");
+  if (fd_property == nullptr || path_property == nullptr ||
+      G_PARAM_SPEC_VALUE_TYPE(fd_property) != G_TYPE_INT ||
+      G_PARAM_SPEC_VALUE_TYPE(path_property) != G_TYPE_STRING) {
+    for (GstElement* element : elements) {
+      if (element != nullptr) gst_object_unref(element);
+    }
+    *error =
+        "The installed GStreamer PipeWire source does not support portal "
+        "streams.";
+    return false;
+  }
+
+  const int source_fd = dup(pipewire_fd);
+  if (source_fd < 0) {
+    for (GstElement* element : elements) {
+      if (element != nullptr) gst_object_unref(element);
+    }
+    *error = "Could not duplicate the desktop portal PipeWire connection.";
+    return false;
+  }
+  g_object_set(source, "fd", source_fd, "path",
+               std::to_string(node_id).c_str(), "do-timestamp", TRUE, nullptr);
+  g_object_set(rate, "drop-only", TRUE, nullptr);
+  if (gaussian_blur != nullptr) {
+    g_object_set(gaussian_blur, "sigma", smoothing_sigma, nullptr);
+  }
+
+  const int left_width = display_width / 2;
+  const int right_width = display_width - left_width;
+  g_object_set(left_crop, "left", 0, "right", display_width - left_width,
+               "top", 0, "bottom", 0, nullptr);
+  g_object_set(right_crop, "left", left_width, "right", 0, "top", 0,
+               "bottom", 0, nullptr);
+
+  auto make_caps = [frame_rate](int width, int height) {
+    return gst_caps_new_simple("video/x-raw", "format", G_TYPE_STRING, "RGBA",
+                               "width", G_TYPE_INT, width, "height", G_TYPE_INT,
+                               height, "framerate", GST_TYPE_FRACTION,
+                               frame_rate, 1, nullptr);
+  };
+  GstCaps* frame_caps = make_caps(left_width, display_height);
+  GstCaps* right_caps = make_caps(right_width, display_height);
+  GstCaps* output_caps = make_caps(display_width, display_height);
+  g_object_set(left_caps_filter, "caps", frame_caps, nullptr);
+  g_object_set(right_caps_filter, "caps", right_caps, nullptr);
+  g_object_set(output_caps_filter, "caps", output_caps, nullptr);
+  gst_app_sink_set_caps(GST_APP_SINK(sink), output_caps);
+  gst_caps_unref(frame_caps);
+  gst_caps_unref(right_caps);
+  gst_caps_unref(output_caps);
+  gst_app_sink_set_max_buffers(GST_APP_SINK(sink), 2);
+  gst_app_sink_set_drop(GST_APP_SINK(sink), TRUE);
+  g_object_set(sink, "sync", FALSE, nullptr);
+
+  if (gaussian_blur != nullptr) {
+    gst_bin_add_many(GST_BIN(pipeline), source, rate, source_convert,
+                     gaussian_blur, post_blur_convert, tee, left_queue,
+                     left_crop, left_convert, left_scale, left_caps_filter,
+                     right_queue, right_crop, right_convert, right_scale,
+                     right_caps_filter, compositor, output_convert,
+                     output_caps_filter, sink, nullptr);
+  } else {
+    gst_bin_add_many(GST_BIN(pipeline), source, rate, source_convert, tee,
+                     left_queue, left_crop, left_convert, left_scale,
+                     left_caps_filter, right_queue, right_crop, right_convert,
+                     right_scale, right_caps_filter, compositor, output_convert,
+                     output_caps_filter, sink, nullptr);
+  }
+
+  const gboolean source_linked =
+      gaussian_blur != nullptr
+          ? gst_element_link_many(source, rate, source_convert, gaussian_blur,
+                                  post_blur_convert, tee, nullptr)
+          : gst_element_link_many(source, rate, source_convert, tee, nullptr);
+  const gboolean left_linked =
+      gst_element_link_many(left_queue, left_crop, left_convert, left_scale,
+                            left_caps_filter, nullptr);
+  const gboolean right_linked =
+      gst_element_link_many(right_queue, right_crop, right_convert,
+                            right_scale, right_caps_filter, nullptr);
+  const gboolean compositor_linked = gst_element_link_many(
+      compositor, output_convert, output_caps_filter, sink, nullptr);
+
+  GstPad* left_tee_pad = request_gstreamer_pad(tee, "src_%u");
+  GstPad* right_tee_pad = request_gstreamer_pad(tee, "src_%u");
+  GstPad* left_queue_pad = gst_element_get_static_pad(left_queue, "sink");
+  GstPad* right_queue_pad = gst_element_get_static_pad(right_queue, "sink");
+  const bool tee_linked =
+      left_tee_pad != nullptr && right_tee_pad != nullptr &&
+      left_queue_pad != nullptr && right_queue_pad != nullptr &&
+      gst_pad_link(left_tee_pad, left_queue_pad) == GST_PAD_LINK_OK &&
+      gst_pad_link(right_tee_pad, right_queue_pad) == GST_PAD_LINK_OK;
+
+  GstPad* left_caps_pad =
+      gst_element_get_static_pad(left_caps_filter, "src");
+  GstPad* right_caps_pad =
+      gst_element_get_static_pad(right_caps_filter, "src");
+  GstPad* left_compositor_pad =
+      request_gstreamer_pad(compositor, "sink_%u");
+  GstPad* right_compositor_pad =
+      request_gstreamer_pad(compositor, "sink_%u");
+  const bool compositor_linked_pads =
+      left_caps_pad != nullptr && right_caps_pad != nullptr &&
+      left_compositor_pad != nullptr && right_compositor_pad != nullptr &&
+      gst_pad_link(left_caps_pad, left_compositor_pad) == GST_PAD_LINK_OK &&
+      gst_pad_link(right_caps_pad, right_compositor_pad) == GST_PAD_LINK_OK;
+  if (left_compositor_pad != nullptr) {
+    g_object_set(left_compositor_pad, "xpos", 0, "ypos", 0, "zorder", 0,
+                 nullptr);
+    gst_object_unref(left_compositor_pad);
+  }
+  if (right_compositor_pad != nullptr) {
+    g_object_set(right_compositor_pad, "xpos", left_width, "ypos", 0,
+                 "zorder", 1, nullptr);
+    gst_object_unref(right_compositor_pad);
+  }
+  if (left_tee_pad != nullptr) gst_object_unref(left_tee_pad);
+  if (right_tee_pad != nullptr) gst_object_unref(right_tee_pad);
+  if (left_queue_pad != nullptr) gst_object_unref(left_queue_pad);
+  if (right_queue_pad != nullptr) gst_object_unref(right_queue_pad);
+  if (left_caps_pad != nullptr) gst_object_unref(left_caps_pad);
+  if (right_caps_pad != nullptr) gst_object_unref(right_caps_pad);
+
+  if (!source_linked || !left_linked || !right_linked ||
+      !compositor_linked || !tee_linked || !compositor_linked_pads) {
+    gst_object_unref(pipeline);
+    *error = "Could not link the live split capture pipeline.";
+    return false;
+  }
+
+  GstAppSinkCallbacks callbacks = {};
+  callbacks.new_sample = on_gstreamer_new_sample;
+  gst_app_sink_set_callbacks(GST_APP_SINK(sink), &callbacks, plugin, nullptr);
+  GstBus* bus = gst_element_get_bus(pipeline);
+  plugin->bus_watch_id =
+      gst_bus_add_watch(bus, on_gstreamer_bus_message, plugin);
+  gst_object_unref(bus);
+  plugin->pipeline = pipeline;
+  plugin->video_sink = sink;
+  plugin->aspect_crop = nullptr;
+  plugin->video_balance = nullptr;
+  plugin->gaussian_blur = nullptr;
+  plugin->gamma = nullptr;
+  plugin->video_crop = nullptr;
+  plugin->video_flip = nullptr;
+  plugin->deinterlace = nullptr;
+  plugin->video_filter = nullptr;
+  plugin->about_to_finish_handler = 0;
+  plugin->chapter_starts.clear();
+  plugin->completed = false;
+  plugin->error.clear();
+  if (gst_element_set_state(pipeline, GST_STATE_PAUSED) ==
+      GST_STATE_CHANGE_FAILURE) {
+    *error = "The live split capture pipeline could not be opened.";
+    destroy_gstreamer_pipeline(plugin);
+    return false;
+  }
+  plugin->live_screen_capture = true;
+  return true;
 }
 
 bool create_live_screen_pip_capture_pipeline(
@@ -3676,6 +3918,12 @@ void on_live_capture_pipewire_remote_opened(GObject* object,
                     request->display_x, request->display_y,
                     request->display_width, request->display_height,
                     request->pip, &pipeline_error)
+              : request->split
+              ? create_live_screen_split_capture_pipeline(
+                    request->plugin, pipewire_fd, request->node_id,
+                    request->frame_rate, request->smoothing_sigma,
+                    request->display_width, request->display_height,
+                    &pipeline_error)
               : create_live_screen_capture_pipeline(
                     request->plugin, pipewire_fd, request->node_id,
                     request->frame_rate, request->smoothing_sigma,
@@ -3704,6 +3952,7 @@ void start_live_screen_capture(FlMethodCall* call,
                                int frame_rate,
                                double smoothing_sigma,
                                bool include_cursor,
+                               bool split,
                                const LivePipCaptureOptions& pip) {
   if (plugin->backend != Backend::kGStreamer) {
     respond_error(call, "unsupported_backend",
@@ -3730,6 +3979,7 @@ void start_live_screen_capture(FlMethodCall* call,
   request->frame_rate = frame_rate;
   request->smoothing_sigma = smoothing_sigma;
   request->include_cursor = include_cursor;
+  request->split = split;
   plugin->active_portal_capture_request = request;
   static std::atomic<uint64_t> next_session_token{1};
   gchar session_token[64];
@@ -4556,6 +4806,7 @@ void on_method_call(FlMethodChannel* channel,
       const bool include_cursor = include_cursor_value == nullptr ||
                                   get_bool_argument(arguments,
                                                     "captureIncludeCursor");
+      const bool split = get_bool_argument(arguments, "captureSplit");
       LivePipCaptureOptions pip;
       pip.enabled = get_bool_argument(arguments, "capturePip");
       const bool supported_frame_rate =
@@ -4622,7 +4873,7 @@ void on_method_call(FlMethodChannel* channel,
         pip.vertical_position = static_cast<int>(area_values[11]);
       }
       start_live_screen_capture(call, plugin, static_cast<int>(frame_rate),
-                                smoothing_sigma, include_cursor, pip);
+                                smoothing_sigma, include_cursor, split, pip);
       return;
     }
     if (plugin->active_portal_capture_request != nullptr) {
