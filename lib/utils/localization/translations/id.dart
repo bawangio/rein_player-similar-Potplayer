@@ -443,6 +443,8 @@ class IdTranslations {
       LocaleKeys.kbdOpenScreenCapture: 'Buka Tangkapan Layar',
       LocaleKeys.kbdBrowserWindow: 'Jendela Browser',
       LocaleKeys.kbdOpenControlPanel: 'Buka Panel Kontrol',
+      LocaleKeys.kbdToggleAudioEqualizer:
+          'Aktifkan/nonaktifkan equalizer audio',
       LocaleKeys.kbdOpenMenuNavigator: 'Buka Navigator Menu',
       LocaleKeys.kbdOpenSubtitleNavigator: 'Buka Navigator Subtitle',
       LocaleKeys.kbdScreenCaptureSettings: 'Pengaturan Tangkapan Layar',
@@ -657,6 +659,17 @@ class IdTranslations {
       LocaleKeys.menuControlPanel: 'Panel Kontrol',
       LocaleKeys.menuAudio: 'Audio',
       LocaleKeys.controlPanelVolume: 'Volume',
+      LocaleKeys.controlPanelSystemVolume: 'Volume sistem',
+      LocaleKeys.controlPanelUseEqualizer: 'Gunakan equalizer',
+      LocaleKeys.controlPanelEqualizerPreset: 'Prasetel equalizer',
+      LocaleKeys.controlPanelAudioOutput: 'Perangkat keluaran audio',
+      LocaleKeys.controlPanelDefaultAudioOutput: 'Keluaran sistem default',
+      LocaleKeys.controlPanelAudioOutputNextMedia:
+          'Perubahan GStreamer dan VLC berlaku saat media berikutnya dibuka.',
+      LocaleKeys.controlPanelUnavailableAudioOutput: 'Perangkat tidak tersedia',
+      LocaleKeys.controlPanelSystemVolumeUnavailable:
+          'Volume sistem memerlukan pactl dan server yang kompatibel dengan PulseAudio.',
+      LocaleKeys.controlPanelRefreshAudioOutputs: 'Muat ulang perangkat audio',
       LocaleKeys.controlPanelBrightness: 'Kecerahan',
       LocaleKeys.controlPanelContrast: 'Kontras',
       LocaleKeys.controlPanelSaturation: 'Saturasi',

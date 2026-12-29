@@ -1,8 +1,14 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/playback/controller/ab_loop_controller.dart';
+import 'package:rein_player/features/playback/controller/audio_equalizer_controller.dart';
+import 'package:rein_player/features/playback/controller/audio_output_controller.dart';
 import 'package:rein_player/features/playback/controller/audio_track_controller.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
 import 'package:rein_player/features/playback/controller/playback_speed_controller.dart';
@@ -10,9 +16,12 @@ import 'package:rein_player/features/playback/controller/subtitle_controller.dar
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/playback/controller/video_processing_controller.dart';
 import 'package:rein_player/features/playback/controller/volume_controller.dart';
+import 'package:rein_player/features/playback/models/audio_equalizer_preset.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/features/settings/views/subtitle_settings_modal.dart';
+import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
+import 'package:rein_player/utils/helpers/linux_system_volume.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
 
 class ControlPanelModal extends StatelessWidget {
@@ -98,6 +107,9 @@ class _AudioTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final audioController = AudioTrackController.to;
+    final equalizerController = Get.isRegistered<AudioEqualizerController>()
+        ? AudioEqualizerController.to
+        : Get.put(AudioEqualizerController());
     final volumeController = VolumeController.to;
     final supportsExternalAudio =
         SettingsController.to.settings.playbackBackend ==
@@ -152,6 +164,8 @@ class _AudioTab extends StatelessWidget {
             ],
           );
         }),
+        if (Platform.isLinux) const _AudioOutputSelector(),
+        if (Platform.isLinux) const _SystemVolumeControl(),
         if (supportsExternalAudio)
           Align(
             alignment: Alignment.centerRight,
@@ -165,16 +179,96 @@ class _AudioTab extends StatelessWidget {
         Expanded(
           child: Obx(() {
             final tracks = audioController.availableAudioTracks;
-            if (tracks.isEmpty) {
-              return Center(
-                child: Text(
-                  LocaleKeys.menuNoAdditionalTracks.tr,
-                  style: const TextStyle(color: RpColors.white_300),
-                ),
-              );
-            }
             return ListView(
               children: [
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    LocaleKeys.controlPanelUseEqualizer.tr,
+                    style: const TextStyle(color: RpColors.white),
+                  ),
+                  value: equalizerController.enabled.value,
+                  activeThumbColor: RpColors.accent,
+                  onChanged: (value) => unawaited(
+                    _runEqualizerAction(
+                      () => equalizerController.setEnabled(value),
+                    ),
+                  ),
+                ),
+                DropdownButton<String>(
+                  isExpanded: true,
+                  value: equalizerController.selectedPreset.value,
+                  hint: Text(LocaleKeys.controlPanelEqualizerPreset.tr),
+                  items: [
+                    for (final preset in AudioEqualizerPreset.values)
+                      DropdownMenuItem(
+                        value: preset.id,
+                        child: Text(preset.name),
+                      ),
+                    if (equalizerController.selectedPreset.value == 'custom')
+                      const DropdownMenuItem(
+                        value: 'custom',
+                        child: Text('Custom'),
+                      ),
+                  ],
+                  onChanged: (preset) {
+                    if (preset != null && preset != 'custom') {
+                      unawaited(
+                        _runEqualizerAction(
+                          () => equalizerController.selectPreset(preset),
+                        ),
+                      );
+                    }
+                  },
+                ),
+                for (var index = 0;
+                    index < equalizerController.gains.length;
+                    index++)
+                  ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      _equalizerFrequencyLabel(
+                        AudioEqualizerPreset.bandFrequencies[index],
+                      ),
+                      style: const TextStyle(color: RpColors.white),
+                    ),
+                    subtitle: Slider(
+                      value: equalizerController.gains[index],
+                      min: -20,
+                      max: 20,
+                      divisions: 80,
+                      activeColor: RpColors.accent,
+                      onChanged: equalizerController.enabled.value
+                          ? (value) =>
+                              equalizerController.setBandGain(index, value)
+                          : null,
+                      onChangeEnd: equalizerController.enabled.value
+                          ? (_) => unawaited(
+                                _runEqualizerAction(
+                                  equalizerController.applyAndSaveCustomGains,
+                                ),
+                              )
+                          : null,
+                    ),
+                    trailing: SizedBox(
+                      width: 52,
+                      child: Text(
+                        '${equalizerController.gains[index].toStringAsFixed(1)} dB',
+                        textAlign: TextAlign.end,
+                        style: const TextStyle(color: RpColors.white_300),
+                      ),
+                    ),
+                  ),
+                const Divider(color: RpColors.white_300),
+                if (tracks.isEmpty)
+                  ListTile(
+                    dense: true,
+                    title: Text(
+                      LocaleKeys.menuNoAdditionalTracks.tr,
+                      style: const TextStyle(color: RpColors.white_300),
+                    ),
+                  ),
                 for (final track in tracks)
                   ListTile(
                     dense: true,
@@ -196,6 +290,256 @@ class _AudioTab extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  String _equalizerFrequencyLabel(double frequency) => frequency >= 1000
+      ? '${(frequency / 1000).toStringAsFixed(frequency % 1000 == 0 ? 0 : 1)} kHz'
+      : '${frequency.round()} Hz';
+
+  Future<void> _runEqualizerAction(Future<void> Function() action) async {
+    try {
+      await action();
+    } on PlatformException catch (error) {
+      RpSnackbar.error(message: error.message ?? error.code);
+    } on StateError catch (error) {
+      RpSnackbar.error(message: error.message);
+    } on UnsupportedError catch (error) {
+      RpSnackbar.error(message: error.message ?? error.toString());
+    } on ArgumentError catch (error) {
+      RpSnackbar.error(message: error.message ?? error.toString());
+    }
+  }
+}
+
+class _AudioOutputSelector extends StatefulWidget {
+  const _AudioOutputSelector();
+
+  @override
+  State<_AudioOutputSelector> createState() => _AudioOutputSelectorState();
+}
+
+class _AudioOutputSelectorState extends State<_AudioOutputSelector> {
+  late final AudioOutputController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = Get.isRegistered<AudioOutputController>()
+        ? AudioOutputController.to
+        : Get.put(AudioOutputController());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_controller.refreshDevices());
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Obx(() {
+        final backend = SettingsController.to.settings.playbackBackend;
+        final defaultId = backend == PlaybackBackendKind.mpv ? 'auto' : '';
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                SizedBox(
+                  width: 132,
+                  child: Text(
+                    LocaleKeys.controlPanelAudioOutput.tr,
+                    style: const TextStyle(color: RpColors.white),
+                  ),
+                ),
+                Expanded(
+                  child: DropdownButton<String>(
+                    isExpanded: true,
+                    value: _controller.selectedDeviceId.value,
+                    items: [
+                      for (final device in _controller.devices)
+                        DropdownMenuItem(
+                          value: device.id,
+                          enabled: device.isAvailable,
+                          child: Text(
+                            device.id == defaultId
+                                ? LocaleKeys.controlPanelDefaultAudioOutput.tr
+                                : device.isAvailable
+                                    ? device.name
+                                    : '${LocaleKeys.controlPanelUnavailableAudioOutput.tr}: ${device.name}',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                    onChanged: _controller.isLoading.value
+                        ? null
+                        : (deviceId) {
+                            if (deviceId != null) {
+                              unawaited(_selectDevice(deviceId));
+                            }
+                          },
+                  ),
+                ),
+                IconButton(
+                  tooltip: LocaleKeys.controlPanelRefreshAudioOutputs.tr,
+                  onPressed: _controller.isLoading.value
+                      ? null
+                      : () => unawaited(_controller.refreshDevices()),
+                  icon: _controller.isLoading.value
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.refresh),
+                ),
+              ],
+            ),
+            if (backend != PlaybackBackendKind.mpv)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  LocaleKeys.controlPanelAudioOutputNextMedia.tr,
+                  style: const TextStyle(
+                    color: RpColors.white_300,
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+            if (_controller.error.value.isNotEmpty)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  _controller.error.value,
+                  style: const TextStyle(color: Colors.orangeAccent),
+                ),
+              ),
+          ],
+        );
+      });
+
+  Future<void> _selectDevice(String deviceId) async {
+    try {
+      await _controller.selectDevice(deviceId);
+    } on PlatformException catch (error) {
+      RpSnackbar.error(message: error.message ?? error.code);
+    } on StateError catch (error) {
+      RpSnackbar.error(message: error.message);
+    } on ArgumentError catch (error) {
+      RpSnackbar.error(message: error.message ?? error.toString());
+    }
+  }
+}
+
+class _SystemVolumeControl extends StatefulWidget {
+  const _SystemVolumeControl();
+
+  @override
+  State<_SystemVolumeControl> createState() => _SystemVolumeControlState();
+}
+
+class _SystemVolumeControlState extends State<_SystemVolumeControl> {
+  final _systemVolume = LinuxSystemVolume();
+  int? _volume;
+  String _error = '';
+  bool _isBusy = true;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_refresh());
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+        children: [
+          Row(
+            children: [
+              SizedBox(
+                width: 132,
+                child: Text(
+                  LocaleKeys.controlPanelSystemVolume.tr,
+                  style: const TextStyle(color: RpColors.white),
+                ),
+              ),
+              IconButton(
+                tooltip: LocaleKeys.controlPanelRefreshAudioOutputs.tr,
+                onPressed: _isBusy ? null : () => unawaited(_refresh()),
+                icon: const Icon(Icons.refresh),
+              ),
+              Expanded(
+                child: Slider(
+                  value: (_volume ?? 0).toDouble(),
+                  min: 0,
+                  max: 100,
+                  divisions: 100,
+                  activeColor: RpColors.accent,
+                  onChanged: _isBusy || _volume == null
+                      ? null
+                      : (value) => setState(() => _volume = value.round()),
+                  onChangeEnd: _isBusy || _volume == null
+                      ? null
+                      : (value) => unawaited(_setVolume(value.round())),
+                ),
+              ),
+              SizedBox(
+                width: 42,
+                child: Text(
+                  _volume == null ? '—' : '$_volume%',
+                  textAlign: TextAlign.end,
+                  style: const TextStyle(color: RpColors.white_300),
+                ),
+              ),
+            ],
+          ),
+          if (_error.isNotEmpty)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                '${LocaleKeys.controlPanelSystemVolumeUnavailable.tr} $_error',
+                style: const TextStyle(color: Colors.orangeAccent),
+              ),
+            ),
+        ],
+      );
+
+  Future<void> _refresh() async {
+    setState(() {
+      _isBusy = true;
+      _error = '';
+    });
+    try {
+      final volume = await _systemVolume.readPercent();
+      if (!mounted) return;
+      setState(() => _volume = volume);
+    } on ProcessException catch (error) {
+      _showVolumeError(error.message);
+    } on StateError catch (error) {
+      _showVolumeError(error.message);
+    } on FormatException catch (error) {
+      _showVolumeError(error.message);
+    } finally {
+      if (mounted) setState(() => _isBusy = false);
+    }
+  }
+
+  Future<void> _setVolume(int volume) async {
+    setState(() {
+      _isBusy = true;
+      _error = '';
+    });
+    try {
+      await _systemVolume.setPercent(volume);
+      if (mounted) setState(() => _volume = volume);
+    } on ProcessException catch (error) {
+      _showVolumeError(error.message);
+    } on StateError catch (error) {
+      _showVolumeError(error.message);
+    } on FormatException catch (error) {
+      _showVolumeError(error.message);
+    } finally {
+      if (mounted) setState(() => _isBusy = false);
+    }
+  }
+
+  void _showVolumeError(String error) {
+    if (mounted) setState(() => _error = error);
   }
 }
 

@@ -10,6 +10,7 @@ import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/developer/controller/developer_log_controller.dart';
 import 'package:rein_player/features/playback/controller/ab_loop_controller.dart';
+import 'package:rein_player/features/playback/controller/audio_equalizer_controller.dart';
 import 'package:rein_player/features/playback/controller/bookmark_controller.dart';
 import 'package:rein_player/features/playback/controller/chapter_title_skip_policy.dart';
 import 'package:rein_player/features/playback/controller/playback_repeat_policy.dart';
@@ -235,6 +236,9 @@ class VideoAndControlController extends GetxController {
       playbackBackend,
       videoSink: SettingsController.to.settings.gstreamerVideoSink,
     );
+    final equalizer = Get.isRegistered<AudioEqualizerController>()
+        ? AudioEqualizerController.to
+        : Get.put(AudioEqualizerController());
     try {
       String? v4l2TimeshiftLocation;
       if (media.isV4l2Timeshift) {
@@ -250,6 +254,13 @@ class VideoAndControlController extends GetxController {
       final playbackLocation =
           v4l2TimeshiftLocation ?? media.playbackLocation ?? media.location;
       if (playbackBackend == PlaybackBackendKind.mpv) {
+        final audioOutputDevice =
+            SettingsController.to.settings.mpvAudioOutputDevice;
+        if (audioOutputDevice.isNotEmpty && audioOutputDevice != 'auto') {
+          await videoPlayerController.player.setAudioDevice(
+            AudioDevice(audioOutputDevice, ''),
+          );
+        }
         await SubtitleController.to.applyLoadingPreferences(
           isOpticalDisc: LinuxMediaInputLocations.isOpticalDisc(media.location),
         );
@@ -262,6 +273,7 @@ class VideoAndControlController extends GetxController {
               media.isV4l2Timeshift ? null : media.audioCaptureDevice,
         );
       }
+      await equalizer.applyCurrentSettings();
     } catch (error) {
       if (media.isV4l2Timeshift) {
         await LinuxV4l2TimeshiftManager.stop();

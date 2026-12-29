@@ -47,6 +47,9 @@ void main() {
             'duration': 120.0,
             'error': '',
           },
+        'listAudioOutputDevices' => [
+            {'id': 'alsa:device-1', 'name': 'Built-in Audio'},
+          ],
         _ => true,
       };
     });
@@ -110,7 +113,8 @@ void main() {
     controller.onClose();
   }, skip: !Platform.isLinux);
 
-  testWidgets('passes saved areas and layout settings for Linux live PIP '
+  testWidgets(
+      'passes saved areas and layout settings for Linux live PIP '
       'capture', (tester) async {
     await tester.pumpWidget(const GetMaterialApp(home: SizedBox.shrink()));
     final settingsController = Get.put(SettingsController());
@@ -195,6 +199,44 @@ void main() {
     );
     expect(controller.gstreamerVideoSink.value, GStreamerVideoSink.glimagesink);
 
+    controller.onClose();
+  });
+
+  test('lists and selects a native audio output device', () async {
+    final controller = NativePlaybackBackendController();
+    await controller.setBackend(PlaybackBackendKind.gstreamer);
+
+    final devices =
+        await controller.listAudioOutputDevices(PlaybackBackendKind.gstreamer);
+    await controller.setAudioOutputDevice(
+      backend: PlaybackBackendKind.gstreamer,
+      deviceId: devices.single.id,
+    );
+
+    expect(devices.single.name, 'Built-in Audio');
+    expect(
+      calls
+          .lastWhere((call) => call.method == 'setAudioOutputDevice')
+          .arguments,
+      {'backend': 'gstreamer', 'deviceId': 'alsa:device-1'},
+    );
+    controller.onClose();
+  });
+
+  test('sends validated equalizer state to the Linux backend', () async {
+    final controller = NativePlaybackBackendController();
+    await controller.setAudioEqualizer(
+      enabled: true,
+      gains: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    );
+
+    expect(
+      calls.lastWhere((call) => call.method == 'setAudioEqualizer').arguments,
+      {
+        'enabled': true,
+        'gains': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+      },
+    );
     controller.onClose();
   });
 

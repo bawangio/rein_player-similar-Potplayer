@@ -73,6 +73,7 @@ class KeyboardPreferencesController extends GetxController {
     'open_screen_capture': LogicalKeyboardKey.keyS, // With Ctrl
     'open_browser_window': LogicalKeyboardKey.f9,
     'open_control_panel': LogicalKeyboardKey.f7,
+    'toggle_audio_equalizer': LogicalKeyboardKey.keyE, // With Shift
     'close_playback': LogicalKeyboardKey.f4,
     'toggle_playlist_window': LogicalKeyboardKey.f6,
     'open_about': LogicalKeyboardKey.f1,
@@ -165,6 +166,7 @@ class KeyboardPreferencesController extends GetxController {
         'open_screen_capture': LocaleKeys.kbdOpenScreenCapture.tr,
         'open_browser_window': LocaleKeys.kbdBrowserWindow.tr,
         'open_control_panel': LocaleKeys.kbdOpenControlPanel.tr,
+        'toggle_audio_equalizer': LocaleKeys.kbdToggleAudioEqualizer.tr,
         'close_playback': LocaleKeys.menuClosePlayback.tr,
         'toggle_playlist_window': LocaleKeys.menuPlaylist.tr,
         'open_about': LocaleKeys.menuAbout.tr,
@@ -298,6 +300,7 @@ class KeyboardPreferencesController extends GetxController {
   static const Map<String, int> _modifierMasks = {
     'big_seek_backward': 2,
     'big_seek_forward': 2,
+    'toggle_audio_equalizer': 2,
     'toggle_playlist': 1,
     'open_playback_system_info': 1,
     'toggle_developer_log': 1,

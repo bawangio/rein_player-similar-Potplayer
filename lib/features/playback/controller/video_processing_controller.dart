@@ -1009,12 +1009,13 @@ class VideoProcessingController extends GetxController {
     required String name,
     required String graph,
     required bool enabled,
+    String filterType = 'vf',
   }) async {
     final videoPlayer = VideoPlayer.getInstance;
     final appliedGraph = _appliedMpvFilters[name];
     if (!enabled) {
       if (appliedGraph != null) {
-        await videoPlayer.command(['vf', 'remove', '@$name']);
+        await videoPlayer.command([filterType, 'remove', '@$name']);
         _appliedMpvFilters.remove(name);
       }
       return;
@@ -1022,12 +1023,23 @@ class VideoProcessingController extends GetxController {
     if (videoPlayer.player.state.playlist.medias.isEmpty) return;
     if (appliedGraph == graph) return;
     if (appliedGraph != null) {
-      await videoPlayer.command(['vf', 'remove', '@$name']);
+      await videoPlayer.command([filterType, 'remove', '@$name']);
       _appliedMpvFilters.remove(name);
     }
-    await videoPlayer.command(['vf', 'add', '@$name:$graph']);
+    await videoPlayer.command([filterType, 'add', '@$name:$graph']);
     _appliedMpvFilters[name] = graph;
   }
+
+  Future<void> applyMpvAudioFilter({
+    required String graph,
+    required bool enabled,
+  }) =>
+      _applyMpvFilter(
+        name: 'reinplayer-audio-equalizer',
+        graph: graph,
+        enabled: enabled,
+        filterType: 'af',
+      );
 
   static String vapourSynthFilterGraph(String scriptPath) {
     final escapedPath = scriptPath

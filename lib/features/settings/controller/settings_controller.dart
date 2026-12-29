@@ -103,6 +103,38 @@ class SettingsController extends GetxController {
     update();
   }
 
+  Future<void> updateAudioOutputDevice(
+    PlaybackBackendKind backend,
+    String deviceId,
+  ) async {
+    switch (backend) {
+      case PlaybackBackendKind.mpv:
+        settings.mpvAudioOutputDevice = deviceId;
+      case PlaybackBackendKind.gstreamer:
+        settings.gstreamerAudioOutputDevice = deviceId;
+      case PlaybackBackendKind.vlc:
+        settings.vlcAudioOutputDevice = deviceId;
+    }
+    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
+    update();
+  }
+
+  Future<void> updateAudioEqualizer({
+    required bool enabled,
+    required String preset,
+    required List<double> gains,
+  }) async {
+    if (gains.length != 10 ||
+        gains.any((gain) => !gain.isFinite || gain < -20 || gain > 20)) {
+      throw ArgumentError.value(
+          gains, 'gains', 'Expected 10 gains from -20 to 20 dB.');
+    }
+    settings.audioEqualizerEnabled = enabled;
+    settings.audioEqualizerPreset = preset;
+    settings.audioEqualizerGains = List<double>.unmodifiable(gains);
+    await _saveSettings();
+  }
+
   Future<void> updateMpvHardwareDecodingEnabled(bool enabled) async {
     settings.mpvHardwareDecodingEnabled = enabled;
     await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());

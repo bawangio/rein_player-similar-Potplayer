@@ -528,6 +528,20 @@ class LocaleKeys {
   static const menuExitFullscreen = 'menu.exitFullscreen';
   static const menuControlPanel = 'menu.controlPanel';
   static const controlPanelVolume = 'controlPanel.volume';
+  static const controlPanelSystemVolume = 'controlPanel.systemVolume';
+  static const controlPanelUseEqualizer = 'controlPanel.useEqualizer';
+  static const controlPanelEqualizerPreset = 'controlPanel.equalizerPreset';
+  static const controlPanelAudioOutput = 'controlPanel.audioOutput';
+  static const controlPanelDefaultAudioOutput =
+      'controlPanel.defaultAudioOutput';
+  static const controlPanelAudioOutputNextMedia =
+      'controlPanel.audioOutputNextMedia';
+  static const controlPanelUnavailableAudioOutput =
+      'controlPanel.unavailableAudioOutput';
+  static const controlPanelSystemVolumeUnavailable =
+      'controlPanel.systemVolumeUnavailable';
+  static const controlPanelRefreshAudioOutputs =
+      'controlPanel.refreshAudioOutputs';
   static const controlPanelBrightness = 'controlPanel.brightness';
   static const controlPanelContrast = 'controlPanel.contrast';
   static const controlPanelSaturation = 'controlPanel.saturation';
@@ -1116,6 +1130,7 @@ class LocaleKeys {
   static const kbdOpenScreenCapture = 'kbd.openScreenCapture';
   static const kbdBrowserWindow = 'kbd.browserWindow';
   static const kbdOpenControlPanel = 'kbd.openControlPanel';
+  static const kbdToggleAudioEqualizer = 'kbd.toggleAudioEqualizer';
   static const kbdOpenMenuNavigator = 'kbd.openMenuNavigator';
   static const kbdOpenSubtitleNavigator = 'kbd.openSubtitleNavigator';
   static const kbdScreenCaptureSettings = 'kbd.screenCaptureSettings';

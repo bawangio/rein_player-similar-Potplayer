@@ -33,6 +33,28 @@ class LinuxAudioCaptureDevice {
   }
 }
 
+class LinuxAudioOutputDevice {
+  const LinuxAudioOutputDevice({
+    required this.id,
+    required this.name,
+  });
+
+  final String id;
+  final String name;
+
+  static LinuxAudioOutputDevice fromPlatformValue(Object? value) {
+    if (value is! Map) {
+      throw const FormatException('Invalid native audio output device.');
+    }
+    final id = value['id'];
+    final name = value['name'];
+    if (id is! String || id.isEmpty || name is! String || name.isEmpty) {
+      throw const FormatException('Invalid native audio output device.');
+    }
+    return LinuxAudioOutputDevice(id: id, name: name);
+  }
+}
+
 class NativePlaybackBackendController extends GetxController {
   static NativePlaybackBackendController get to => Get.find();
 
@@ -92,11 +114,23 @@ class NativePlaybackBackendController extends GetxController {
     GStreamerVideoSink videoSink = GStreamerVideoSink.flutterTexture,
   }) async {
     try {
+      final settings = Get.isRegistered<SettingsController>()
+          ? SettingsController.to.settings
+          : null;
+      final audioOutputDevice = switch (backend) {
+        PlaybackBackendKind.mpv => settings?.mpvAudioOutputDevice ?? 'auto',
+        PlaybackBackendKind.gstreamer =>
+          settings?.gstreamerAudioOutputDevice ?? '',
+        PlaybackBackendKind.vlc => settings?.vlcAudioOutputDevice ?? '',
+      };
       if (backend == PlaybackBackendKind.mpv) {
         if (Platform.isLinux && _initialization != null) {
           await _channel.invokeMethod<void>(
             'setBackend',
-            {'backend': backend.name},
+            {
+              'backend': backend.name,
+              'audioOutputDevice': audioOutputDevice,
+            },
           );
         }
         _backend = backend;
@@ -121,7 +155,10 @@ class NativePlaybackBackendController extends GetxController {
       }
       await _channel.invokeMethod<void>(
         'setBackend',
-        {'backend': backend.name},
+        {
+          'backend': backend.name,
+          'audioOutputDevice': audioOutputDevice,
+        },
       );
       _backend = backend;
       gstreamerVideoSink.value = selectedSink;
@@ -169,6 +206,66 @@ class NativePlaybackBackendController extends GetxController {
     return devices
         .map(LinuxAudioCaptureDevice.fromPlatformValue)
         .toList(growable: false);
+  }
+
+  Future<List<LinuxAudioOutputDevice>> listAudioOutputDevices(
+    PlaybackBackendKind backend,
+  ) async {
+    if (!Platform.isLinux || backend == PlaybackBackendKind.mpv) {
+      throw UnsupportedError(
+        'Native audio output enumeration requires GStreamer or VLC on Linux.',
+      );
+    }
+    await _ensureInitialized();
+    final devices = await _channel.invokeMethod<List<Object?>>(
+      'listAudioOutputDevices',
+      {'backend': backend.name},
+    );
+    if (devices == null) {
+      throw StateError('The native audio output device list was not returned.');
+    }
+    return devices
+        .map(LinuxAudioOutputDevice.fromPlatformValue)
+        .toList(growable: false);
+  }
+
+  Future<void> setAudioOutputDevice({
+    required PlaybackBackendKind backend,
+    required String deviceId,
+  }) async {
+    if (!Platform.isLinux || backend == PlaybackBackendKind.mpv) {
+      throw UnsupportedError(
+        'Native audio output selection requires GStreamer or VLC on Linux.',
+      );
+    }
+    if (deviceId.length > 4096) {
+      throw ArgumentError.value(deviceId, 'deviceId', 'Device ID is too long.');
+    }
+    await _ensureInitialized();
+    await _channel.invokeMethod<void>(
+      'setAudioOutputDevice',
+      {'backend': backend.name, 'deviceId': deviceId},
+    );
+  }
+
+  Future<void> setAudioEqualizer({
+    required bool enabled,
+    required List<double> gains,
+  }) async {
+    if (!Platform.isLinux) {
+      throw UnsupportedError(
+          'Native audio equalizers are available on Linux only.');
+    }
+    if (gains.length != 10 ||
+        gains.any((gain) => !gain.isFinite || gain < -20 || gain > 20)) {
+      throw ArgumentError.value(
+          gains, 'gains', 'Expected 10 gains from -20 to 20 dB.');
+    }
+    await _ensureInitialized();
+    await _channel.invokeMethod<void>(
+      'setAudioEqualizer',
+      {'enabled': enabled, 'gains': gains},
+    );
   }
 
   Future<int> findBluRayMainPlaylist({

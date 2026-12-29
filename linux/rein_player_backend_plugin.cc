@@ -63,6 +63,13 @@ struct Plugin {
   GstElement* video_filter = nullptr;
   GstElement* video_balance = nullptr;
   GstElement* audio_volume = nullptr;
+  GstElement* audio_equalizer = nullptr;
+  bool audio_equalizer_enabled = false;
+  std::vector<double> audio_equalizer_gains =
+      std::vector<double>(10, 0.0);
+  std::string gstreamer_audio_output_device;
+  std::string active_gstreamer_audio_output_device;
+  std::string vlc_audio_output_device;
   GstElement* gaussian_blur = nullptr;
   GstElement* gamma = nullptr;
   GstElement* video_crop = nullptr;
@@ -114,6 +121,122 @@ struct Plugin {
   std::string v4l2_timeshift_error;
   PortalCaptureRequest* active_portal_capture_request = nullptr;
 };
+
+constexpr std::array<double, 10> kAudioEqualizerFrequencies = {
+    60, 170, 310, 600, 1000, 3000, 6000, 12000, 14000, 16000};
+
+bool set_gstreamer_audio_equalizer_bands(
+    GstElement* equalizer,
+    const std::vector<double>& gains,
+    std::string* error) {
+  if (gains.size() != kAudioEqualizerFrequencies.size()) {
+    *error = "The audio equalizer requires exactly ten frequency bands.";
+    return false;
+  }
+  g_object_set(equalizer, "num-bands",
+               static_cast<guint>(kAudioEqualizerFrequencies.size()), nullptr);
+  for (guint index = 0; index < kAudioEqualizerFrequencies.size(); ++index) {
+    GObject* band =
+        gst_child_proxy_get_child_by_index(GST_CHILD_PROXY(equalizer), index);
+    if (band == nullptr) {
+      *error = "GStreamer could not create the requested equalizer bands.";
+      return false;
+    }
+    const double frequency = kAudioEqualizerFrequencies[index];
+    const double bandwidth = frequency * 0.5;
+    g_object_set(band, "freq", frequency, "bandwidth", bandwidth, "gain",
+                 gains[index], nullptr);
+    gst_object_unref(band);
+  }
+  return true;
+}
+
+bool configure_gstreamer_audio_equalizer(Plugin* plugin,
+                                         GstElement* pipeline,
+                                         std::string* error) {
+  if (!plugin->audio_equalizer_enabled) {
+    g_object_set(pipeline, "audio-filter", nullptr, nullptr);
+    plugin->audio_equalizer = nullptr;
+    return true;
+  }
+
+  GstElement* equalizer = plugin->audio_equalizer;
+  const bool created = equalizer == nullptr;
+  if (created) {
+    equalizer = gst_element_factory_make("equalizer-nbands", nullptr);
+  }
+  if (equalizer == nullptr) {
+    *error = "The GStreamer N-band equalizer plugin is unavailable.";
+    return false;
+  }
+  if (!set_gstreamer_audio_equalizer_bands(
+          equalizer, plugin->audio_equalizer_gains, error)) {
+    if (created) gst_object_unref(equalizer);
+    return false;
+  }
+  g_object_set(pipeline, "audio-filter", equalizer, nullptr);
+  if (created) gst_object_unref(equalizer);
+  plugin->audio_equalizer = equalizer;
+  return true;
+}
+
+double interpolate_equalizer_gain(double frequency,
+                                  const std::vector<double>& gains) {
+  if (frequency <= kAudioEqualizerFrequencies.front()) return gains.front();
+  for (size_t index = 1; index < kAudioEqualizerFrequencies.size(); ++index) {
+    const double upper = kAudioEqualizerFrequencies[index];
+    if (frequency <= upper) {
+      const double lower = kAudioEqualizerFrequencies[index - 1];
+      const double fraction =
+          (std::log(frequency) - std::log(lower)) /
+          (std::log(upper) - std::log(lower));
+      return gains[index - 1] + (gains[index] - gains[index - 1]) * fraction;
+    }
+  }
+  return gains.back();
+}
+
+bool apply_vlc_audio_equalizer(Plugin* plugin, std::string* error) {
+  if (plugin->vlc_player == nullptr) return true;
+  if (!plugin->audio_equalizer_enabled) {
+    if (libvlc_media_player_set_equalizer(plugin->vlc_player, nullptr) != 0) {
+      *error = "libVLC could not disable the audio equalizer.";
+      return false;
+    }
+    return true;
+  }
+
+  libvlc_equalizer_t* equalizer = libvlc_audio_equalizer_new();
+  if (equalizer == nullptr) {
+    *error = "libVLC could not create an audio equalizer.";
+    return false;
+  }
+  const unsigned band_count = libvlc_audio_equalizer_get_band_count();
+  for (unsigned index = 0; index < band_count; ++index) {
+    const double frequency =
+        libvlc_audio_equalizer_get_band_frequency(index);
+    const double gain = interpolate_equalizer_gain(
+        frequency, plugin->audio_equalizer_gains);
+    if (libvlc_audio_equalizer_set_amp_at_index(
+            equalizer, static_cast<float>(gain), index) != 0) {
+      libvlc_audio_equalizer_release(equalizer);
+      *error = "libVLC rejected an audio equalizer band value.";
+      return false;
+    }
+  }
+  const int result =
+      libvlc_media_player_set_equalizer(plugin->vlc_player, equalizer);
+  libvlc_audio_equalizer_release(equalizer);
+  if (result != 0) {
+    *error = "libVLC could not apply the audio equalizer.";
+    return false;
+  }
+  return true;
+}
+
+GstDevice* find_gstreamer_audio_device(const std::string& identifier,
+                                       const char* device_class,
+                                       std::string* error);
 
 struct CaptureRequest {
   FlMethodCall* call;
@@ -608,6 +731,7 @@ void destroy_gstreamer_pipeline(Plugin* plugin) {
     close_live_screen_capture_session(plugin);
     plugin->live_v4l2_audio_capture = false;
     plugin->audio_volume = nullptr;
+    plugin->audio_equalizer = nullptr;
     plugin->audio_capture_device.clear();
     return;
   }
@@ -628,8 +752,10 @@ void destroy_gstreamer_pipeline(Plugin* plugin) {
   }
   gst_object_unref(plugin->pipeline);
   plugin->pipeline = nullptr;
+  plugin->active_gstreamer_audio_output_device.clear();
   plugin->video_sink = nullptr;
   plugin->audio_volume = nullptr;
+  plugin->audio_equalizer = nullptr;
   plugin->aspect_crop = nullptr;
   plugin->video_balance = nullptr;
   plugin->gaussian_blur = nullptr;
@@ -996,6 +1122,19 @@ gboolean initialize_gstreamer(Plugin* plugin, std::string* error) {
     g_once_init_leave(&initialized, 1);
   }
 
+  GstElement* audio_sink = nullptr;
+  if (!plugin->gstreamer_audio_output_device.empty()) {
+    GstDevice* device = find_gstreamer_audio_device(
+        plugin->gstreamer_audio_output_device, "Audio/Sink", error);
+    if (device == nullptr) return FALSE;
+    audio_sink = gst_device_create_element(device, "rein-player-audio-output");
+    gst_object_unref(device);
+    if (audio_sink == nullptr) {
+      *error = "The selected GStreamer audio output could not be created.";
+      return FALSE;
+    }
+  }
+
   GstElement* pipeline = gst_element_factory_make("playbin", nullptr);
   const char* sink_factory = "appsink";
   if (plugin->gstreamer_video_sink == "glimagesink") {
@@ -1066,6 +1205,9 @@ gboolean initialize_gstreamer(Plugin* plugin, std::string* error) {
         std::any_of(gl_shaders.begin(), gl_shaders.end(),
                     [](GstElement* shader) { return shader == nullptr; }) ||
         gl_download == nullptr || post_shader_convert == nullptr))) {
+    if (audio_sink != nullptr) {
+      gst_object_unref(audio_sink);
+    }
     if (pipeline != nullptr) {
       gst_object_unref(pipeline);
     }
@@ -1161,6 +1303,9 @@ gboolean initialize_gstreamer(Plugin* plugin, std::string* error) {
                               video_flip, deinterlace, nullptr);
   }
   if (!filter_linked) {
+    if (audio_sink != nullptr) {
+      gst_object_unref(audio_sink);
+    }
     gst_object_unref(pipeline);
     gst_object_unref(sink);
     gst_object_unref(video_filter);
@@ -1178,6 +1323,9 @@ gboolean initialize_gstreamer(Plugin* plugin, std::string* error) {
     g_object_set(sink, "sync", TRUE, nullptr);
   } else {
     if (!GST_IS_VIDEO_OVERLAY(sink)) {
+      if (audio_sink != nullptr) {
+        gst_object_unref(audio_sink);
+      }
       gst_object_unref(pipeline);
       gst_object_unref(sink);
       gst_object_unref(video_filter);
@@ -1187,6 +1335,9 @@ gboolean initialize_gstreamer(Plugin* plugin, std::string* error) {
     }
     const guintptr handle = get_gstreamer_overlay_handle(plugin);
     if (handle == 0) {
+      if (audio_sink != nullptr) {
+        gst_object_unref(audio_sink);
+      }
       gst_object_unref(pipeline);
       gst_object_unref(sink);
       gst_object_unref(video_filter);
@@ -1224,6 +1375,10 @@ gboolean initialize_gstreamer(Plugin* plugin, std::string* error) {
   }
   g_object_set(pipeline, "video-sink", sink, nullptr);
   g_object_set(pipeline, "video-filter", video_filter, nullptr);
+  if (audio_sink != nullptr) {
+    g_object_set(pipeline, "audio-sink", audio_sink, nullptr);
+    gst_object_unref(audio_sink);
+  }
   g_signal_connect(pipeline, "source-setup",
                    G_CALLBACK(on_gstreamer_source_setup), plugin);
   plugin->about_to_finish_handler =
@@ -1237,6 +1392,12 @@ gboolean initialize_gstreamer(Plugin* plugin, std::string* error) {
       gst_bus_add_watch(bus, on_gstreamer_bus_message, plugin);
   gst_object_unref(bus);
   plugin->pipeline = pipeline;
+  plugin->active_gstreamer_audio_output_device =
+      plugin->gstreamer_audio_output_device;
+  if (!configure_gstreamer_audio_equalizer(plugin, pipeline, error)) {
+    destroy_gstreamer_pipeline(plugin);
+    return FALSE;
+  }
   return TRUE;
 }
 
@@ -1266,6 +1427,11 @@ bool parse_media_uri(const gchar* location, gchar** uri, std::string* error) {
 GstStateChangeReturn open_gstreamer_media(Plugin* plugin,
                                           const gchar* location,
                                           std::string* error) {
+  if (plugin->pipeline != nullptr &&
+      plugin->active_gstreamer_audio_output_device !=
+          plugin->gstreamer_audio_output_device) {
+    destroy_gstreamer_pipeline(plugin);
+  }
   if (plugin->pipeline == nullptr &&
       !initialize_gstreamer(plugin, error)) {
     return GST_STATE_CHANGE_FAILURE;
@@ -1765,7 +1931,7 @@ bool create_live_screen_pip_capture_pipeline(
   return true;
 }
 
-std::string audio_capture_device_identifier(GstDevice* device) {
+std::string audio_device_identifier(GstDevice* device) {
   const gchar* device_class = gst_device_get_device_class(device);
   const gchar* display_name = gst_device_get_display_name(device);
   GstStructure* properties = gst_device_get_properties(device);
@@ -1780,24 +1946,27 @@ std::string audio_capture_device_identifier(GstDevice* device) {
   return identifier;
 }
 
-GstDeviceMonitor* start_audio_capture_device_monitor(std::string* error) {
+GstDeviceMonitor* start_audio_device_monitor(const char* device_class,
+                                             std::string* error) {
   GstDeviceMonitor* monitor = gst_device_monitor_new();
   if (monitor == nullptr) {
     *error = "Could not create the GStreamer audio device monitor.";
     return nullptr;
   }
-  gst_device_monitor_add_filter(monitor, "Audio/Source", nullptr);
+  gst_device_monitor_add_filter(monitor, device_class, nullptr);
   if (!gst_device_monitor_start(monitor)) {
-    *error = "Could not enumerate GStreamer audio capture sources.";
+    *error = std::string("Could not enumerate GStreamer ") + device_class +
+             " devices.";
     gst_object_unref(monitor);
     return nullptr;
   }
   return monitor;
 }
 
-FlValue* list_audio_capture_devices(std::string* error) {
+FlValue* list_gstreamer_audio_devices(const char* device_class,
+                                      std::string* error) {
   if (!gst_is_initialized()) gst_init(nullptr, nullptr);
-  GstDeviceMonitor* monitor = start_audio_capture_device_monitor(error);
+  GstDeviceMonitor* monitor = start_audio_device_monitor(device_class, error);
   if (monitor == nullptr) return nullptr;
 
   FlValue* result = fl_value_new_list();
@@ -1808,7 +1977,7 @@ FlValue* list_audio_capture_devices(std::string* error) {
     fl_value_set_string_take(
         entry, "id",
         fl_value_new_string(
-            audio_capture_device_identifier(device).c_str()));
+            audio_device_identifier(device).c_str()));
     const gchar* display_name = gst_device_get_display_name(device);
     fl_value_set_string_take(
         entry, "name",
@@ -1820,6 +1989,14 @@ FlValue* list_audio_capture_devices(std::string* error) {
   gst_device_monitor_stop(monitor);
   gst_object_unref(monitor);
   return result;
+}
+
+FlValue* list_audio_capture_devices(std::string* error) {
+  return list_gstreamer_audio_devices("Audio/Source", error);
+}
+
+FlValue* list_audio_output_devices(std::string* error) {
+  return list_gstreamer_audio_devices("Audio/Sink", error);
 }
 
 struct BluRayPlaylistRequest {
@@ -2057,15 +2234,16 @@ void list_bluray_playlists_in_background(GTask* task,
   g_task_return_boolean(task, TRUE);
 }
 
-GstDevice* find_audio_capture_device(const std::string& identifier,
-                                     std::string* error) {
-  GstDeviceMonitor* monitor = start_audio_capture_device_monitor(error);
+GstDevice* find_gstreamer_audio_device(const std::string& identifier,
+                                       const char* device_class,
+                                       std::string* error) {
+  GstDeviceMonitor* monitor = start_audio_device_monitor(device_class, error);
   if (monitor == nullptr) return nullptr;
   GstDevice* selected = nullptr;
   GList* devices = gst_device_monitor_get_devices(monitor);
   for (GList* item = devices; item != nullptr; item = item->next) {
     auto* device = GST_DEVICE(item->data);
-    if (audio_capture_device_identifier(device) == identifier) {
+    if (audio_device_identifier(device) == identifier) {
       selected = GST_DEVICE(gst_object_ref(device));
     }
     gst_object_unref(device);
@@ -2074,7 +2252,8 @@ GstDevice* find_audio_capture_device(const std::string& identifier,
   gst_device_monitor_stop(monitor);
   gst_object_unref(monitor);
   if (selected == nullptr) {
-    *error = "The selected audio capture device is no longer available.";
+    *error = std::string("The selected GStreamer ") + device_class +
+             " device is no longer available.";
   }
   return selected;
 }
@@ -2084,7 +2263,7 @@ bool create_live_v4l2_audio_capture_pipeline(Plugin* plugin,
                                             std::string* error) {
   if (!gst_is_initialized()) gst_init(nullptr, nullptr);
   GstDevice* audio_device =
-      find_audio_capture_device(audio_device_id, error);
+      find_gstreamer_audio_device(audio_device_id, "Audio/Source", error);
   if (audio_device == nullptr) return false;
 
   GstElement* pipeline = gst_pipeline_new("rein-player-v4l2-audio-capture");
@@ -2099,12 +2278,17 @@ bool create_live_v4l2_audio_capture_pipeline(Plugin* plugin,
   GstElement* audio_convert = gst_element_factory_make("audioconvert", nullptr);
   GstElement* audio_resample = gst_element_factory_make("audioresample", nullptr);
   GstElement* audio_volume = gst_element_factory_make("volume", nullptr);
+  GstElement* audio_equalizer =
+      plugin->audio_equalizer_enabled
+          ? gst_element_factory_make("equalizer-nbands", nullptr)
+          : nullptr;
   GstElement* audio_sink = gst_element_factory_make("autoaudiosink", nullptr);
   if (pipeline == nullptr || video_source == nullptr ||
       video_convert == nullptr || caps_filter == nullptr ||
       video_sink == nullptr || audio_source == nullptr ||
       audio_queue == nullptr || audio_convert == nullptr ||
       audio_resample == nullptr || audio_volume == nullptr ||
+      (plugin->audio_equalizer_enabled && audio_equalizer == nullptr) ||
       audio_sink == nullptr) {
     if (pipeline != nullptr) gst_object_unref(pipeline);
     if (video_source != nullptr) gst_object_unref(video_source);
@@ -2116,11 +2300,29 @@ bool create_live_v4l2_audio_capture_pipeline(Plugin* plugin,
     if (audio_convert != nullptr) gst_object_unref(audio_convert);
     if (audio_resample != nullptr) gst_object_unref(audio_resample);
     if (audio_volume != nullptr) gst_object_unref(audio_volume);
+    if (audio_equalizer != nullptr) gst_object_unref(audio_equalizer);
     if (audio_sink != nullptr) gst_object_unref(audio_sink);
     *error = "Synchronized V4L2 audio capture requires GStreamer video, "
              "audio, and output sink plugins (apt packages "
              "gstreamer1.0-plugins-good, gstreamer1.0-alsa, and "
              "gstreamer1.0-pipewire).";
+    return false;
+  }
+  if (audio_equalizer != nullptr &&
+      !set_gstreamer_audio_equalizer_bands(
+          audio_equalizer, plugin->audio_equalizer_gains, error)) {
+    gst_object_unref(pipeline);
+    gst_object_unref(video_source);
+    gst_object_unref(video_convert);
+    gst_object_unref(caps_filter);
+    gst_object_unref(video_sink);
+    gst_object_unref(audio_source);
+    gst_object_unref(audio_queue);
+    gst_object_unref(audio_convert);
+    gst_object_unref(audio_resample);
+    gst_object_unref(audio_volume);
+    gst_object_unref(audio_equalizer);
+    gst_object_unref(audio_sink);
     return false;
   }
 
@@ -2139,6 +2341,7 @@ bool create_live_v4l2_audio_capture_pipeline(Plugin* plugin,
     gst_object_unref(audio_convert);
     gst_object_unref(audio_resample);
     gst_object_unref(audio_volume);
+    if (audio_equalizer != nullptr) gst_object_unref(audio_equalizer);
     gst_object_unref(audio_sink);
     *error = "The V4L2 source does not accept a capture device path.";
     return false;
@@ -2158,11 +2361,18 @@ bool create_live_v4l2_audio_capture_pipeline(Plugin* plugin,
       GST_BIN(pipeline), video_source, video_convert, caps_filter, video_sink,
       audio_source, audio_queue, audio_convert, audio_resample, audio_volume,
       audio_sink, nullptr);
+  if (audio_equalizer != nullptr) {
+    gst_bin_add(GST_BIN(pipeline), audio_equalizer);
+  }
   if (!gst_element_link_many(video_source, video_convert, caps_filter,
                              video_sink, nullptr) ||
-      !gst_element_link_many(audio_source, audio_queue, audio_convert,
-                             audio_resample, audio_volume, audio_sink,
-                             nullptr)) {
+      (audio_equalizer == nullptr
+           ? !gst_element_link_many(audio_source, audio_queue, audio_convert,
+                                    audio_resample, audio_volume, audio_sink,
+                                    nullptr)
+           : !gst_element_link_many(audio_source, audio_queue, audio_convert,
+                                    audio_resample, audio_equalizer,
+                                    audio_volume, audio_sink, nullptr))) {
     gst_object_unref(pipeline);
     *error = "Could not link the synchronized V4L2 audio capture pipeline.";
     return false;
@@ -2179,6 +2389,7 @@ bool create_live_v4l2_audio_capture_pipeline(Plugin* plugin,
   plugin->pipeline = pipeline;
   plugin->video_sink = video_sink;
   plugin->audio_volume = audio_volume;
+  plugin->audio_equalizer = audio_equalizer;
   plugin->aspect_crop = nullptr;
   plugin->video_balance = nullptr;
   plugin->gaussian_blur = nullptr;
@@ -2303,7 +2514,8 @@ bool create_v4l2_timeshift_pipeline(Plugin* plugin,
 
   GstDevice* audio_device = nullptr;
   if (!audio_device_id.empty()) {
-    audio_device = find_audio_capture_device(audio_device_id, error);
+    audio_device = find_gstreamer_audio_device(
+        audio_device_id, "Audio/Source", error);
     if (audio_device == nullptr) {
       stop_v4l2_timeshift(plugin);
       return false;
@@ -2573,9 +2785,41 @@ bool open_vlc_media(Plugin* plugin,
 
   plugin->completed = false;
   plugin->error.clear();
+  libvlc_audio_output_device_set(
+      plugin->vlc_player, nullptr,
+      plugin->vlc_audio_output_device.empty()
+          ? nullptr
+          : plugin->vlc_audio_output_device.c_str());
   libvlc_media_player_set_media(plugin->vlc_player, media);
   libvlc_media_release(media);
+  if (!apply_vlc_audio_equalizer(plugin, error)) return false;
   return true;
+}
+
+FlValue* list_vlc_audio_output_devices(Plugin* plugin, std::string* error) {
+  if (!initialize_vlc(plugin, error)) return nullptr;
+
+  FlValue* result = fl_value_new_list();
+  libvlc_audio_output_device_t* devices =
+      libvlc_audio_output_device_enum(plugin->vlc_player);
+  for (auto* device = devices; device != nullptr; device = device->p_next) {
+    if (device->psz_device == nullptr || device->psz_device[0] == '\0') {
+      continue;
+    }
+    FlValue* entry = fl_value_new_map();
+    fl_value_set_string_take(
+        entry, "id", fl_value_new_string(device->psz_device));
+    fl_value_set_string_take(
+        entry, "name",
+        fl_value_new_string(device->psz_description == nullptr
+                                ? device->psz_device
+                                : device->psz_description));
+    fl_value_append_take(result, entry);
+  }
+  if (devices != nullptr) {
+    libvlc_audio_output_device_list_release(devices);
+  }
+  return result;
 }
 
 bool player_is_playing(Plugin* plugin) {
@@ -3927,6 +4171,130 @@ void on_method_call(FlMethodChannel* channel,
     }
     return;
   }
+  if (g_strcmp0(method, "listAudioOutputDevices") == 0) {
+    const gchar* backend = get_string_argument(arguments, "backend");
+    std::string error;
+    FlValue* devices = nullptr;
+    if (g_strcmp0(backend, "gstreamer") == 0) {
+      devices = list_audio_output_devices(&error);
+    } else if (g_strcmp0(backend, "vlc") == 0) {
+      devices = list_vlc_audio_output_devices(plugin, &error);
+    } else {
+      error = "Choose GStreamer or VLC to enumerate native output devices.";
+    }
+    if (devices == nullptr) {
+      respond_error(call, "audio_output_devices_unavailable", error);
+    } else {
+      respond(call, devices);
+    }
+    return;
+  }
+  if (g_strcmp0(method, "setAudioEqualizer") == 0) {
+    FlValue* enabled_value = fl_value_lookup_string(arguments, "enabled");
+    FlValue* gains_value = fl_value_lookup_string(arguments, "gains");
+    if (enabled_value == nullptr ||
+        fl_value_get_type(enabled_value) != FL_VALUE_TYPE_BOOL ||
+        gains_value == nullptr ||
+        fl_value_get_type(gains_value) != FL_VALUE_TYPE_LIST ||
+        fl_value_get_length(gains_value) != kAudioEqualizerFrequencies.size()) {
+      respond_error(call, "invalid_audio_equalizer",
+                    "The audio equalizer requires an enabled flag and ten bands.");
+      return;
+    }
+
+    std::vector<double> gains;
+    gains.reserve(kAudioEqualizerFrequencies.size());
+    for (size_t index = 0; index < kAudioEqualizerFrequencies.size(); ++index) {
+      FlValue* gain_value = fl_value_get_list_value(gains_value, index);
+      double gain = 0;
+      if (gain_value == nullptr ||
+          (fl_value_get_type(gain_value) != FL_VALUE_TYPE_INT &&
+           fl_value_get_type(gain_value) != FL_VALUE_TYPE_FLOAT)) {
+        respond_error(call, "invalid_audio_equalizer",
+                      "Each audio equalizer band must be a number.");
+        return;
+      }
+      gain = fl_value_get_type(gain_value) == FL_VALUE_TYPE_INT
+                 ? static_cast<double>(fl_value_get_int(gain_value))
+                 : fl_value_get_float(gain_value);
+      if (!std::isfinite(gain) || gain < -20 || gain > 20) {
+        respond_error(call, "invalid_audio_equalizer",
+                      "Audio equalizer bands must be from -20 to 20 dB.");
+        return;
+      }
+      gains.push_back(gain);
+    }
+
+    const bool enabled = fl_value_get_bool(enabled_value);
+    const auto previous_enabled = plugin->audio_equalizer_enabled;
+    const auto previous_gains = plugin->audio_equalizer_gains;
+    plugin->audio_equalizer_enabled = enabled;
+    plugin->audio_equalizer_gains = std::move(gains);
+    std::string error;
+    bool success = true;
+    if (plugin->backend == Backend::kGStreamer &&
+        plugin->pipeline != nullptr && !plugin->live_screen_capture &&
+        !plugin->live_v4l2_audio_capture) {
+      success = configure_gstreamer_audio_equalizer(
+          plugin, plugin->pipeline, &error);
+    } else if (plugin->backend == Backend::kGStreamer &&
+               plugin->live_v4l2_audio_capture) {
+      if (plugin->audio_equalizer == nullptr && enabled) {
+        success = false;
+        error = "Stop and reopen live V4L2 capture before enabling its audio equalizer.";
+      } else if (plugin->audio_equalizer != nullptr) {
+        const auto applied_gains =
+            enabled ? plugin->audio_equalizer_gains
+                    : std::vector<double>(kAudioEqualizerFrequencies.size(),
+                                          0.0);
+        success = set_gstreamer_audio_equalizer_bands(
+            plugin->audio_equalizer, applied_gains, &error);
+      }
+    } else if (plugin->backend == Backend::kVlc) {
+      success = apply_vlc_audio_equalizer(plugin, &error);
+    }
+    if (!success) {
+      if (plugin->live_v4l2_audio_capture &&
+          plugin->audio_equalizer != nullptr) {
+        std::string restore_error;
+        const auto restore_gains =
+            previous_enabled
+                ? previous_gains
+                : std::vector<double>(kAudioEqualizerFrequencies.size(), 0.0);
+        if (!set_gstreamer_audio_equalizer_bands(
+                plugin->audio_equalizer, restore_gains, &restore_error)) {
+          error += " Also failed to restore the previous equalizer state: " +
+                   restore_error;
+        }
+      }
+      plugin->audio_equalizer_enabled = previous_enabled;
+      plugin->audio_equalizer_gains = previous_gains;
+      respond_error(call, "audio_equalizer_unavailable", error);
+    } else {
+      respond(call, fl_value_new_bool(true));
+    }
+    return;
+  }
+  if (g_strcmp0(method, "setAudioOutputDevice") == 0) {
+    const gchar* backend = get_string_argument(arguments, "backend");
+    const gchar* device_id = get_string_argument(arguments, "deviceId");
+    if (device_id == nullptr || std::strlen(device_id) > 4096) {
+      respond_error(call, "invalid_audio_output_device",
+                    "A valid audio output device ID is required.");
+      return;
+    }
+    if (g_strcmp0(backend, "gstreamer") == 0) {
+      plugin->gstreamer_audio_output_device = device_id;
+    } else if (g_strcmp0(backend, "vlc") == 0) {
+      plugin->vlc_audio_output_device = device_id;
+    } else {
+      respond_error(call, "unsupported_audio_output_backend",
+                    "Native output selection requires GStreamer or VLC.");
+      return;
+    }
+    respond(call, fl_value_new_bool(true));
+    return;
+  }
   if (g_strcmp0(method, "findBluRayMainPlaylist") == 0) {
     const gchar* device_path = get_string_argument(arguments, "devicePath");
     const double minimum_title_length_seconds =
@@ -4108,6 +4476,8 @@ void on_method_call(FlMethodChannel* channel,
   }
   if (g_strcmp0(method, "setBackend") == 0) {
     const gchar* backend = get_string_argument(arguments, "backend");
+    const gchar* audio_output_device =
+        get_string_argument(arguments, "audioOutputDevice");
     if (g_strcmp0(backend, "mpv") == 0) {
       stop_native_player(plugin);
       plugin->backend = Backend::kMpv;
@@ -4115,8 +4485,15 @@ void on_method_call(FlMethodChannel* channel,
     } else if (g_strcmp0(backend, "gstreamer") == 0 ||
                g_strcmp0(backend, "vlc") == 0) {
       stop_native_player(plugin);
-      plugin->backend = g_strcmp0(backend, "vlc") == 0 ? Backend::kVlc
-                                                       : Backend::kGStreamer;
+      if (g_strcmp0(backend, "vlc") == 0) {
+        plugin->backend = Backend::kVlc;
+        plugin->vlc_audio_output_device =
+            audio_output_device == nullptr ? "" : audio_output_device;
+      } else {
+        plugin->backend = Backend::kGStreamer;
+        plugin->gstreamer_audio_output_device =
+            audio_output_device == nullptr ? "" : audio_output_device;
+      }
       plugin->error.clear();
       respond(call, fl_value_new_bool(true));
     } else {

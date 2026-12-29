@@ -7,6 +7,7 @@ import 'package:rein_player/common/widgets/rp_dialog.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/developer/controller/developer_log_controller.dart';
 import 'package:rein_player/features/playback/controller/ab_loop_controller.dart';
+import 'package:rein_player/features/playback/controller/audio_equalizer_controller.dart';
 import 'package:rein_player/features/playback/controller/bookmark_controller.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
 import 'package:rein_player/features/playback/controller/open_action_controller.dart';
@@ -117,6 +118,18 @@ class KeyboardController extends GetxController {
         if (Get.isDialogOpen != true) {
           Get.dialog(const ControlPanelModal());
         }
+        return;
+      }
+
+      if (!isTextInputFocused &&
+          currentKey == keyBindings['toggle_audio_equalizer'] &&
+          isShiftPressed &&
+          !isCtrlPressed &&
+          !isAltPressed) {
+        final equalizer = Get.isRegistered<AudioEqualizerController>()
+            ? AudioEqualizerController.to
+            : Get.put(AudioEqualizerController());
+        await equalizer.setEnabled(!equalizer.enabled.value);
         return;
       }
 

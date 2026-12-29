@@ -10,12 +10,69 @@ void main() {
   test('playback preferences default to behavior-preserving values', () {
     final settings = Settings();
 
+    expect(settings.mpvAudioOutputDevice, 'auto');
+    expect(settings.gstreamerAudioOutputDevice, isEmpty);
+    expect(settings.vlcAudioOutputDevice, isEmpty);
     expect(settings.playbackRepeatMode, PlaybackRepeatMode.off);
     expect(settings.shufflePlayback, isFalse);
     expect(settings.skipIntroSeconds, 0);
     expect(settings.skipOutroSeconds, 0);
     expect(settings.hideMouseCursorDuringPlayback, isFalse);
     expect(settings.seamlessPlayback, isFalse);
+  });
+
+  test('per-backend audio output choices survive settings serialization', () {
+    final settings = Settings(
+      mpvAudioOutputDevice: 'pipewire/alsa_output.pci-test',
+      gstreamerAudioOutputDevice: 'Audio/Sink|Built-in audio|device-id',
+      vlcAudioOutputDevice: 'alsa_output.pci-test',
+    );
+
+    final restored = Settings.fromJson(settings.toJson());
+
+    expect(restored.mpvAudioOutputDevice, settings.mpvAudioOutputDevice);
+    expect(restored.gstreamerAudioOutputDevice,
+        settings.gstreamerAudioOutputDevice);
+    expect(restored.vlcAudioOutputDevice, settings.vlcAudioOutputDevice);
+    expect(
+        Settings.fromJson({'mpvAudioOutputDeviceKey': 42}).mpvAudioOutputDevice,
+        'auto');
+  });
+
+  test('audio equalizer defaults, gains, and enabled state persist safely', () {
+    final defaults = Settings.fromJson({});
+    expect(defaults.audioEqualizerEnabled, isFalse);
+    expect(defaults.audioEqualizerPreset, 'default');
+    expect(defaults.audioEqualizerGains, List<double>.filled(10, 0));
+
+    final restored = Settings.fromJson(
+      Settings(
+        audioEqualizerEnabled: true,
+        audioEqualizerPreset: 'rock',
+        audioEqualizerGains: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+      ).toJson(),
+    );
+    expect(restored.audioEqualizerEnabled, isTrue);
+    expect(restored.audioEqualizerPreset, 'rock');
+    expect(restored.audioEqualizerGains, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+
+    expect(
+      Settings.fromJson({
+        'audioEqualizerGainsKey': [
+          -21,
+          21,
+          double.nan,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+        ],
+      }).audioEqualizerGains,
+      [-20, 20, 0, 0, 0, 0, 0, 0, 0, 0],
+    );
   });
 
   test('thumbnail overlay settings default off and persist', () {

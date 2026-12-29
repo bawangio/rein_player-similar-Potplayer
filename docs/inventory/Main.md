@@ -63,12 +63,12 @@ ada pada konteks player, sedangkan fullscreen stretch Ctrl+Enter belum tersedia.
 | 12 | Menu 3D/stereoscopic | Pilihan mode video stereo; lihat [`Video.md`](Video.md). |
 | 13 | Submenu output 3D/stereoscopic | Pilihan format keluaran stereo; pilihan yang aktif hanya keadaan screenshot. |
 | 14 | Submenu subtitle 3D | Pilihan mode subtitle stereo; terkait inventaris [`Subtitles.md`](Subtitles.md) dan [`Video.md`](Video.md). |
-| 15–18 | Control Panel: tab Audio, Video, Subtitle, Playback | Keempat tab terlihat. Ini memperlihatkan struktur panel, bukan bukti seluruh kontrol yang tersedia atau nilai default. |
+| 15–18 | Control Panel: tab Audio, Video, Subtitle, Playback | Keempat tab terlihat. Ini memperlihatkan struktur panel, bukan bukti seluruh kontrol yang tersedia atau nilai default. Tab Audio dan preset equalizer dirinci di [`Audio.md`](Audio.md). |
 | 19 | Tooltip tombol Shuffle playback | Menjelaskan tombol shuffle; bukan pintasan keyboard. |
 | 20 | Tooltip tombol Repeat playback | Menjelaskan tombol repeat; bukan pintasan keyboard. |
 | 21 | Tooltip `Set end point for playback range` | Menunjukkan kontrol titik akhir rentang playback; bukan nilai A/B default. |
 | 22–24 | Player dan Control Panel dalam keadaan UI berbeda | Indikator/kontrol yang tampak adalah keadaan saat capture; tidak menetapkan preferensi awal. |
-| 25–44 | Control Panel, tab Audio dan pilihan preset equalizer | Preset terlihat: `(Default)`, `Classical`, `Club`, `Dance`, `Full Bass`, `Full Bass & Treble`, `Full Treble`, `Laptop`, `Large Hall`, `Live`, `Loudness`, `Party`, `Pop`, `Reggae`, `Rock`, `Ska`, `Soft`, `Soft Rock`, `Techno`. `(Default)` tampak dipilih; ini hanya keadaan screenshot. |
+| 25–44 | Control Panel, tab Audio dan pilihan preset equalizer | Preset terlihat: `(Default)`, `Classical`, `Club`, `Dance`, `Full Bass`, `Full Bass & Treble`, `Full Treble`, `Laptop`, `Large Hall`, `Live`, `Loudness`, `Party`, `Pop`, `Reggae`, `Rock`, `Ska`, `Soft`, `Soft Rock`, `Techno`. Slider terlihat pada sepuluh band; rincian kontrol dan batas pembacaan nilai ada di [`Audio.md`](Audio.md). `(Default)` tampak dipilih; ini hanya keadaan screenshot. |
 | 45 | Control Panel, tab Video | Tab Video terlihat; nilai kontrol tidak membuktikan default aplikasi. |
 | 46 | Control Panel, tab Subtitle | Posisi Up/Down/Left/Right; sync Slower/Faster/Default. Kontrol yang terlihat bukan bukti nilai awal. |
 | 47 | Dialog Font dari Control Panel Subtitle | Contoh font terlihat `Segoe UI`, `Bold`, ukuran `18`, warna putih, script `Western`; contoh, bukan default terverifikasi. |

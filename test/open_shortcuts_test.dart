@@ -59,6 +59,7 @@ void main() {
     expect(bindings['open_screen_capture'], LogicalKeyboardKey.keyS);
     expect(bindings['open_browser_window'], LogicalKeyboardKey.f9);
     expect(bindings['open_control_panel'], LogicalKeyboardKey.f7);
+    expect(bindings['toggle_audio_equalizer'], LogicalKeyboardKey.keyE);
     expect(bindings['open_menu_navigator'], LogicalKeyboardKey.f12);
     expect(bindings['open_subtitle_navigator'], LogicalKeyboardKey.keyS);
     expect(

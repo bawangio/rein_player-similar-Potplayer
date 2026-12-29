@@ -101,6 +101,12 @@ class Settings {
   bool hideMouseCursorDuringPlayback;
   bool seamlessPlayback;
   PlaybackBackendKind playbackBackend;
+  String mpvAudioOutputDevice;
+  String gstreamerAudioOutputDevice;
+  String vlcAudioOutputDevice;
+  bool audioEqualizerEnabled;
+  String audioEqualizerPreset;
+  List<double> audioEqualizerGains;
   bool mpvHardwareDecodingEnabled;
   GStreamerVideoSink gstreamerVideoSink;
   GStreamerVideoShader gstreamerVideoShader;
@@ -244,6 +250,23 @@ class Settings {
     this.hideMouseCursorDuringPlayback = false,
     this.seamlessPlayback = false,
     this.playbackBackend = PlaybackBackendKind.mpv,
+    this.mpvAudioOutputDevice = 'auto',
+    this.gstreamerAudioOutputDevice = '',
+    this.vlcAudioOutputDevice = '',
+    this.audioEqualizerEnabled = false,
+    this.audioEqualizerPreset = 'default',
+    this.audioEqualizerGains = const [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+    ],
     this.mpvHardwareDecodingEnabled = false,
     this.gstreamerVideoSink = GStreamerVideoSink.flutterTexture,
     this.gstreamerVideoShader = GStreamerVideoShader.off,
@@ -490,6 +513,27 @@ class Settings {
       seamlessPlayback:
           json[RpKeysConstants.seamlessPlaybackKey] as bool? ?? false,
       playbackBackend: savedPlaybackBackend,
+      mpvAudioOutputDevice:
+          json[RpKeysConstants.mpvAudioOutputDeviceKey] is String
+              ? json[RpKeysConstants.mpvAudioOutputDeviceKey] as String
+              : 'auto',
+      gstreamerAudioOutputDevice:
+          json[RpKeysConstants.gstreamerAudioOutputDeviceKey] is String
+              ? json[RpKeysConstants.gstreamerAudioOutputDeviceKey] as String
+              : '',
+      vlcAudioOutputDevice:
+          json[RpKeysConstants.vlcAudioOutputDeviceKey] is String
+              ? json[RpKeysConstants.vlcAudioOutputDeviceKey] as String
+              : '',
+      audioEqualizerEnabled:
+          json[RpKeysConstants.audioEqualizerEnabledKey] as bool? ?? false,
+      audioEqualizerPreset:
+          json[RpKeysConstants.audioEqualizerPresetKey] is String
+              ? json[RpKeysConstants.audioEqualizerPresetKey] as String
+              : 'default',
+      audioEqualizerGains: _audioEqualizerGains(
+        json[RpKeysConstants.audioEqualizerGainsKey],
+      ),
       mpvHardwareDecodingEnabled:
           json[RpKeysConstants.mpvHardwareDecodingEnabledKey] as bool? ?? false,
       gstreamerVideoSink: _enumSetting(
@@ -918,6 +962,12 @@ class Settings {
           hideMouseCursorDuringPlayback,
       RpKeysConstants.seamlessPlaybackKey: seamlessPlayback,
       RpKeysConstants.playbackBackendKey: playbackBackend.name,
+      RpKeysConstants.mpvAudioOutputDeviceKey: mpvAudioOutputDevice,
+      RpKeysConstants.gstreamerAudioOutputDeviceKey: gstreamerAudioOutputDevice,
+      RpKeysConstants.vlcAudioOutputDeviceKey: vlcAudioOutputDevice,
+      RpKeysConstants.audioEqualizerEnabledKey: audioEqualizerEnabled,
+      RpKeysConstants.audioEqualizerPresetKey: audioEqualizerPreset,
+      RpKeysConstants.audioEqualizerGainsKey: audioEqualizerGains,
       RpKeysConstants.mpvHardwareDecodingEnabledKey: mpvHardwareDecodingEnabled,
       RpKeysConstants.gstreamerVideoSinkKey: gstreamerVideoSink.name,
       RpKeysConstants.gstreamerVideoShaderKey: gstreamerVideoShader.name,
@@ -1120,6 +1170,18 @@ List<String> _stringListSetting(dynamic value, {required int maxLength}) {
     }
   }
   return items;
+}
+
+List<double> _audioEqualizerGains(dynamic value) {
+  if (value is! List || value.length != 10) {
+    return List<double>.filled(10, 0);
+  }
+  return [
+    for (final item in value)
+      item is num && item.isFinite
+          ? item.toDouble().clamp(-20, 20).toDouble()
+          : 0,
+  ];
 }
 
 int _nonNegativeSeconds(dynamic value) {

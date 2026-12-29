@@ -72,6 +72,13 @@ class RpKeysConstants {
 
   /// playback backend
   static const String playbackBackendKey = "playbackBackendKey";
+  static const String mpvAudioOutputDeviceKey = "mpvAudioOutputDeviceKey";
+  static const String gstreamerAudioOutputDeviceKey =
+      "gstreamerAudioOutputDeviceKey";
+  static const String vlcAudioOutputDeviceKey = "vlcAudioOutputDeviceKey";
+  static const String audioEqualizerEnabledKey = "audioEqualizerEnabledKey";
+  static const String audioEqualizerPresetKey = "audioEqualizerPresetKey";
+  static const String audioEqualizerGainsKey = "audioEqualizerGainsKey";
   static const String gstreamerVideoSinkKey = "gstreamerVideoSinkKey";
   static const String gstreamerVideoShaderKey = "gstreamerVideoShaderKey";
   static const String gstreamerVideoShaderPathKey =
