@@ -10,6 +10,8 @@ import 'package:path/path.dart' as path;
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/playback/controller/bookmark_controller.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
+import 'package:rein_player/features/playback/controller/keyframe_navigation_controller.dart';
+import 'package:rein_player/features/playback/controller/playback_section_repeat_controller.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/playback/models/video_audio_item.dart';
 import 'package:rein_player/features/playlist/controller/album_content_controller.dart';
@@ -56,6 +58,7 @@ enum _SceneCategory {
   timeBased,
   markerBased,
   subtitleBased,
+  keyframeBased,
 }
 
 typedef NavigatorSubtitleLoadResult = ({
@@ -739,6 +742,7 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
       _SceneCategory.timeBased: LocaleKeys.navigatorScenesTimeBased.tr,
       _SceneCategory.markerBased: LocaleKeys.navigatorScenesMarkerBased.tr,
       _SceneCategory.subtitleBased: LocaleKeys.navigatorScenesSubtitleBased.tr,
+      _SceneCategory.keyframeBased: LocaleKeys.navigatorScenesKeyframeBased.tr,
     };
     return Column(
       children: [
@@ -747,10 +751,12 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
           child: SegmentedButton<_SceneCategory>(
             segments: [
               for (final category in _SceneCategory.values)
-                ButtonSegment(
-                  value: category,
-                  label: Text(labels[category]!),
-                ),
+                if (category != _SceneCategory.keyframeBased ||
+                    Platform.isLinux)
+                  ButtonSegment(
+                    value: category,
+                    label: Text(labels[category]!),
+                  ),
             ],
             selected: {_sceneCategory},
             showSelectedIcon: false,
@@ -768,9 +774,67 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
             _SceneCategory.timeBased => _buildChapterNavigator(),
             _SceneCategory.markerBased => _buildBookmarksNavigator(),
             _SceneCategory.subtitleBased => _buildSubtitleScenes(),
+            _SceneCategory.keyframeBased => _buildKeyframeScenes(),
           },
         ),
       ],
+    );
+  }
+
+  Widget _buildKeyframeScenes() {
+    return FutureBuilder<List<Duration>>(
+      future: KeyframeNavigationController.to.loadCurrentKeyframes(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                LocaleKeys.keyframeIndexFailed.trParams({
+                  'error': snapshot.error.toString(),
+                }),
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Color(_secondaryTextColor)),
+              ),
+            ),
+          );
+        }
+        final keyframes = snapshot.data ?? const <Duration>[];
+        if (keyframes.isEmpty) {
+          return Center(
+            child: Text(
+              LocaleKeys.keyframeIndexEmpty.tr,
+              style: TextStyle(color: Color(_secondaryTextColor)),
+            ),
+          );
+        }
+        return ListView.builder(
+          itemCount: keyframes.length,
+          itemBuilder: (context, index) {
+            final position = keyframes[index];
+            return ListTile(
+              key: ValueKey('navigator-keyframe-$index'),
+              dense: true,
+              leading: const Icon(Icons.key),
+              title: Text(
+                formatSubtitleCueTimestamp(position.inMilliseconds),
+                style: TextStyle(color: Color(_textColor)),
+              ),
+              subtitle: Text(
+                LocaleKeys.navigatorKeyframeIndex.trParams({
+                  'index': (index + 1).toString(),
+                  'count': keyframes.length.toString(),
+                }),
+                style: TextStyle(color: Color(_secondaryTextColor)),
+              ),
+              onTap: () => _seekToScene(position),
+            );
+          },
+        );
+      },
     );
   }
 
@@ -884,6 +948,12 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
         _sceneSubtitleSearchController.clear();
         _sceneSubtitleSearchQuery = '';
       });
+      if (Get.isRegistered<PlaybackSectionRepeatController>()) {
+        PlaybackSectionRepeatController.to.setSubtitleCues(
+          subtitle.document.cues,
+          source: subtitle.path,
+        );
+      }
     } catch (error) {
       if (mounted) {
         RpSnackbar.error(

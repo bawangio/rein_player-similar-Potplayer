@@ -795,6 +795,37 @@ class LocaleKeys {
   static const playbackJumpTimeInvalid = 'playback.jumpTimeInvalid';
   static const playbackPreviousFrame = 'playback.previousFrame';
   static const playbackNextFrame = 'playback.nextFrame';
+  static const playbackPreviousKeyframe = 'playback.previousKeyframe';
+  static const playbackNextKeyframe = 'playback.nextKeyframe';
+  static const keyframePositionUnavailable =
+      'playback.keyframePositionUnavailable';
+  static const keyframeBoundaryReached = 'playback.keyframeBoundaryReached';
+  static const keyframeIndexFailed = 'playback.keyframeIndexFailed';
+  static const keyframeIndexEmpty = 'playback.keyframeIndexEmpty';
+  static const navigatorScenesKeyframeBased = 'navigator.scenes.keyframeBased';
+  static const navigatorKeyframeIndex = 'navigator.keyframeIndex';
+  static const subtitleRepeatMenu = 'playback.subtitleRepeatMenu';
+  static const subtitleRepeatLoadFile = 'playback.subtitleRepeatLoadFile';
+  static const subtitleRepeatLoaded = 'playback.subtitleRepeatLoaded';
+  static const subtitleRepeatNoCues = 'playback.subtitleRepeatNoCues';
+  static const subtitleRepeatLoadFirst = 'playback.subtitleRepeatLoadFirst';
+  static const subtitleRepeatLoadFailed = 'playback.subtitleRepeatLoadFailed';
+  static const subtitleRepeatSectionLabel =
+      'playback.subtitleRepeatSectionLabel';
+  static const subtitleRepeatPrevious = 'playback.subtitleRepeatPrevious';
+  static const subtitleRepeatCurrent = 'playback.subtitleRepeatCurrent';
+  static const subtitleRepeatNext = 'playback.subtitleRepeatNext';
+  static const markedSectionRepeatMenu = 'playback.markedSectionRepeatMenu';
+  static const markedSectionRepeatNone = 'playback.markedSectionRepeatNone';
+  static const markedSectionRepeatLabel = 'playback.markedSectionRepeatLabel';
+  static const markedSectionRepeatPrevious =
+      'playback.markedSectionRepeatPrevious';
+  static const markedSectionRepeatCurrent =
+      'playback.markedSectionRepeatCurrent';
+  static const markedSectionRepeatNext = 'playback.markedSectionRepeatNext';
+  static const playbackSectionNotFound = 'playback.sectionNotFound';
+  static const playbackSectionRepeatStop = 'playback.sectionRepeatStop';
+  static const playbackSectionRepeatFailed = 'playback.sectionRepeatFailed';
   static const playbackKeepSpeedChanges = 'playback.keepSpeedChanges';
   static const playbackSpeed = 'playback.speed';
   static const playbackSpeedOption = 'playback.speedOption';

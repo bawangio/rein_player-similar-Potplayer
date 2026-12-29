@@ -78,8 +78,12 @@ Page 7 shows this command list and the shortcuts printed in the menu:
 | Browse scenes by time intervals / markers | `Shift+Z` / `Alt+Z` |
 | Browse scenes by subtitle intervals | No shortcut shown |
 
-The menu also has **Use keyframe to jump to a time** checked. The “scene”
-commands open time-, marker-, or subtitle-indexed browsing, not generic
+The menu also has **Use keyframe to jump to a time** checked. Linux now offers
+previous/next keyframe actions and a Keyframes category in the Scenes browser.
+For local media, timestamps are indexed with the existing `ffprobe` executable
+from the `.deb`'s `ffmpeg` dependency and seeks use the active mpv, GStreamer,
+or VLC backend. Network URLs are not indexed. The “scene” commands open
+chapter-, marker-, subtitle-, or keyframe-indexed browsing, not generic
 computer-vision scene detection. Page 8 repeats the menu state.
 
 Page 9's **Time Jump Settings** dialog sets Left/Right to **5 sec**, Ctrl +
@@ -87,9 +91,9 @@ Left/Right to **30 sec**, Shift + Left/Right to **60 sec**, and Ctrl + Alt +
 Left/Right to **300 sec**; **Jump to keyframe** is checked. These are the
 values displayed in the dialog and should not be assumed to be Rein Player
 defaults. Rein Player has configurable regular/big seek values and a separate
-Navigator for chapters/subtitles, but does not expose this exact unified
-command set, frame/keyframe stepping, absolute time/frame dialog, subtitle
-position shortcuts, or marker/time/subtitle scene browsers.
+Navigator for chapters, bookmarks, subtitle cues, and keyframes. It does not
+expose the PDF's exact unified shortcut matrix, cross-backend frame stepping,
+absolute frame dialog, or subtitle-position shortcuts.
 
 ## Pages 10–11: Speed
 
@@ -243,8 +247,13 @@ loop-count fields, delays, and shifts; this is not a confirmed application
 default. Existing Rein Player A-B segments support start, duration, repeat
 count, optional delay, and title. Point nudges and a temporary quick-repeat
 interval are now available (quick-repeat is mpv-only). Subtitle/marked-section
-repeat and the remaining section-repeat policies are not implemented; preserve
-existing segment storage and editor.
+repeat is now available across the active playback backend. Subtitle sections
+are parsed from a user-selected SRT/VTT/ASS/SSA file; marked sections reuse
+saved A-B segments. Current means the cue/segment containing the playback
+position; previous/next select the adjacent cue/segment. Starting section
+repeat stops an active general A-B playback loop. Configurable per-section loop
+count, timing shifts/delays, and advance-to-next policies remain unimplemented.
+Preserve existing segment storage and editor.
 
 ## Pages 60–62: Repeat Playback
 
@@ -355,18 +364,19 @@ Windows priority or shell deletion to Linux process/nuke operations.
 - Registry/INI storage, Windows shell dialogs, Recycle Bin and process
   priority are Windows-specific. Linux alternatives should use existing app
   storage and Linux desktop APIs only where there is a meaningful equivalent.
-- No new application dependency is proposed at the analysis stage.
+- Keyframe indexing reuses `ffprobe`, supplied by the existing `.deb`
+  dependency on the `ffmpeg` apt package; no package dependency was added.
 
 ## Code-level gap summary
 
 | Group | Status in Linux `.deb` | Main evidence / boundary |
 |---|---|---|
 | Basic transport, previous/next item, configurable regular/big seeks | Ada | Existing menu/controllers and seek preferences; does not provide the PDF's fixed shortcut matrix. |
-| Jump submenu, frame/keyframe, exact-time dialog, subtitle position and scene browsers | Sebagian | Time jump/dialog, relative positions, remappable `G`, and Linux/mpv frame-step are implemented. Keyframe/scene browser and subtitle-position parity are not claimed. |
+| Jump submenu, frame/keyframe, exact-time dialog, subtitle position and scene browsers | Sebagian | Time jump/dialog, relative positions, remappable `G`, and Linux/mpv frame-step are implemented. Linux local-file keyframes are indexed by ffprobe and sought through all three backends; scene categories include chapter, bookmark, subtitle cue, and keyframe. Remote keyframe indexing and subtitle-position shortcut parity are not claimed. |
 | Playback-rate step controls | Sebagian | Backend rate controls and reset/direct choices exist; persistence is opt-in. Named audio time-stretch/pitch algorithms remain unsupported across backends. |
 | Time-based intro/outro and chapter navigation | Sebagian | Intro/outro values and per-backend chapter navigation remain; master toggle defaults on. Arbitrary custom interval lists remain absent. |
 | Bookmark storage and editor | Sebagian (editor expanded) | Existing per-video storage now supports file/playlist filter, search, rename, time edit, selected batch shift, and delete. Thumbnail mode, auto-delete, prompt, manual sort, and bookmark PBF are absent. |
-| A-B segment playback | Sebagian | Segment duration/count/delay/title/import/export remain; temporary mpv-only quick-repeat and A/B point nudging are added. Subtitle/marked-section integration is not claimed. |
+| A-B segment playback | Sebagian | Segment duration/count/delay/title/import/export remain; temporary mpv-only quick-repeat and A/B point nudging are added. Current/previous/next subtitle-cue and marked-A-B-section repeat now use the shared position/seek path; configurable section timing/count policies remain absent. |
 | Playlist/current-item repeat and shuffle | Ada (with different surface) | Off/playlist/current-item repeat and persistent random-next policy work; separate stream-level video/audio repeat/shuffle are absent. |
 | Seamless transition | Sebagian | Opt-in GStreamer same-pipeline `about-to-finish` only; no multi-file preload/combine controls and no parity claim for mpv/VLC. |
 | Position persistence and hover thumbnail | Sebagian | Video resume remains automatic; hover preview and timestamp now have persisted controls, default on. Audio-position persistence is absent. |

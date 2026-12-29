@@ -12,7 +12,10 @@ import 'package:rein_player/features/playback/controller/ab_loop_controller.dart
 import 'package:rein_player/features/playback/controller/bookmark_controller.dart';
 import 'package:rein_player/features/playback/views/bookmark_editor_modal.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
+import 'package:rein_player/features/playback/controller/keyframe_navigation_controller.dart';
 import 'package:rein_player/features/playback/controller/native_playback_backend_controller.dart';
+import 'package:rein_player/features/playback/controller/playback_section_repeat_controller.dart';
+import 'package:rein_player/features/playback/controller/playback_section_repeat_policy.dart';
 import 'package:rein_player/features/playback/controller/playlist_type_controller.dart';
 import 'package:rein_player/features/playback/controller/playback_speed_controller.dart';
 import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
@@ -1032,6 +1035,20 @@ List<RpMenuItem> get defaultMenuData {
               shortcut: videoShortcut('jump_to_time'),
               onTap: PlaybackJumpTimeDialog.show,
             ),
+            if (Platform.isLinux) ...[
+              RpMenuItem(
+                icon: Icons.skip_previous,
+                text: LocaleKeys.playbackPreviousKeyframe.tr,
+                onTap: () => KeyframeNavigationController.to
+                    .jumpToAdjacentKeyframe(forward: false),
+              ),
+              RpMenuItem(
+                icon: Icons.skip_next,
+                text: LocaleKeys.playbackNextKeyframe.tr,
+                onTap: () => KeyframeNavigationController.to
+                    .jumpToAdjacentKeyframe(forward: true),
+              ),
+            ],
             if (Platform.isLinux &&
                 SettingsController.to.settings.playbackBackend ==
                     PlaybackBackendKind.mpv) ...[
@@ -2389,6 +2406,68 @@ List<RpMenuItem> get defaultMenuData {
             ABLoopController.to.toggleABLoopPlayback();
           },
         ),
+        if (Platform.isLinux)
+          RpMenuItem(
+            icon: Icons.subtitles,
+            text: LocaleKeys.subtitleRepeatMenu.tr,
+            subMenuItems: [
+              RpMenuItem(
+                icon: Icons.folder_open,
+                text: LocaleKeys.subtitleRepeatLoadFile.tr,
+                onTap: PlaybackSectionRepeatController.to.loadSubtitleFile,
+              ),
+              RpMenuItem(
+                icon: Icons.skip_previous,
+                text: LocaleKeys.subtitleRepeatPrevious.tr,
+                onTap: () => PlaybackSectionRepeatController.to
+                    .repeatSubtitleSection(SectionRepeatNavigation.previous),
+              ),
+              RpMenuItem(
+                icon: Icons.replay,
+                text: LocaleKeys.subtitleRepeatCurrent.tr,
+                onTap: () => PlaybackSectionRepeatController.to
+                    .repeatSubtitleSection(SectionRepeatNavigation.current),
+              ),
+              RpMenuItem(
+                icon: Icons.skip_next,
+                text: LocaleKeys.subtitleRepeatNext.tr,
+                onTap: () => PlaybackSectionRepeatController.to
+                    .repeatSubtitleSection(SectionRepeatNavigation.next),
+              ),
+            ],
+          ),
+        if (Platform.isLinux)
+          RpMenuItem(
+            icon: Icons.bookmarks,
+            text: LocaleKeys.markedSectionRepeatMenu.tr,
+            subMenuItems: [
+              RpMenuItem(
+                icon: Icons.skip_previous,
+                text: LocaleKeys.markedSectionRepeatPrevious.tr,
+                onTap: () => PlaybackSectionRepeatController.to
+                    .repeatMarkedSection(SectionRepeatNavigation.previous),
+              ),
+              RpMenuItem(
+                icon: Icons.replay,
+                text: LocaleKeys.markedSectionRepeatCurrent.tr,
+                onTap: () => PlaybackSectionRepeatController.to
+                    .repeatMarkedSection(SectionRepeatNavigation.current),
+              ),
+              RpMenuItem(
+                icon: Icons.skip_next,
+                text: LocaleKeys.markedSectionRepeatNext.tr,
+                onTap: () => PlaybackSectionRepeatController.to
+                    .repeatMarkedSection(SectionRepeatNavigation.next),
+              ),
+            ],
+          ),
+        if (Platform.isLinux &&
+            PlaybackSectionRepeatController.to.isRepeating.value)
+          RpMenuItem(
+            icon: Icons.stop,
+            text: LocaleKeys.playbackSectionRepeatStop.tr,
+            onTap: PlaybackSectionRepeatController.to.stopRepeat,
+          ),
         RpMenuItem(
           icon: Icons.skip_next,
           text: LocaleKeys.menuNextSegment.tr,

@@ -767,6 +767,43 @@ class IdTranslations {
           'Masukkan detik, MM:SS, atau HH:MM:SS dengan nilai menit dan detik yang valid.',
       LocaleKeys.playbackPreviousFrame: 'Frame sebelumnya (mpv)',
       LocaleKeys.playbackNextFrame: 'Frame berikutnya (mpv)',
+      LocaleKeys.playbackPreviousKeyframe: 'Keyframe sebelumnya',
+      LocaleKeys.playbackNextKeyframe: 'Keyframe berikutnya',
+      LocaleKeys.keyframePositionUnavailable:
+          'Posisi pemutaran saat ini tidak tersedia.',
+      LocaleKeys.keyframeBoundaryReached:
+          'Tidak ada keyframe ke arah tersebut.',
+      LocaleKeys.keyframeIndexFailed: 'Tidak dapat memuat keyframe: @error',
+      LocaleKeys.keyframeIndexEmpty: 'Keyframe tidak ditemukan di video ini.',
+      LocaleKeys.navigatorScenesKeyframeBased: 'Keyframe',
+      LocaleKeys.navigatorKeyframeIndex: 'Keyframe @index dari @count',
+      LocaleKeys.subtitleRepeatMenu: 'Ulangi cue subtitle',
+      LocaleKeys.subtitleRepeatLoadFile: 'Muat file subtitle...',
+      LocaleKeys.subtitleRepeatLoaded:
+          'Memuat @count cue subtitle dari @source.',
+      LocaleKeys.subtitleRepeatNoCues:
+          'File subtitle tidak memiliki cue yang valid.',
+      LocaleKeys.subtitleRepeatLoadFirst:
+          'Muat file subtitle sebelum mengulangi cue.',
+      LocaleKeys.subtitleRepeatLoadFailed:
+          'Tidak dapat memuat cue subtitle: @error',
+      LocaleKeys.subtitleRepeatSectionLabel: 'Cue subtitle @index',
+      LocaleKeys.subtitleRepeatPrevious: 'Ulangi cue sebelumnya',
+      LocaleKeys.subtitleRepeatCurrent: 'Ulangi cue saat ini',
+      LocaleKeys.subtitleRepeatNext: 'Ulangi cue berikutnya',
+      LocaleKeys.markedSectionRepeatMenu: 'Ulangi bagian bertanda',
+      LocaleKeys.markedSectionRepeatNone:
+          'Tidak ada bagian bertanda untuk diulangi.',
+      LocaleKeys.markedSectionRepeatLabel: 'Bagian bertanda @index',
+      LocaleKeys.markedSectionRepeatPrevious:
+          'Ulangi bagian bertanda sebelumnya',
+      LocaleKeys.markedSectionRepeatCurrent: 'Ulangi bagian bertanda saat ini',
+      LocaleKeys.markedSectionRepeatNext: 'Ulangi bagian bertanda berikutnya',
+      LocaleKeys.playbackSectionNotFound:
+          'Bagian yang sesuai tidak ditemukan pada posisi ini.',
+      LocaleKeys.playbackSectionRepeatStop: 'Hentikan pengulangan bagian',
+      LocaleKeys.playbackSectionRepeatFailed:
+          'Tidak dapat mengulangi bagian ini: @error',
       LocaleKeys.playbackKeepSpeedChanges:
           'Ingat perubahan kecepatan pemutaran',
       LocaleKeys.playbackSpeed: 'Kecepatan: %s',
