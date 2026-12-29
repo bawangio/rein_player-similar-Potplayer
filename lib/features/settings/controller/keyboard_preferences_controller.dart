@@ -39,6 +39,14 @@ class KeyboardPreferencesController extends GetxController {
     'remove_selected_playlist_items': LogicalKeyboardKey.delete,
     'remove_unselected_playlist_items': LogicalKeyboardKey.delete,
     'remove_all_playlist_items': LogicalKeyboardKey.delete,
+    'sort_playlist_ascending': LogicalKeyboardKey.digit1, // With Ctrl
+    'sort_playlist_descending': LogicalKeyboardKey.digit2, // With Ctrl
+    'sort_playlist_by_name': LogicalKeyboardKey.digit4, // With Ctrl
+    'sort_playlist_by_extension': LogicalKeyboardKey.digit5, // With Ctrl
+    'sort_playlist_by_size': LogicalKeyboardKey.digit6, // With Ctrl
+    'sort_playlist_by_duration': LogicalKeyboardKey.digit7, // With Ctrl
+    'sort_playlist_by_modified_date': LogicalKeyboardKey.digit8, // With Ctrl
+    'sort_playlist_randomly': LogicalKeyboardKey.digit9, // With Ctrl
     'delete_and_skip': LogicalKeyboardKey.delete, // With Shift
     'shuffle_playlist': LogicalKeyboardKey.keyS,
     'remove_missing_playlist_items': LogicalKeyboardKey.keyT, // With Ctrl
@@ -119,6 +127,15 @@ class KeyboardPreferencesController extends GetxController {
         'remove_unselected_playlist_items':
             LocaleKeys.playlistRemoveUnselected.tr,
         'remove_all_playlist_items': LocaleKeys.playlistRemoveAll.tr,
+        'sort_playlist_ascending': LocaleKeys.playlistSortAscending.tr,
+        'sort_playlist_descending': LocaleKeys.playlistSortDescending.tr,
+        'sort_playlist_by_name': LocaleKeys.playlistSortByName.tr,
+        'sort_playlist_by_extension': LocaleKeys.playlistSortByExtension.tr,
+        'sort_playlist_by_size': LocaleKeys.playlistSortBySize.tr,
+        'sort_playlist_by_duration': LocaleKeys.playlistSortByDuration.tr,
+        'sort_playlist_by_modified_date':
+            LocaleKeys.playlistSortByModifiedDate.tr,
+        'sort_playlist_randomly': LocaleKeys.playlistSortRandomly.tr,
         'delete_and_skip': LocaleKeys.kbdDeleteAndSkip.tr,
         'shuffle_playlist': LocaleKeys.kbdShufflePlaylist.tr,
         'remove_missing_playlist_items':
@@ -288,6 +305,14 @@ class KeyboardPreferencesController extends GetxController {
     'remove_missing_playlist_items': 1,
     'remove_unselected_playlist_items': 1,
     'remove_all_playlist_items': 4,
+    'sort_playlist_ascending': 1,
+    'sort_playlist_descending': 1,
+    'sort_playlist_by_name': 1,
+    'sort_playlist_by_extension': 1,
+    'sort_playlist_by_size': 1,
+    'sort_playlist_by_duration': 1,
+    'sort_playlist_by_modified_date': 1,
+    'sort_playlist_randomly': 1,
     'add_bookmark': 1,
     'add_ab_loop_segment': 1,
     'open_file': 1,

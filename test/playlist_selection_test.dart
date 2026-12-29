@@ -9,6 +9,7 @@ import 'package:rein_player/features/player_frame/controller/keyboard_shortcut_c
 import 'package:rein_player/features/player_frame/controller/navigation_context_controller.dart';
 import 'package:rein_player/features/playlist/controller/album_content_controller.dart';
 import 'package:rein_player/features/playlist/models/playlist_item.dart';
+import 'package:rein_player/features/playlist/models/playlist_sort.dart';
 import 'package:rein_player/features/settings/controller/keyboard_preferences_controller.dart';
 import 'package:rein_player/utils/localization/app_translations.dart';
 
@@ -249,5 +250,34 @@ void main() {
 
     expect(controller.currentContent, [selected]);
     expect(controller.selectedLocations, {selected.location});
+  });
+
+  testWidgets('Ctrl+5 selects extension sorting in playlist context',
+      (tester) async {
+    await tester.pumpWidget(
+      const GetMaterialApp(home: Scaffold(body: Text('Playlist'))),
+    );
+    registerPlaylistKeyboard();
+    final controller = AlbumContentController.to;
+    final mkv = item('episode.mkv');
+    final mp4 = item('episode.mp4');
+    controller.currentContent.addAll([mkv, mp4]);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    KeyboardController.to.handleKey(
+      const KeyDownEvent(
+        physicalKey: PhysicalKeyboardKey.digit5,
+        logicalKey: LogicalKeyboardKey.digit5,
+        timeStamp: Duration.zero,
+      ),
+    );
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+
+    expect(controller.sortCriterion.value, PlaylistSortCriterion.extension);
+    expect(
+      controller.currentContent.map((entry) => entry.location),
+      [mkv.location, mp4.location],
+    );
   });
 }

@@ -675,6 +675,18 @@ class IdTranslations {
       LocaleKeys.playlistSortSize: 'Ukuran file',
       LocaleKeys.playlistSortModified: 'Tanggal diubah',
       LocaleKeys.playlistSortRandom: 'Acak',
+      LocaleKeys.playlistSortAscending: 'Urutkan daftar putar: menaik',
+      LocaleKeys.playlistSortDescending: 'Urutkan daftar putar: menurun',
+      LocaleKeys.playlistSortByName: 'Urutkan daftar putar berdasarkan nama',
+      LocaleKeys.playlistSortByExtension:
+          'Urutkan daftar putar berdasarkan ekstensi',
+      LocaleKeys.playlistSortBySize:
+          'Urutkan daftar putar berdasarkan ukuran file',
+      LocaleKeys.playlistSortByDuration:
+          'Urutkan daftar putar berdasarkan durasi',
+      LocaleKeys.playlistSortByModifiedDate:
+          'Urutkan daftar putar berdasarkan tanggal diubah',
+      LocaleKeys.playlistSortRandomly: 'Acak urutan daftar putar',
       LocaleKeys.playlistSearch: 'Cari daftar putar',
       LocaleKeys.playlistSearchHint: 'Cari nama dan lokasi',
       LocaleKeys.playlistSelectionMode: 'Pilih item daftar putar',

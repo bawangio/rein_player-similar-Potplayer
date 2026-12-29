@@ -487,6 +487,11 @@ class AlbumContentController extends GetxController {
     sortPlaylistContent(sortCriterion.value);
   }
 
+  void setSortDirection(bool ascending) {
+    sortAscending.value = ascending;
+    sortPlaylistContent(sortCriterion.value);
+  }
+
   String? _locationAt(int index, {List<PlaylistItem>? items}) {
     final content = items ?? currentContent;
     return index >= 0 && index < content.length

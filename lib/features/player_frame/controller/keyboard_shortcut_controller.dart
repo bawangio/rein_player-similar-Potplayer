@@ -21,6 +21,7 @@ import 'package:rein_player/features/player_frame/views/subtitle_navigator_dialo
 import 'package:rein_player/features/playlist/controller/album_content_controller.dart';
 import 'package:rein_player/features/playlist/controller/album_controller.dart';
 import 'package:rein_player/features/playlist/controller/playlist_controller.dart';
+import 'package:rein_player/features/playlist/models/playlist_sort.dart';
 import 'package:rein_player/features/settings/controller/keyboard_preferences_controller.dart';
 import 'package:rein_player/features/settings/views/about_dialog.dart';
 import 'package:rein_player/features/settings/views/control_panel_modal.dart';
@@ -304,6 +305,30 @@ class KeyboardController extends GetxController {
 
       if (!isTextInputFocused && actionContext == ActionContext.playlist) {
         final playlistController = AlbumContentController.to;
+        if (isCtrlPressed && !isAltPressed && !isShiftPressed) {
+          if (currentKey == keyBindings['sort_playlist_ascending']) {
+            playlistController.setSortDirection(true);
+            return;
+          }
+          if (currentKey == keyBindings['sort_playlist_descending']) {
+            playlistController.setSortDirection(false);
+            return;
+          }
+          const sortShortcuts = <String, PlaylistSortCriterion>{
+            'sort_playlist_by_name': PlaylistSortCriterion.name,
+            'sort_playlist_by_extension': PlaylistSortCriterion.extension,
+            'sort_playlist_by_size': PlaylistSortCriterion.size,
+            'sort_playlist_by_duration': PlaylistSortCriterion.duration,
+            'sort_playlist_by_modified_date': PlaylistSortCriterion.modified,
+            'sort_playlist_randomly': PlaylistSortCriterion.random,
+          };
+          for (final entry in sortShortcuts.entries) {
+            if (currentKey == keyBindings[entry.key]) {
+              await playlistController.sortPlaylistContent(entry.value);
+              return;
+            }
+          }
+        }
         if (playlistController.isPlaylistSelectionMode.value) {
           if (currentKey == keyBindings['remove_selected_playlist_items'] &&
               !isCtrlPressed &&

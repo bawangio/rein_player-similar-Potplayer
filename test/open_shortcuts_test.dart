@@ -88,6 +88,17 @@ void main() {
       bindings['cycle_video_bottom_margin'],
       LogicalKeyboardKey.keyB,
     );
+    expect(bindings['sort_playlist_ascending'], LogicalKeyboardKey.digit1);
+    expect(bindings['sort_playlist_descending'], LogicalKeyboardKey.digit2);
+    expect(bindings['sort_playlist_by_name'], LogicalKeyboardKey.digit4);
+    expect(bindings['sort_playlist_by_extension'], LogicalKeyboardKey.digit5);
+    expect(bindings['sort_playlist_by_size'], LogicalKeyboardKey.digit6);
+    expect(bindings['sort_playlist_by_duration'], LogicalKeyboardKey.digit7);
+    expect(
+      bindings['sort_playlist_by_modified_date'],
+      LogicalKeyboardKey.digit8,
+    );
+    expect(bindings['sort_playlist_randomly'], LogicalKeyboardKey.digit9);
     expect(
       bindings['remove_missing_playlist_items'],
       LogicalKeyboardKey.keyT,
