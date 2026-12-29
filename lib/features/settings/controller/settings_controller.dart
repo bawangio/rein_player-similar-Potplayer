@@ -674,6 +674,7 @@ class SettingsController extends GetxController {
     required int pipVerticalPosition,
     int? liveScreenCaptureFrameRate,
     bool? liveScreenCaptureSmoothingEnabled,
+    bool? liveScreenCaptureIncludeCursor,
   }) async {
     if (liveScreenCaptureFrameRate != null &&
         !Settings.liveScreenCaptureFrameRates.contains(
@@ -705,6 +706,9 @@ class SettingsController extends GetxController {
     if (liveScreenCaptureSmoothingEnabled != null) {
       settings.liveScreenCaptureSmoothingEnabled =
           liveScreenCaptureSmoothingEnabled;
+    }
+    if (liveScreenCaptureIncludeCursor != null) {
+      settings.liveScreenCaptureIncludeCursor = liveScreenCaptureIncludeCursor;
     }
     await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
     update();

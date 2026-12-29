@@ -93,16 +93,19 @@ unchecked on p. 13 and checked on p. 15.
   PIP defaults off with Area 1
   primary and size/H/V at 50%. An empty output-directory setting falls back to
   `~/Pictures/ReinPlayer`. The Browser's PotPlayer-specific Menu, Subtitles,
-  Online Subs Database, and Scenes tabs are not reproduced there. Equivalent
-  player menu navigation and subtitle browsing/search exist separately in
-  Rein Player; OpenSubtitles search is available under Subtitles, but it is
-  not a Browser tab. A unified time-/marker-/subtitle-based Scenes browser is
-  not implemented; existing chapters, bookmarks, and subtitle cues are owned
-  by their respective features. The screenshots' empty online-subtitle and
-  Scenes panes do not define a provider or scene-detection behavior. Cursor
-  inclusion, broadcaster split, capture H/W mode, persistent always-on-top
-  capture windows, translucent-window handling, and branded smooth filters
-  are not claimed as Linux equivalents.
+  and Online Subs Database tabs are not reproduced there. Equivalent player
+  menu navigation and subtitle browsing/search exist separately in Rein
+  Player; OpenSubtitles search remains under Subtitles, not as a Browser tab.
+  Tools > Scenes opens a Linux-adapted navigator: Time lists use playback
+  chapters, Markers use saved bookmarks, and Subtitles uses timed cues from a
+  user-selected local SRT/VTT/ASS/SSA file; selecting an item seeks playback.
+  It does not analyze video for scenes or query a scene provider. The
+  screenshots' empty online-subtitle and Scenes panes do not define a provider
+  or detection behavior. Linux live capture exposes the portal cursor mode
+  (visible by default, preserving its previous behavior); this does not change
+  still screenshot capture. Broadcaster split, capture H/W mode, persistent
+  always-on-top capture windows, translucent-window handling, and branded
+  smooth filters are not claimed as Linux equivalents.
 - **Portable implementation potential:** the GTK/WebKitGTK browser,
   configurable screen rectangles, and screenshot preview selection map to
   Linux desktop behavior. PotPlayer's Windows H/W capture mode, window
@@ -110,9 +113,11 @@ unchecked on p. 13 and checked on p. 15.
   one-to-one Linux API; any replacements must be described as Linux behavior,
   not exact parity. Live dual-area capture is a Linux adaptation, not a
   persistent desktop PIP window; it depends on portal monitor metadata and
-  GStreamer compositor elements. Online subtitle providers and scene
-  databases require separate source/service decisions;
-  the screenshots show only empty tabs.
+  GStreamer compositor elements. The local Scenes navigator reuses existing
+  chapters/bookmarks and the subtitle document parser; it adds no scene
+  detection or online provider. The empty Online Subs Database screenshot
+  does not specify a source or service, and the existing OpenSubtitles search
+  remains available separately.
 - **Control Panel distinction:** the surrounding menu shows Control Panel
   (F7). Rein Player now has Audio, Video, Subtitle, and Playback tabs, matching
   the four-tab structure visible in `Main.pdf` pp. 15–18 and 25–48. The tabs
@@ -127,6 +132,9 @@ unchecked on p. 13 and checked on p. 15.
   Control Panel action.
 - `lib/features/tools/controller/tools_controller.dart`: Browser Window
   dispatch, capture-area selection, PIP composition, and screenshot requests.
+- `lib/features/settings/views/menu/menu_items.dart` and
+  `lib/features/player_frame/views/navigator_dialog.dart`: the Linux-adapted
+  Tools > Scenes entry and its chapter, bookmark, and subtitle-cue views.
 - `lib/features/settings/views/screen_capture_settings_modal.dart` and
   `lib/features/settings/models/settings.dart`: rectangle coordinates and
   output-directory settings/defaults.

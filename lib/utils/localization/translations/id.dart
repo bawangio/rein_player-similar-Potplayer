@@ -514,6 +514,8 @@ class IdTranslations {
       LocaleKeys.captureLiveSettingsTitle: 'Tangkapan desktop langsung (Linux)',
       LocaleKeys.captureLiveFrameRate: 'Laju bingkai maksimum',
       LocaleKeys.captureLiveSmoothingEnabled: 'Penghalusan Gaussian GStreamer',
+      LocaleKeys.captureLiveIncludeCursor:
+          'Sertakan kursor mouse pada tangkapan langsung',
       LocaleKeys.captureLiveSettingsHelp:
           'Opsi ini hanya berlaku untuk Tangkapan Layar Langsung, bukan tangkapan gambar diam. Penghalusan dapat meningkatkan penggunaan CPU.',
       LocaleKeys.capturePipPrimaryScreen: 'Layar utama',
@@ -956,6 +958,19 @@ class IdTranslations {
       LocaleKeys.menuSubtitleSyncReset: 'Atur ulang jeda subtitle',
       LocaleKeys.menuSubtitleSettings: 'Pengaturan Subtitle',
       LocaleKeys.navigatorFile: 'Penjelajah File',
+      LocaleKeys.navigatorScenes: 'Adegan',
+      LocaleKeys.navigatorScenesTimeBased: 'Waktu',
+      LocaleKeys.navigatorScenesMarkerBased: 'Penanda',
+      LocaleKeys.navigatorScenesSubtitleBased: 'Subtitle',
+      LocaleKeys.navigatorScenesNoSubtitle: 'Belum ada file subtitle dipilih',
+      LocaleKeys.navigatorScenesChooseSubtitle: 'Buka subtitle',
+      LocaleKeys.navigatorScenesChooseSubtitleHelp:
+          'Pilih file subtitle lokal untuk menelusuri cue bertimestamp.',
+      LocaleKeys.navigatorScenesNoSubtitleCues:
+          'Tidak ada cue subtitle yang cocok dengan pencarian.',
+      LocaleKeys.navigatorSearchSubtitleCues: 'Cari cue subtitle',
+      LocaleKeys.navigatorCouldNotSeekScene:
+          'Tidak dapat menuju adegan ini: @error',
       LocaleKeys.navigatorAlbum: 'Penjelajah Album',
       LocaleKeys.navigatorUrl: 'Penjelajah URL',
       LocaleKeys.navigatorMenu: 'Penjelajah Menu',

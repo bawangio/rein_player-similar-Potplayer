@@ -401,6 +401,7 @@ class LocaleKeys {
   static const captureLiveSettingsTitle = 'capture.liveSettingsTitle';
   static const captureLiveFrameRate = 'capture.liveFrameRate';
   static const captureLiveSmoothingEnabled = 'capture.liveSmoothingEnabled';
+  static const captureLiveIncludeCursor = 'capture.liveIncludeCursor';
   static const captureLiveSettingsHelp = 'capture.liveSettingsHelp';
   static const capturePipPrimaryScreen = 'capture.pipPrimaryScreen';
   static const capturePipPrimaryAreaSelected = 'capture.pipPrimaryAreaSelected';
@@ -816,6 +817,17 @@ class LocaleKeys {
 
   // Navigator
   static const navigatorFile = 'navigator.file';
+  static const navigatorScenes = 'navigator.scenes';
+  static const navigatorScenesTimeBased = 'navigator.scenesTimeBased';
+  static const navigatorScenesMarkerBased = 'navigator.scenesMarkerBased';
+  static const navigatorScenesSubtitleBased = 'navigator.scenesSubtitleBased';
+  static const navigatorScenesNoSubtitle = 'navigator.scenesNoSubtitle';
+  static const navigatorScenesChooseSubtitle = 'navigator.scenesChooseSubtitle';
+  static const navigatorScenesChooseSubtitleHelp =
+      'navigator.scenesChooseSubtitleHelp';
+  static const navigatorScenesNoSubtitleCues = 'navigator.scenesNoSubtitleCues';
+  static const navigatorSearchSubtitleCues = 'navigator.searchSubtitleCues';
+  static const navigatorCouldNotSeekScene = 'navigator.couldNotSeekScene';
   static const navigatorAlbum = 'navigator.album';
   static const navigatorUrl = 'navigator.url';
   static const navigatorMenu = 'navigator.menu';

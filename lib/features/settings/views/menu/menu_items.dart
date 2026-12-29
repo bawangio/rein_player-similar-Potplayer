@@ -696,6 +696,14 @@ List<RpMenuItem> get defaultMenuData {
       text: LocaleKeys.menuTools.tr,
       icon: Icons.build,
       subMenuItems: [
+        if (Platform.isLinux)
+          RpMenuItem(
+            icon: Icons.movie_outlined,
+            text: LocaleKeys.navigatorScenes.tr,
+            onTap: () {
+              Get.dialog(NavigatorDialog.fromSettings(openScenes: true));
+            },
+          ),
         RpMenuItem(
           icon: Icons.language,
           text: LocaleKeys.menuBrowserWindow.tr,

@@ -419,6 +419,7 @@ class EnTranslations {
     LocaleKeys.captureLiveSettingsTitle: 'Live desktop capture (Linux)',
     LocaleKeys.captureLiveFrameRate: 'Maximum frame rate',
     LocaleKeys.captureLiveSmoothingEnabled: 'GStreamer Gaussian smoothing',
+    LocaleKeys.captureLiveIncludeCursor: 'Include mouse cursor in live capture',
     LocaleKeys.captureLiveSettingsHelp:
         'These options affect Live Screen Capture only, not still screenshots. Smoothing may increase CPU use.',
     LocaleKeys.capturePipPrimaryScreen: 'Primary screen',
@@ -860,6 +861,19 @@ class EnTranslations {
 
     // Navigator
     LocaleKeys.navigatorFile: 'File Navigator',
+    LocaleKeys.navigatorScenes: 'Scenes',
+    LocaleKeys.navigatorScenesTimeBased: 'Time',
+    LocaleKeys.navigatorScenesMarkerBased: 'Markers',
+    LocaleKeys.navigatorScenesSubtitleBased: 'Subtitles',
+    LocaleKeys.navigatorScenesNoSubtitle: 'No subtitle file selected',
+    LocaleKeys.navigatorScenesChooseSubtitle: 'Open subtitle',
+    LocaleKeys.navigatorScenesChooseSubtitleHelp:
+        'Choose a local subtitle file to browse its timed cues.',
+    LocaleKeys.navigatorScenesNoSubtitleCues:
+        'No subtitle cues match this search.',
+    LocaleKeys.navigatorSearchSubtitleCues: 'Search subtitle cues',
+    LocaleKeys.navigatorCouldNotSeekScene:
+        'Could not seek to this scene: @error',
     LocaleKeys.navigatorAlbum: 'Album Navigator',
     LocaleKeys.navigatorUrl: 'URL Navigator',
     LocaleKeys.navigatorMenu: 'Menu Navigator',

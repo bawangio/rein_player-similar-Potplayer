@@ -291,6 +291,7 @@ struct PortalCaptureRequest {
   LivePipCaptureOptions pip;
   int frame_rate = 30;
   double smoothing_sigma = 0.0;
+  bool include_cursor = true;
   int display_x = 0;
   int display_y = 0;
   int display_width = 0;
@@ -3476,7 +3477,7 @@ void on_live_capture_portal_response(GDBusConnection* connection,
     g_variant_builder_add(&options, "{sv}", "multiple",
                           g_variant_new_boolean(FALSE));
     g_variant_builder_add(&options, "{sv}", "cursor_mode",
-                          g_variant_new_uint32(2));
+                          g_variant_new_uint32(request->include_cursor ? 2 : 1));
     const std::string handle_token = next_portal_capture_token();
     g_variant_builder_add(&options, "{sv}", "handle_token",
                           g_variant_new_string(handle_token.c_str()));
@@ -3702,6 +3703,7 @@ void start_live_screen_capture(FlMethodCall* call,
                                Plugin* plugin,
                                int frame_rate,
                                double smoothing_sigma,
+                               bool include_cursor,
                                const LivePipCaptureOptions& pip) {
   if (plugin->backend != Backend::kGStreamer) {
     respond_error(call, "unsupported_backend",
@@ -3727,6 +3729,7 @@ void start_live_screen_capture(FlMethodCall* call,
   request->pip = pip;
   request->frame_rate = frame_rate;
   request->smoothing_sigma = smoothing_sigma;
+  request->include_cursor = include_cursor;
   plugin->active_portal_capture_request = request;
   static std::atomic<uint64_t> next_session_token{1};
   gchar session_token[64];
@@ -4548,6 +4551,11 @@ void on_method_call(FlMethodChannel* channel,
           get_number_argument(arguments, "captureFrameRate", 30);
       const double smoothing_sigma =
           get_number_argument(arguments, "captureSmoothingSigma", 0.0);
+      FlValue* include_cursor_value =
+          fl_value_lookup_string(arguments, "captureIncludeCursor");
+      const bool include_cursor = include_cursor_value == nullptr ||
+                                  get_bool_argument(arguments,
+                                                    "captureIncludeCursor");
       LivePipCaptureOptions pip;
       pip.enabled = get_bool_argument(arguments, "capturePip");
       const bool supported_frame_rate =
@@ -4614,7 +4622,7 @@ void on_method_call(FlMethodChannel* channel,
         pip.vertical_position = static_cast<int>(area_values[11]);
       }
       start_live_screen_capture(call, plugin, static_cast<int>(frame_rate),
-                                smoothing_sigma, pip);
+                                smoothing_sigma, include_cursor, pip);
       return;
     }
     if (plugin->active_portal_capture_request != nullptr) {

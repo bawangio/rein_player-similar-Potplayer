@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/core/playback_backend.dart';
@@ -29,10 +30,13 @@ import 'package:rein_player/features/settings/views/menu/menu_items.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/helpers/media_helper.dart';
+import 'package:rein_player/utils/helpers/subtitle_cue_browser.dart';
+import 'package:rein_player/utils/helpers/subtitle_document.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
 
 enum _NavigatorSection {
   file(LocaleKeys.navigatorFile, Icons.folder_open),
+  scenes(LocaleKeys.navigatorScenes, Icons.movie_outlined),
   subtitles(LocaleKeys.navigatorSubtitles, Icons.subtitles),
   album(LocaleKeys.navigatorAlbum, Icons.video_library),
   url(LocaleKeys.navigatorUrl, Icons.language),
@@ -47,6 +51,20 @@ enum _NavigatorSection {
   final String localeKey;
   final IconData icon;
 }
+
+enum _SceneCategory {
+  timeBased,
+  markerBased,
+  subtitleBased,
+}
+
+typedef NavigatorSubtitleLoadResult = ({
+  String path,
+  SubtitleDocument document,
+});
+
+typedef NavigatorSubtitleLoader = Future<NavigatorSubtitleLoadResult?>
+    Function();
 
 class NavigatorChapter {
   const NavigatorChapter({
@@ -118,6 +136,7 @@ class NavigatorDialog extends StatefulWidget {
   const NavigatorDialog({
     super.key,
     this.openMenu = false,
+    this.openScenes = false,
     this.initialDirectory,
     this.homeDirectory,
     this.sidebarWidth = Settings.defaultNavigatorSidebarWidth,
@@ -156,13 +175,19 @@ class NavigatorDialog extends StatefulWidget {
     this.videoThumbnailLoader,
     this.chapterLoader,
     this.chapterSeeker,
+    this.sceneSubtitleLoader,
+    this.sceneSubtitleSeeker,
   });
 
-  factory NavigatorDialog.fromSettings({bool openMenu = false}) {
+  factory NavigatorDialog.fromSettings({
+    bool openMenu = false,
+    bool openScenes = false,
+  }) {
     final settings = SettingsController.to.settings;
     final homeDirectory = settings.navigatorHomeDirectory;
     return NavigatorDialog(
       openMenu: openMenu,
+      openScenes: openScenes,
       initialDirectory: homeDirectory.isEmpty ? null : homeDirectory,
       homeDirectory: homeDirectory.isEmpty ? null : homeDirectory,
       sidebarWidth: settings.navigatorSidebarWidth,
@@ -199,6 +224,7 @@ class NavigatorDialog extends StatefulWidget {
   }
 
   final bool openMenu;
+  final bool openScenes;
   final String? initialDirectory;
   final String? homeDirectory;
   final int sidebarWidth;
@@ -238,6 +264,8 @@ class NavigatorDialog extends StatefulWidget {
   final Future<Uint8List> Function(String filePath)? videoThumbnailLoader;
   final Future<List<NavigatorChapter>> Function()? chapterLoader;
   final Future<void> Function(Duration position)? chapterSeeker;
+  final NavigatorSubtitleLoader? sceneSubtitleLoader;
+  final Future<void> Function(Duration position)? sceneSubtitleSeeker;
 
   @override
   State<NavigatorDialog> createState() => _NavigatorDialogState();
@@ -247,6 +275,7 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
   final _searchController = TextEditingController();
   final _pathController = TextEditingController();
   final _urlController = TextEditingController();
+  final _sceneSubtitleSearchController = TextEditingController();
   late String _directoryPath;
   late String _homeDirectory;
   late int _sidebarWidth;
@@ -287,11 +316,19 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
   Future<List<NavigatorChapter>>? _chapterLoadFuture;
   String? _chapterSource;
   _NavigatorSection _section = _NavigatorSection.file;
+  _SceneCategory _sceneCategory = _SceneCategory.timeBased;
+  SubtitleDocument? _sceneSubtitleDocument;
+  String? _sceneSubtitlePath;
+  String _sceneSubtitleSearchQuery = '';
 
   @override
   void initState() {
     super.initState();
-    if (widget.openMenu) _section = _NavigatorSection.menu;
+    if (widget.openScenes) {
+      _section = _NavigatorSection.scenes;
+    } else if (widget.openMenu) {
+      _section = _NavigatorSection.menu;
+    }
     _homeDirectory = widget.homeDirectory ?? _systemHomeDirectory;
     _directoryPath = widget.initialDirectory ?? _homeDirectory;
     _sidebarWidth = widget.sidebarWidth;
@@ -498,6 +535,7 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
     _searchController.dispose();
     _pathController.dispose();
     _urlController.dispose();
+    _sceneSubtitleSearchController.dispose();
     super.dispose();
   }
 
@@ -660,6 +698,7 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
 
   bool _isSectionVisible(_NavigatorSection section) => switch (section) {
         _NavigatorSection.file => true,
+        _NavigatorSection.scenes => Platform.isLinux,
         _NavigatorSection.subtitles => _showSubtitleSection,
         _NavigatorSection.album => _showAlbumSection,
         _NavigatorSection.url => _showUrlSection,
@@ -682,6 +721,7 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
   Widget _buildSelectedSection() {
     return switch (_section) {
       _NavigatorSection.file => _buildFileNavigator(),
+      _NavigatorSection.scenes => _buildScenesNavigator(),
       _NavigatorSection.subtitles => _buildSubtitleNavigator(),
       _NavigatorSection.album => _buildAlbumNavigator(),
       _NavigatorSection.url => _buildUrlNavigator(),
@@ -691,6 +731,201 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
       _NavigatorSection.chapters => _buildChapterNavigator(),
       _NavigatorSection.menu => _buildMenuNavigator(),
     };
+  }
+
+  Widget _buildScenesNavigator() {
+    final theme = Theme.of(context);
+    final labels = {
+      _SceneCategory.timeBased: LocaleKeys.navigatorScenesTimeBased.tr,
+      _SceneCategory.markerBased: LocaleKeys.navigatorScenesMarkerBased.tr,
+      _SceneCategory.subtitleBased: LocaleKeys.navigatorScenesSubtitleBased.tr,
+    };
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(8),
+          child: SegmentedButton<_SceneCategory>(
+            segments: [
+              for (final category in _SceneCategory.values)
+                ButtonSegment(
+                  value: category,
+                  label: Text(labels[category]!),
+                ),
+            ],
+            selected: {_sceneCategory},
+            showSelectedIcon: false,
+            style: theme.segmentedButtonTheme.style,
+            onSelectionChanged: (selection) {
+              if (selection.isNotEmpty) {
+                setState(() => _sceneCategory = selection.first);
+              }
+            },
+          ),
+        ),
+        const Divider(height: 1, color: RpColors.black_600),
+        Expanded(
+          child: switch (_sceneCategory) {
+            _SceneCategory.timeBased => _buildChapterNavigator(),
+            _SceneCategory.markerBased => _buildBookmarksNavigator(),
+            _SceneCategory.subtitleBased => _buildSubtitleScenes(),
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSubtitleScenes() {
+    final document = _sceneSubtitleDocument;
+    final cues = document?.cues ?? const <SubtitleCue>[];
+    final filteredCues = cues.where((cue) {
+      if (_sceneSubtitleSearchQuery.isEmpty) return true;
+      return cue.text.toLowerCase().contains(_sceneSubtitleSearchQuery) ||
+          formatSubtitleCueTimestamp(cue.startMilliseconds)
+              .contains(_sceneSubtitleSearchQuery);
+    }).toList();
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  _sceneSubtitlePath ?? LocaleKeys.navigatorScenesNoSubtitle.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: Color(_secondaryTextColor)),
+                ),
+              ),
+              TextButton.icon(
+                onPressed: _openSceneSubtitle,
+                icon: const Icon(Icons.folder_open),
+                label: Text(LocaleKeys.navigatorScenesChooseSubtitle.tr),
+              ),
+            ],
+          ),
+        ),
+        if (document != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            child: TextField(
+              controller: _sceneSubtitleSearchController,
+              style: TextStyle(color: Color(_textColor)),
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: LocaleKeys.navigatorSearchSubtitleCues.tr,
+                prefixIcon: const Icon(Icons.search),
+                border: const OutlineInputBorder(),
+              ),
+              onChanged: (value) => setState(
+                () => _sceneSubtitleSearchQuery = value.trim().toLowerCase(),
+              ),
+            ),
+          ),
+        Expanded(
+          child: document == null
+              ? Center(
+                  child: Text(
+                    LocaleKeys.navigatorScenesChooseSubtitleHelp.tr,
+                    style: TextStyle(color: Color(_secondaryTextColor)),
+                    textAlign: TextAlign.center,
+                  ),
+                )
+              : filteredCues.isEmpty
+                  ? Center(
+                      child: Text(
+                        LocaleKeys.navigatorScenesNoSubtitleCues.tr,
+                        style: TextStyle(color: Color(_secondaryTextColor)),
+                      ),
+                    )
+                  : ListView.builder(
+                      itemCount: filteredCues.length,
+                      itemBuilder: (context, index) {
+                        final cue = filteredCues[index];
+                        final timestamp = formatSubtitleCueTimestamp(
+                          cue.startMilliseconds,
+                        );
+                        return ListTile(
+                          key: ValueKey('navigator-scene-cue-$index'),
+                          dense: true,
+                          leading: const Icon(Icons.subtitles_outlined),
+                          title: Text(
+                            cue.text.replaceAll('\n', ' ').trim(),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: Color(_textColor)),
+                          ),
+                          subtitle: Text(
+                            timestamp,
+                            style: TextStyle(color: Color(_secondaryTextColor)),
+                          ),
+                          onTap: () => _seekToScene(
+                            Duration(milliseconds: cue.startMilliseconds),
+                          ),
+                        );
+                      },
+                    ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _openSceneSubtitle() async {
+    try {
+      final subtitle = widget.sceneSubtitleLoader == null
+          ? await _pickSceneSubtitle()
+          : await widget.sceneSubtitleLoader!();
+      if (subtitle == null) return;
+      if (!mounted) return;
+      setState(() {
+        _sceneSubtitleDocument = subtitle.document;
+        _sceneSubtitlePath = subtitle.path;
+        _sceneSubtitleSearchController.clear();
+        _sceneSubtitleSearchQuery = '';
+      });
+    } catch (error) {
+      if (mounted) {
+        RpSnackbar.error(
+          message: LocaleKeys.subtitleEditorOpenFailed.trParams({
+            'error': error.toString(),
+          }),
+        );
+      }
+    }
+  }
+
+  Future<NavigatorSubtitleLoadResult?> _pickSceneSubtitle() async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['srt', 'vtt', 'ass', 'ssa'],
+      allowMultiple: false,
+    );
+    final subtitlePath = result?.files.single.path;
+    if (subtitlePath == null) return null;
+    final document = SubtitleDocument.parse(
+      await File(subtitlePath).readAsString(),
+      format: SubtitleDocumentFormatFromPath.fromPath(subtitlePath),
+    );
+    return (path: subtitlePath, document: document);
+  }
+
+  Future<void> _seekToScene(Duration position) async {
+    try {
+      if (widget.sceneSubtitleSeeker != null) {
+        await widget.sceneSubtitleSeeker!(position);
+      } else {
+        await ControlsController.to.seekTo(position);
+      }
+    } catch (error) {
+      if (mounted) {
+        RpSnackbar.error(
+          message: LocaleKeys.navigatorCouldNotSeekScene.trParams({
+            'error': error.toString(),
+          }),
+        );
+      }
+    }
   }
 
   Widget _buildSubtitleNavigator() {

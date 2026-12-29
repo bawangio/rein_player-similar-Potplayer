@@ -170,6 +170,7 @@ class Settings {
   int capturePipVerticalPosition;
   int liveScreenCaptureFrameRate;
   bool liveScreenCaptureSmoothingEnabled;
+  bool liveScreenCaptureIncludeCursor;
   int videoFrameSequenceCount;
   int videoFrameSequenceIntervalMs;
   VideoFrameSequenceIntervalMode videoFrameSequenceIntervalMode;
@@ -330,6 +331,7 @@ class Settings {
     this.capturePipVerticalPosition = 50,
     this.liveScreenCaptureFrameRate = defaultLiveScreenCaptureFrameRate,
     this.liveScreenCaptureSmoothingEnabled = false,
+    this.liveScreenCaptureIncludeCursor = true,
     this.videoFrameSequenceCount = defaultVideoFrameSequenceCount,
     this.videoFrameSequenceIntervalMs = defaultVideoFrameSequenceIntervalMs,
     this.videoFrameSequenceIntervalMode =
@@ -738,6 +740,9 @@ class Settings {
       liveScreenCaptureSmoothingEnabled:
           json[RpKeysConstants.liveScreenCaptureSmoothingEnabledKey] as bool? ??
               false,
+      liveScreenCaptureIncludeCursor:
+          json[RpKeysConstants.liveScreenCaptureIncludeCursorKey] as bool? ??
+              true,
       videoFrameSequenceCount: _boundedIntegerSetting(
         json[RpKeysConstants.videoFrameSequenceCountKey],
         min: minVideoFrameSequenceCount,
@@ -1040,6 +1045,8 @@ class Settings {
       RpKeysConstants.liveScreenCaptureFrameRateKey: liveScreenCaptureFrameRate,
       RpKeysConstants.liveScreenCaptureSmoothingEnabledKey:
           liveScreenCaptureSmoothingEnabled,
+      RpKeysConstants.liveScreenCaptureIncludeCursorKey:
+          liveScreenCaptureIncludeCursor,
       RpKeysConstants.videoFrameSequenceCountKey: videoFrameSequenceCount,
       RpKeysConstants.videoFrameSequenceIntervalMsKey:
           videoFrameSequenceIntervalMs,

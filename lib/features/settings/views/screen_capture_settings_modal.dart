@@ -31,6 +31,7 @@ class _ScreenCaptureSettingsModalState
   late int _pipVerticalPosition;
   late int _liveScreenCaptureFrameRate;
   late bool _liveScreenCaptureSmoothingEnabled;
+  late bool _liveScreenCaptureIncludeCursor;
 
   @override
   void initState() {
@@ -64,6 +65,7 @@ class _ScreenCaptureSettingsModalState
         : Settings.defaultLiveScreenCaptureFrameRate;
     _liveScreenCaptureSmoothingEnabled =
         settings.liveScreenCaptureSmoothingEnabled;
+    _liveScreenCaptureIncludeCursor = settings.liveScreenCaptureIncludeCursor;
   }
 
   @override
@@ -129,6 +131,8 @@ class _ScreenCaptureSettingsModalState
           Platform.isLinux ? _liveScreenCaptureFrameRate : null,
       liveScreenCaptureSmoothingEnabled:
           Platform.isLinux ? _liveScreenCaptureSmoothingEnabled : null,
+      liveScreenCaptureIncludeCursor:
+          Platform.isLinux ? _liveScreenCaptureIncludeCursor : null,
     );
     return true;
   }
@@ -307,6 +311,17 @@ class _ScreenCaptureSettingsModalState
                                   hintText:
                                       LocaleKeys.captureOutputFolderHint.tr,
                                 ),
+                              ),
+                            ),
+                            SwitchListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(
+                                LocaleKeys.captureLiveIncludeCursor.tr,
+                                style: const TextStyle(color: RpColors.white),
+                              ),
+                              value: _liveScreenCaptureIncludeCursor,
+                              onChanged: (value) => setState(
+                                () => _liveScreenCaptureIncludeCursor = value,
                               ),
                             ),
                             IconButton(

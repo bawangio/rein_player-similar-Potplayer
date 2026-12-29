@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 import 'package:rein_player/features/player_frame/helpers/linux_mounted_locations.dart';
 import 'package:rein_player/features/player_frame/helpers/linux_user_directories.dart';
 import 'package:rein_player/features/player_frame/views/navigator_dialog.dart';
+import 'package:rein_player/utils/helpers/subtitle_document.dart';
 import 'package:rein_player/utils/localization/app_translations.dart';
 
 Future<void> _pumpNavigator(WidgetTester tester) async {
@@ -446,5 +447,53 @@ void main() {
 
     expect(find.text('test-share'), findsNothing);
     expect(find.byIcon(Icons.storage), findsNothing);
+  });
+
+  testWidgets('Scenes subtitle cues seek to their start time', (tester) async {
+    Duration? soughtPosition;
+    final document = SubtitleDocument.parse(
+      '1\n00:00:02,000 --> 00:00:03,000\nFirst cue\n\n'
+      '2\n00:00:05,000 --> 00:00:06,000\nSecond cue\n',
+      format: SubtitleDocumentFormat.srt,
+    );
+
+    await tester.pumpWidget(
+      GetMaterialApp(
+        translations: AppTranslations(),
+        locale: const Locale('id'),
+        fallbackLocale: const Locale('en', 'US'),
+        home: NavigatorDialog(
+          openScenes: true,
+          initialDirectory: directory.path,
+          homeDirectory: directory.path,
+          mountedLocationsLoader: () async => const [],
+          directoryLoader: (path) async =>
+              Directory(path).listSync(followLinks: false),
+          chapterLoader: () async => const [],
+          sceneSubtitleLoader: () async => (
+            path: 'sample.srt',
+            document: document,
+          ),
+          sceneSubtitleSeeker: (position) async {
+            soughtPosition = position;
+          },
+        ),
+      ),
+    );
+    await _pumpNavigator(tester);
+
+    await tester.tap(find.text('Subtitle'));
+    await _pumpNavigator(tester);
+    await tester.tap(find.text('Buka subtitle'));
+    await _pumpNavigator(tester);
+
+    expect(find.text('First cue'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, 'second cue');
+    await _pumpNavigator(tester);
+    expect(find.text('Second cue'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('navigator-scene-cue-0')));
+    await _pumpNavigator(tester);
+
+    expect(soughtPosition, const Duration(seconds: 5));
   });
 }
