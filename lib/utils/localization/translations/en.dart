@@ -602,18 +602,31 @@ class EnTranslations {
     LocaleKeys.menuMpvHardwareDecodingAutoSafe:
         'Auto-safe (use available hardware decoder)',
     LocaleKeys.menuGStreamerVideoOutput: 'GStreamer video output',
-    LocaleKeys.menuGStreamerGlslShader: 'GLSL pixel shader',
+    LocaleKeys.menuGStreamerGlslShader: 'Pre-resize GLSL pixel shader',
     LocaleKeys.menuGStreamerShaderOff: 'Off',
     LocaleKeys.menuGStreamerShaderGrayscale: 'Grayscale',
     LocaleKeys.menuGStreamerShaderInvert: 'Invert colors',
     LocaleKeys.menuGStreamerShaderCustom: 'Load custom GLSL fragment...',
-    LocaleKeys.menuGStreamerShaderStack: 'Load ordered shader stack...',
-    LocaleKeys.menuGStreamerShaderStackTitle: 'GStreamer shader stack',
+    LocaleKeys.menuGStreamerShaderStack: 'Load pre-resize shader stack...',
+    LocaleKeys.menuGStreamerShaderStackTitle:
+        'GStreamer pre-resize shader stack',
     LocaleKeys.menuGStreamerShaderStackHelp:
-        'Fragments run in this order before frames are scaled for display. Post-resize shaders are not supported by this renderer. Stop playback before applying changes.',
+        'Fragments run in this order before output resizing. Stop playback before applying changes.',
     LocaleKeys.menuGStreamerShaderStackReload: 'Reload shader files',
     LocaleKeys.menuGStreamerShaderStackSaved: 'GStreamer shader stack loaded.',
     LocaleKeys.menuGStreamerShaderRemove: 'Remove shader',
+    LocaleKeys.menuGStreamerPostResizeShaderStack:
+        'Load post-resize shader stack...',
+    LocaleKeys.menuGStreamerPostResizeShaderStackTitle:
+        'GStreamer post-resize shader stack',
+    LocaleKeys.menuGStreamerPostResizeShaderStackHelp:
+        'Fragments run in this order after output resizing. This requires the GStreamer OpenGL shader plugin. Stop playback before applying changes.',
+    LocaleKeys.menuGStreamerPostResizeShaderStackReload:
+        'Reload post-resize shader files',
+    LocaleKeys.menuGStreamerPostResizeShaderStackClear:
+        'Clear post-resize shader stack',
+    LocaleKeys.menuGStreamerPostResizeShaderCleared:
+        'GStreamer post-resize shader stack cleared.',
     LocaleKeys.menuShaderStackTooMany:
         'Select no more than 16 shader fragments.',
     LocaleKeys.menuShaderFileTooLarge:
@@ -639,7 +652,7 @@ class EnTranslations {
     LocaleKeys.menuVideoScalingLow: 'Low',
     LocaleKeys.menuVideoScalingMedium: 'Medium',
     LocaleKeys.menuVideoScalingHigh: 'High',
-    LocaleKeys.menuVideoResize: 'Video resize (mpv)',
+    LocaleKeys.menuVideoResize: 'Video resize',
     LocaleKeys.menuVideoResizeCondition: 'Resize condition',
     LocaleKeys.menuVideoResizeNever: 'Do not resize',
     LocaleKeys.menuVideoResizeSmaller: 'Resize only when smaller than target',
@@ -651,6 +664,8 @@ class EnTranslations {
     LocaleKeys.menuVideoResizeHeight: 'Target height (px)',
     LocaleKeys.menuVideoResizeDimensionsInvalid:
         'Enter a whole number from 16 to 8192.',
+    LocaleKeys.menuVideoResizeAppliesNextOpen:
+        'VLC applies resize changes when the next media is opened.',
     LocaleKeys.menuVideoResizer: 'Resize method',
     LocaleKeys.menuVideoResizerBackendDefault: 'Backend default',
     LocaleKeys.menuVideoResizerFastBilinear: 'Fast Bilinear',
@@ -719,8 +734,26 @@ class EnTranslations {
     LocaleKeys.menuVideo360PitchDown: 'Look down (15°)',
     LocaleKeys.menuVideo360Reset: 'Reset view',
     LocaleKeys.menuMpvVideoProcessing: 'Video Processing (mpv)',
+    LocaleKeys.menuMpvVideoProcessingMpvOnly:
+        'These video processing options currently require mpv.',
     LocaleKeys.menuHdrToneMapping: 'HDR to SDR tone mapping (CPU)',
     LocaleKeys.menuMpvHdrAutoDetect: 'Auto-detect HDR and tone map (mpv, CPU)',
+    LocaleKeys.menuHdr10PlusToneMapping:
+        'HDR10+ dynamic tone mapping (mpv/libplacebo, Vulkan)',
+    LocaleKeys.menuMpvHdr10PlusToneMappingFailed:
+        'Could not apply HDR10+ tone mapping. Check Vulkan support and libplacebo availability.',
+    LocaleKeys.menuMpvYcgcoConversion: 'YCgCo color conversion (mpv)',
+    LocaleKeys.menuMpvYcgcoFailed:
+        'Could not apply YCgCo conversion: source color metadata is missing or unsupported.',
+    LocaleKeys.menuMpvYcgcoMetadataUnavailable:
+        'YCgCo conversion needs supported source matrix, primaries, transfer, and range metadata.',
+    LocaleKeys.menuSdrLuminance: 'Tone-map nominal peak luminance',
+    LocaleKeys.menuSdrLuminanceHelp:
+        'Sets the zscale nominal peak used by the CPU HDR-to-SDR filter; it is not monitor calibration. 100 nits preserves the existing default.',
+    LocaleKeys.menuVideoEffectStrengthInvalid:
+        'Effect strength must be between 0% and 200%.',
+    LocaleKeys.menuSdrLuminanceInvalid:
+        'SDR reference luminance must be between 50 and 300 nits.',
     LocaleKeys.menuMpvSoftwareEffect: 'Software effect stack (libavfilter)',
     LocaleKeys.menuMpvEffectNone: 'Off',
     LocaleKeys.menuMpvEffectGrayscale: 'Grayscale',
@@ -734,6 +767,8 @@ class EnTranslations {
     LocaleKeys.menuMpvEffectStackTitle: 'Video effect stack',
     LocaleKeys.menuMpvEffectStackHelp:
         'Select effects and drag to set their processing order. Software effects can increase CPU use.',
+    LocaleKeys.menuMpvEffectStrength:
+        'Strength for adjustable effects (0–200%)',
     LocaleKeys.menuMpvEffectCas: 'CAS edge-aware sharpening (not WarpSharp)',
     LocaleKeys.menuMpvEffectCasHelp:
         'Contrast Adaptive Sharpen is a separate sharpening alternative; it does not reproduce WarpSharp.',
@@ -779,6 +814,9 @@ class EnTranslations {
     LocaleKeys.menuVideoCrop4x3: 'Crop to 4:3',
     LocaleKeys.menuVideoCrop16x9: 'Crop to 16:9',
     LocaleKeys.menuVideoCrop21x9: 'Crop to 21:9',
+    LocaleKeys.menuVideoCrop16x10: 'Crop to 16:10',
+    LocaleKeys.menuVideoCrop185: 'Crop to 1.85:1',
+    LocaleKeys.menuVideoCrop235: 'Crop to 2.35:1',
     LocaleKeys.menuVideoCropSquare: 'Crop to square',
     LocaleKeys.menuVideoIdentity: 'No transform',
     LocaleKeys.menuVideoRotate90: 'Rotate 90° clockwise',

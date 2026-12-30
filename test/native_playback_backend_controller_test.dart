@@ -321,12 +321,54 @@ void main() {
     controller.onClose();
   });
 
+  test('sends and clears an ordered GStreamer post-resize shader stack',
+      () async {
+    final controller = NativePlaybackBackendController();
+    await controller.setBackend(PlaybackBackendKind.gstreamer);
+    const fragments = [
+      'void main() { gl_FragColor = vec4(0.5); }',
+      'void main() { gl_FragColor = vec4(1.0); }',
+    ];
+
+    await controller.selectGStreamerPostResizeShaderStack(fragments);
+    expect(
+      calls
+          .lastWhere(
+            (call) => call.method == 'setVideoShaderStack',
+          )
+          .arguments,
+      {'fragments': fragments, 'stage': 'postResize'},
+    );
+
+    await controller.selectGStreamerPostResizeShaderStack(const []);
+    expect(
+      calls
+          .lastWhere(
+            (call) => call.method == 'setVideoShaderStack',
+          )
+          .arguments,
+      {'fragments': <String>[], 'stage': 'postResize'},
+    );
+    await expectLater(
+      controller.selectGStreamerPostResizeShaderStack(
+        List.filled(17, fragments.first),
+      ),
+      throwsArgumentError,
+    );
+    await expectLater(
+      controller.selectGStreamerPostResizeShaderStack(['']),
+      throwsArgumentError,
+    );
+    controller.onClose();
+  });
+
   test('sends GStreamer geometry and deinterlace settings to native backend',
       () async {
     final controller = NativePlaybackBackendController();
     await controller.setBackend(PlaybackBackendKind.gstreamer);
     await controller.setVideoTransform(
       transform: VideoTransform.rotate90,
+      cropAspect: VideoCropAspect.ratio185x100,
       cropLeft: 1,
       cropRight: 2,
       cropTop: 3,
@@ -339,13 +381,62 @@ void main() {
       calls.lastWhere((call) => call.method == 'setVideoTransform').arguments,
       {
         'transform': 'rotate90',
-        'cropAspect': 'original',
+        'cropAspect': 'ratio185x100',
         'cropLeft': 1,
         'cropRight': 2,
         'cropTop': 3,
         'cropBottom': 4,
         'bottomMarginPercent': 15,
         'deinterlace': true,
+      },
+    );
+    controller.onClose();
+  });
+
+  test('sends native video resize settings and validates target dimensions',
+      () async {
+    final controller = NativePlaybackBackendController();
+    await controller.setBackend(PlaybackBackendKind.gstreamer);
+    await controller.setVideoResize(
+      condition: VideoResizeCondition.largerThanTarget,
+      width: 1920,
+      height: 1080,
+    );
+
+    expect(
+      calls.lastWhere((call) => call.method == 'setVideoResize').arguments,
+      {
+        'condition': 'largerThanTarget',
+        'width': 1920,
+        'height': 1080,
+      },
+    );
+    await expectLater(
+      controller.setVideoResize(
+        condition: VideoResizeCondition.always,
+        width: 1,
+        height: 720,
+      ),
+      throwsRangeError,
+    );
+    controller.onClose();
+  });
+
+  test('routes video resize settings to VLC', () async {
+    final controller = NativePlaybackBackendController();
+    await controller.setBackend(PlaybackBackendKind.vlc);
+    await controller.setVideoResize(
+      condition: VideoResizeCondition.always,
+      width: 1280,
+      height: 720,
+    );
+
+    expect(
+      calls.lastWhere((call) => call.method == 'setVideoResize').arguments,
+      {
+        'condition': 'always',
+        'width': 1280,
+        'height': 720,
       },
     );
     controller.onClose();

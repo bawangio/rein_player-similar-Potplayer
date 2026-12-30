@@ -6,10 +6,14 @@ import 'package:rein_player/utils/localization/locale_keys.dart';
 class GStreamerShaderStackDialog extends StatefulWidget {
   const GStreamerShaderStackDialog({
     required this.paths,
+    required this.titleKey,
+    required this.helpKey,
     super.key,
   });
 
   final List<String> paths;
+  final String titleKey;
+  final String helpKey;
 
   @override
   State<GStreamerShaderStackDialog> createState() =>
@@ -30,14 +34,14 @@ class _GStreamerShaderStackDialogState
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: Text(LocaleKeys.menuGStreamerShaderStackTitle.tr),
+        title: Text(widget.titleKey.tr),
         content: SizedBox(
           width: 520,
           height: 360,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(LocaleKeys.menuGStreamerShaderStackHelp.tr),
+              Text(widget.helpKey.tr),
               const SizedBox(height: 12),
               Expanded(
                 child: ReorderableListView.builder(

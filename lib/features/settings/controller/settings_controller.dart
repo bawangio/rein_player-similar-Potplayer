@@ -313,6 +313,23 @@ class SettingsController extends GetxController {
     update();
   }
 
+  Future<void> updateGStreamerVideoPostResizeShaderStack(
+    List<String> paths,
+  ) async {
+    if (paths.length > 16 ||
+        paths.any((path) => path.isEmpty) ||
+        paths.toSet().length != paths.length) {
+      throw ArgumentError.value(
+        paths,
+        'paths',
+        'A post-resize shader stack must contain 0 to 16 unique file paths.',
+      );
+    }
+    settings.gstreamerVideoPostResizeShaderStackPaths = List.of(paths);
+    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
+    update();
+  }
+
   Future<void> updateVideoTransform({
     required VideoTransform transform,
     required VideoCropAspect cropAspect,
@@ -469,13 +486,21 @@ class SettingsController extends GetxController {
   Future<void> updateMpvVideoProcessing({
     required bool hdrToneMappingEnabled,
     required bool hdrToneMappingAutoDetectEnabled,
+    required bool hdr10PlusToneMappingEnabled,
+    required bool ycgcoConversionEnabled,
     required MpvVideoEffect effect,
     required List<MpvVideoEffect> effectStack,
+    required int effectStrengthPercent,
+    required int sdrLuminanceNits,
   }) async {
     settings.videoHdrToneMappingEnabled = hdrToneMappingEnabled;
     settings.videoHdrToneMappingAutoDetect = hdrToneMappingAutoDetectEnabled;
+    settings.mpvHdr10PlusToneMappingEnabled = hdr10PlusToneMappingEnabled;
+    settings.mpvYcgcoConversionEnabled = ycgcoConversionEnabled;
     settings.mpvVideoEffect = effect;
     settings.mpvVideoEffectStack = List.of(effectStack);
+    settings.mpvVideoEffectStrengthPercent = effectStrengthPercent;
+    settings.videoSdrLuminanceNits = sdrLuminanceNits;
     await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
     update();
   }

@@ -1,15 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/core/playback_backend.dart';
+import 'package:rein_player/features/settings/models/settings.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
+
+typedef VideoEffectsDialogResult = ({
+  List<MpvVideoEffect> effects,
+  int strengthPercent,
+});
 
 class VideoEffectsSettingsDialog extends StatefulWidget {
   const VideoEffectsSettingsDialog({
     required this.effects,
+    required this.strengthPercent,
     super.key,
   });
 
   final List<MpvVideoEffect> effects;
+  final int strengthPercent;
 
   @override
   State<VideoEffectsSettingsDialog> createState() =>
@@ -25,6 +33,7 @@ class _VideoEffectsSettingsDialogState
       if (effect != MpvVideoEffect.none && !widget.effects.contains(effect))
         effect,
   ];
+  late int _strengthPercent = widget.strengthPercent;
 
   void _reorder(int oldIndex, int newIndex) {
     setState(() {
@@ -68,7 +77,10 @@ class _VideoEffectsSettingsDialogState
       };
 
   void _apply() {
-    Navigator.of(context).pop(_order.where(_active.contains).toList());
+    Navigator.of(context).pop<VideoEffectsDialogResult>((
+      effects: _order.where(_active.contains).toList(),
+      strengthPercent: _strengthPercent,
+    ));
   }
 
   @override
@@ -81,6 +93,21 @@ class _VideoEffectsSettingsDialogState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(LocaleKeys.menuMpvEffectStackHelp.tr),
+              const SizedBox(height: 8),
+              Text(
+                '${LocaleKeys.menuMpvEffectStrength.tr}: '
+                '$_strengthPercent%',
+              ),
+              Slider(
+                value: _strengthPercent.toDouble(),
+                min: Settings.minMpvVideoEffectStrengthPercent.toDouble(),
+                max: Settings.maxMpvVideoEffectStrengthPercent.toDouble(),
+                divisions: Settings.maxMpvVideoEffectStrengthPercent ~/ 10,
+                label: '$_strengthPercent%',
+                onChanged: (value) => setState(
+                  () => _strengthPercent = value.round(),
+                ),
+              ),
               const SizedBox(height: 12),
               Expanded(
                 child: ReorderableListView.builder(

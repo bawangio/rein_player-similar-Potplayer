@@ -36,6 +36,12 @@ class Settings {
   static const maxVideoResizeDimension = 8192;
   static const defaultVideoResizeWidth = 1280;
   static const defaultVideoResizeHeight = 720;
+  static const minMpvVideoEffectStrengthPercent = 0;
+  static const maxMpvVideoEffectStrengthPercent = 200;
+  static const defaultMpvVideoEffectStrengthPercent = 100;
+  static const minVideoSdrLuminanceNits = 50;
+  static const maxVideoSdrLuminanceNits = 300;
+  static const defaultVideoSdrLuminanceNits = 100;
   static const minVideoPanScanZoom = 0.0;
   static const maxVideoPanScanZoom = 1.0;
   static const defaultVideoPanScanZoom = 0.0;
@@ -134,6 +140,7 @@ class Settings {
   GStreamerVideoShader gstreamerVideoShader;
   String gstreamerVideoShaderPath;
   List<String> gstreamerVideoShaderStackPaths;
+  List<String> gstreamerVideoPostResizeShaderStackPaths;
   VideoTransform videoTransform;
   VideoCropAspect videoCropAspect;
   int videoCropLeft;
@@ -167,8 +174,12 @@ class Settings {
   int video360Pitch;
   bool videoHdrToneMappingEnabled;
   bool videoHdrToneMappingAutoDetect;
+  bool mpvHdr10PlusToneMappingEnabled;
+  bool mpvYcgcoConversionEnabled;
+  int videoSdrLuminanceNits;
   MpvVideoEffect mpvVideoEffect;
   List<MpvVideoEffect> mpvVideoEffectStack;
+  int mpvVideoEffectStrengthPercent;
   String mpvVapourSynthScriptPath;
   String mpvIccProfilePath;
   double videoBrightness;
@@ -316,6 +327,7 @@ class Settings {
     this.gstreamerVideoShader = GStreamerVideoShader.off,
     this.gstreamerVideoShaderPath = '',
     this.gstreamerVideoShaderStackPaths = const [],
+    this.gstreamerVideoPostResizeShaderStackPaths = const [],
     this.videoTransform = VideoTransform.identity,
     this.videoCropAspect = VideoCropAspect.original,
     this.videoCropLeft = 0,
@@ -349,8 +361,12 @@ class Settings {
     this.video360Pitch = 0,
     this.videoHdrToneMappingEnabled = false,
     this.videoHdrToneMappingAutoDetect = false,
+    this.mpvHdr10PlusToneMappingEnabled = false,
+    this.mpvYcgcoConversionEnabled = false,
+    this.videoSdrLuminanceNits = defaultVideoSdrLuminanceNits,
     this.mpvVideoEffect = MpvVideoEffect.none,
     this.mpvVideoEffectStack = const [],
+    this.mpvVideoEffectStrengthPercent = defaultMpvVideoEffectStrengthPercent,
     this.mpvVapourSynthScriptPath = '',
     this.mpvIccProfilePath = '',
     this.videoBrightness = 0,
@@ -654,6 +670,10 @@ class Settings {
         json[RpKeysConstants.gstreamerVideoShaderStackPathsKey],
         maxLength: 16,
       ),
+      gstreamerVideoPostResizeShaderStackPaths: _stringListSetting(
+        json[RpKeysConstants.gstreamerVideoPostResizeShaderStackPathsKey],
+        maxLength: 16,
+      ),
       videoTransform: _enumSetting(
         VideoTransform.values,
         json[RpKeysConstants.videoTransformKey],
@@ -782,10 +802,30 @@ class Settings {
           json[RpKeysConstants.videoHdrToneMappingAutoDetectKey] is bool
               ? json[RpKeysConstants.videoHdrToneMappingAutoDetectKey] as bool
               : false,
+      mpvHdr10PlusToneMappingEnabled:
+          json[RpKeysConstants.mpvHdr10PlusToneMappingEnabledKey] is bool
+              ? json[RpKeysConstants.mpvHdr10PlusToneMappingEnabledKey] as bool
+              : false,
+      mpvYcgcoConversionEnabled:
+          json[RpKeysConstants.mpvYcgcoConversionEnabledKey] is bool
+              ? json[RpKeysConstants.mpvYcgcoConversionEnabledKey] as bool
+              : false,
+      videoSdrLuminanceNits: _boundedIntegerSetting(
+        json[RpKeysConstants.videoSdrLuminanceNitsKey],
+        min: minVideoSdrLuminanceNits,
+        max: maxVideoSdrLuminanceNits,
+        fallback: defaultVideoSdrLuminanceNits,
+      ),
       mpvVideoEffect: savedMpvVideoEffect,
       mpvVideoEffectStack: _videoEffectStackSetting(
         json[RpKeysConstants.mpvVideoEffectStackKey],
         savedMpvVideoEffect,
+      ),
+      mpvVideoEffectStrengthPercent: _boundedIntegerSetting(
+        json[RpKeysConstants.mpvVideoEffectStrengthPercentKey],
+        min: minMpvVideoEffectStrengthPercent,
+        max: maxMpvVideoEffectStrengthPercent,
+        fallback: defaultMpvVideoEffectStrengthPercent,
       ),
       mpvVapourSynthScriptPath:
           json[RpKeysConstants.mpvVapourSynthScriptPathKey] as String? ?? '',
@@ -1107,6 +1147,8 @@ class Settings {
       RpKeysConstants.gstreamerVideoShaderPathKey: gstreamerVideoShaderPath,
       RpKeysConstants.gstreamerVideoShaderStackPathsKey:
           gstreamerVideoShaderStackPaths,
+      RpKeysConstants.gstreamerVideoPostResizeShaderStackPathsKey:
+          gstreamerVideoPostResizeShaderStackPaths,
       RpKeysConstants.videoTransformKey: videoTransform.name,
       RpKeysConstants.videoCropAspectKey: videoCropAspect.name,
       RpKeysConstants.videoCropLeftKey: videoCropLeft,
@@ -1145,9 +1187,15 @@ class Settings {
       RpKeysConstants.videoHdrToneMappingEnabledKey: videoHdrToneMappingEnabled,
       RpKeysConstants.videoHdrToneMappingAutoDetectKey:
           videoHdrToneMappingAutoDetect,
+      RpKeysConstants.mpvHdr10PlusToneMappingEnabledKey:
+          mpvHdr10PlusToneMappingEnabled,
+      RpKeysConstants.mpvYcgcoConversionEnabledKey: mpvYcgcoConversionEnabled,
+      RpKeysConstants.videoSdrLuminanceNitsKey: videoSdrLuminanceNits,
       RpKeysConstants.mpvVideoEffectKey: mpvVideoEffect.name,
       RpKeysConstants.mpvVideoEffectStackKey:
           effectiveMpvVideoEffectStack.map((effect) => effect.name).toList(),
+      RpKeysConstants.mpvVideoEffectStrengthPercentKey:
+          mpvVideoEffectStrengthPercent,
       RpKeysConstants.mpvVapourSynthScriptPathKey: mpvVapourSynthScriptPath,
       RpKeysConstants.mpvIccProfilePathKey: mpvIccProfilePath,
       RpKeysConstants.videoBrightnessKey: videoBrightness,

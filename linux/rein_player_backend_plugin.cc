@@ -64,6 +64,8 @@ struct Plugin {
   GstElement* deinterlace = nullptr;
   GstElement* video_filter = nullptr;
   GstElement* video_balance = nullptr;
+  GstElement* video_scale = nullptr;
+  GstElement* video_resize_capsfilter = nullptr;
   GstElement* audio_volume = nullptr;
   GstElement* audio_equalizer = nullptr;
   bool audio_equalizer_enabled = false;
@@ -84,11 +86,16 @@ struct Plugin {
   int crop_top = 0;
   int crop_bottom = 0;
   int crop_bottom_percent = 0;
+  std::mutex video_resize_mutex;
+  std::string video_resize_condition = "never";
+  int video_resize_width = 1280;
+  int video_resize_height = 720;
   std::string stereo_layout = "disabled";
   std::string stereo_eye = "left";
   std::string gstreamer_video_shader = "off";
   std::string gstreamer_video_shader_fragment;
   std::vector<std::string> gstreamer_video_shader_fragments;
+  std::vector<std::string> gstreamer_video_post_resize_shader_fragments;
   bool video_deinterlace_enabled = false;
   std::string gstreamer_video_sink = "flutterTexture";
   std::string source_device;
@@ -138,6 +145,124 @@ struct Plugin {
 
 constexpr std::array<double, 10> kAudioEqualizerFrequencies = {
     60, 170, 310, 600, 1000, 3000, 6000, 12000, 14000, 16000};
+
+bool video_resize_condition_applies(const std::string& condition,
+                                    int source_width,
+                                    int source_height,
+                                    int target_width,
+                                    int target_height) {
+  if (condition == "smallerThanTarget") {
+    return source_width < target_width && source_height < target_height;
+  }
+  if (condition == "largerThanTarget") {
+    return source_width > target_width || source_height > target_height;
+  }
+  return condition == "always";
+}
+
+std::pair<int, int> fit_video_dimensions(int target_width,
+                                        int target_height,
+                                        double display_aspect_ratio) {
+  if (!std::isfinite(display_aspect_ratio) || display_aspect_ratio <= 0) {
+    return {target_width, target_height};
+  }
+  int width = target_width;
+  int height = static_cast<int>(
+      std::lround(static_cast<double>(target_width) / display_aspect_ratio));
+  if (height > target_height) {
+    height = target_height;
+    width = static_cast<int>(
+        std::lround(static_cast<double>(target_height) *
+                    display_aspect_ratio));
+  }
+  return {std::max(1, std::min(width, target_width)),
+          std::max(1, std::min(height, target_height))};
+}
+
+double vlc_video_display_aspect_ratio(Plugin* plugin, double fallback) {
+  gchar* aspect = libvlc_video_get_aspect_ratio(plugin->vlc_player);
+  if (aspect == nullptr) return fallback;
+  gchar** values = g_strsplit(aspect, ":", 2);
+  char* numerator_end = nullptr;
+  char* denominator_end = nullptr;
+  const double numerator =
+      values[0] == nullptr ? 0 : g_ascii_strtod(values[0], &numerator_end);
+  const double denominator =
+      values[1] == nullptr ? 0 : g_ascii_strtod(values[1], &denominator_end);
+  const bool valid =
+      values[0] != nullptr && values[1] != nullptr &&
+      numerator_end != values[0] && *numerator_end == '\0' &&
+      denominator_end != values[1] && *denominator_end == '\0' &&
+      std::isfinite(numerator) && std::isfinite(denominator) &&
+      numerator > 0 && denominator > 0;
+  const double result = valid ? numerator / denominator : fallback;
+  g_strfreev(values);
+  libvlc_free(aspect);
+  return result;
+}
+
+void apply_gstreamer_video_resize_caps(Plugin* plugin, GstCaps* input_caps) {
+  GstElement* caps_filter = nullptr;
+  std::string condition;
+  int target_width = 0;
+  int target_height = 0;
+  {
+    std::lock_guard<std::mutex> lock(plugin->video_resize_mutex);
+    if (plugin->video_resize_capsfilter != nullptr) {
+      caps_filter =
+          GST_ELEMENT(gst_object_ref(plugin->video_resize_capsfilter));
+    }
+    condition = plugin->video_resize_condition;
+    target_width = plugin->video_resize_width;
+    target_height = plugin->video_resize_height;
+  }
+  if (caps_filter == nullptr) return;
+
+  GstCaps* output_caps = nullptr;
+  GstVideoInfo input_info;
+  gst_video_info_init(&input_info);
+  if (input_caps != nullptr &&
+      gst_video_info_from_caps(&input_info, input_caps)) {
+    const int source_width = GST_VIDEO_INFO_WIDTH(&input_info);
+    const int source_height = GST_VIDEO_INFO_HEIGHT(&input_info);
+    if (video_resize_condition_applies(condition, source_width, source_height,
+                                        target_width, target_height)) {
+      const double pixel_aspect =
+          input_info.par_n > 0 && input_info.par_d > 0
+              ? static_cast<double>(input_info.par_n) / input_info.par_d
+              : 1.0;
+      const double display_aspect =
+          static_cast<double>(source_width) * pixel_aspect / source_height;
+      const auto dimensions =
+          fit_video_dimensions(target_width, target_height, display_aspect);
+      output_caps = gst_caps_new_simple(
+          "video/x-raw", "width", G_TYPE_INT, dimensions.first, "height",
+          G_TYPE_INT, dimensions.second, "pixel-aspect-ratio",
+          GST_TYPE_FRACTION, 1, 1, nullptr);
+    }
+  }
+  g_object_set(caps_filter, "caps", output_caps, nullptr);
+  if (output_caps != nullptr) gst_caps_unref(output_caps);
+  gst_object_unref(caps_filter);
+}
+
+GstPadProbeReturn on_video_resize_caps(GstPad* pad,
+                                       GstPadProbeInfo* info,
+                                       gpointer user_data) {
+  static_cast<void>(pad);
+  if ((GST_PAD_PROBE_INFO_TYPE(info) & GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM) ==
+      0) {
+    return GST_PAD_PROBE_OK;
+  }
+  GstEvent* event = GST_PAD_PROBE_INFO_EVENT(info);
+  if (event == nullptr || GST_EVENT_TYPE(event) != GST_EVENT_CAPS) {
+    return GST_PAD_PROBE_OK;
+  }
+  GstCaps* caps = nullptr;
+  gst_event_parse_caps(event, &caps);
+  apply_gstreamer_video_resize_caps(static_cast<Plugin*>(user_data), caps);
+  return GST_PAD_PROBE_OK;
+}
 
 bool set_gstreamer_audio_equalizer_bands(
     GstElement* equalizer,
@@ -762,6 +887,11 @@ void destroy_gstreamer_pipeline(Plugin* plugin) {
     plugin->transition_armed = false;
   }
   gst_element_set_state(plugin->pipeline, GST_STATE_NULL);
+  {
+    std::lock_guard<std::mutex> lock(plugin->video_resize_mutex);
+    plugin->video_scale = nullptr;
+    plugin->video_resize_capsfilter = nullptr;
+  }
   if (plugin->bus_watch_id != 0) {
     g_source_remove(plugin->bus_watch_id);
     plugin->bus_watch_id = 0;
@@ -907,6 +1037,15 @@ void apply_gstreamer_video_geometry(Plugin* plugin) {
     } else if (plugin->crop_aspect == "ratio21x9") {
       numerator = 21;
       denominator = 9;
+    } else if (plugin->crop_aspect == "ratio16x10") {
+      numerator = 16;
+      denominator = 10;
+    } else if (plugin->crop_aspect == "ratio185x100") {
+      numerator = 37;
+      denominator = 20;
+    } else if (plugin->crop_aspect == "ratio235x100") {
+      numerator = 47;
+      denominator = 20;
     } else if (plugin->crop_aspect == "square") {
       numerator = 1;
       denominator = 1;
@@ -1174,8 +1313,17 @@ gboolean initialize_gstreamer(Plugin* plugin, std::string* error) {
   std::vector<GstElement*> gl_shaders;
   GstElement* gl_download = nullptr;
   GstElement* post_shader_convert = nullptr;
+  GstElement* post_resize_gl_upload = nullptr;
+  GstElement* post_resize_gl_color_convert = nullptr;
+  std::vector<GstElement*> post_resize_gl_shaders;
+  GstElement* post_resize_gl_download = nullptr;
+  GstElement* post_resize_shader_convert = nullptr;
   const bool shader_enabled = plugin->gstreamer_video_shader != "off";
   std::vector<std::string> shader_fragments;
+  const auto post_resize_shader_fragments =
+      plugin->gstreamer_video_post_resize_shader_fragments;
+  const bool post_resize_shader_enabled =
+      !post_resize_shader_fragments.empty();
   if (plugin->gstreamer_video_shader == "stack") {
     shader_fragments = plugin->gstreamer_video_shader_fragments;
   } else if (plugin->gstreamer_video_shader == "custom") {
@@ -1203,24 +1351,49 @@ gboolean initialize_gstreamer(Plugin* plugin, std::string* error) {
     gl_download = gst_element_factory_make("gldownload", nullptr);
     post_shader_convert = gst_element_factory_make("videoconvert", nullptr);
   }
+  if (post_resize_shader_enabled) {
+    post_resize_gl_upload = gst_element_factory_make("glupload", nullptr);
+    post_resize_gl_color_convert =
+        gst_element_factory_make("glcolorconvert", nullptr);
+    for (size_t index = 0; index < post_resize_shader_fragments.size(); ++index) {
+      post_resize_gl_shaders.push_back(
+          gst_element_factory_make("glshader", nullptr));
+    }
+    post_resize_gl_download = gst_element_factory_make("gldownload", nullptr);
+    post_resize_shader_convert =
+        gst_element_factory_make("videoconvert", nullptr);
+  }
   GstElement* video_crop = gst_element_factory_make("videocrop", nullptr);
   GstElement* aspect_crop =
       gst_element_factory_make("aspectratiocrop", nullptr);
   GstElement* video_flip = gst_element_factory_make("videoflip", nullptr);
   GstElement* deinterlace = gst_element_factory_make("deinterlace", nullptr);
+  GstElement* video_scale = gst_element_factory_make("videoscale", nullptr);
+  GstElement* video_resize_capsfilter =
+      gst_element_factory_make("capsfilter", nullptr);
   if (pipeline == nullptr || sink == nullptr || video_filter == nullptr ||
       video_balance == nullptr || aspect_crop == nullptr ||
       gamma == nullptr || pre_blur_convert == nullptr ||
       gaussian_blur == nullptr || post_blur_convert == nullptr ||
       video_crop == nullptr ||
       video_flip == nullptr ||
-      deinterlace == nullptr ||
+      deinterlace == nullptr || video_scale == nullptr ||
+      video_resize_capsfilter == nullptr ||
       (shader_enabled &&
        (gl_upload == nullptr || gl_color_convert == nullptr ||
         gl_shaders.empty() ||
         std::any_of(gl_shaders.begin(), gl_shaders.end(),
                     [](GstElement* shader) { return shader == nullptr; }) ||
-        gl_download == nullptr || post_shader_convert == nullptr))) {
+        gl_download == nullptr || post_shader_convert == nullptr)) ||
+      (post_resize_shader_enabled &&
+       (post_resize_gl_upload == nullptr ||
+        post_resize_gl_color_convert == nullptr ||
+        post_resize_gl_shaders.empty() ||
+        std::any_of(post_resize_gl_shaders.begin(),
+                    post_resize_gl_shaders.end(),
+                    [](GstElement* shader) { return shader == nullptr; }) ||
+        post_resize_gl_download == nullptr ||
+        post_resize_shader_convert == nullptr))) {
     if (audio_sink != nullptr) {
       gst_object_unref(audio_sink);
     }
@@ -1257,6 +1430,12 @@ gboolean initialize_gstreamer(Plugin* plugin, std::string* error) {
     if (deinterlace != nullptr) {
       gst_object_unref(deinterlace);
     }
+    if (video_scale != nullptr) {
+      gst_object_unref(video_scale);
+    }
+    if (video_resize_capsfilter != nullptr) {
+      gst_object_unref(video_resize_capsfilter);
+    }
     if (gl_upload != nullptr) {
       gst_object_unref(gl_upload);
     }
@@ -1274,25 +1453,46 @@ gboolean initialize_gstreamer(Plugin* plugin, std::string* error) {
     if (post_shader_convert != nullptr) {
       gst_object_unref(post_shader_convert);
     }
+    if (post_resize_gl_upload != nullptr) {
+      gst_object_unref(post_resize_gl_upload);
+    }
+    if (post_resize_gl_color_convert != nullptr) {
+      gst_object_unref(post_resize_gl_color_convert);
+    }
+    for (GstElement* shader : post_resize_gl_shaders) {
+      if (shader != nullptr) {
+        gst_object_unref(shader);
+      }
+    }
+    if (post_resize_gl_download != nullptr) {
+      gst_object_unref(post_resize_gl_download);
+    }
+    if (post_resize_shader_convert != nullptr) {
+      gst_object_unref(post_resize_shader_convert);
+    }
     if (video_filter != nullptr) {
       gst_object_unref(video_filter);
     }
     *error = std::string("GStreamer playbin, ") + sink_factory +
              ", videobalance, gamma, gaussianblur, videoconvert, "
-             "videocrop, aspectratiocrop, videoflip, deinterlace, or "
+             "videocrop, aspectratiocrop, videoflip, deinterlace, videoscale, "
+             "capsfilter, or "
              "required OpenGL shader plugin is unavailable.";
     return FALSE;
   }
 
+  g_object_set(video_scale, "add-borders", TRUE, nullptr);
   gst_bin_add_many(GST_BIN(video_filter), video_balance, gamma,
                    pre_blur_convert, gaussian_blur, post_blur_convert,
-                   video_crop, aspect_crop, video_flip, deinterlace, nullptr);
+                   video_crop, aspect_crop, video_flip, deinterlace,
+                   video_scale, video_resize_capsfilter, nullptr);
   gboolean filter_linked = FALSE;
   if (!shader_enabled) {
     filter_linked =
         gst_element_link_many(video_balance, gamma, pre_blur_convert,
                               gaussian_blur, post_blur_convert, video_crop,
-                              aspect_crop, video_flip, deinterlace, nullptr);
+                              aspect_crop, video_flip, deinterlace, video_scale,
+                              video_resize_capsfilter, nullptr);
   } else {
     gst_bin_add_many(GST_BIN(video_filter), gl_upload, gl_color_convert,
                      nullptr);
@@ -1316,7 +1516,32 @@ gboolean initialize_gstreamer(Plugin* plugin, std::string* error) {
         filter_linked &&
         gst_element_link_many(previous_shader, gl_download,
                               post_shader_convert, video_crop, aspect_crop,
-                              video_flip, deinterlace, nullptr);
+                              video_flip, deinterlace, video_scale,
+                              video_resize_capsfilter, nullptr);
+  }
+  if (post_resize_shader_enabled) {
+    gst_bin_add_many(GST_BIN(video_filter), post_resize_gl_upload,
+                     post_resize_gl_color_convert, nullptr);
+    for (size_t index = 0; index < post_resize_gl_shaders.size(); ++index) {
+      g_object_set(post_resize_gl_shaders[index], "fragment",
+                   post_resize_shader_fragments[index].c_str(), nullptr);
+      gst_bin_add(GST_BIN(video_filter), post_resize_gl_shaders[index]);
+    }
+    gst_bin_add_many(GST_BIN(video_filter), post_resize_gl_download,
+                     post_resize_shader_convert, nullptr);
+    filter_linked =
+        filter_linked &&
+        gst_element_link_many(video_resize_capsfilter, post_resize_gl_upload,
+                              post_resize_gl_color_convert, nullptr);
+    GstElement* previous_shader = post_resize_gl_color_convert;
+    for (GstElement* shader : post_resize_gl_shaders) {
+      filter_linked = filter_linked && gst_element_link(previous_shader, shader);
+      previous_shader = shader;
+    }
+    filter_linked =
+        filter_linked &&
+        gst_element_link_many(previous_shader, post_resize_gl_download,
+                              post_resize_shader_convert, nullptr);
   }
   if (!filter_linked) {
     if (audio_sink != nullptr) {
@@ -1372,6 +1597,11 @@ gboolean initialize_gstreamer(Plugin* plugin, std::string* error) {
   plugin->video_flip = video_flip;
   plugin->deinterlace = deinterlace;
   plugin->video_filter = video_filter;
+  {
+    std::lock_guard<std::mutex> lock(plugin->video_resize_mutex);
+    plugin->video_scale = video_scale;
+    plugin->video_resize_capsfilter = video_resize_capsfilter;
+  }
   apply_gstreamer_video_properties(plugin);
   apply_gstreamer_video_gamma(plugin);
   apply_gstreamer_video_geometry(plugin);
@@ -1381,6 +1611,13 @@ gboolean initialize_gstreamer(Plugin* plugin, std::string* error) {
     gst_pad_add_probe(video_crop_sink, GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM,
                       on_video_crop_caps, plugin, nullptr);
     gst_object_unref(video_crop_sink);
+  }
+  GstPad* video_scale_sink =
+      gst_element_get_static_pad(video_scale, "sink");
+  if (video_scale_sink != nullptr) {
+    gst_pad_add_probe(video_scale_sink, GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM,
+                      on_video_resize_caps, plugin, nullptr);
+    gst_object_unref(video_scale_sink);
   }
 
   if (g_strcmp0(sink_factory, "appsink") == 0) {
@@ -2935,8 +3172,32 @@ unsigned vlc_video_setup(void** opaque,
                         unsigned* lines) {
   auto* plugin = static_cast<Plugin*>(*opaque);
   std::memcpy(chroma, "RV32", 4);
-  const unsigned safe_width = std::max(1U, *width);
-  const unsigned safe_height = std::max(1U, *height);
+  const unsigned source_width = std::max(1U, *width);
+  const unsigned source_height = std::max(1U, *height);
+  if (source_width > G_MAXINT || source_height > G_MAXINT) return 0;
+  unsigned safe_width = source_width;
+  unsigned safe_height = source_height;
+  std::string resize_condition;
+  int target_width = 0;
+  int target_height = 0;
+  {
+    std::lock_guard<std::mutex> lock(plugin->video_resize_mutex);
+    resize_condition = plugin->video_resize_condition;
+    target_width = plugin->video_resize_width;
+    target_height = plugin->video_resize_height;
+  }
+  if (video_resize_condition_applies(
+          resize_condition, static_cast<int>(source_width),
+          static_cast<int>(source_height), target_width, target_height)) {
+    const double source_aspect =
+        static_cast<double>(source_width) / source_height;
+    const double display_aspect =
+        vlc_video_display_aspect_ratio(plugin, source_aspect);
+    const auto dimensions =
+        fit_video_dimensions(target_width, target_height, display_aspect);
+    safe_width = static_cast<unsigned>(dimensions.first);
+    safe_height = static_cast<unsigned>(dimensions.second);
+  }
   if (safe_width > G_MAXUINT / 4 ||
       safe_height > G_MAXSIZE / (static_cast<size_t>(safe_width) * 4)) {
     return 0;
@@ -4320,16 +4581,37 @@ void on_method_call(FlMethodChannel* channel,
         arguments == nullptr
             ? nullptr
             : fl_value_lookup_string(arguments, "fragments");
+    FlValue* stage_value =
+        arguments == nullptr ? nullptr
+                             : fl_value_lookup_string(arguments, "stage");
+    if (stage_value != nullptr &&
+        fl_value_get_type(stage_value) != FL_VALUE_TYPE_STRING) {
+      respond_error(call, "invalid_video_shader_stack",
+                    "The optional shader stage must be a string.");
+      return;
+    }
+    const gchar* stage =
+        stage_value == nullptr ? nullptr : fl_value_get_string(stage_value);
+    const bool post_resize_stage =
+        stage != nullptr && g_strcmp0(stage, "postResize") == 0;
     if (fragments_value == nullptr ||
         fl_value_get_type(fragments_value) != FL_VALUE_TYPE_LIST) {
       respond_error(call, "invalid_video_shader_stack",
                     "A list of GLSL fragments is required.");
       return;
     }
-    const size_t count = fl_value_get_length(fragments_value);
-    if (count == 0 || count > 16) {
+    if (stage != nullptr && !post_resize_stage) {
       respond_error(call, "invalid_video_shader_stack",
-                    "A shader stack must contain between 1 and 16 fragments.");
+                    "Choose the postResize shader stage or omit the stage.");
+      return;
+    }
+    const size_t count = fl_value_get_length(fragments_value);
+    if (count > 16 || (count == 0 && !post_resize_stage)) {
+      respond_error(
+          call, "invalid_video_shader_stack",
+          post_resize_stage
+              ? "A post-resize shader stack can contain at most 16 fragments."
+              : "A shader stack must contain between 1 and 16 fragments.");
       return;
     }
     std::vector<std::string> fragments;
@@ -4357,8 +4639,18 @@ void on_method_call(FlMethodChannel* channel,
       fragments.emplace_back(fragment);
     }
     if (plugin->pipeline != nullptr) {
-      respond_error(call, "video_shader_in_use",
-                    "Stop playback before changing the GLSL shader stack.");
+      respond_error(
+          call,
+          post_resize_stage ? "video_post_resize_shader_in_use"
+                            : "video_shader_in_use",
+          post_resize_stage
+              ? "Stop playback before changing the post-resize GLSL shader "
+                "stack."
+              : "Stop playback before changing the GLSL shader stack.");
+    } else if (post_resize_stage) {
+      plugin->gstreamer_video_post_resize_shader_fragments =
+          std::move(fragments);
+      respond(call, fl_value_new_bool(true));
     } else {
       plugin->gstreamer_video_shader = "stack";
       plugin->gstreamer_video_shader_fragment.clear();
@@ -4502,6 +4794,67 @@ void on_method_call(FlMethodChannel* channel,
     respond(call, fl_value_new_bool(true));
     return;
   }
+  if (g_strcmp0(method, "setVideoResize") == 0) {
+    const gchar* condition = get_string_argument(arguments, "condition");
+    FlValue* width_value =
+        arguments == nullptr
+            ? nullptr
+            : fl_value_lookup_string(arguments, "width");
+    FlValue* height_value =
+        arguments == nullptr
+            ? nullptr
+            : fl_value_lookup_string(arguments, "height");
+    static const std::array<const char*, 4> conditions = {
+        "never", "smallerThanTarget", "largerThanTarget", "always"};
+    const bool valid_condition =
+        std::any_of(conditions.begin(), conditions.end(),
+                    [condition](const char* candidate) {
+                      return g_strcmp0(condition, candidate) == 0;
+                    });
+    if (!valid_condition || width_value == nullptr || height_value == nullptr ||
+        fl_value_get_type(width_value) != FL_VALUE_TYPE_INT ||
+        fl_value_get_type(height_value) != FL_VALUE_TYPE_INT) {
+      respond_error(call, "invalid_video_resize",
+                    "Choose a supported resize condition and target size.");
+      return;
+    }
+    const int64_t width = fl_value_get_int(width_value);
+    const int64_t height = fl_value_get_int(height_value);
+    if (width < 16 || width > 8192 || height < 16 || height > 8192) {
+      respond_error(call, "invalid_video_resize",
+                    "Video resize dimensions must be between 16 and 8192.");
+      return;
+    }
+    if (plugin->backend != Backend::kGStreamer &&
+        plugin->backend != Backend::kVlc) {
+      respond_error(call, "unsupported_video_resize",
+                    "Native video resizing requires GStreamer or VLC.");
+      return;
+    }
+    {
+      std::lock_guard<std::mutex> lock(plugin->video_resize_mutex);
+      plugin->video_resize_condition = condition;
+      plugin->video_resize_width = static_cast<int>(width);
+      plugin->video_resize_height = static_cast<int>(height);
+    }
+    if (plugin->backend == Backend::kGStreamer) {
+      GstPad* scale_sink = nullptr;
+      {
+        std::lock_guard<std::mutex> lock(plugin->video_resize_mutex);
+        if (plugin->video_scale != nullptr) {
+          scale_sink = gst_element_get_static_pad(plugin->video_scale, "sink");
+        }
+      }
+      if (scale_sink != nullptr) {
+        GstCaps* current_caps = gst_pad_get_current_caps(scale_sink);
+        apply_gstreamer_video_resize_caps(plugin, current_caps);
+        if (current_caps != nullptr) gst_caps_unref(current_caps);
+        gst_object_unref(scale_sink);
+      }
+    }
+    respond(call, fl_value_new_bool(true));
+    return;
+  }
   if (g_strcmp0(method, "setVideoTransform") == 0) {
     const gchar* transform = get_string_argument(arguments, "transform");
     const gchar* crop_aspect = get_string_argument(arguments, "cropAspect");
@@ -4559,6 +4912,9 @@ void on_method_call(FlMethodChannel* channel,
         g_strcmp0(crop_aspect, "ratio4x3") == 0 ||
         g_strcmp0(crop_aspect, "ratio16x9") == 0 ||
         g_strcmp0(crop_aspect, "ratio21x9") == 0 ||
+        g_strcmp0(crop_aspect, "ratio16x10") == 0 ||
+        g_strcmp0(crop_aspect, "ratio185x100") == 0 ||
+        g_strcmp0(crop_aspect, "ratio235x100") == 0 ||
         g_strcmp0(crop_aspect, "square") == 0;
     if (direction < 0 || !valid_crop_aspect || !valid_crop_margins ||
         !valid_bottom_margin_percent ||

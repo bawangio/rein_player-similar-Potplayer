@@ -78,8 +78,9 @@ configurable shortcut dialog for these actions.
   parameters, and all specialized denoise variants are still absent.
   GStreamer also has opt-in built-in GLSL grayscale/invert shaders and can
   load, persist, order, and reload a stack of up to 16 user-selected
-  `.glsl`/`.frag` fragments (256 KiB each, 4 MiB total). Stacks are applied
-  before display scaling; post-resize shader stages are not available. On mpv,
+  `.glsl`/`.frag` fragments (256 KiB each, 4 MiB total). The pre-resize stack
+  runs before display scaling; a separate post-resize stack runs after the
+  resize caps filter and is empty by default. On mpv,
   optional HDR auto-detection uses reported `pq`/`hlg` transfer or a signal
   peak above 1.0 to enable the existing CPU tone-mapping filter. It is
   disabled by default and depends on source metadata. Video > Color Adjustments
@@ -114,7 +115,10 @@ configurable shortcut dialog for these actions.
   record audio/video from the source at the current position. FFmpeg source
   recording does not include player filters, subtitles, or overlays and rejects
   device/disc inputs. Additional thumbnail metadata fields and custom font
-  family/color remain absent. Size-based recording splits also remain absent.
+  family/color remain absent. The FFmpeg segment muxer offers time/frame split
+  points, not a byte-size boundary. A synthetic HLS run using a 30,000-byte
+  `hls_segment_size` target and two-second segments produced files of 517,564
+  to 576,220 bytes, so that option is not a hard size cap.
   Tools can optionally record source audio only through FFmpeg as Matroska
   Audio (`.mka`) on any
   backend; on mpv this uses the FFmpeg source path instead of `stream-record`.
@@ -172,6 +176,16 @@ configurable shortcut dialog for these actions.
   It reuses existing `.deb` runtime packages `libmpv2` and `ffmpeg`; the
   Linux build host uses the existing build-only `libmpv-dev` package. No new
   apt dependency is introduced.
+- GStreamer and VLC expose the same resize condition and target-size controls
+  for their native output path. GStreamer inserts `videoscale` and a caps
+  filter after geometry/deinterlacing; it sizes the output inside the target
+  while preserving the input display aspect ratio. VLC chooses a fitted output
+  buffer size in its existing video-format callback and uses libVLC's reported
+  aspect ratio when available. These are decoded-output sizing controls, not
+  decoder or hardware target-size controls. The resizer algorithm menu remains
+  mpv-only. GStreamer applies changes during playback; VLC applies them when
+  the next media is opened because its output callback dimensions are selected
+  during format setup.
 - The selected playback backend is mpv, GStreamer, or VLC. Backend selection
   is not the same as PotPlayer's renderer selection. Linux does not have exact
   VMR/EVR/Direct3D equivalents: VapourSynth, GStreamer elements, or FFmpeg
@@ -190,10 +204,14 @@ configurable shortcut dialog for these actions.
 - GStreamer currently supports rotation/flip, aspect crop, deinterlacing,
   user-configurable left/right/top/bottom pixel crop margins (0–4096, default
   zero; shared geometry dialog with mpv), gamma, Gaussian blur/sharpen, opt-in
-  GLSL grayscale/invert plus one custom fragment shader, and explicit
-  SBS/TAB single-eye extraction to a 2D view. mpv uses FFmpeg/libavfilter for
-  rotation/flip, aspect crop, BWDIF deinterlacing, software effects, and stereo
-  output. The mpv path uses FFmpeg's
+  GLSL grayscale/invert, and an ordered stack of user-selected fragment
+  shaders, plus explicit SBS/TAB single-eye extraction to a 2D view. mpv uses
+  FFmpeg/libavfilter for rotation/flip, aspect crop, BWDIF deinterlacing,
+  software effects, and stereo output. Both crop menus now include 16:10,
+  1.85:1, and 2.35:1 alongside the existing presets. The mpv effects dialog
+  offers a global 0–200% strength (default 100%) for adjustable sharpen, CAS,
+  denoise, deblock, deband, and soften filters; zero omits these filters and
+  the default leaves their prior values unchanged. The mpv path uses FFmpeg's
   `stereo3d` filter for mono, full SBS/TAB, red/cyan (Dubois/gray/half-color/
   color), green/magenta and yellow/blue (gray/half-color/color/Dubois), red/
   green gray anaglyph, and row/column/checkerboard interleaved output from
@@ -218,8 +236,15 @@ configurable shortcut dialog for these actions.
   SBS/TAB extraction to one eye is not stereoscopic output.
 - mpv/libavfilter additionally provides opt-in CPU HDR-to-SDR tone mapping and
   grayscale, invert, sharpen, denoise, deblock, deband, soften, and auto-levels
-  presets. They are processing
-  alternatives, not GLSL shader files/stacks or GPU output controls.
+  presets. The SDR tone-map dialog exposes a 50–300 nit `zscale` nominal-peak
+  value (default 100); this is not monitor calibration. mpv also offers an
+  opt-in HDR10+ ST 2094-40 dynamic tone-map path through libplacebo, plus an
+  opt-in YCgCo conversion path using explicit source color metadata. YCgCo
+  refuses missing or unsupported matrix/primaries/transfer/range metadata
+  rather than guessing. HDR10+ requires a working mpv/libplacebo GPU device;
+  it could not be exercised in the headless implementation environment. These
+  are processing alternatives, not GLSL shader files/stacks or guaranteed
+  display/monitor output controls.
 - Windows Direct3D/VMR/EVR devices, NVIDIA 3D Vision, Windows exclusive-output
   modes, and Windows-specific renderer/filter plugins have no exact Linux
   parity. Do not copy their UI or claim exact parity.
@@ -233,7 +258,11 @@ configurable shortcut dialog for these actions.
 - No apt dependency was added for gamma, Gaussian blur/sharpen, or SBS/TAB eye
   extraction: `gstreamer1.0-plugins-bad` already supplies `gaussianblur`, and
   `gstreamer1.0-plugins-good` supplies `videocrop`; both are already declared
-  in the `.deb` control file.
+  in the `.deb` control file. No new apt package is added for the new mpv
+  controls either: they use the existing mpv/FFmpeg path, and the distribution
+  `libmpv2` package provides its libplacebo dependency. GPU driver/Vulkan
+  availability remains system-specific and is not declared as a mandatory
+  `.deb` dependency.
 - 360° projection also adds no apt dependency: the existing `libmpv2` runtime
   links to libavfilter, and the existing `ffmpeg` package is already part of
   the `.deb` dependencies. Availability of the `v360` filter depends on the
@@ -242,13 +271,73 @@ configurable shortcut dialog for these actions.
   libavfilter runtime; no apt package was added for them.
 - JPEG/BMP capture uses the already-included Dart `image` package; WebP capture
   uses the `.deb`'s existing `ffmpeg` package. No new apt dependency is needed.
-- GLSL presets and one user-selected fragment use the already-declared
+- GLSL presets and user-selected shader stacks use the already-declared
   `gstreamer1.0-gl` runtime package and require a functioning OpenGL context.
-  Custom pre/post-resize stacks remain unsupported; the default pipeline is
-  unchanged when set to Off.
+  GStreamer now has independent ordered pre-resize and post-resize stacks. The
+  post-resize GL chain runs after `videoscale` and its output caps filter; it
+  remains empty by default, preserving existing playback. Both stacks allow
+  up to 16 fragments, 256 KiB per fragment, and 4 MiB total, with reorder and
+  reload-after-stop controls. The pre-resize stack is disabled through Off;
+  the post-resize stack has its own clear action. Visual shader compilation and
+  pre/post output validation remain pending on a Debian/Ubuntu desktop.
+- The PDF's SDR monitor luminance and HDR10+ dynamic metadata controls are not
+  implemented. Existing mpv HDR-to-SDR and ICC options remain backend-specific;
+  no new apt package is added for this stage.
 - No new application dependency is proposed in this analysis. The current
   `.deb` already declares `ffmpeg`, `libmpv2`, GStreamer runtime/plugins and
   VLC; native build headers are declared separately in the Linux CI/CMake
   setup. Reuse these only after verifying the selected backend's actual
   capability. If an accepted stage requires another runtime, document its
   exact Debian/Ubuntu apt package and ABI before changing package metadata.
+
+### Manual checks for native Video resize
+
+1. On GStreamer, play normal and non-square-pixel media with resize disabled;
+   confirm existing dimensions and appearance remain unchanged. Exercise
+   Never, Smaller, Larger, and Always against the configured target and check
+   the reported display aspect ratio and crop/rotation composition.
+2. Repeat on VLC. Confirm the selected mode takes effect after opening the
+   next media item and that the UI explains this when changing settings during
+   playback. Verify ordinary playback is unchanged with Never.
+3. Test both the Flutter texture and GStreamer GL/Vulkan sinks where available.
+   Check that subtitles, controls, fullscreen, and the existing geometry
+   settings are unaffected. Compare output texture dimensions and CPU use on
+   high-resolution input; this setting does not promise hardware/decode
+   acceleration.
+4. Use a video with a non-square pixel aspect ratio on both backends and
+   verify the displayed picture is not stretched.
+
+### Manual checks for shader stages and color/HDR
+
+1. With GStreamer playback stopped, load visibly distinct fragments into the
+   pre-resize and post-resize stacks. Reorder and reload each independently;
+   disable the pre-resize stack with Off and use Clear for the post-resize
+   stack. Confirm the post-resize stack persists across app restart.
+2. Enable resize and use test fragments that mark different image regions.
+   Verify the pre-resize stage sees source dimensions and the post-resize stage
+   runs after the selected resize. Repeat with resize disabled and on available
+   Flutter texture, GL, and Vulkan output paths.
+3. Submit a shader with invalid GLSL and verify the playback error is surfaced.
+   Confirm the default empty post-resize stack preserves the prior pipeline.
+   Visual testing requires the GStreamer OpenGL plugin and a working GL context.
+4. Confirm no new apt dependency is required beyond the existing
+   `gstreamer1.0-gl`. Recheck existing mpv ICC/HDR and GStreamer color/effect
+   controls; this stage does not claim SDR luminance, YCgCo, HDR10+, or
+   automatic display-profile parity.
+
+### Stage 4 headless validation
+
+The focused settings and native-backend test suites passed (63 tests),
+covering stereo output mappings, explicit stereo metadata detection, 360°
+filter-graph construction and conservative projection detection, and native
+sink routing. Synthetic FFmpeg inputs successfully executed representative
+`stereo3d` anaglyph and column-interleaved outputs and an equirectangular-to-flat
+`v360` graph with yaw/pitch. The Linux release build also passed. No source or
+package metadata changed, and Stage 4 adds no apt dependency; the existing
+`ffmpeg` and `libmpv2` packages remain the relevant runtimes.
+
+This headless environment has no active X11/Wayland display, `mpv` executable,
+or GStreamer inspection utility. It cannot verify visual stereo output, 360°
+rendering, direct GL/Vulkan sink presentation, GLSL execution, or VapourSynth
+script processing. The manual playback checks above remain outstanding on a
+Debian/Ubuntu desktop with the applicable display and optional runtimes.

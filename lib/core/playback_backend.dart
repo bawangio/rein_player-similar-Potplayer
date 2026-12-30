@@ -34,6 +34,9 @@ enum VideoCropAspect {
   ratio4x3,
   ratio16x9,
   ratio21x9,
+  ratio16x10,
+  ratio185x100,
+  ratio235x100,
   square,
 }
 

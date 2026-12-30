@@ -52,8 +52,13 @@ class VideoProcessingController extends GetxController {
   final video360Pitch = 0.obs;
   final videoHdrToneMappingEnabled = false.obs;
   final videoHdrToneMappingAutoDetect = false.obs;
+  final mpvHdr10PlusToneMappingEnabled = false.obs;
+  final mpvYcgcoConversionEnabled = false.obs;
+  final videoSdrLuminanceNits = Settings.defaultVideoSdrLuminanceNits.obs;
   final mpvVideoEffect = MpvVideoEffect.none.obs;
   final mpvVideoEffectStack = <MpvVideoEffect>[].obs;
+  final mpvVideoEffectStrengthPercent =
+      Settings.defaultMpvVideoEffectStrengthPercent.obs;
   final mpvVapourSynthScriptPath = ''.obs;
   final mpvIccProfilePath = ''.obs;
 
@@ -117,8 +122,14 @@ class VideoProcessingController extends GetxController {
     videoHdrToneMappingEnabled.value = settings.videoHdrToneMappingEnabled;
     videoHdrToneMappingAutoDetect.value =
         settings.videoHdrToneMappingAutoDetect;
+    mpvHdr10PlusToneMappingEnabled.value =
+        settings.mpvHdr10PlusToneMappingEnabled;
+    mpvYcgcoConversionEnabled.value = settings.mpvYcgcoConversionEnabled;
+    videoSdrLuminanceNits.value = settings.videoSdrLuminanceNits;
     mpvVideoEffect.value = settings.mpvVideoEffect;
     mpvVideoEffectStack.assignAll(settings.effectiveMpvVideoEffectStack);
+    mpvVideoEffectStrengthPercent.value =
+        settings.mpvVideoEffectStrengthPercent;
     mpvVapourSynthScriptPath.value = settings.mpvVapourSynthScriptPath;
     mpvIccProfilePath.value = settings.mpvIccProfilePath;
     if (video360AutoDetect.value) _startVideoParamsListener();
@@ -311,34 +322,37 @@ class VideoProcessingController extends GetxController {
     videoDisplayScalingQuality.value = quality;
   }
 
-  Future<void> updateMpvVideoResize({
+  Future<void> updateVideoResize({
     VideoResizeCondition? condition,
     int? width,
     int? height,
     VideoResizer? resizer,
   }) async {
-    if (SettingsController.to.settings.playbackBackend !=
-        PlaybackBackendKind.mpv) {
-      RpSnackbar.error(message: 'Video resizing currently requires mpv.');
-      return;
-    }
-
+    final backend = SettingsController.to.settings.playbackBackend;
     final nextCondition = condition ?? videoResizeCondition.value;
     final nextWidth = width ?? videoResizeWidth.value;
     final nextHeight = height ?? videoResizeHeight.value;
     final nextResizer = resizer ?? videoResizer.value;
     try {
-      final graph = mpvVideoResizeFilterGraph(
-        condition: nextCondition,
-        width: nextWidth,
-        height: nextHeight,
-        resizer: nextResizer,
-      );
-      await _applyMpvFilter(
-        name: 'reinplayer-resize',
-        graph: graph ?? '',
-        enabled: graph != null,
-      );
+      if (backend == PlaybackBackendKind.mpv) {
+        final graph = mpvVideoResizeFilterGraph(
+          condition: nextCondition,
+          width: nextWidth,
+          height: nextHeight,
+          resizer: nextResizer,
+        );
+        await _applyMpvFilter(
+          name: 'reinplayer-resize',
+          graph: graph ?? '',
+          enabled: graph != null,
+        );
+      } else {
+        await NativePlaybackBackendController.to.setVideoResize(
+          condition: nextCondition,
+          width: nextWidth,
+          height: nextHeight,
+        );
+      }
       await SettingsController.to.updateVideoResize(
         condition: nextCondition,
         width: nextWidth,
@@ -349,6 +363,12 @@ class VideoProcessingController extends GetxController {
       videoResizeWidth.value = nextWidth;
       videoResizeHeight.value = nextHeight;
       videoResizer.value = nextResizer;
+      if (backend == PlaybackBackendKind.vlc &&
+          NativePlaybackBackendController.to.hasOpenedMedia) {
+        RpSnackbar.info(
+          message: LocaleKeys.menuVideoResizeAppliesNextOpen.tr,
+        );
+      }
     } catch (error) {
       RpSnackbar.error(message: 'Could not apply video resizing: $error');
     }
@@ -696,7 +716,8 @@ class VideoProcessingController extends GetxController {
       final params = VideoPlayer.getInstance.player.state.videoParams;
       _applyDetectedVideo360(params.w, params.h);
     } else if (!mpvVideoEffectStack.contains(MpvVideoEffect.frameDoubler) &&
-        !videoHdrToneMappingAutoDetect.value) {
+        !videoHdrToneMappingAutoDetect.value &&
+        !mpvYcgcoConversionEnabled.value) {
       await _videoParamsSubscription?.cancel();
       _videoParamsSubscription = null;
     }
@@ -714,6 +735,9 @@ class VideoProcessingController extends GetxController {
       }
       if (videoHdrToneMappingAutoDetect.value) {
         unawaited(_refreshMpvHdrToneMapping());
+      }
+      if (mpvYcgcoConversionEnabled.value) {
+        unawaited(_refreshMpvYcgcoConversion());
       }
     });
   }
@@ -855,6 +879,153 @@ class VideoProcessingController extends GetxController {
       'zscale=transfer=bt709:matrix=bt709:primaries=bt709:range=limited,'
       'format=yuv420p]';
 
+  static String hdrToneMappingFilterGraphForNits(int luminanceNits) {
+    if (luminanceNits < Settings.minVideoSdrLuminanceNits ||
+        luminanceNits > Settings.maxVideoSdrLuminanceNits) {
+      throw RangeError.range(
+        luminanceNits,
+        Settings.minVideoSdrLuminanceNits,
+        Settings.maxVideoSdrLuminanceNits,
+        'luminanceNits',
+      );
+    }
+    return hdrToneMappingFilterGraph.replaceFirst(
+        'npl=100', 'npl=$luminanceNits');
+  }
+
+  static const hdr10PlusToneMappingFilterGraph =
+      'lavfi=[libplacebo=colorspace=bt709:range=limited:'
+      'color_primaries=bt709:color_trc=bt709:'
+      'tonemapping=st2094-40:peak_detect=1]';
+
+  static String? mpvYcgcoFilterGraph({
+    required String? colorMatrix,
+    required String? primaries,
+    required String? transfer,
+    required String? colorLevels,
+  }) {
+    final normalizedPrimaries = switch (primaries?.toLowerCase().trim()) {
+      'bt.709' || 'bt709' => 'bt709',
+      'bt.2020' || 'bt2020' => 'bt2020',
+      'bt.470bg' || 'bt.601-625' => 'bt470bg',
+      'bt.470m' => 'bt470m',
+      'smpte-170m' || 'bt.601-525' => 'smpte170m',
+      'smpte-240m' => 'smpte240m',
+      _ => null,
+    };
+    final normalizedTransfer = switch (transfer?.toLowerCase().trim()) {
+      'bt.709' || 'bt709' || 'bt.1886' => 'bt709',
+      'bt.2020-10' => 'bt2020-10',
+      'bt.2020-12' => 'bt2020-12',
+      'smpte-2084' || 'pq' => 'smpte2084',
+      'arib-std-b67' || 'hlg' => 'arib-std-b67',
+      'gamma2.2' || 'gamma22' => 'gamma22',
+      'gamma2.8' || 'gamma28' => 'gamma28',
+      'smpte-170m' => 'smpte170m',
+      'smpte-240m' => 'smpte240m',
+      _ => null,
+    };
+    final normalizedLevels = switch (colorLevels?.toLowerCase().trim()) {
+      'tv' || 'limited' => 'tv',
+      'pc' || 'full' => 'pc',
+      _ => null,
+    };
+    final normalizedMatrix = switch (colorMatrix?.toLowerCase().trim()) {
+      'bt.709' || 'bt709' => 'bt709',
+      'bt.2020-ncl' || 'bt2020nc' => 'bt2020nc',
+      'bt.470bg' => 'bt470bg',
+      'smpte-170m' => 'smpte170m',
+      'smpte-240m' => 'smpte240m',
+      'ycgco' => 'ycgco',
+      'bt.601' when normalizedPrimaries == 'bt470bg' => 'bt470bg',
+      'bt.601' when normalizedPrimaries == 'smpte170m' => 'smpte170m',
+      _ => null,
+    };
+    if (normalizedMatrix == null ||
+        normalizedPrimaries == null ||
+        normalizedTransfer == null ||
+        normalizedLevels == null) {
+      return null;
+    }
+    return 'lavfi=[colorspace=iall=$normalizedMatrix:'
+        'iprimaries=$normalizedPrimaries:itrc=$normalizedTransfer:'
+        'irange=$normalizedLevels:space=ycgco:'
+        'primaries=$normalizedPrimaries:trc=$normalizedTransfer:'
+        'range=$normalizedLevels]';
+  }
+
+  Future<void> _applyMpvYcgcoConversion() async {
+    if (VideoPlayer.getInstance.player.state.playlist.medias.isEmpty) return;
+    final params = VideoPlayer.getInstance.player.state.videoParams;
+    final graph = mpvYcgcoFilterGraph(
+      colorMatrix: params.colormatrix,
+      primaries: params.primaries,
+      transfer: params.gamma,
+      colorLevels: params.colorlevels,
+    );
+    if (graph == null) {
+      throw StateError(LocaleKeys.menuMpvYcgcoMetadataUnavailable.tr);
+    }
+    await _applyMpvFilter(
+      name: 'reinplayer-ycgco',
+      graph: graph,
+      enabled: true,
+    );
+  }
+
+  Future<void> _refreshMpvYcgcoConversion() async {
+    try {
+      await _applyMpvYcgcoConversion();
+    } catch (error) {
+      RpSnackbar.error(
+        message: '${LocaleKeys.menuMpvYcgcoFailed.tr}: $error',
+      );
+    }
+  }
+
+  Future<void> updateMpvYcgcoConversion(bool enabled) async {
+    if (SettingsController.to.settings.playbackBackend !=
+        PlaybackBackendKind.mpv) {
+      RpSnackbar.error(message: LocaleKeys.menuMpvVideoProcessingMpvOnly.tr);
+      return;
+    }
+    try {
+      if (enabled) {
+        await _applyMpvYcgcoConversion();
+        _startVideoParamsListener();
+      } else {
+        await _applyMpvFilter(
+          name: 'reinplayer-ycgco',
+          graph: '',
+          enabled: false,
+        );
+      }
+      mpvYcgcoConversionEnabled.value = enabled;
+      await SettingsController.to.updateMpvVideoProcessing(
+        hdrToneMappingEnabled: videoHdrToneMappingEnabled.value,
+        hdrToneMappingAutoDetectEnabled: videoHdrToneMappingAutoDetect.value,
+        hdr10PlusToneMappingEnabled: mpvHdr10PlusToneMappingEnabled.value,
+        ycgcoConversionEnabled: mpvYcgcoConversionEnabled.value,
+        effect: mpvVideoEffect.value,
+        effectStack: mpvVideoEffectStack.toList(),
+        effectStrengthPercent: mpvVideoEffectStrengthPercent.value,
+        sdrLuminanceNits: videoSdrLuminanceNits.value,
+      );
+      if (!enabled &&
+          !video360AutoDetect.value &&
+          !videoHdrToneMappingAutoDetect.value &&
+          !mpvYcgcoConversionEnabled.value &&
+          !mpvVideoEffectStack.contains(MpvVideoEffect.frameDoubler)) {
+        await _videoParamsSubscription?.cancel();
+        _videoParamsSubscription = null;
+      }
+    } catch (error) {
+      RpSnackbar.error(
+        message: '${LocaleKeys.menuMpvYcgcoFailed.tr}: $error',
+      );
+    }
+  }
+
   static List<MpvVideoEffect> normalizeMpvVideoEffectStack(
     Iterable<MpvVideoEffect> effects,
   ) {
@@ -891,20 +1062,56 @@ class VideoProcessingController extends GetxController {
   static String? mpvVideoEffectStackFilterGraph(
     Iterable<MpvVideoEffect> effects, {
     double? sourceFrameRate,
+    int strengthPercent = Settings.defaultMpvVideoEffectStrengthPercent,
   }) {
+    if (strengthPercent < Settings.minMpvVideoEffectStrengthPercent ||
+        strengthPercent > Settings.maxMpvVideoEffectStrengthPercent) {
+      throw RangeError.range(
+        strengthPercent,
+        Settings.minMpvVideoEffectStrengthPercent,
+        Settings.maxMpvVideoEffectStrengthPercent,
+        'strengthPercent',
+      );
+    }
+    final strength = strengthPercent / 100;
     final filters = <String>[];
     for (final effect in normalizeMpvVideoEffectStack(effects)) {
       final filter = switch (effect) {
         MpvVideoEffect.none => null,
         MpvVideoEffect.grayscale => 'hue=s=0',
         MpvVideoEffect.invert => 'negate',
-        MpvVideoEffect.sharpen => 'unsharp=5:5:0.8:5:5:0',
-        MpvVideoEffect.contrastAdaptiveSharpen => 'cas=0.8',
-        MpvVideoEffect.denoise => 'hqdn3d=2:1.5:3:3',
-        MpvVideoEffect.deblock => 'deblock=filter=strong:block=8',
-        MpvVideoEffect.deband =>
-          'deband=1thr=0.02:2thr=0.02:3thr=0.02:range=16:blur=1',
-        MpvVideoEffect.soften => 'gblur=sigma=1.5',
+        MpvVideoEffect.sharpen => strength == 0
+            ? null
+            : 'unsharp=5:5:${_formatVideoFilterValue(0.8 * strength)}:'
+                '5:5:0',
+        MpvVideoEffect.contrastAdaptiveSharpen => strength == 0
+            ? null
+            : 'cas=${_formatVideoFilterValue(
+                (0.8 * strength).clamp(0, 1).toDouble(),
+              )}',
+        MpvVideoEffect.denoise => strength == 0
+            ? null
+            : 'hqdn3d=${_formatVideoFilterValue(2 * strength)}:'
+                '${_formatVideoFilterValue(1.5 * strength)}:'
+                '${_formatVideoFilterValue(3 * strength)}:'
+                '${_formatVideoFilterValue(3 * strength)}',
+        MpvVideoEffect.deblock => strength == 0
+            ? null
+            : 'deblock=filter=${strengthPercent < 100 ? 'weak' : 'strong'}:'
+                'block=8'
+                '${strength == 1 ? '' : ':alpha=${_formatVideoFilterValue(0.098 * strength)}'
+                    ':beta=${_formatVideoFilterValue(0.05 * strength)}'
+                    ':gamma=${_formatVideoFilterValue(0.05 * strength)}'
+                    ':delta=${_formatVideoFilterValue(0.05 * strength)}'}',
+        MpvVideoEffect.deband => strength == 0
+            ? null
+            : 'deband=1thr=${_formatVideoFilterValue(0.02 * strength)}:'
+                '2thr=${_formatVideoFilterValue(0.02 * strength)}:'
+                '3thr=${_formatVideoFilterValue(0.02 * strength)}:'
+                'range=16:blur=1',
+        MpvVideoEffect.soften => strength == 0
+            ? null
+            : 'gblur=sigma=${_formatVideoFilterValue(1.5 * strength)}',
         MpvVideoEffect.autoLevels =>
           'normalize=blackpt=black:whitept=white:smoothing=10',
         MpvVideoEffect.frameDoubler => _mpvFrameDoublerFilter(sourceFrameRate),
@@ -912,6 +1119,13 @@ class VideoProcessingController extends GetxController {
       if (filter != null) filters.add(filter);
     }
     return filters.isEmpty ? null : 'lavfi=[${filters.join(',')}]';
+  }
+
+  static String _formatVideoFilterValue(double value) {
+    return value
+        .toStringAsFixed(4)
+        .replaceFirst(RegExp(r'0+$'), '')
+        .replaceFirst(RegExp(r'\.$'), '');
   }
 
   static String _mpvFrameDoublerFilter(double? sourceFrameRate) {
@@ -958,6 +1172,9 @@ class VideoProcessingController extends GetxController {
       VideoCropAspect.ratio4x3 => '4/3',
       VideoCropAspect.ratio16x9 => '16/9',
       VideoCropAspect.ratio21x9 => '21/9',
+      VideoCropAspect.ratio16x10 => '16/10',
+      VideoCropAspect.ratio185x100 => '37/20',
+      VideoCropAspect.ratio235x100 => '47/20',
       VideoCropAspect.square => '1',
     };
     final effectiveBottomMarginPercent =
@@ -1138,6 +1355,7 @@ class VideoProcessingController extends GetxController {
       final graph = mpvVideoEffectStackFilterGraph(
         effects,
         sourceFrameRate: sourceFrameRate,
+        strengthPercent: mpvVideoEffectStrengthPercent.value,
       );
       await _applyMpvFilter(
         name: 'reinplayer-effect',
@@ -1175,6 +1393,7 @@ class VideoProcessingController extends GetxController {
   Future<void> _applyMpvHdrToneMapping({
     bool? manualEnabled,
     bool? autoDetectEnabled,
+    int? luminanceNits,
   }) async {
     final params = VideoPlayer.getInstance.player.state.videoParams;
     final toneMappingEnabled =
@@ -1187,7 +1406,9 @@ class VideoProcessingController extends GetxController {
         );
     await _applyMpvFilter(
       name: 'reinplayer-hdr',
-      graph: hdrToneMappingFilterGraph,
+      graph: hdrToneMappingFilterGraphForNits(
+        luminanceNits ?? videoSdrLuminanceNits.value,
+      ),
       enabled: toneMappingEnabled || detectedHdr,
     );
   }
@@ -1200,22 +1421,101 @@ class VideoProcessingController extends GetxController {
     }
   }
 
+  Future<void> updateMpvHdr10PlusToneMapping(bool enabled) async {
+    if (SettingsController.to.settings.playbackBackend !=
+        PlaybackBackendKind.mpv) {
+      RpSnackbar.error(
+        message: LocaleKeys.menuMpvVideoProcessingMpvOnly.tr,
+      );
+      return;
+    }
+    final previousManual = videoHdrToneMappingEnabled.value;
+    final previousAuto = videoHdrToneMappingAutoDetect.value;
+    try {
+      if (enabled) {
+        await _applyMpvHdrToneMapping(
+          manualEnabled: false,
+          autoDetectEnabled: false,
+        );
+        try {
+          await _applyMpvFilter(
+            name: 'reinplayer-hdr10plus',
+            graph: hdr10PlusToneMappingFilterGraph,
+            enabled: true,
+          );
+        } catch (error) {
+          await _applyMpvHdrToneMapping(
+            manualEnabled: previousManual,
+            autoDetectEnabled: previousAuto,
+          );
+          rethrow;
+        }
+        videoHdrToneMappingEnabled.value = false;
+        videoHdrToneMappingAutoDetect.value = false;
+        if (!video360AutoDetect.value &&
+            !mpvYcgcoConversionEnabled.value &&
+            !mpvVideoEffectStack.contains(MpvVideoEffect.frameDoubler)) {
+          await _videoParamsSubscription?.cancel();
+          _videoParamsSubscription = null;
+        }
+      } else {
+        await _applyMpvFilter(
+          name: 'reinplayer-hdr10plus',
+          graph: hdr10PlusToneMappingFilterGraph,
+          enabled: false,
+        );
+      }
+      mpvHdr10PlusToneMappingEnabled.value = enabled;
+      await SettingsController.to.updateMpvVideoProcessing(
+        hdrToneMappingEnabled: videoHdrToneMappingEnabled.value,
+        hdrToneMappingAutoDetectEnabled: videoHdrToneMappingAutoDetect.value,
+        hdr10PlusToneMappingEnabled: mpvHdr10PlusToneMappingEnabled.value,
+        ycgcoConversionEnabled: mpvYcgcoConversionEnabled.value,
+        effect: mpvVideoEffect.value,
+        effectStack: mpvVideoEffectStack.toList(),
+        effectStrengthPercent: mpvVideoEffectStrengthPercent.value,
+        sdrLuminanceNits: videoSdrLuminanceNits.value,
+      );
+    } catch (error) {
+      RpSnackbar.error(
+        message: '${LocaleKeys.menuMpvHdr10PlusToneMappingFailed.tr}: $error',
+      );
+    }
+  }
+
   Future<void> updateMpvVideoProcessing({
     bool? hdrToneMappingEnabled,
     bool? hdrToneMappingAutoDetectEnabled,
     MpvVideoEffect? effect,
     List<MpvVideoEffect>? effectStack,
+    int? effectStrengthPercent,
+    int? sdrLuminanceNits,
   }) async {
     if (SettingsController.to.settings.playbackBackend !=
         PlaybackBackendKind.mpv) {
       RpSnackbar.error(
-        message: 'These video processing options currently require mpv.',
+        message: LocaleKeys.menuMpvVideoProcessingMpvOnly.tr,
       );
       return;
     }
     final nextHdr = hdrToneMappingEnabled ?? videoHdrToneMappingEnabled.value;
     final nextHdrAutoDetect =
         hdrToneMappingAutoDetectEnabled ?? videoHdrToneMappingAutoDetect.value;
+    final nextEffectStrength =
+        effectStrengthPercent ?? mpvVideoEffectStrengthPercent.value;
+    if (nextEffectStrength < Settings.minMpvVideoEffectStrengthPercent ||
+        nextEffectStrength > Settings.maxMpvVideoEffectStrengthPercent) {
+      RpSnackbar.error(
+        message: LocaleKeys.menuVideoEffectStrengthInvalid.tr,
+      );
+      return;
+    }
+    final nextSdrLuminance = sdrLuminanceNits ?? videoSdrLuminanceNits.value;
+    if (nextSdrLuminance < Settings.minVideoSdrLuminanceNits ||
+        nextSdrLuminance > Settings.maxVideoSdrLuminanceNits) {
+      RpSnackbar.error(message: LocaleKeys.menuSdrLuminanceInvalid.tr);
+      return;
+    }
     final nextEffectStack = normalizeMpvVideoEffectStack(
       effectStack ??
           (effect == null
@@ -1228,16 +1528,45 @@ class VideoProcessingController extends GetxController {
         nextEffectStack.isEmpty ? MpvVideoEffect.none : nextEffectStack.first;
     try {
       if (hdrToneMappingEnabled != null ||
-          hdrToneMappingAutoDetectEnabled != null) {
-        await _applyMpvHdrToneMapping(
-          manualEnabled: nextHdr,
-          autoDetectEnabled: nextHdrAutoDetect,
-        );
+          hdrToneMappingAutoDetectEnabled != null ||
+          sdrLuminanceNits != null) {
+        final enableCpuToneMapping = (hdrToneMappingEnabled != null ||
+                hdrToneMappingAutoDetectEnabled != null) &&
+            (nextHdr || nextHdrAutoDetect);
+        final hadHdr10Plus = mpvHdr10PlusToneMappingEnabled.value;
+        if (enableCpuToneMapping && hadHdr10Plus) {
+          await _applyMpvFilter(
+            name: 'reinplayer-hdr10plus',
+            graph: hdr10PlusToneMappingFilterGraph,
+            enabled: false,
+          );
+        }
+        try {
+          await _applyMpvHdrToneMapping(
+            manualEnabled: nextHdr,
+            autoDetectEnabled: nextHdrAutoDetect,
+            luminanceNits: nextSdrLuminance,
+          );
+        } catch (error) {
+          if (enableCpuToneMapping && hadHdr10Plus) {
+            await _applyMpvFilter(
+              name: 'reinplayer-hdr10plus',
+              graph: hdr10PlusToneMappingFilterGraph,
+              enabled: true,
+            );
+          }
+          rethrow;
+        }
         videoHdrToneMappingEnabled.value = nextHdr;
         videoHdrToneMappingAutoDetect.value = nextHdrAutoDetect;
+        if (enableCpuToneMapping && hadHdr10Plus) {
+          mpvHdr10PlusToneMappingEnabled.value = false;
+        }
+        videoSdrLuminanceNits.value = nextSdrLuminance;
         if (nextHdrAutoDetect) {
           _startVideoParamsListener();
         } else if (!video360AutoDetect.value &&
+            !mpvYcgcoConversionEnabled.value &&
             !mpvVideoEffectStack.contains(MpvVideoEffect.frameDoubler)) {
           await _videoParamsSubscription?.cancel();
           _videoParamsSubscription = null;
@@ -1246,10 +1575,16 @@ class VideoProcessingController extends GetxController {
       if (effect != null || effectStack != null) {
         mpvVideoEffect.value = nextEffect;
         mpvVideoEffectStack.assignAll(nextEffectStack);
+      }
+      if (effect != null ||
+          effectStack != null ||
+          effectStrengthPercent != null) {
+        mpvVideoEffectStrengthPercent.value = nextEffectStrength;
         if (nextEffectStack.contains(MpvVideoEffect.frameDoubler)) {
           _startVideoParamsListener();
         } else if (!video360AutoDetect.value &&
-            !videoHdrToneMappingAutoDetect.value) {
+            !videoHdrToneMappingAutoDetect.value &&
+            !mpvYcgcoConversionEnabled.value) {
           await _videoParamsSubscription?.cancel();
           _videoParamsSubscription = null;
         }
@@ -1258,8 +1593,12 @@ class VideoProcessingController extends GetxController {
       await SettingsController.to.updateMpvVideoProcessing(
         hdrToneMappingEnabled: videoHdrToneMappingEnabled.value,
         hdrToneMappingAutoDetectEnabled: videoHdrToneMappingAutoDetect.value,
+        hdr10PlusToneMappingEnabled: mpvHdr10PlusToneMappingEnabled.value,
+        ycgcoConversionEnabled: mpvYcgcoConversionEnabled.value,
         effect: mpvVideoEffect.value,
         effectStack: mpvVideoEffectStack.toList(),
+        effectStrengthPercent: mpvVideoEffectStrengthPercent.value,
+        sdrLuminanceNits: videoSdrLuminanceNits.value,
       );
     } catch (error) {
       RpSnackbar.error(message: 'Could not apply mpv video processing: $error');
@@ -1288,6 +1627,9 @@ class VideoProcessingController extends GetxController {
           _startVideoParamsListener();
         }
         if (videoHdrToneMappingAutoDetect.value) {
+          _startVideoParamsListener();
+        }
+        if (mpvYcgcoConversionEnabled.value) {
           _startVideoParamsListener();
         }
         await player.setProperty(
@@ -1361,7 +1703,23 @@ class VideoProcessingController extends GetxController {
             message: '${LocaleKeys.menuMpvVapourSynthUnavailable.tr}: $error',
           );
         }
-        await _applyMpvHdrToneMapping();
+        if (mpvYcgcoConversionEnabled.value) {
+          try {
+            await _applyMpvYcgcoConversion();
+          } catch (error) {
+            RpSnackbar.error(
+              message: '${LocaleKeys.menuMpvYcgcoFailed.tr}: $error',
+            );
+          }
+        }
+        await _applyMpvHdrToneMapping(
+          luminanceNits: videoSdrLuminanceNits.value,
+        );
+        await _applyMpvFilter(
+          name: 'reinplayer-hdr10plus',
+          graph: hdr10PlusToneMappingFilterGraph,
+          enabled: mpvHdr10PlusToneMappingEnabled.value,
+        );
         await _applyMpvVideoEffectStack();
         final resizeGraph = mpvVideoResizeFilterGraph(
           condition: videoResizeCondition.value,

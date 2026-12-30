@@ -582,6 +582,18 @@ class LocaleKeys {
       'menu.gstreamerShaderStackReload';
   static const menuGStreamerShaderStackSaved = 'menu.gstreamerShaderStackSaved';
   static const menuGStreamerShaderRemove = 'menu.gstreamerShaderRemove';
+  static const menuGStreamerPostResizeShaderStack =
+      'menu.gstreamerPostResizeShaderStack';
+  static const menuGStreamerPostResizeShaderStackTitle =
+      'menu.gstreamerPostResizeShaderStackTitle';
+  static const menuGStreamerPostResizeShaderStackHelp =
+      'menu.gstreamerPostResizeShaderStackHelp';
+  static const menuGStreamerPostResizeShaderStackReload =
+      'menu.gstreamerPostResizeShaderStackReload';
+  static const menuGStreamerPostResizeShaderStackClear =
+      'menu.gstreamerPostResizeShaderStackClear';
+  static const menuGStreamerPostResizeShaderCleared =
+      'menu.gstreamerPostResizeShaderCleared';
   static const menuShaderStackTooMany = 'menu.shaderStackTooMany';
   static const menuShaderFileTooLarge = 'menu.shaderFileTooLarge';
   static const menuShaderLoadFailed = 'menu.shaderLoadFailed';
@@ -617,6 +629,8 @@ class LocaleKeys {
   static const menuVideoResizeHeight = 'menu.videoResizeHeight';
   static const menuVideoResizeDimensionsInvalid =
       'menu.videoResizeDimensionsInvalid';
+  static const menuVideoResizeAppliesNextOpen =
+      'menu.videoResizeAppliesNextOpen';
   static const menuVideoResizer = 'menu.videoResizer';
   static const menuVideoResizerBackendDefault =
       'menu.videoResizerBackendDefault';
@@ -687,8 +701,18 @@ class LocaleKeys {
   static const menuVideo360PitchDown = 'menu.video360PitchDown';
   static const menuVideo360Reset = 'menu.video360Reset';
   static const menuMpvVideoProcessing = 'menu.mpvVideoProcessing';
+  static const menuMpvVideoProcessingMpvOnly = 'menu.mpvVideoProcessingMpvOnly';
   static const menuHdrToneMapping = 'menu.hdrToneMapping';
   static const menuMpvHdrAutoDetect = 'menu.mpvHdrAutoDetect';
+  static const menuHdr10PlusToneMapping = 'menu.hdr10PlusToneMapping';
+  static const menuMpvHdr10PlusToneMappingFailed =
+      'menu.mpvHdr10PlusToneMappingFailed';
+  static const menuMpvYcgcoConversion = 'menu.mpvYcgcoConversion';
+  static const menuMpvYcgcoFailed = 'menu.mpvYcgcoFailed';
+  static const menuMpvYcgcoMetadataUnavailable =
+      'menu.mpvYcgcoMetadataUnavailable';
+  static const menuSdrLuminance = 'menu.sdrLuminance';
+  static const menuSdrLuminanceHelp = 'menu.sdrLuminanceHelp';
   static const menuMpvSoftwareEffect = 'menu.mpvSoftwareEffect';
   static const menuMpvEffectNone = 'menu.mpvEffectNone';
   static const menuMpvEffectGrayscale = 'menu.mpvEffectGrayscale';
@@ -701,6 +725,10 @@ class LocaleKeys {
   static const menuMpvEffectAutoLevels = 'menu.mpvEffectAutoLevels';
   static const menuMpvEffectStackTitle = 'menu.mpvEffectStackTitle';
   static const menuMpvEffectStackHelp = 'menu.mpvEffectStackHelp';
+  static const menuMpvEffectStrength = 'menu.mpvEffectStrength';
+  static const menuVideoEffectStrengthInvalid =
+      'menu.videoEffectStrengthInvalid';
+  static const menuSdrLuminanceInvalid = 'menu.sdrLuminanceInvalid';
   static const menuMpvEffectCas = 'menu.mpvEffectCas';
   static const menuMpvEffectCasHelp = 'menu.mpvEffectCasHelp';
   static const menuMpvEffectFrameDoubler = 'menu.mpvEffectFrameDoubler';
@@ -740,6 +768,9 @@ class LocaleKeys {
   static const menuVideoCrop4x3 = 'menu.videoCrop4x3';
   static const menuVideoCrop16x9 = 'menu.videoCrop16x9';
   static const menuVideoCrop21x9 = 'menu.videoCrop21x9';
+  static const menuVideoCrop16x10 = 'menu.videoCrop16x10';
+  static const menuVideoCrop185 = 'menu.videoCrop185';
+  static const menuVideoCrop235 = 'menu.videoCrop235';
   static const menuVideoCropSquare = 'menu.videoCropSquare';
   static const menuVideoIdentity = 'menu.videoIdentity';
   static const menuVideoRotate90 = 'menu.videoRotate90';

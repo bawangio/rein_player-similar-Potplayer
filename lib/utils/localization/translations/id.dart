@@ -936,19 +936,33 @@ class IdTranslations {
       LocaleKeys.menuMpvHardwareDecodingAutoSafe:
           'Auto-safe (gunakan dekoder perangkat keras yang tersedia)',
       LocaleKeys.menuGStreamerVideoOutput: 'Keluaran video GStreamer',
-      LocaleKeys.menuGStreamerGlslShader: 'Shader piksel GLSL',
+      LocaleKeys.menuGStreamerGlslShader: 'Shader piksel GLSL pra-ubah ukuran',
       LocaleKeys.menuGStreamerShaderOff: 'Nonaktif',
       LocaleKeys.menuGStreamerShaderGrayscale: 'Skala abu-abu',
       LocaleKeys.menuGStreamerShaderInvert: 'Balik warna',
       LocaleKeys.menuGStreamerShaderCustom: 'Muat shader GLSL kustom...',
-      LocaleKeys.menuGStreamerShaderStack: 'Muat stack shader berurutan...',
-      LocaleKeys.menuGStreamerShaderStackTitle: 'Stack shader GStreamer',
+      LocaleKeys.menuGStreamerShaderStack:
+          'Muat stack shader pra-ubah ukuran...',
+      LocaleKeys.menuGStreamerShaderStackTitle:
+          'Stack shader GStreamer pra-ubah ukuran',
       LocaleKeys.menuGStreamerShaderStackHelp:
-          'Fragmen dijalankan sesuai urutan sebelum frame diubah ukurannya untuk layar. Renderer ini tidak mendukung shader setelah resize. Hentikan pemutaran sebelum menerapkan perubahan.',
+          'Fragmen dijalankan sesuai urutan sebelum keluaran diubah ukurannya. Hentikan pemutaran sebelum menerapkan perubahan.',
       LocaleKeys.menuGStreamerShaderStackReload: 'Muat ulang berkas shader',
       LocaleKeys.menuGStreamerShaderStackSaved:
           'Stack shader GStreamer dimuat.',
       LocaleKeys.menuGStreamerShaderRemove: 'Hapus shader',
+      LocaleKeys.menuGStreamerPostResizeShaderStack:
+          'Muat stack shader pasca-ubah ukuran...',
+      LocaleKeys.menuGStreamerPostResizeShaderStackTitle:
+          'Stack shader GStreamer pasca-ubah ukuran',
+      LocaleKeys.menuGStreamerPostResizeShaderStackHelp:
+          'Fragmen dijalankan sesuai urutan setelah keluaran diubah ukurannya. Ini memerlukan plugin shader OpenGL GStreamer. Hentikan pemutaran sebelum menerapkan perubahan.',
+      LocaleKeys.menuGStreamerPostResizeShaderStackReload:
+          'Muat ulang shader pasca-ubah ukuran',
+      LocaleKeys.menuGStreamerPostResizeShaderStackClear:
+          'Hapus stack shader pasca-ubah ukuran',
+      LocaleKeys.menuGStreamerPostResizeShaderCleared:
+          'Stack shader GStreamer pasca-ubah ukuran dihapus.',
       LocaleKeys.menuShaderStackTooMany: 'Pilih maksimal 16 fragmen shader.',
       LocaleKeys.menuShaderFileTooLarge:
           'Ukuran berkas shader melebihi batas 256 KiB.',
@@ -973,7 +987,7 @@ class IdTranslations {
       LocaleKeys.menuVideoScalingLow: 'Rendah',
       LocaleKeys.menuVideoScalingMedium: 'Sedang',
       LocaleKeys.menuVideoScalingHigh: 'Tinggi',
-      LocaleKeys.menuVideoResize: 'Ubah ukuran video (mpv)',
+      LocaleKeys.menuVideoResize: 'Ubah ukuran video',
       LocaleKeys.menuVideoResizeCondition: 'Kondisi pengubahan ukuran',
       LocaleKeys.menuVideoResizeNever: 'Jangan ubah ukuran',
       LocaleKeys.menuVideoResizeSmaller:
@@ -987,6 +1001,8 @@ class IdTranslations {
       LocaleKeys.menuVideoResizeHeight: 'Tinggi target (px)',
       LocaleKeys.menuVideoResizeDimensionsInvalid:
           'Masukkan bilangan bulat dari 16 sampai 8192.',
+      LocaleKeys.menuVideoResizeAppliesNextOpen:
+          'VLC menerapkan perubahan ukuran saat media berikutnya dibuka.',
       LocaleKeys.menuVideoResizer: 'Metode pengubahan ukuran',
       LocaleKeys.menuVideoResizerBackendDefault: 'Bawaan backend',
       LocaleKeys.menuVideoResizerFastBilinear: 'Bilinear cepat',
@@ -1056,9 +1072,27 @@ class IdTranslations {
       LocaleKeys.menuVideo360PitchDown: 'Lihat ke bawah (15°)',
       LocaleKeys.menuVideo360Reset: 'Atur ulang tampilan',
       LocaleKeys.menuMpvVideoProcessing: 'Pemrosesan Video (mpv)',
+      LocaleKeys.menuMpvVideoProcessingMpvOnly:
+          'Opsi pemrosesan video ini saat ini memerlukan mpv.',
       LocaleKeys.menuHdrToneMapping: 'Pemetaan HDR ke SDR (CPU)',
       LocaleKeys.menuMpvHdrAutoDetect:
           'Deteksi HDR otomatis dan pemetaan warna (mpv, CPU)',
+      LocaleKeys.menuHdr10PlusToneMapping:
+          'Pemetaan HDR10+ dinamis (mpv/libplacebo, Vulkan)',
+      LocaleKeys.menuMpvHdr10PlusToneMappingFailed:
+          'Pemetaan HDR10+ gagal diterapkan. Periksa dukungan Vulkan dan ketersediaan libplacebo.',
+      LocaleKeys.menuMpvYcgcoConversion: 'Konversi warna YCgCo (mpv)',
+      LocaleKeys.menuMpvYcgcoFailed:
+          'Konversi YCgCo gagal diterapkan: metadata warna sumber tidak tersedia atau tidak didukung.',
+      LocaleKeys.menuMpvYcgcoMetadataUnavailable:
+          'Konversi YCgCo memerlukan metadata matriks, primari, transfer, dan rentang sumber yang didukung.',
+      LocaleKeys.menuSdrLuminance: 'Luminansi nominal pemetaan warna',
+      LocaleKeys.menuSdrLuminanceHelp:
+          'Mengatur puncak nominal zscale untuk filter HDR-ke-SDR CPU, bukan kalibrasi monitor. 100 nit mempertahankan nilai bawaan sebelumnya.',
+      LocaleKeys.menuVideoEffectStrengthInvalid:
+          'Kekuatan efek harus antara 0% dan 200%.',
+      LocaleKeys.menuSdrLuminanceInvalid:
+          'Luminansi referensi SDR harus antara 50 dan 300 nit.',
       LocaleKeys.menuMpvSoftwareEffect:
           'Stack efek perangkat lunak (libavfilter)',
       LocaleKeys.menuMpvEffectNone: 'Nonaktif',
@@ -1073,6 +1107,8 @@ class IdTranslations {
       LocaleKeys.menuMpvEffectStackTitle: 'Stack efek video',
       LocaleKeys.menuMpvEffectStackHelp:
           'Pilih efek dan seret untuk mengatur urutan pemrosesan. Efek perangkat lunak dapat meningkatkan penggunaan CPU.',
+      LocaleKeys.menuMpvEffectStrength:
+          'Kekuatan efek yang dapat diatur (0–200%)',
       LocaleKeys.menuMpvEffectCas: 'Penajaman adaptif CAS (bukan WarpSharp)',
       LocaleKeys.menuMpvEffectCasHelp:
           'Contrast Adaptive Sharpen adalah alternatif penajaman terpisah; efek ini tidak meniru WarpSharp.',
@@ -1118,6 +1154,9 @@ class IdTranslations {
       LocaleKeys.menuVideoCrop4x3: 'Pangkas ke 4:3',
       LocaleKeys.menuVideoCrop16x9: 'Pangkas ke 16:9',
       LocaleKeys.menuVideoCrop21x9: 'Pangkas ke 21:9',
+      LocaleKeys.menuVideoCrop16x10: 'Pangkas ke 16:10',
+      LocaleKeys.menuVideoCrop185: 'Pangkas ke 1,85:1',
+      LocaleKeys.menuVideoCrop235: 'Pangkas ke 2,35:1',
       LocaleKeys.menuVideoCropSquare: 'Pangkas menjadi persegi',
       LocaleKeys.menuVideoIdentity: 'Tanpa transformasi',
       LocaleKeys.menuVideoRotate90: 'Putar 90° searah jarum jam',

@@ -118,6 +118,8 @@ class RpKeysConstants {
       "gstreamerVideoShaderPathKey";
   static const String gstreamerVideoShaderStackPathsKey =
       "gstreamerVideoShaderStackPathsKey";
+  static const String gstreamerVideoPostResizeShaderStackPathsKey =
+      "gstreamerVideoPostResizeShaderStackPathsKey";
 
   /// Open menu
   static const String openFileFilterKey = "openFileFilterKey";
@@ -279,8 +281,15 @@ class RpKeysConstants {
       "videoHdrToneMappingEnabledKey";
   static const String videoHdrToneMappingAutoDetectKey =
       "videoHdrToneMappingAutoDetectKey";
+  static const String mpvHdr10PlusToneMappingEnabledKey =
+      "mpvHdr10PlusToneMappingEnabledKey";
+  static const String mpvYcgcoConversionEnabledKey =
+      "mpvYcgcoConversionEnabledKey";
+  static const String videoSdrLuminanceNitsKey = "videoSdrLuminanceNitsKey";
   static const String mpvVideoEffectKey = "mpvVideoEffectKey";
   static const String mpvVideoEffectStackKey = "mpvVideoEffectStackKey";
+  static const String mpvVideoEffectStrengthPercentKey =
+      "mpvVideoEffectStrengthPercentKey";
   static const String mpvVapourSynthScriptPathKey =
       "mpvVapourSynthScriptPathKey";
   static const String mpvIccProfilePathKey = "mpvIccProfilePathKey";

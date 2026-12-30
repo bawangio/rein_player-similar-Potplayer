@@ -304,6 +304,7 @@ void main() {
     );
     expect(settings.gstreamerVideoShader, GStreamerVideoShader.off);
     expect(settings.gstreamerVideoShaderStackPaths, isEmpty);
+    expect(settings.gstreamerVideoPostResizeShaderStackPaths, isEmpty);
 
     final restored = Settings.fromJson({
       ...settings.toJson(),
@@ -352,6 +353,27 @@ void main() {
     );
   });
 
+  test('post-resize GStreamer shader paths persist independently', () {
+    const paths = [
+      '/home/user/shaders/levels-post.frag',
+      '/home/user/shaders/grain-post.frag',
+    ];
+    final restored = Settings.fromJson(
+      Settings(gstreamerVideoPostResizeShaderStackPaths: paths).toJson(),
+    );
+
+    expect(restored.gstreamerVideoPostResizeShaderStackPaths, paths);
+    expect(
+      Settings.fromJson({
+        RpKeysConstants.gstreamerVideoPostResizeShaderStackPathsKey: [
+          ...List.generate(16, (index) => '/post-shader-$index.frag'),
+          '/post-shader-over-limit.frag',
+        ],
+      }).gstreamerVideoPostResizeShaderStackPaths,
+      hasLength(16),
+    );
+  });
+
   test('video geometry and deinterlacing default safely and persist', () {
     final defaults = Settings.fromJson({});
     expect(defaults.videoTransform, VideoTransform.identity);
@@ -380,6 +402,9 @@ void main() {
         videoBottomMarginSubtitleOnly: true,
         videoDisplayScalingQuality: VideoDisplayScalingQuality.high,
         videoDeinterlaceEnabled: true,
+        mpvVideoEffectStrengthPercent: 150,
+        mpvHdr10PlusToneMappingEnabled: true,
+        videoSdrLuminanceNits: 125,
       ).toJson(),
     );
     expect(restored.videoTransform, VideoTransform.transpose);
@@ -395,6 +420,9 @@ void main() {
       VideoDisplayScalingQuality.high,
     );
     expect(restored.videoDeinterlaceEnabled, isTrue);
+    expect(restored.mpvVideoEffectStrengthPercent, 150);
+    expect(restored.mpvHdr10PlusToneMappingEnabled, isTrue);
+    expect(restored.videoSdrLuminanceNits, 125);
 
     final clamped = Settings.fromJson({
       RpKeysConstants.videoCropLeftKey: -1,
@@ -689,6 +717,16 @@ void main() {
     final defaults = Settings.fromJson({});
     expect(defaults.videoHdrToneMappingEnabled, isFalse);
     expect(defaults.videoHdrToneMappingAutoDetect, isFalse);
+    expect(defaults.mpvHdr10PlusToneMappingEnabled, isFalse);
+    expect(defaults.mpvYcgcoConversionEnabled, isFalse);
+    expect(
+      defaults.videoSdrLuminanceNits,
+      Settings.defaultVideoSdrLuminanceNits,
+    );
+    expect(
+      defaults.mpvVideoEffectStrengthPercent,
+      Settings.defaultMpvVideoEffectStrengthPercent,
+    );
     expect(
       Settings.fromJson({
         RpKeysConstants.videoHdrToneMappingAutoDetectKey: 'invalid',
@@ -702,15 +740,32 @@ void main() {
       Settings(
         videoHdrToneMappingEnabled: true,
         videoHdrToneMappingAutoDetect: true,
+        mpvHdr10PlusToneMappingEnabled: true,
+        mpvYcgcoConversionEnabled: true,
+        videoSdrLuminanceNits: 125,
         mpvVideoEffect: MpvVideoEffect.deblock,
+        mpvVideoEffectStrengthPercent: 150,
       ).toJson(),
     );
     expect(restored.videoHdrToneMappingEnabled, isTrue);
     expect(restored.videoHdrToneMappingAutoDetect, isTrue);
+    expect(restored.mpvHdr10PlusToneMappingEnabled, isTrue);
+    expect(restored.mpvYcgcoConversionEnabled, isTrue);
+    expect(restored.videoSdrLuminanceNits, 125);
     expect(restored.mpvVideoEffect, MpvVideoEffect.deblock);
+    expect(restored.mpvVideoEffectStrengthPercent, 150);
     expect(
       restored.effectiveMpvVideoEffectStack,
       [MpvVideoEffect.deblock],
+    );
+    final bounded = Settings.fromJson({
+      RpKeysConstants.videoSdrLuminanceNitsKey: 900,
+      RpKeysConstants.mpvVideoEffectStrengthPercentKey: -10,
+    });
+    expect(bounded.videoSdrLuminanceNits, Settings.maxVideoSdrLuminanceNits);
+    expect(
+      bounded.mpvVideoEffectStrengthPercent,
+      Settings.minMpvVideoEffectStrengthPercent,
     );
   });
 
@@ -787,10 +842,75 @@ void main() {
       'lavfi=[deband=1thr=0.02:2thr=0.02:3thr=0.02:range=16:blur=1]',
     );
     expect(
+      VideoProcessingController.mpvVideoEffectStackFilterGraph(
+        [MpvVideoEffect.sharpen, MpvVideoEffect.denoise],
+        strengthPercent: 50,
+      ),
+      'lavfi=[unsharp=5:5:0.4:5:5:0,hqdn3d=1:0.75:1.5:1.5]',
+    );
+    expect(
+      VideoProcessingController.mpvVideoEffectStackFilterGraph(
+        [MpvVideoEffect.contrastAdaptiveSharpen],
+        strengthPercent: 200,
+      ),
+      'lavfi=[cas=1]',
+    );
+    expect(
+      VideoProcessingController.mpvVideoEffectStackFilterGraph(
+        [MpvVideoEffect.sharpen, MpvVideoEffect.denoise],
+        strengthPercent: 0,
+      ),
+      isNull,
+    );
+    expect(
+      () => VideoProcessingController.mpvVideoEffectStackFilterGraph(
+        [MpvVideoEffect.sharpen],
+        strengthPercent: 201,
+      ),
+      throwsRangeError,
+    );
+    expect(
       () => VideoProcessingController.mpvVideoEffectStackFilterGraph(
         [MpvVideoEffect.frameDoubler],
       ),
       throwsArgumentError,
+    );
+  });
+
+  test('HDR tone mapping graphs respect bounded SDR reference luminance', () {
+    expect(
+      VideoProcessingController.hdrToneMappingFilterGraphForNits(125),
+      contains('zscale=transfer=linear:npl=125'),
+    );
+    expect(
+      VideoProcessingController.hdr10PlusToneMappingFilterGraph,
+      contains('tonemapping=st2094-40'),
+    );
+    expect(
+      () => VideoProcessingController.hdrToneMappingFilterGraphForNits(301),
+      throwsRangeError,
+    );
+  });
+
+  test('YCgCo conversion graph preserves explicit source color metadata', () {
+    expect(
+      VideoProcessingController.mpvYcgcoFilterGraph(
+        colorMatrix: 'bt.709',
+        primaries: 'bt.709',
+        transfer: 'bt.709',
+        colorLevels: 'tv',
+      ),
+      'lavfi=[colorspace=iall=bt709:iprimaries=bt709:itrc=bt709:'
+      'irange=tv:space=ycgco:primaries=bt709:trc=bt709:range=tv]',
+    );
+    expect(
+      VideoProcessingController.mpvYcgcoFilterGraph(
+        colorMatrix: 'unknown',
+        primaries: 'bt.709',
+        transfer: 'bt.709',
+        colorLevels: 'tv',
+      ),
+      isNull,
     );
   });
 
@@ -1122,6 +1242,28 @@ void main() {
         deinterlaceEnabled: false,
       ),
       isNull,
+    );
+    for (final (aspect, ratio) in [
+      (VideoCropAspect.ratio16x10, '16/10'),
+      (VideoCropAspect.ratio185x100, '37/20'),
+      (VideoCropAspect.ratio235x100, '47/20'),
+    ]) {
+      final graph = VideoProcessingController.mpvVideoGeometryFilterGraph(
+        transform: VideoTransform.identity,
+        cropAspect: aspect,
+        cropLeft: 0,
+        cropRight: 0,
+        cropTop: 0,
+        cropBottom: 0,
+        deinterlaceEnabled: false,
+      );
+      expect(graph, contains("crop=w='min(iw,ih*$ratio)'"));
+    }
+    expect(
+      Settings.fromJson(
+        Settings(videoCropAspect: VideoCropAspect.ratio235x100).toJson(),
+      ).videoCropAspect,
+      VideoCropAspect.ratio235x100,
     );
   });
 

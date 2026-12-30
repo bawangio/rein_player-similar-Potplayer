@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -151,6 +152,7 @@ class NativePlaybackBackendController extends GetxController {
         );
         if (Get.isRegistered<SettingsController>()) {
           await _applyConfiguredGStreamerShader();
+          await _applyConfiguredGStreamerPostResizeShaderStack();
         }
       }
       await _channel.invokeMethod<void>(
@@ -187,6 +189,14 @@ class NativePlaybackBackendController extends GetxController {
           'layout': settings.videoStereoLayout.name,
           'eye': settings.videoStereoEye.name,
         });
+      }
+      if (Get.isRegistered<SettingsController>()) {
+        final settings = SettingsController.to.settings;
+        await setVideoResize(
+          condition: settings.videoResizeCondition,
+          width: settings.videoResizeWidth,
+          height: settings.videoResizeHeight,
+        );
       }
       await _applyVideoOutputRect();
     } catch (error) {
@@ -546,31 +556,58 @@ class NativePlaybackBackendController extends GetxController {
     );
   }
 
-  Future<void> selectGStreamerShaderStack(List<String> fragments) async {
+  Future<void> selectGStreamerShaderStack(List<String> fragments) =>
+      _selectGStreamerShaderStack(fragments, postResize: false);
+
+  Future<void> selectGStreamerPostResizeShaderStack(
+    List<String> fragments,
+  ) =>
+      _selectGStreamerShaderStack(fragments, postResize: true);
+
+  Future<void> _selectGStreamerShaderStack(
+    List<String> fragments, {
+    required bool postResize,
+  }) async {
     if (!Platform.isLinux) {
       throw UnsupportedError('GStreamer GLSL shaders are available on Linux.');
     }
     if (_backend == PlaybackBackendKind.gstreamer && hasOpenedMedia) {
       throw StateError(
-        'Stop GStreamer playback before changing its shader stack.',
+        postResize
+            ? 'Stop GStreamer playback before changing its post-resize shader '
+                'stack.'
+            : 'Stop GStreamer playback before changing its shader stack.',
       );
     }
-    if (fragments.isEmpty || fragments.length > 16) {
+    if (fragments.length > 16 || (fragments.isEmpty && !postResize)) {
       throw ArgumentError.value(
         fragments.length,
         'fragments',
-        'A shader stack must contain between 1 and 16 fragments.',
+        postResize
+            ? 'A post-resize shader stack can contain at most 16 fragments.'
+            : 'A shader stack must contain between 1 and 16 fragments.',
       );
     }
-    if (fragments.any(
-      (fragment) => fragment.trim().isEmpty || fragment.length > 262144,
-    )) {
-      throw ArgumentError(
-        'Every shader must be nonempty and at most 256 KiB.',
-      );
+    var totalBytes = 0;
+    for (final fragment in fragments) {
+      final byteLength = utf8.encode(fragment).length;
+      if (fragment.trim().isEmpty ||
+          byteLength > 262144 ||
+          byteLength > 4194304 - totalBytes) {
+        throw ArgumentError(
+          postResize
+              ? 'Post-resize shader fragments must be nonempty, at most '
+                  '256 KiB each, and at most 4 MiB total.'
+              : 'Shader fragments must be nonempty, at most 256 KiB each, '
+                  'and at most 4 MiB total.',
+        );
+      }
+      totalBytes += byteLength;
     }
+    final arguments = <String, Object>{'fragments': fragments};
+    if (postResize) arguments['stage'] = 'postResize';
     await _channel.invokeMethod<void>('setVideoShaderStack', {
-      'fragments': fragments,
+      ...arguments,
     });
   }
 
@@ -582,28 +619,70 @@ class NativePlaybackBackendController extends GetxController {
     await _applyConfiguredGStreamerShader();
   }
 
-  Future<void> selectGStreamerShaderStackFromPaths(List<String> paths) async {
-    if (paths.isEmpty || paths.length > 16) {
+  Future<void> selectGStreamerPostResizeShaderStackFromPaths(
+    List<String> paths,
+  ) =>
+      _selectGStreamerShaderStackFromPaths(paths, postResize: true);
+
+  Future<void> selectGStreamerShaderStackFromPaths(List<String> paths) =>
+      _selectGStreamerShaderStackFromPaths(paths, postResize: false);
+
+  Future<void> _selectGStreamerShaderStackFromPaths(
+    List<String> paths, {
+    required bool postResize,
+  }) async {
+    if (paths.length > 16 ||
+        (paths.isEmpty && !postResize) ||
+        paths.toSet().length != paths.length) {
       throw ArgumentError.value(
-        paths.length,
+        paths,
         'paths',
-        'A shader stack must contain between 1 and 16 files.',
+        postResize
+            ? 'A post-resize shader stack can contain at most 16 unique files.'
+            : 'A shader stack must contain 1 to 16 unique files.',
       );
     }
     final fragments = <String>[];
+    var totalBytes = 0;
     for (final path in paths) {
       final shaderFile = File(path);
-      if (!await shaderFile.exists() || await shaderFile.length() > 262144) {
+      if (!await shaderFile.exists()) {
         throw StateError(
-            'A GStreamer shader file is unavailable or too large.');
+          postResize
+              ? 'A post-resize GStreamer shader file is unavailable.'
+              : 'A GStreamer shader file is unavailable.',
+        );
+      }
+      final fileLength = await shaderFile.length();
+      if (fileLength == 0 ||
+          fileLength > 262144 ||
+          fileLength > 4194304 - totalBytes) {
+        throw StateError(
+          postResize
+              ? 'Post-resize shader files must be nonempty, at most 256 KiB '
+                  'each, and at most 4 MiB total.'
+              : 'Shader files must be nonempty, at most 256 KiB each, and '
+                  'at most 4 MiB total.',
+        );
       }
       final fragment = await shaderFile.readAsString();
       if (fragment.trim().isEmpty) {
-        throw StateError('A GStreamer shader file is empty.');
+        throw StateError(
+          postResize
+              ? 'A post-resize GStreamer shader file is empty.'
+              : 'A GStreamer shader file is empty.',
+        );
       }
       fragments.add(fragment);
+      totalBytes += fileLength;
     }
-    await selectGStreamerShaderStack(fragments);
+    await _selectGStreamerShaderStack(fragments, postResize: postResize);
+  }
+
+  Future<void> reloadGStreamerPostResizeShaderStack() async {
+    final paths =
+        SettingsController.to.settings.gstreamerVideoPostResizeShaderStackPaths;
+    await selectGStreamerPostResizeShaderStackFromPaths(paths);
   }
 
   Future<void> selectGStreamerCustomShader(String fragment) async {
@@ -649,6 +728,12 @@ class NativePlaybackBackendController extends GetxController {
     }
     final fragment = await shaderFile.readAsString();
     await selectGStreamerCustomShader(fragment);
+  }
+
+  Future<void> _applyConfiguredGStreamerPostResizeShaderStack() async {
+    final paths =
+        SettingsController.to.settings.gstreamerVideoPostResizeShaderStackPaths;
+    await selectGStreamerPostResizeShaderStackFromPaths(paths);
   }
 
   Future<void> play() async {
@@ -740,6 +825,42 @@ class NativePlaybackBackendController extends GetxController {
       'cropBottom': cropBottom,
       'bottomMarginPercent': bottomMarginPercent,
       'deinterlace': deinterlaceEnabled,
+    });
+  }
+
+  Future<void> setVideoResize({
+    required VideoResizeCondition condition,
+    required int width,
+    required int height,
+  }) async {
+    if (_backend != PlaybackBackendKind.gstreamer &&
+        _backend != PlaybackBackendKind.vlc) {
+      throw UnsupportedError(
+        'Native video resizing requires GStreamer or VLC on Linux.',
+      );
+    }
+    if (width < Settings.minVideoResizeDimension ||
+        width > Settings.maxVideoResizeDimension) {
+      throw RangeError.range(
+        width,
+        Settings.minVideoResizeDimension,
+        Settings.maxVideoResizeDimension,
+        'width',
+      );
+    }
+    if (height < Settings.minVideoResizeDimension ||
+        height > Settings.maxVideoResizeDimension) {
+      throw RangeError.range(
+        height,
+        Settings.minVideoResizeDimension,
+        Settings.maxVideoResizeDimension,
+        'height',
+      );
+    }
+    await _channel.invokeMethod<void>('setVideoResize', {
+      'condition': condition.name,
+      'width': width,
+      'height': height,
     });
   }
 
