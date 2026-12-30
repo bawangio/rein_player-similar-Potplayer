@@ -780,6 +780,7 @@ class LocaleKeys {
       'playback.pauseWhenSeekingWithMouse';
   static const playbackSeamless = 'playback.seamless';
   static const playbackSeamlessHelp = 'playback.seamlessHelp';
+  static const playbackSeamlessPrepareFailed = 'playback.seamlessPrepareFailed';
   static const playbackNextChapter = 'playback.nextChapter';
   static const playbackPreviousChapter = 'playback.previousChapter';
   static const playbackChapterUnavailable = 'playback.chapterUnavailable';
@@ -856,6 +857,33 @@ class LocaleKeys {
   static const playbackSpeedDecrease = 'playback.speedDecrease';
   static const playbackSpeedIncrease = 'playback.speedIncrease';
   static const playbackSkipEnabled = 'playback.skipEnabled';
+  static const playbackSkipIntervals = 'playback.skipIntervals';
+  static const playbackSkipIntervalStart = 'playback.skipIntervalStart';
+  static const playbackSkipIntervalEnd = 'playback.skipIntervalEnd';
+  static const playbackSkipIntervalAdd = 'playback.skipIntervalAdd';
+  static const playbackSkipIntervalRemove = 'playback.skipIntervalRemove';
+  static const playbackSkipIntervalInvalid = 'playback.skipIntervalInvalid';
+  static const playbackSkipIntervalsOverlap = 'playback.skipIntervalsOverlap';
+  static const playbackSkipIntervalFailed = 'playback.skipIntervalFailed';
+  static const playbackRememberVideoPosition = 'playback.rememberVideoPosition';
+  static const playbackRememberAudioPosition = 'playback.rememberAudioPosition';
+  static const playbackShowBookmarkMarkers = 'playback.showBookmarkMarkers';
+  static const playbackPromptBeforeBookmark = 'playback.promptBeforeBookmark';
+  static const playbackDeleteBookmarkAfterJump =
+      'playback.deleteBookmarkAfterJump';
+  static const playbackBookmarkThumbnailView = 'playback.bookmarkThumbnailView';
+  static const bookmarkMoveUp = 'bookmark.moveUp';
+  static const bookmarkMoveDown = 'bookmark.moveDown';
+  static const bookmarkLoadFailed = 'bookmark.loadFailed';
+  static const playbackAutoLoadExternalAudio = 'playback.autoLoadExternalAudio';
+  static const playbackBookmarkPbfStorage = 'playback.bookmarkPbfStorage';
+  static const playbackAudioTimeStretchMode = 'playback.audioTimeStretchMode';
+  static const playbackAudioTimeStretchPreservePitch =
+      'playback.audioTimeStretchPreservePitch';
+  static const playbackAudioTimeStretchShiftPitch =
+      'playback.audioTimeStretchShiftPitch';
+  static const playbackAudioTimeStretchMpvOnly =
+      'playback.audioTimeStretchMpvOnly';
   static const playbackABQuickRepeatInterval = 'playback.abQuickRepeatInterval';
   static const playbackABQuickRepeatValidation =
       'playback.abQuickRepeatValidation';

@@ -9,19 +9,24 @@ class VideoThumbnailLoader {
   static const _maxOutputBytes = 2 * 1024 * 1024;
   static const _timeout = Duration(seconds: 12);
 
-  Future<Uint8List> load(String filePath) async {
+  Future<Uint8List> load(
+    String filePath, {
+    Duration timestamp = Duration.zero,
+  }) async {
     final file = File(filePath);
     if (!await file.exists()) {
       throw FileSystemException('Video file does not exist.', filePath);
     }
 
-    const arguments = <String>[
+    final arguments = <String>[
       '-hide_banner',
       '-loglevel',
       'error',
       '-nostdin',
       '-threads',
       '1',
+      '-ss',
+      (timestamp.inMilliseconds / 1000).toStringAsFixed(3),
     ];
     final processArguments = [
       ...arguments,

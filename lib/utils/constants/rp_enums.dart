@@ -31,6 +31,11 @@ enum PlaybackRepeatMode {
   currentItem,
 }
 
+enum AudioTimeStretchMode {
+  preservePitch,
+  shiftPitch,
+}
+
 enum DiscResumeBehavior {
   resumeAutomatically,
   prompt,

@@ -4,6 +4,8 @@ import 'package:rein_player/core/video_player.dart';
 
 import '../../../common/widgets/rp_rounded_indicator.dart';
 import '../../../utils/constants/rp_colors.dart';
+import '../../settings/controller/settings_controller.dart';
+import '../controller/bookmark_controller.dart';
 import '../controller/controls_controller.dart';
 import '../controller/seek_preview_controller.dart';
 
@@ -77,6 +79,27 @@ class RpVideoProgressBar extends StatelessWidget {
                     color: RpColors.accent,
                   ),
                 ),
+                if (SettingsController.to.settings.showBookmarkMarkers)
+                  for (final bookmark in BookmarkController.to.bookmarks)
+                    if (ControlsController.to.videoDuration.value != null &&
+                        ControlsController.to.videoDuration.value! >
+                            Duration.zero)
+                      Align(
+                        alignment: Alignment(
+                          ((bookmark.timestamp /
+                                          ControlsController.to.videoDuration
+                                              .value!.inSeconds)
+                                      .clamp(0.0, 1.0) *
+                                  2) -
+                              1,
+                          0,
+                        ),
+                        child: Container(
+                          width: 2,
+                          height: 6,
+                          color: RpColors.white,
+                        ),
+                      ),
                 Align(
                   alignment: Alignment(
                     ControlsController.to.currentVideoProgress.value * 2 - 1,

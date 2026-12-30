@@ -1,12 +1,16 @@
+import 'dart:io';
+
 import 'package:get/get.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
+import 'package:path/path.dart' as path;
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
 import 'package:rein_player/utils/localization/tr_args.dart';
+import 'package:rein_player/utils/constants/rp_extensions.dart';
 
 class AudioTrackController extends GetxController {
   static AudioTrackController get to => Get.find();
@@ -87,6 +91,39 @@ class AudioTrackController extends GetxController {
     );
     await player.setAudioTrack(track);
     currentAudioTrack.value = track;
+  }
+
+  Future<void> loadMatchingExternalAudio(String mediaPath) async {
+    if (SettingsController.to.settings.playbackBackend !=
+        PlaybackBackendKind.mpv) {
+      return;
+    }
+    try {
+      final mediaFile = File(mediaPath);
+      if (!await mediaFile.exists()) return;
+      final stem = path.basenameWithoutExtension(mediaPath).toLowerCase();
+      final candidates = <String>[];
+      await for (final entity in mediaFile.parent.list(followLinks: false)) {
+        if (entity is! File ||
+            !RpFileExtensions.audioExtensions
+                .contains(path.extension(entity.path).toLowerCase()) ||
+            path.basenameWithoutExtension(entity.path).toLowerCase() != stem) {
+          continue;
+        }
+        candidates.add(entity.path);
+      }
+      if (candidates.isEmpty) return;
+      candidates.sort();
+      final audioPath = candidates.first;
+      await player.setAudioTrack(
+        AudioTrack.uri(audioPath, title: path.basename(audioPath)),
+      );
+    } catch (error) {
+      RpSnackbar.warning(
+        message: LocaleKeys.snackFailedSwitchAudioTrack
+            .trArgsFmt([error.toString()]),
+      );
+    }
   }
 
   String getAudioTrackDisplayName(AudioTrack track) {

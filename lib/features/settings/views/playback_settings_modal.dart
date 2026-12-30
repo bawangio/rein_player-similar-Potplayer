@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
+import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/features/settings/models/section_repeat_preferences.dart';
+import 'package:rein_player/features/settings/models/playback_skip_interval.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/playback/controller/playback_speed_controller.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
@@ -29,6 +31,7 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
   late final TextEditingController _markedRepeatDelayController;
   late final TextEditingController _markedStartShiftController;
   late final TextEditingController _markedEndShiftController;
+  final List<_SkipIntervalDraft> _skipIntervalDrafts = [];
   late PlaybackRepeatMode _repeatMode;
   late bool _hideMouseCursor;
   late bool _seamlessPlayback;
@@ -41,6 +44,15 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
   late bool _subtitleRepeatNextSection;
   late bool _markedDelayAtEnd;
   late bool _markedRepeatNextSection;
+  late bool _rememberVideoPlaybackPositions;
+  late bool _rememberAudioPlaybackPositions;
+  late bool _showBookmarkMarkers;
+  late bool _promptBeforeAddingBookmark;
+  late bool _deleteBookmarkAfterJump;
+  late bool _bookmarkThumbnailView;
+  late bool _autoLoadExternalAudio;
+  late bool _bookmarkPbfStorage;
+  late AudioTimeStretchMode _audioTimeStretchMode;
 
   @override
   void initState() {
@@ -81,9 +93,26 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
     _seamlessPlayback = settings.seamlessPlayback;
     _keepPlaybackSpeedChanges = settings.keepPlaybackSpeedChanges;
     _skipFeatureEnabled = settings.skipFeatureEnabled;
+    for (final interval in settings.playbackSkipIntervals) {
+      _skipIntervalDrafts.add(
+        _SkipIntervalDraft(
+          startSeconds: (interval.startMilliseconds ~/ 1000).toString(),
+          endSeconds: (interval.endMilliseconds ~/ 1000).toString(),
+        ),
+      );
+    }
     _pauseWhenSeekingWithMouse = settings.pauseWhenSeekingWithMouse;
     _showSeekThumbnailPreview = settings.showSeekThumbnailPreview;
     _showSeekTimeTooltip = settings.showSeekTimeTooltip;
+    _rememberVideoPlaybackPositions = settings.rememberVideoPlaybackPositions;
+    _rememberAudioPlaybackPositions = settings.rememberAudioPlaybackPositions;
+    _showBookmarkMarkers = settings.showBookmarkMarkers;
+    _promptBeforeAddingBookmark = settings.promptBeforeAddingBookmark;
+    _deleteBookmarkAfterJump = settings.deleteBookmarkAfterJump;
+    _bookmarkThumbnailView = settings.bookmarkThumbnailView;
+    _autoLoadExternalAudio = settings.autoLoadExternalAudio;
+    _bookmarkPbfStorage = settings.bookmarkPbfStorage;
+    _audioTimeStretchMode = settings.audioTimeStretchMode;
   }
 
   @override
@@ -99,17 +128,51 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
     _markedRepeatDelayController.dispose();
     _markedStartShiftController.dispose();
     _markedEndShiftController.dispose();
+    for (final draft in _skipIntervalDrafts) {
+      draft.dispose();
+    }
     super.dispose();
   }
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
+    final skipIntervals = _skipIntervalDrafts
+        .map(
+          (draft) => PlaybackSkipInterval(
+            startMilliseconds: int.parse(draft.startSeconds.text.trim()) * 1000,
+            endMilliseconds: int.parse(draft.endSeconds.text.trim()) * 1000,
+          ),
+        )
+        .toList()
+      ..sort(
+        (first, second) =>
+            first.startMilliseconds.compareTo(second.startMilliseconds),
+      );
+    if (skipIntervals.indexed.any(
+      (entry) =>
+          entry.$1 > 0 &&
+          entry.$2.startMilliseconds <
+              skipIntervals[entry.$1 - 1].endMilliseconds,
+    )) {
+      RpSnackbar.warning(message: LocaleKeys.playbackSkipIntervalsOverlap.tr);
+      return;
+    }
     await SettingsController.to.updatePlaybackPreferences(
       repeatMode: _repeatMode,
       shufflePlayback: SettingsController.to.settings.shufflePlayback,
       skipIntroSeconds: int.parse(_skipIntroController.text.trim()),
       skipOutroSeconds: int.parse(_skipOutroController.text.trim()),
       skipFeatureEnabled: _skipFeatureEnabled,
+      playbackSkipIntervals: skipIntervals,
+      rememberVideoPlaybackPositions: _rememberVideoPlaybackPositions,
+      rememberAudioPlaybackPositions: _rememberAudioPlaybackPositions,
+      showBookmarkMarkers: _showBookmarkMarkers,
+      promptBeforeAddingBookmark: _promptBeforeAddingBookmark,
+      deleteBookmarkAfterJump: _deleteBookmarkAfterJump,
+      bookmarkThumbnailView: _bookmarkThumbnailView,
+      autoLoadExternalAudio: _autoLoadExternalAudio,
+      bookmarkPbfStorage: _bookmarkPbfStorage,
+      audioTimeStretchMode: _audioTimeStretchMode,
       abQuickRepeatIntervalMs: int.parse(_abQuickRepeatController.text.trim()),
       hideMouseCursorDuringPlayback: _hideMouseCursor,
       seamlessPlayback: _seamlessPlayback,
@@ -138,6 +201,7 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
     if (Get.isRegistered<VideoAndControlController>()) {
       await VideoAndControlController.to.refreshSeamlessQueue();
     }
+    await PlaybackSpeedController.to.applyCurrentSpeed();
     RpSnackbar.success(message: LocaleKeys.playbackSettingsSaved.tr);
     if (mounted) Navigator.pop(context);
   }
@@ -203,6 +267,127 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
                     onChanged: (value) =>
                         setState(() => _skipFeatureEnabled = value),
                   ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      LocaleKeys.playbackRememberVideoPosition.tr,
+                      style: const TextStyle(color: RpColors.white),
+                    ),
+                    value: _rememberVideoPlaybackPositions,
+                    onChanged: (value) =>
+                        setState(() => _rememberVideoPlaybackPositions = value),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      LocaleKeys.playbackRememberAudioPosition.tr,
+                      style: const TextStyle(color: RpColors.white),
+                    ),
+                    value: _rememberAudioPlaybackPositions,
+                    onChanged: (value) =>
+                        setState(() => _rememberAudioPlaybackPositions = value),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      LocaleKeys.playbackShowBookmarkMarkers.tr,
+                      style: const TextStyle(color: RpColors.white),
+                    ),
+                    value: _showBookmarkMarkers,
+                    onChanged: (value) =>
+                        setState(() => _showBookmarkMarkers = value),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      LocaleKeys.playbackPromptBeforeBookmark.tr,
+                      style: const TextStyle(color: RpColors.white),
+                    ),
+                    value: _promptBeforeAddingBookmark,
+                    onChanged: (value) =>
+                        setState(() => _promptBeforeAddingBookmark = value),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      LocaleKeys.playbackDeleteBookmarkAfterJump.tr,
+                      style: const TextStyle(color: RpColors.white),
+                    ),
+                    value: _deleteBookmarkAfterJump,
+                    onChanged: (value) =>
+                        setState(() => _deleteBookmarkAfterJump = value),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      LocaleKeys.playbackBookmarkThumbnailView.tr,
+                      style: const TextStyle(color: RpColors.white),
+                    ),
+                    value: _bookmarkThumbnailView,
+                    onChanged: (value) =>
+                        setState(() => _bookmarkThumbnailView = value),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      LocaleKeys.playbackBookmarkPbfStorage.tr,
+                      style: const TextStyle(color: RpColors.white),
+                    ),
+                    value: _bookmarkPbfStorage,
+                    onChanged: (value) =>
+                        setState(() => _bookmarkPbfStorage = value),
+                  ),
+                  DropdownButtonFormField<AudioTimeStretchMode>(
+                    initialValue: _audioTimeStretchMode,
+                    decoration: InputDecoration(
+                      labelText: LocaleKeys.playbackAudioTimeStretchMode.tr,
+                    ),
+                    items: [
+                      DropdownMenuItem(
+                        value: AudioTimeStretchMode.preservePitch,
+                        child: Text(
+                          LocaleKeys.playbackAudioTimeStretchPreservePitch.tr,
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: AudioTimeStretchMode.shiftPitch,
+                        child: Text(
+                          LocaleKeys.playbackAudioTimeStretchShiftPitch.tr,
+                        ),
+                      ),
+                    ],
+                    onChanged: SettingsController.to.settings.playbackBackend ==
+                            PlaybackBackendKind.mpv
+                        ? (value) {
+                            if (value != null) {
+                              setState(() => _audioTimeStretchMode = value);
+                            }
+                          }
+                        : null,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      LocaleKeys.playbackAudioTimeStretchMpvOnly.tr,
+                      style: const TextStyle(
+                        color: RpColors.white_300,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      LocaleKeys.playbackAutoLoadExternalAudio.tr,
+                      style: const TextStyle(color: RpColors.white),
+                    ),
+                    value: _autoLoadExternalAudio,
+                    onChanged: SettingsController.to.settings.playbackBackend ==
+                            PlaybackBackendKind.mpv
+                        ? (value) =>
+                            setState(() => _autoLoadExternalAudio = value)
+                        : null,
+                  ),
                   TextFormField(
                     controller: _skipIntroController,
                     keyboardType: TextInputType.number,
@@ -213,6 +398,62 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
                       suffixText: 's',
                     ),
                     validator: _validateSeconds,
+                  ),
+                  const SizedBox(height: 12),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      LocaleKeys.playbackSkipIntervals.tr,
+                      style: const TextStyle(
+                        color: RpColors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  for (final draft in _skipIntervalDrafts)
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _skipIntervalField(
+                            controller: draft.startSeconds,
+                            label: LocaleKeys.playbackSkipIntervalStart.tr,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _skipIntervalField(
+                            controller: draft.endSeconds,
+                            label: LocaleKeys.playbackSkipIntervalEnd.tr,
+                            startController: draft.startSeconds,
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: LocaleKeys.playbackSkipIntervalRemove.tr,
+                          onPressed: () {
+                            setState(() {
+                              _skipIntervalDrafts.remove(draft);
+                              draft.dispose();
+                            });
+                          },
+                          icon: const Icon(Icons.remove_circle_outline),
+                        ),
+                      ],
+                    ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: _skipFeatureEnabled &&
+                              _skipIntervalDrafts.length <
+                                  PlaybackSkipInterval.maxIntervals
+                          ? () => setState(
+                                () => _skipIntervalDrafts.add(
+                                  _SkipIntervalDraft(),
+                                ),
+                              )
+                          : null,
+                      icon: const Icon(Icons.add),
+                      label: Text(LocaleKeys.playbackSkipIntervalAdd.tr),
+                    ),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
@@ -385,6 +626,35 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
     return null;
   }
 
+  Widget _skipIntervalField({
+    required TextEditingController controller,
+    required String label,
+    TextEditingController? startController,
+  }) {
+    return TextFormField(
+      controller: controller,
+      enabled: _skipFeatureEnabled,
+      keyboardType: TextInputType.number,
+      style: const TextStyle(color: RpColors.white),
+      decoration: InputDecoration(labelText: label),
+      validator: (value) {
+        final seconds = int.tryParse(value?.trim() ?? '');
+        if (seconds == null ||
+            seconds < 0 ||
+            seconds > PlaybackSkipInterval.maxTimeMilliseconds ~/ 1000) {
+          return LocaleKeys.playbackSkipIntervalInvalid.tr;
+        }
+        if (startController != null) {
+          final start = int.tryParse(startController.text.trim());
+          if (start == null || seconds <= start) {
+            return LocaleKeys.playbackSkipIntervalInvalid.tr;
+          }
+        }
+        return null;
+      },
+    );
+  }
+
   String? _validateQuickRepeatInterval(String? value) {
     final milliseconds = int.tryParse(value?.trim() ?? '');
     if (milliseconds == null || milliseconds < 100 || milliseconds > 600000) {
@@ -525,5 +795,19 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
       return LocaleKeys.playbackSectionRepeatShiftInvalid.tr;
     }
     return null;
+  }
+}
+
+class _SkipIntervalDraft {
+  _SkipIntervalDraft({String startSeconds = '', String endSeconds = ''})
+      : startSeconds = TextEditingController(text: startSeconds),
+        endSeconds = TextEditingController(text: endSeconds);
+
+  final TextEditingController startSeconds;
+  final TextEditingController endSeconds;
+
+  void dispose() {
+    startSeconds.dispose();
+    endSeconds.dispose();
   }
 }

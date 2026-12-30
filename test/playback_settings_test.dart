@@ -2,6 +2,7 @@ import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/playback/controller/video_processing_controller.dart';
+import 'package:rein_player/features/settings/models/playback_skip_interval.dart';
 import 'package:rein_player/features/settings/models/settings.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
@@ -14,11 +15,17 @@ void main() {
     expect(settings.gstreamerAudioOutputDevice, isEmpty);
     expect(settings.vlcAudioOutputDevice, isEmpty);
     expect(settings.playbackRepeatMode, PlaybackRepeatMode.off);
+    expect(settings.rememberVideoPlaybackPositions, isTrue);
+    expect(settings.rememberAudioPlaybackPositions, isFalse);
     expect(settings.shufflePlayback, isFalse);
     expect(settings.skipIntroSeconds, 0);
     expect(settings.skipOutroSeconds, 0);
     expect(settings.hideMouseCursorDuringPlayback, isFalse);
     expect(settings.seamlessPlayback, isFalse);
+    expect(
+      settings.audioTimeStretchMode,
+      AudioTimeStretchMode.preservePitch,
+    );
     expect(settings.pauseWhenSeekingWithMouse, isFalse);
     expect(settings.showSeekThumbnailPreview, isTrue);
     expect(settings.showSeekTimeTooltip, isTrue);
@@ -130,6 +137,52 @@ void main() {
     expect(restored.pauseWhenSeekingWithMouse, isTrue);
     expect(restored.showSeekThumbnailPreview, isFalse);
     expect(restored.showSeekTimeTooltip, isFalse);
+  });
+
+  test('audio time-stretch selection persists and rejects unknown values', () {
+    final restored = Settings.fromJson(
+      Settings(audioTimeStretchMode: AudioTimeStretchMode.shiftPitch).toJson(),
+    );
+
+    expect(restored.audioTimeStretchMode, AudioTimeStretchMode.shiftPitch);
+    expect(
+      Settings.fromJson({'audioTimeStretchModeKey': 'unknown'})
+          .audioTimeStretchMode,
+      AudioTimeStretchMode.preservePitch,
+    );
+  });
+
+  test('custom skip intervals persist and discard overlapping saved entries',
+      () {
+    final settings = Settings(
+      playbackSkipIntervals: const [
+        PlaybackSkipInterval(startMilliseconds: 1000, endMilliseconds: 2000),
+        PlaybackSkipInterval(startMilliseconds: 3000, endMilliseconds: 4000),
+      ],
+    );
+    final restored = Settings.fromJson(settings.toJson());
+    expect(
+      restored.playbackSkipIntervals
+          .map((interval) => interval.toJson())
+          .toList(),
+      settings.playbackSkipIntervals
+          .map((interval) => interval.toJson())
+          .toList(),
+    );
+
+    final invalidStoredSettings = Settings.fromJson({
+      RpKeysConstants.playbackSkipIntervalsKey: [
+        const PlaybackSkipInterval(
+          startMilliseconds: 1000,
+          endMilliseconds: 3000,
+        ).toJson(),
+        const PlaybackSkipInterval(
+          startMilliseconds: 2000,
+          endMilliseconds: 4000,
+        ).toJson(),
+      ],
+    });
+    expect(invalidStoredSettings.playbackSkipIntervals, hasLength(1));
   });
 
   test('disc playback preferences default and persist', () {

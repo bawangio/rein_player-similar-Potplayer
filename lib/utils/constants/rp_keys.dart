@@ -67,6 +67,19 @@ class RpKeysConstants {
   static const String skipIntroSecondsKey = "skipIntroSecondsKey";
   static const String skipOutroSecondsKey = "skipOutroSecondsKey";
   static const String skipFeatureEnabledKey = "skipFeatureEnabledKey";
+  static const String playbackSkipIntervalsKey = "playbackSkipIntervalsKey";
+  static const String rememberVideoPlaybackPositionsKey =
+      "rememberVideoPlaybackPositionsKey";
+  static const String rememberAudioPlaybackPositionsKey =
+      "rememberAudioPlaybackPositionsKey";
+  static const String showBookmarkMarkersKey = "showBookmarkMarkersKey";
+  static const String promptBeforeAddingBookmarkKey =
+      "promptBeforeAddingBookmarkKey";
+  static const String deleteBookmarkAfterJumpKey = "deleteBookmarkAfterJumpKey";
+  static const String bookmarkThumbnailViewKey = "bookmarkThumbnailViewKey";
+  static const String autoLoadExternalAudioKey = "autoLoadExternalAudioKey";
+  static const String bookmarkPbfStorageKey = "bookmarkPbfStorageKey";
+  static const String audioTimeStretchModeKey = "audioTimeStretchModeKey";
   static const String hideMouseCursorDuringPlaybackKey =
       "hideMouseCursorDuringPlaybackKey";
   static const String seamlessPlaybackKey = "seamlessPlaybackKey";

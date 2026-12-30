@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/settings/models/settings.dart';
 import 'package:rein_player/features/settings/models/section_repeat_preferences.dart';
+import 'package:rein_player/features/settings/models/playback_skip_interval.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/local_storage/rp_local_storage.dart';
 import 'package:rein_player/utils/helpers/video_frame_sequence_filename.dart';
@@ -74,6 +75,11 @@ class SettingsController extends GetxController {
     await _saveSettings();
   }
 
+  Future<void> updateBookmarkThumbnailView(bool enabled) async {
+    settings.bookmarkThumbnailView = enabled;
+    await _saveSettings();
+  }
+
   Future<void> updatePlaybackSpeed(double speed) async {
     if (!settings.keepPlaybackSpeedChanges) return;
     settings.playbackSpeed = speed;
@@ -86,6 +92,16 @@ class SettingsController extends GetxController {
     required int skipIntroSeconds,
     required int skipOutroSeconds,
     required bool skipFeatureEnabled,
+    required List<PlaybackSkipInterval> playbackSkipIntervals,
+    required bool rememberVideoPlaybackPositions,
+    required bool rememberAudioPlaybackPositions,
+    required bool showBookmarkMarkers,
+    required bool promptBeforeAddingBookmark,
+    required bool deleteBookmarkAfterJump,
+    required bool bookmarkThumbnailView,
+    required bool autoLoadExternalAudio,
+    required bool bookmarkPbfStorage,
+    required AudioTimeStretchMode audioTimeStretchMode,
     required bool hideMouseCursorDuringPlayback,
     required bool seamlessPlayback,
     required int abQuickRepeatIntervalMs,
@@ -111,11 +127,51 @@ class SettingsController extends GetxController {
       markedSectionRepeatPreferences,
       'markedSectionRepeatPreferences',
     );
+    if (playbackSkipIntervals.length > PlaybackSkipInterval.maxIntervals) {
+      throw RangeError.range(
+        playbackSkipIntervals.length,
+        0,
+        PlaybackSkipInterval.maxIntervals,
+        'playbackSkipIntervals.length',
+      );
+    }
+    final sortedIntervals = List<PlaybackSkipInterval>.of(playbackSkipIntervals)
+      ..sort(
+        (first, second) =>
+            first.startMilliseconds.compareTo(second.startMilliseconds),
+      );
+    for (var index = 0; index < sortedIntervals.length; index++) {
+      final interval = sortedIntervals[index];
+      if (interval.startMilliseconds < 0 ||
+          interval.endMilliseconds <= interval.startMilliseconds ||
+          interval.endMilliseconds > PlaybackSkipInterval.maxTimeMilliseconds) {
+        throw ArgumentError.value(interval, 'playbackSkipIntervals');
+      }
+      if (index > 0 &&
+          interval.startMilliseconds <
+              sortedIntervals[index - 1].endMilliseconds) {
+        throw ArgumentError.value(
+          interval,
+          'playbackSkipIntervals',
+          'Intervals must not overlap.',
+        );
+      }
+    }
     settings.playbackRepeatMode = repeatMode;
     settings.shufflePlayback = shufflePlayback;
     settings.skipIntroSeconds = skipIntroSeconds;
     settings.skipOutroSeconds = skipOutroSeconds;
     settings.skipFeatureEnabled = skipFeatureEnabled;
+    settings.playbackSkipIntervals = sortedIntervals;
+    settings.rememberVideoPlaybackPositions = rememberVideoPlaybackPositions;
+    settings.rememberAudioPlaybackPositions = rememberAudioPlaybackPositions;
+    settings.showBookmarkMarkers = showBookmarkMarkers;
+    settings.promptBeforeAddingBookmark = promptBeforeAddingBookmark;
+    settings.deleteBookmarkAfterJump = deleteBookmarkAfterJump;
+    settings.bookmarkThumbnailView = bookmarkThumbnailView;
+    settings.autoLoadExternalAudio = autoLoadExternalAudio;
+    settings.bookmarkPbfStorage = bookmarkPbfStorage;
+    settings.audioTimeStretchMode = audioTimeStretchMode;
     settings.hideMouseCursorDuringPlayback = hideMouseCursorDuringPlayback;
     settings.seamlessPlayback = seamlessPlayback;
     if (abQuickRepeatIntervalMs < 100 || abQuickRepeatIntervalMs > 600000) {

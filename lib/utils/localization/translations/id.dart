@@ -747,9 +747,11 @@ class IdTranslations {
           'Tampilkan waktu pada pratinjau pencarian',
       LocaleKeys.playbackPauseWhenSeekingWithMouse:
           'Jeda saat mencari dengan tetikus',
-      LocaleKeys.playbackSeamless: 'Pemutaran tanpa jeda (GStreamer)',
+      LocaleKeys.playbackSeamless: 'Pemutaran tanpa jeda (mpv/GStreamer)',
       LocaleKeys.playbackSeamlessHelp:
-          'Upaya terbaik di GStreamer jika item selanjutnya tersedia; backend lain memakai transisi normal.',
+          'Upaya terbaik di mpv dan GStreamer jika item selanjutnya tersedia; VLC dan sumber yang tidak didukung memakai transisi normal.',
+      LocaleKeys.playbackSeamlessPrepareFailed:
+          'Tidak dapat menyiapkan transisi tanpa jeda: @error',
       LocaleKeys.playbackNextChapter: 'Bab Berikutnya',
       LocaleKeys.playbackPreviousChapter: 'Bab Sebelumnya',
       LocaleKeys.playbackChapterUnavailable:
@@ -833,6 +835,42 @@ class IdTranslations {
       LocaleKeys.playbackSpeedDecrease: 'Kurangi kecepatan',
       LocaleKeys.playbackSpeedIncrease: 'Tambah kecepatan',
       LocaleKeys.playbackSkipEnabled: 'Aktifkan fitur lewati',
+      LocaleKeys.playbackSkipIntervals: 'Interval lewati khusus',
+      LocaleKeys.playbackSkipIntervalStart: 'Mulai (detik)',
+      LocaleKeys.playbackSkipIntervalEnd: 'Akhir (detik)',
+      LocaleKeys.playbackSkipIntervalAdd: 'Tambah interval lewati',
+      LocaleKeys.playbackSkipIntervalRemove: 'Hapus interval lewati',
+      LocaleKeys.playbackSkipIntervalInvalid:
+          'Masukkan interval valid dari 0 hingga 86400 detik; waktu akhir harus setelah waktu mulai.',
+      LocaleKeys.playbackSkipIntervalsOverlap:
+          'Interval lewati khusus tidak boleh tumpang tindih.',
+      LocaleKeys.playbackSkipIntervalFailed:
+          'Tidak dapat melewati interval ini: @error',
+      LocaleKeys.playbackRememberVideoPosition: 'Ingat posisi pemutaran video',
+      LocaleKeys.playbackRememberAudioPosition: 'Ingat posisi pemutaran audio',
+      LocaleKeys.playbackShowBookmarkMarkers:
+          'Tampilkan penanda bookmark pada bilah progres',
+      LocaleKeys.playbackPromptBeforeBookmark:
+          'Konfirmasi sebelum menambahkan bookmark',
+      LocaleKeys.playbackDeleteBookmarkAfterJump:
+          'Hapus bookmark setelah melompat ke posisinya',
+      LocaleKeys.playbackBookmarkThumbnailView:
+          'Tampilkan bookmark sebagai thumbnail di editor',
+      LocaleKeys.bookmarkMoveUp: 'Pindahkan ke atas',
+      LocaleKeys.bookmarkMoveDown: 'Pindahkan ke bawah',
+      LocaleKeys.bookmarkLoadFailed: 'Tidak dapat memuat bookmark: @error',
+      LocaleKeys.playbackAutoLoadExternalAudio:
+          'Muat otomatis audio eksternal yang cocok (mpv saja)',
+      LocaleKeys.playbackBookmarkPbfStorage:
+          'Gunakan format sidecar PBF Rein Player (kompatibilitas PotPlayer belum terverifikasi)',
+      LocaleKeys.playbackAudioTimeStretchMode:
+          'Pemrosesan kecepatan audio (mpv)',
+      LocaleKeys.playbackAudioTimeStretchPreservePitch:
+          'Pertahankan nada (time-stretch)',
+      LocaleKeys.playbackAudioTimeStretchShiftPitch:
+          'Ubah nada mengikuti kecepatan pemutaran',
+      LocaleKeys.playbackAudioTimeStretchMpvOnly:
+          'Pilihan ini diterapkan oleh mpv. GStreamer dan VLC menggunakan perilaku laju bawaannya.',
       LocaleKeys.playbackABQuickRepeatInterval: 'Interval ulang cepat',
       LocaleKeys.playbackABQuickRepeatValidation:
           'Masukkan nilai 100 sampai 600000 milidetik.',

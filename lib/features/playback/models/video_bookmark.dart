@@ -3,12 +3,15 @@ class VideoBookmark {
   final int timestamp;
   final String name;
   final DateTime createdAt;
+  final int sortOrder;
 
   VideoBookmark({
     required this.timestamp,
     this.name = '',
     DateTime? createdAt,
-  }) : createdAt = createdAt ?? DateTime.now();
+    int? sortOrder,
+  })  : createdAt = createdAt ?? DateTime.now(),
+        sortOrder = sortOrder ?? timestamp;
 
   // Format timestamp as HH:MM:SS or MM:SS
   String get formattedTimestamp {
@@ -28,6 +31,7 @@ class VideoBookmark {
       'timestamp': timestamp,
       'name': name,
       'createdAt': createdAt.toIso8601String(),
+      'sortOrder': sortOrder,
     };
   }
 
@@ -38,6 +42,7 @@ class VideoBookmark {
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'] as String)
           : DateTime.now(),
+      sortOrder: json['sortOrder'] as int? ?? json['timestamp'] as int,
     );
   }
 
@@ -45,11 +50,13 @@ class VideoBookmark {
     int? timestamp,
     String? name,
     DateTime? createdAt,
+    int? sortOrder,
   }) {
     return VideoBookmark(
       timestamp: timestamp ?? this.timestamp,
       name: name ?? this.name,
       createdAt: createdAt ?? this.createdAt,
+      sortOrder: sortOrder ?? this.sortOrder,
     );
   }
 

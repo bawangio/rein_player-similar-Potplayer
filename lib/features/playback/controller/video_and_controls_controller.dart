@@ -11,11 +11,13 @@ import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/developer/controller/developer_log_controller.dart';
 import 'package:rein_player/features/playback/controller/ab_loop_controller.dart';
 import 'package:rein_player/features/playback/controller/audio_equalizer_controller.dart';
+import 'package:rein_player/features/playback/controller/audio_track_controller.dart';
 import 'package:rein_player/features/playback/controller/bookmark_controller.dart';
 import 'package:rein_player/features/playback/controller/chapter_title_skip_policy.dart';
 import 'package:rein_player/features/playback/controller/playback_repeat_policy.dart';
 import 'package:rein_player/features/playback/controller/playback_shuffle_queue.dart';
 import 'package:rein_player/features/playback/controller/playback_skip_policy.dart';
+import 'package:rein_player/features/playback/controller/playback_skip_interval_policy.dart';
 import 'package:rein_player/features/playback/controller/reopen_item_policy.dart';
 import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
 import 'package:rein_player/features/playback/controller/native_playback_backend_controller.dart';
@@ -30,6 +32,7 @@ import 'package:rein_player/features/playlist/models/playlist_item.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
+import 'package:rein_player/utils/constants/rp_extensions.dart';
 import 'package:rein_player/utils/device/rp_device_utils.dart';
 import 'package:rein_player/utils/extensions/media_extensions.dart';
 import 'package:rein_player/utils/helpers/linux_media_input_locations.dart';
@@ -78,37 +81,51 @@ class VideoAndControlController extends GetxController {
 
   Timer? _positionSaveTimer;
   StreamSubscription<int>? _transitionSubscription;
+  StreamSubscription<Playlist>? _mpvPlaylistSubscription;
   final PlaybackShuffleQueue _shuffleQueue = PlaybackShuffleQueue();
   PlaylistItem? _preparedSeamlessNextItem;
   bool _hasPreparedNextSelection = false;
   int _lastNativeTransitionCount = 0;
+  int _lastMpvPlaylistIndex = -1;
+  int? _preparedMpvQueueIndex;
+  bool _adoptingMpvTransition = false;
   final Set<int> _checkedChapterTitleIndexes = {};
   final Set<String> _reportedChapterTitleSkipErrors = {};
   String? _chapterTitleSkipMediaLocation;
   String? _chapterTitleSkipPolicyFingerprint;
   int? _lastChapterTitleSkipCheckSecond;
   bool _chapterTitleSkipInProgress = false;
+  String? _lastSkippedIntervalKey;
 
   @override
   void dispose() async {
     await _stopPositionSaver();
     await _transitionSubscription?.cancel();
+    await _mpvPlaylistSubscription?.cancel();
     super.dispose();
     await videoPlayerController.player.dispose();
     videoPlayerController.player.dispose();
   }
 
   // Load saved position for a video
-  int? _getSavedPosition(String videoPath) {
+  bool _shouldRememberPosition(VideoOrAudioItem media) {
+    if (!AlbumController.to.shouldRememberPlaybackPositions()) return false;
+    final settings = SettingsController.to.settings;
+    final isAudio = RpFileExtensions.audioExtensions
+        .contains(media.extension.toLowerCase());
+    return isAudio
+        ? settings.rememberAudioPlaybackPositions
+        : settings.rememberVideoPlaybackPositions;
+  }
+
+  int? _getSavedPosition(VideoOrAudioItem media) {
     try {
-      if (!AlbumController.to.shouldRememberPlaybackPositions()) {
-        return null;
-      }
+      if (!_shouldRememberPosition(media)) return null;
       final positions =
           storage.readData<Map>(RpKeysConstants.videoPositionsKey);
       if (positions == null) return null;
 
-      final position = positions[videoPath];
+      final position = positions[media.location];
       return position != null ? position['position'] as int : null;
     } catch (e) {
       return null;
@@ -118,14 +135,13 @@ class VideoAndControlController extends GetxController {
   // Save current position to storage
   Future<void> _saveCurrentPosition() async {
     try {
-      if (!AlbumController.to.shouldRememberPlaybackPositions()) {
+      final video = currentVideo.value;
+      if (video == null || !_shouldRememberPosition(video)) {
         return;
       }
-      final video = currentVideo.value;
       final position = ControlsController.to.videoPosition.value;
 
-      if (video == null ||
-          video.sourceDevice ==
+      if (video.sourceDevice ==
               LinuxMediaInputLocations.liveScreenCaptureSourceDevice ||
           video.audioCaptureDevice != null ||
           video.isDvbTimeshift ||
@@ -207,8 +223,9 @@ class VideoAndControlController extends GetxController {
 
     // Load bookmarks for new video
     if (!isLiveSource) {
-      BookmarkController.to.loadBookmarksForVideo(media.location);
+      await BookmarkController.to.loadBookmarksForVideo(media.location);
     }
+    _lastSkippedIntervalKey = null;
 
     // Auto-load PBF file if exists
     if (!isLiveSource) {
@@ -265,6 +282,13 @@ class VideoAndControlController extends GetxController {
           isOpticalDisc: LinuxMediaInputLocations.isOpticalDisc(media.location),
         );
         await videoPlayerController.player.open(Media(playbackLocation));
+        if (!isLiveSource &&
+            SettingsController.to.settings.autoLoadExternalAudio &&
+            RpFileExtensions.videoExtensions
+                .contains(media.extension.toLowerCase())) {
+          await AudioTrackController.to
+              .loadMatchingExternalAudio(media.location);
+        }
       } else {
         await NativePlaybackBackendController.to.open(
           playbackLocation,
@@ -297,8 +321,7 @@ class VideoAndControlController extends GetxController {
     // Restore saved position (wait a bit for player to be ready)
     final discResumeBehavior =
         SettingsController.to.settings.discResumeBehavior;
-    final storedPosition =
-        isLiveSource ? null : _getSavedPosition(media.location);
+    final storedPosition = isLiveSource ? null : _getSavedPosition(media);
     final shouldPrompt = shouldPromptDiscResume(
       isOpticalDisc: isOpticalDisc,
       behavior: discResumeBehavior,
@@ -413,6 +436,7 @@ class VideoAndControlController extends GetxController {
         ControlsController.to.videoPosition.value = position;
         ControlsController.to.updateProgressFromPosition();
         if (position != null) {
+          _handlePlaybackSkipInterval(position);
           _handleOutroSkip(position);
         }
       });
@@ -423,6 +447,9 @@ class VideoAndControlController extends GetxController {
       });
       return;
     }
+
+    _mpvPlaylistSubscription ??=
+        player.stream.playlist.listen(_handleMpvPlaylist);
 
     /// playing listener
     player.stream.playing.listen((playing) {
@@ -439,6 +466,7 @@ class VideoAndControlController extends GetxController {
       ControlsController.to.videoPosition.value = position;
       ControlsController.to.updateProgressFromPosition();
       _checkChapterTitleSkip(position);
+      _handlePlaybackSkipInterval(position);
       _handleOutroSkip(position);
     });
 
@@ -485,41 +513,144 @@ class VideoAndControlController extends GetxController {
 
   Future<void> _prepareSeamlessNext() async {
     final settings = SettingsController.to.settings;
+    final backend = settings.playbackBackend;
     final nativeController = NativePlaybackBackendController.to;
-    if (settings.playbackBackend != PlaybackBackendKind.gstreamer ||
-        !nativeController.hasOpenedMedia ||
+    final isMpv = backend == PlaybackBackendKind.mpv;
+    final isGStreamer = backend == PlaybackBackendKind.gstreamer;
+    if ((!isMpv && !isGStreamer) ||
+        (isGStreamer && !nativeController.hasOpenedMedia) ||
+        (isMpv && player.state.playlist.medias.isEmpty) ||
         currentVideo.value?.sourceDevice ==
             LinuxMediaInputLocations.liveScreenCaptureSourceDevice ||
         currentVideo.value?.audioCaptureDevice != null ||
         currentVideo.value?.isV4l2Timeshift == true ||
         currentVideo.value?.isDvbTimeshift == true) {
+      if (isGStreamer) await nativeController.setNextMedia(null);
+      if (isMpv) await _removePreparedMpvQueue();
       _preparedSeamlessNextItem = null;
       _hasPreparedNextSelection = false;
       return;
     }
     if (!settings.seamlessPlayback) {
-      await nativeController.setNextMedia(null);
+      if (isGStreamer) await nativeController.setNextMedia(null);
+      if (isMpv) await _removePreparedMpvQueue();
+      _preparedSeamlessNextItem = null;
+      _hasPreparedNextSelection = false;
       return;
     }
 
     final currentIndex =
         AlbumContentController.to.getIndexOfCurrentItemInPlaylist();
     if (currentIndex < 0) {
+      if (isGStreamer) await nativeController.setNextMedia(null);
+      if (isMpv) await _removePreparedMpvQueue();
       _preparedSeamlessNextItem = null;
       _hasPreparedNextSelection = false;
-      await nativeController.setNextMedia(null);
       return;
     }
 
+    if (isMpv && _preparedMpvQueueIndex != player.state.playlist.index) {
+      _lastMpvPlaylistIndex = player.state.playlist.index;
+    }
     final nextIndex = _chooseNextPlaylistIndex(currentIndex);
     final nextItem = nextIndex == null
         ? null
         : AlbumContentController.to.currentContent[nextIndex];
-    _preparedSeamlessNextItem = nextItem;
-    _hasPreparedNextSelection = true;
     final nextMedia = nextItem?.toVideoOrAudioItem();
     final location = nextMedia?.playbackLocation ?? nextMedia?.location;
-    await nativeController.setNextMedia(location);
+    if (isGStreamer) {
+      _preparedSeamlessNextItem = nextItem;
+      _hasPreparedNextSelection = true;
+      await nativeController.setNextMedia(location);
+      return;
+    }
+    if (_preparedSeamlessNextItem == nextItem &&
+        _preparedMpvQueueIndex != null &&
+        _preparedMpvQueueIndex! < player.state.playlist.medias.length) {
+      return;
+    }
+    await _removePreparedMpvQueue();
+    if (nextItem == null || location == null) {
+      _preparedSeamlessNextItem = null;
+      _hasPreparedNextSelection = false;
+      return;
+    }
+    try {
+      await VideoPlayer.getInstance.setProperty('gapless-audio', 'yes');
+      final queuedIndex = player.state.playlist.medias.length;
+      await player.add(Media(location));
+      _preparedMpvQueueIndex = queuedIndex;
+      _preparedSeamlessNextItem = nextItem;
+      _hasPreparedNextSelection = true;
+    } catch (error) {
+      _preparedMpvQueueIndex = null;
+      _preparedSeamlessNextItem = null;
+      _hasPreparedNextSelection = false;
+      DeveloperLogController.to.log(
+        'Could not queue the next mpv item for seamless playback: $error',
+      );
+      RpSnackbar.warning(
+        message: LocaleKeys.playbackSeamlessPrepareFailed.trParams({
+          'error': error.toString(),
+        }),
+      );
+    }
+  }
+
+  Future<void> _removePreparedMpvQueue() async {
+    final queueIndex = _preparedMpvQueueIndex;
+    _preparedMpvQueueIndex = null;
+    final playlist = player.state.playlist;
+    if (queueIndex == null ||
+        queueIndex <= playlist.index ||
+        queueIndex >= playlist.medias.length) {
+      return;
+    }
+    await player.remove(queueIndex);
+  }
+
+  void _handleMpvPlaylist(Playlist playlist) {
+    if (_adoptingMpvTransition ||
+        SettingsController.to.settings.playbackBackend !=
+            PlaybackBackendKind.mpv ||
+        !SettingsController.to.settings.seamlessPlayback ||
+        playlist.index == _lastMpvPlaylistIndex) {
+      return;
+    }
+    _lastMpvPlaylistIndex = playlist.index;
+    final nextItem = _preparedSeamlessNextItem;
+    final queueIndex = _preparedMpvQueueIndex;
+    if (nextItem == null ||
+        queueIndex == null ||
+        playlist.index != queueIndex ||
+        playlist.index < 0 ||
+        playlist.index >= playlist.medias.length) {
+      return;
+    }
+    _adoptingMpvTransition = true;
+    unawaited(_finishMpvTransition(nextItem, playlist.index));
+  }
+
+  Future<void> _finishMpvTransition(
+    PlaylistItem nextItem,
+    int currentIndex,
+  ) async {
+    try {
+      if (currentIndex > 0) await player.remove(currentIndex - 1);
+      _lastMpvPlaylistIndex = player.state.playlist.index;
+      await _adoptSeamlessNextItem(nextItem);
+    } catch (error) {
+      DeveloperLogController.to.log(
+        'Could not adopt an mpv seamless transition: $error',
+      );
+      RpSnackbar.error(
+        message: LocaleKeys.playbackSeamlessPrepareFailed.trParams({
+          'error': error.toString(),
+        }),
+      );
+    } finally {
+      _adoptingMpvTransition = false;
+    }
   }
 
   int? _chooseNextPlaylistIndex(int currentIndex) {
@@ -558,12 +689,13 @@ class VideoAndControlController extends GetxController {
 
     _preparedSeamlessNextItem = null;
     _hasPreparedNextSelection = false;
+    _preparedMpvQueueIndex = null;
     final media = nextItem.toVideoOrAudioItem();
     currentVideoUrl.value = media.location;
     currentVideo.value = media;
     _resetChapterTitleSkipState(media.location);
     ControlsController.to.resetVideoProgress();
-    BookmarkController.to.loadBookmarksForVideo(media.location);
+    await BookmarkController.to.loadBookmarksForVideo(media.location);
     await ABLoopController.to.autoLoadPBFForVideo(media.location);
     AlbumController.to.updateAlbumCurrentItemToPlay(nextItem.location);
     await AlbumController.to.dumpAllAlbumsToStorage();
@@ -571,6 +703,12 @@ class VideoAndControlController extends GetxController {
   }
 
   Future<void> _handlePlaybackCompleted() async {
+    if (SettingsController.to.settings.playbackBackend ==
+            PlaybackBackendKind.mpv &&
+        SettingsController.to.settings.seamlessPlayback &&
+        _preparedSeamlessNextItem != null) {
+      return;
+    }
     if (isVideoCompleted.value) return;
     isVideoCompleted.value = true;
 
@@ -647,6 +785,50 @@ class VideoAndControlController extends GetxController {
     }
 
     unawaited(_handlePlaybackCompleted());
+  }
+
+  void _handlePlaybackSkipInterval(Duration position) {
+    final settings = SettingsController.to.settings;
+    final video = currentVideo.value;
+    if (!settings.skipFeatureEnabled) {
+      _lastSkippedIntervalKey = null;
+      return;
+    }
+    if (video == null ||
+        video.audioCaptureDevice != null ||
+        video.isDvbTimeshift ||
+        video.isV4l2Timeshift ||
+        video.sourceDevice ==
+            LinuxMediaInputLocations.liveScreenCaptureSourceDevice) {
+      return;
+    }
+    final interval = skipIntervalAtPosition(
+      intervals: settings.playbackSkipIntervals,
+      positionMilliseconds: position.inMilliseconds,
+    );
+    if (interval == null) {
+      _lastSkippedIntervalKey = null;
+      return;
+    }
+    final key =
+        '${video.location}:${interval.startMilliseconds}:${interval.endMilliseconds}';
+    if (_lastSkippedIntervalKey == key) return;
+    _lastSkippedIntervalKey = key;
+    unawaited(
+      ControlsController.to
+          .seekTo(Duration(milliseconds: interval.endMilliseconds))
+          .catchError((Object error) {
+        _lastSkippedIntervalKey = null;
+        DeveloperLogController.to.log(
+          'Could not skip configured interval in "${video.location}": $error',
+        );
+        RpSnackbar.error(
+          message: LocaleKeys.playbackSkipIntervalFailed.trParams({
+            'error': error.toString(),
+          }),
+        );
+      }),
+    );
   }
 
   void _resetChapterTitleSkipState(String location) {

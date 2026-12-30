@@ -820,9 +820,11 @@ class EnTranslations {
     LocaleKeys.playbackSeekTimeTooltip: 'Show time on seek preview',
     LocaleKeys.playbackPauseWhenSeekingWithMouse:
         'Pause while seeking with the mouse',
-    LocaleKeys.playbackSeamless: 'Seamless playback (GStreamer)',
+    LocaleKeys.playbackSeamless: 'Seamless playback (mpv/GStreamer)',
     LocaleKeys.playbackSeamlessHelp:
-        'Best effort on GStreamer when the next item is available; other backends use normal transitions.',
+        'Best effort on mpv and GStreamer when the next item is available; VLC and unsupported sources use normal transitions.',
+    LocaleKeys.playbackSeamlessPrepareFailed:
+        'Could not prepare the seamless transition: @error',
     LocaleKeys.playbackNextChapter: 'Next Chapter',
     LocaleKeys.playbackPreviousChapter: 'Previous Chapter',
     LocaleKeys.playbackChapterUnavailable:
@@ -899,6 +901,42 @@ class EnTranslations {
     LocaleKeys.playbackSpeedDecrease: 'Decrease speed',
     LocaleKeys.playbackSpeedIncrease: 'Increase speed',
     LocaleKeys.playbackSkipEnabled: 'Enable skip feature',
+    LocaleKeys.playbackSkipIntervals: 'Custom skip intervals',
+    LocaleKeys.playbackSkipIntervalStart: 'Start (seconds)',
+    LocaleKeys.playbackSkipIntervalEnd: 'End (seconds)',
+    LocaleKeys.playbackSkipIntervalAdd: 'Add skip interval',
+    LocaleKeys.playbackSkipIntervalRemove: 'Remove skip interval',
+    LocaleKeys.playbackSkipIntervalInvalid:
+        'Enter a valid interval from 0 to 86400 seconds, with end after start.',
+    LocaleKeys.playbackSkipIntervalsOverlap:
+        'Custom skip intervals must not overlap.',
+    LocaleKeys.playbackSkipIntervalFailed:
+        'Could not skip this interval: @error',
+    LocaleKeys.playbackRememberVideoPosition:
+        'Remember video playback positions',
+    LocaleKeys.playbackRememberAudioPosition:
+        'Remember audio playback positions',
+    LocaleKeys.playbackShowBookmarkMarkers:
+        'Show bookmark markers on the progress bar',
+    LocaleKeys.playbackPromptBeforeBookmark: 'Prompt before adding a bookmark',
+    LocaleKeys.playbackDeleteBookmarkAfterJump:
+        'Delete a bookmark after jumping to it',
+    LocaleKeys.playbackBookmarkThumbnailView:
+        'Show bookmarks as thumbnails in the editor',
+    LocaleKeys.bookmarkMoveUp: 'Move up',
+    LocaleKeys.bookmarkMoveDown: 'Move down',
+    LocaleKeys.bookmarkLoadFailed: 'Could not load bookmarks: @error',
+    LocaleKeys.playbackAutoLoadExternalAudio:
+        'Automatically load matching external audio (mpv only)',
+    LocaleKeys.playbackBookmarkPbfStorage:
+        'Use Rein Player PBF sidecar format (PotPlayer compatibility unverified)',
+    LocaleKeys.playbackAudioTimeStretchMode: 'Audio speed processing (mpv)',
+    LocaleKeys.playbackAudioTimeStretchPreservePitch:
+        'Preserve pitch (time-stretch)',
+    LocaleKeys.playbackAudioTimeStretchShiftPitch:
+        'Shift pitch with playback speed',
+    LocaleKeys.playbackAudioTimeStretchMpvOnly:
+        'This choice is applied by mpv. GStreamer and VLC use their native rate behavior.',
     LocaleKeys.playbackABQuickRepeatInterval: 'Quick repeat interval',
     LocaleKeys.playbackABQuickRepeatValidation:
         'Enter a value from 100 to 600000 milliseconds.',

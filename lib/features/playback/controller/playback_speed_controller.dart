@@ -4,6 +4,7 @@ import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/core/video_player.dart';
 import 'package:rein_player/features/playback/controller/native_playback_backend_controller.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
+import 'package:rein_player/utils/constants/rp_enums.dart';
 
 class PlaybackSpeedController extends GetxController {
   static PlaybackSpeedController get to => Get.find();
@@ -64,12 +65,7 @@ class PlaybackSpeedController extends GetxController {
     final index = speedOptions.indexOf(speed);
     if (index >= 0) currentSpeedIndex.value = index;
     unawaited(SettingsController.to.updatePlaybackSpeed(speed));
-    if (SettingsController.to.settings.playbackBackend ==
-        PlaybackBackendKind.mpv) {
-      unawaited(VideoPlayer.getInstance.player.setRate(speed));
-    } else {
-      unawaited(NativePlaybackBackendController.to.setRate(speed));
-    }
+    unawaited(_applySpeed(speed));
     showOverlay.value = true;
 
     _overlayTimer?.cancel();
@@ -79,13 +75,24 @@ class PlaybackSpeedController extends GetxController {
   }
 
   Future<void> applyCurrentSpeed() async {
-    if (SettingsController.to.settings.playbackBackend ==
-        PlaybackBackendKind.mpv) {
-      await VideoPlayer.getInstance.player.setRate(currentSpeed.value);
+    await _applySpeed(currentSpeed.value);
+  }
+
+  Future<void> _applySpeed(double speed) async {
+    final settings = SettingsController.to.settings;
+    if (settings.playbackBackend == PlaybackBackendKind.mpv) {
+      final player = VideoPlayer.getInstance.player;
+      await VideoPlayer.getInstance.setProperty(
+        'audio-pitch-correction',
+        settings.audioTimeStretchMode == AudioTimeStretchMode.shiftPitch
+            ? 'no'
+            : 'yes',
+      );
+      await player.setRate(speed);
     } else {
       final nativeController = NativePlaybackBackendController.to;
       if (!nativeController.hasLiveAudioCapture) {
-        await nativeController.setRate(currentSpeed.value);
+        await nativeController.setRate(speed);
       }
     }
   }

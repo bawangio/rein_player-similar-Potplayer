@@ -1,8 +1,13 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/playback/models/video_bookmark.dart';
+import 'package:rein_player/features/playback/helpers/bookmark_pbf_storage.dart';
+import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
 import 'package:rein_player/utils/local_storage/rp_local_storage.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
@@ -12,6 +17,7 @@ class BookmarkController extends GetxController {
   static BookmarkController get to => Get.find();
 
   final storage = RpLocalStorage();
+  final _pbfStorage = const BookmarkPbfStorage();
 
   // Current video's bookmarks
   final RxList<VideoBookmark> bookmarks = <VideoBookmark>[].obs;
@@ -25,7 +31,7 @@ class BookmarkController extends GetxController {
     // Load bookmarks when controller initializes
     final currentVideo = VideoAndControlController.to.currentVideo.value;
     if (currentVideo != null) {
-      loadBookmarksForVideo(currentVideo.location);
+      unawaited(loadBookmarksForVideo(currentVideo.location));
     }
   }
 
@@ -64,23 +70,34 @@ class BookmarkController extends GetxController {
         return;
       }
 
+      if (customName == null &&
+          SettingsController.to.settings.promptBeforeAddingBookmark) {
+        customName = await _promptForBookmarkName();
+        if (customName == null) return;
+      }
+
       // Create new bookmark
       final bookmark = VideoBookmark(
         timestamp: timestamp,
         name: customName ?? '',
+        sortOrder: bookmarks.isEmpty
+            ? 0
+            : bookmarks.map((bookmark) => bookmark.sortOrder).reduce(
+                    (first, second) => first > second ? first : second) +
+                1,
       );
 
       // Add to current list
       bookmarks.add(bookmark);
 
-      bookmarks.sort((a, b) => a.timestamp.compareTo(b.timestamp));
+      bookmarks.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
 
       await _saveBookmarksToStorage(video.location);
 
       RpSnackbar.success(
         title: LocaleKeys.snackBookmarkAdded.tr,
-        message:
-            LocaleKeys.snackBookmarkAddedMsg.trArgsFmt([bookmark.formattedTimestamp]),
+        message: LocaleKeys.snackBookmarkAddedMsg
+            .trArgsFmt([bookmark.formattedTimestamp]),
       );
     } catch (e) {
       RpSnackbar.error(
@@ -134,9 +151,17 @@ class BookmarkController extends GetxController {
   }
 
   /// Load bookmarks for a specific video
-  void loadBookmarksForVideo(String videoPath) {
+  Future<void> loadBookmarksForVideo(String videoPath) async {
     try {
-      final allBookmarks = storage.readData<Map>(RpKeysConstants.videoBookmarksKey);
+      if (SettingsController.to.settings.bookmarkPbfStorage) {
+        final pbfBookmarks = await _pbfStorage.read(videoPath);
+        if (pbfBookmarks != null) {
+          bookmarks.assignAll(pbfBookmarks);
+          return;
+        }
+      }
+      final allBookmarks =
+          storage.readData<Map>(RpKeysConstants.videoBookmarksKey);
       if (allBookmarks == null) {
         bookmarks.clear();
         return;
@@ -153,12 +178,16 @@ class BookmarkController extends GetxController {
           .map((json) => VideoBookmark.fromJson(json as Map<String, dynamic>))
           .toList();
 
-      // Sort by timestamp
-      parsedBookmarks.sort((a, b) => a.timestamp.compareTo(b.timestamp));
+      parsedBookmarks.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
 
       bookmarks.value = parsedBookmarks;
-    } catch (e) {
+    } catch (error) {
       bookmarks.clear();
+      RpSnackbar.error(
+        message: LocaleKeys.bookmarkLoadFailed.trParams({
+          'error': error.toString(),
+        }),
+      );
     }
   }
 
@@ -171,21 +200,24 @@ class BookmarkController extends GetxController {
       return;
     }
 
-    final currentPosition = ControlsController.to.videoPosition.value?.inSeconds ?? 0;
+    final currentPosition =
+        ControlsController.to.videoPosition.value?.inSeconds ?? 0;
+    final chronologicalBookmarks = List<VideoBookmark>.of(bookmarks)
+      ..sort((first, second) => first.timestamp.compareTo(second.timestamp));
 
     // Find the next bookmark after current position
     VideoBookmark? nextBookmark;
 
-    for (int i = 0; i < bookmarks.length; i++) {
-      if (bookmarks[i].timestamp > currentPosition) {
-        nextBookmark = bookmarks[i];
+    for (final bookmark in chronologicalBookmarks) {
+      if (bookmark.timestamp > currentPosition) {
+        nextBookmark = bookmark;
         break;
       }
     }
 
     // If no bookmark found after current position, wrap to first
     if (nextBookmark == null) {
-      nextBookmark = bookmarks.first;
+      nextBookmark = chronologicalBookmarks.first;
       RpSnackbar.info(
         message: LocaleKeys.snackJumpedFirstBookmark
             .trArgsFmt([nextBookmark.formattedTimestamp]),
@@ -197,7 +229,7 @@ class BookmarkController extends GetxController {
       );
     }
 
-    await _jumpToTimestamp(nextBookmark.timestamp);
+    await _jumpToBookmark(nextBookmark);
   }
 
   /// Jump to the previous bookmark
@@ -209,21 +241,24 @@ class BookmarkController extends GetxController {
       return;
     }
 
-    final currentPosition = ControlsController.to.videoPosition.value?.inSeconds ?? 0;
+    final currentPosition =
+        ControlsController.to.videoPosition.value?.inSeconds ?? 0;
+    final chronologicalBookmarks = List<VideoBookmark>.of(bookmarks)
+      ..sort((first, second) => first.timestamp.compareTo(second.timestamp));
 
     // Find the previous bookmark before current position
     VideoBookmark? prevBookmark;
 
-    for (int i = bookmarks.length - 1; i >= 0; i--) {
-      if (bookmarks[i].timestamp < currentPosition - 2) { // 2 second buffer
-        prevBookmark = bookmarks[i];
+    for (int i = chronologicalBookmarks.length - 1; i >= 0; i--) {
+      if (chronologicalBookmarks[i].timestamp < currentPosition - 2) {
+        prevBookmark = chronologicalBookmarks[i];
         break;
       }
     }
 
     // If no bookmark found before current position, wrap to last
     if (prevBookmark == null) {
-      prevBookmark = bookmarks.last;
+      prevBookmark = chronologicalBookmarks.last;
       RpSnackbar.info(
         message: LocaleKeys.snackJumpedLastBookmark
             .trArgsFmt([prevBookmark.formattedTimestamp]),
@@ -235,7 +270,7 @@ class BookmarkController extends GetxController {
       );
     }
 
-    await _jumpToTimestamp(prevBookmark.timestamp);
+    await _jumpToBookmark(prevBookmark);
   }
 
   /// Jump to a specific bookmark by index
@@ -243,10 +278,11 @@ class BookmarkController extends GetxController {
     if (index < 0 || index >= bookmarks.length) return;
 
     final bookmark = bookmarks[index];
-    await _jumpToTimestamp(bookmark.timestamp);
+    await _jumpToBookmark(bookmark);
 
     RpSnackbar.info(
-      message: LocaleKeys.snackJumpedToTime.trArgsFmt([bookmark.formattedTimestamp]),
+      message:
+          LocaleKeys.snackJumpedToTime.trArgsFmt([bookmark.formattedTimestamp]),
     );
   }
 
@@ -258,7 +294,8 @@ class BookmarkController extends GetxController {
   /// Clear all bookmarks for a video
   Future<void> clearBookmarksForVideo(String videoPath) async {
     try {
-      final allBookmarks = storage.readData<Map>(RpKeysConstants.videoBookmarksKey) ?? {};
+      final allBookmarks =
+          storage.readData<Map>(RpKeysConstants.videoBookmarksKey) ?? {};
       allBookmarks.remove(videoPath);
       await storage.saveData(RpKeysConstants.videoBookmarksKey, allBookmarks);
 
@@ -266,6 +303,10 @@ class BookmarkController extends GetxController {
       final currentVideo = VideoAndControlController.to.currentVideo.value;
       if (currentVideo?.location == videoPath) {
         bookmarks.clear();
+      }
+      if (SettingsController.to.settings.bookmarkPbfStorage &&
+          _pbfStorage.filePathForMedia(videoPath) != null) {
+        await _pbfStorage.write(videoPath, const []);
       }
 
       RpSnackbar.success(
@@ -282,21 +323,71 @@ class BookmarkController extends GetxController {
   /// Save bookmarks to storage
   Future<void> _saveBookmarksToStorage(String videoPath) async {
     try {
-      final allBookmarks = storage.readData<Map>(RpKeysConstants.videoBookmarksKey) ?? {};
-      
+      final allBookmarks =
+          storage.readData<Map>(RpKeysConstants.videoBookmarksKey) ?? {};
+
       // Convert bookmarks to JSON
       final bookmarksJson = bookmarks.map((b) => b.toJson()).toList();
-      
+
       allBookmarks[videoPath] = bookmarksJson;
       await storage.saveData(RpKeysConstants.videoBookmarksKey, allBookmarks);
-    } catch (e) {
-      // do nothing
+      if (SettingsController.to.settings.bookmarkPbfStorage &&
+          _pbfStorage.filePathForMedia(videoPath) != null) {
+        await _pbfStorage.write(videoPath, bookmarks);
+      }
+    } catch (error) {
+      RpSnackbar.error(
+        message: LocaleKeys.bookmarkSaveFailed.trParams({
+          'error': error.toString(),
+        }),
+      );
+      rethrow;
     }
   }
 
   /// Jump to a specific timestamp in the video
   Future<void> _jumpToTimestamp(int seconds) async {
-    final player = VideoAndControlController.to.player;
-    await player.seek(Duration(seconds: seconds));
+    await ControlsController.to.seekTo(Duration(seconds: seconds));
+  }
+
+  Future<void> _jumpToBookmark(VideoBookmark bookmark) async {
+    await _jumpToTimestamp(bookmark.timestamp);
+    if (!SettingsController.to.settings.deleteBookmarkAfterJump) return;
+    final index =
+        bookmarks.indexWhere((item) => item.timestamp == bookmark.timestamp);
+    if (index < 0) return;
+    bookmarks.removeAt(index);
+    final location = VideoAndControlController.to.currentVideo.value?.location;
+    if (location != null) await _saveBookmarksToStorage(location);
+  }
+
+  Future<String?> _promptForBookmarkName() async {
+    final controller = TextEditingController();
+    final result = await Get.dialog<String>(
+      AlertDialog(
+        title: Text(LocaleKeys.bookmarkEnterName.tr),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: InputDecoration(
+            labelText: LocaleKeys.bookmarkEnterName.tr,
+          ),
+          onSubmitted: (_) => Get.back(result: controller.text),
+        ),
+        actions: [
+          TextButton(
+            onPressed: Get.back,
+            child: Text(LocaleKeys.cancel.tr),
+          ),
+          FilledButton(
+            onPressed: () => Get.back(result: controller.text),
+            child: Text(LocaleKeys.save.tr),
+          ),
+        ],
+      ),
+      barrierDismissible: false,
+    );
+    controller.dispose();
+    return result?.trim();
   }
 }

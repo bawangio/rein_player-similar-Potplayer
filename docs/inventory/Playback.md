@@ -52,13 +52,16 @@ features and are inventoried in their respective feature groups.
   **Close**.
 - The title choices visible on p. 5 are **Prologue**, **Opening**, **Ending**,
   and **Preview**. No bookmark list contents or time/title defaults are shown.
-- Current Rein Player already persists per-video bookmarks, supports adding,
-  naming, deleting, clearing, and jumping to adjacent or selected bookmarks.
-  The PDF-specific thumbnail view, auto-delete behavior, prompt toggle,
-  playlist/current-file filters, batch time change, ordering controls,
-  bookmark-type titles, and configurable PBF-vs-app-storage choice are not
-  equivalent to that implementation. The existing overlay/editor is the
-  owning implementation; do not build a second bookmark store.
+- Rein Player persists per-video bookmarks and retains the existing overlay
+  and navigation. The editor now provides list/grid thumbnails, current-file
+  or current-playlist filtering, search, name/time editing, batch time shifts,
+  delete, and manual Up/Down ordering. Prompt-before-add, delete after
+  jumping, and optional sidecar storage are settings. Existing A-B PBF data is
+  preserved when writing the separate `[Bookmark]` section. That section's
+  PotPlayer bookmark syntax is not verified; unsupported existing bookmark
+  sections are left untouched and are not imported/exported. Bookmark type
+  titles and showing the complete bookmark list directly in the Playback menu
+  remain gaps.
 
 ## Pages 7–9: Jump (to)
 
@@ -110,9 +113,11 @@ stretching** selected; the screenshot also checks **Keep playback speed
 changes**. These are screenshot states, not asserted Rein Player defaults.
 Rein Player supports backend rate changes at **0.25x, 0.5x, 0.75x, 1x, 1.25x,
 1.5x, 1.75x, and 2x**; the speed value/index resets to 1x on a fresh process
-and is applied to media after load. The four named audio time-stretch
-algorithms and persistence of a user-selected rate are not implemented as
-separate options.
+unless persistence is enabled. Playback Settings offers mpv-only
+pitch-preserving time stretching (mpv `audio-pitch-correction`) or pitch
+shifting with speed.
+The PDF's separate default-quality, high-quality, and FFmpeg algorithms are
+not implemented; GStreamer and VLC retain their native rate behavior.
 
 ## Pages 12–15: Skip
 
@@ -126,12 +131,15 @@ separate options.
   playback time**, End time, Length, and Storage location (shown as **Overall**).
 - The screenshots show zero seconds in the intro/ending actions; other numeric
   field defaults and chapter-title values are not specified.
-- Linux implements bounded time-based intro/outro settings and previous/next
-  chapter actions. mpv uses its native chapter command, GStreamer uses chapter
-  boundaries from TOC messages, and VLC uses LibVLC chapter APIs. There is no
-  master skip-feature toggle or interval-list model. Chapter-title matching
-  exists only as a separate opt-in mpv Navigator setting; it is not wired into
-  this Skip submenu and other backends retain their current behavior.
+- Linux implements bounded time-based intro/outro settings, a persisted master
+  skip toggle, editable custom start/end intervals, and previous/next chapter
+  actions. Custom intervals seek forward to their end with start-inclusive,
+  end-exclusive bounds on seek-capable backends. They use seconds, have no
+  per-interval storage scope, and do not implement reverse-playback interval
+  behavior. mpv uses its native chapter command, GStreamer uses chapter
+  boundaries from TOC messages, and VLC uses LibVLC chapter APIs. Chapter-title
+  matching remains a separate opt-in mpv Navigator setting and is not wired
+  into this Skip submenu.
 
 ## Pages 16–56: Album and Playlist menu/editor (overlap)
 
@@ -275,10 +283,13 @@ playlist-end choices (show home screen or shut down).
 - Screenshot values are not confirmed application defaults. Combining files
   without interruption depends on codec/container/backend behavior; parity
   cannot be promised across mpv, GStreamer, and VLC.
-- Rein Player offers an opt-in GStreamer best-effort transition by setting the
-  next URI on the existing playbin pipeline's `about-to-finish` signal. mpv, VLC,
-  and unsupported GStreamer sources retain normal transitions; no backend is
-  switched implicitly, and gapless output is not guaranteed for every format.
+- Rein Player offers opt-in best-effort queue transitions in mpv and
+  GStreamer: mpv queues the next eligible playlist item and reconciles app
+  state after the native playlist index changes; GStreamer sets the next URI
+  on the existing playbin pipeline's `about-to-finish` signal. VLC and
+  unsupported/live sources retain ordinary completion/open behavior. No
+  backend is switched implicitly, and gapless output is not guaranteed for
+  every format.
 
 ## Pages 66–73: Playback Settings
 
@@ -330,25 +341,26 @@ The dropdown screenshots expose these exact lists:
   video aspect ratio, Maximize (No Default).
 
 In the current Linux app, repeat applies to the current playlist/media item,
-not independent audio and video streams. Saved video positions are already
-automatically persisted/restored, but there is no corresponding preference
-toggle and audio positions are not tracked. Hovering the navigation bar
-already shows a video thumbnail preview, but there is no preference to turn it
-off or add bookmark/chapter labels; bookmarks/chapters are not drawn as
-progress-bar markers. Mouse cursor hiding is configurable. Window sizing and
-aspect/geometry controls exist elsewhere, but not this dialog's startup
-window-size/aspect presets. Autoload of external audio, exact failure policies,
-screen-saver inhibition, mouse-seek pause, and the settings toggles for
-play-folder neighbors remain absent. Worker-thread, process priority, and
+not independent audio and video streams. Playback Settings now exposes
+remember-video (on by default to preserve existing behavior) and
+remember-audio (off by default) position toggles, bookmark progress markers,
+thumbnail preview and seek-tooltip toggles, mouse-seek pause, mpv-only
+same-basename external-audio autoload, and cursor hiding. Bookmark prompt,
+delete-after-jump, thumbnail/list view, and PBF sidecar choices are also
+available. Independent audio/video repeat, window startup presets, exact
+failure policies, screen-saver inhibition, play-folder neighbor loading, and
+bookmark/chapter labels in thumbnail hover remain absent. Window sizing and
+aspect/geometry controls exist elsewhere. Worker-thread, process priority, and
 Recycle Bin behavior do not have a safe exact Linux equivalent; do not map
 Windows priority or shell deletion to Linux process/nuke operations.
 
 ## Linux implementation notes
 
 - Implemented with the current architecture: repeat-current/repeat-playlist,
-  backend-native previous/next chapter actions, bounded time-based intro/outro
-  skips, and best-effort same-pipeline GStreamer transitions. Playback speed
-  remains available through existing backend rate APIs.
+  backend-native previous/next chapter actions, bounded intro/outro and custom
+  interval skips, and best-effort same-pipeline GStreamer plus mpv playlist
+  transitions. Playback speed remains available through backend rate APIs;
+  mpv additionally exposes pitch-preserving and pitch-shifting modes.
 - Existing behavior to preserve: basic play/pause, previous/next playlist
   item, speed stepping, seek intervals, saved playback positions, bookmarks,
   A-B segments, and playlist-end behavior.
@@ -363,8 +375,10 @@ Windows priority or shell deletion to Linux process/nuke operations.
 - Mouse-drag seeking can optionally pause and restore playback afterward. The
   setting defaults off to preserve the existing interaction; click-to-seek is
   unchanged.
-- Seamless preload/combine outside GStreamer and detailed audio time-stretch
-  choices remain unsupported; use ordinary backend transitions as fallback.
+- Seamless preload/combine outside mpv and GStreamer, VLC seamless transition,
+  PotPlayer's other named audio time-stretch algorithms, and reverse custom
+  skip intervals remain unsupported; use ordinary backend transitions as
+  fallback.
 - Registry/INI storage, Windows shell dialogs, Recycle Bin and process
   priority are Windows-specific. Linux alternatives should use existing app
   storage and Linux desktop APIs only where there is a meaningful equivalent.

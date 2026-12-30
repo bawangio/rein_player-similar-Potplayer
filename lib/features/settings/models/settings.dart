@@ -4,6 +4,7 @@ import 'package:rein_player/utils/helpers/video_frame_sequence_filename.dart';
 import 'package:rein_player/utils/localization/app_languages.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/settings/models/section_repeat_preferences.dart';
+import 'package:rein_player/features/settings/models/playback_skip_interval.dart';
 
 class Settings {
   static const minDiscBluRayMinimumTitleLengthSeconds = 0;
@@ -102,6 +103,16 @@ class Settings {
   int skipIntroSeconds;
   int skipOutroSeconds;
   bool skipFeatureEnabled;
+  List<PlaybackSkipInterval> playbackSkipIntervals;
+  bool rememberVideoPlaybackPositions;
+  bool rememberAudioPlaybackPositions;
+  bool showBookmarkMarkers;
+  bool promptBeforeAddingBookmark;
+  bool deleteBookmarkAfterJump;
+  bool bookmarkThumbnailView;
+  bool autoLoadExternalAudio;
+  bool bookmarkPbfStorage;
+  AudioTimeStretchMode audioTimeStretchMode;
   bool hideMouseCursorDuringPlayback;
   bool seamlessPlayback;
   int abQuickRepeatIntervalMs;
@@ -262,6 +273,16 @@ class Settings {
     this.skipIntroSeconds = 0,
     this.skipOutroSeconds = 0,
     this.skipFeatureEnabled = true,
+    this.playbackSkipIntervals = const [],
+    this.rememberVideoPlaybackPositions = true,
+    this.rememberAudioPlaybackPositions = false,
+    this.showBookmarkMarkers = false,
+    this.promptBeforeAddingBookmark = false,
+    this.deleteBookmarkAfterJump = false,
+    this.bookmarkThumbnailView = false,
+    this.autoLoadExternalAudio = false,
+    this.bookmarkPbfStorage = false,
+    this.audioTimeStretchMode = AudioTimeStretchMode.preservePitch,
     this.hideMouseCursorDuringPlayback = false,
     this.seamlessPlayback = false,
     this.abQuickRepeatIntervalMs = 5000,
@@ -540,6 +561,32 @@ class Settings {
       ),
       skipFeatureEnabled:
           json[RpKeysConstants.skipFeatureEnabledKey] as bool? ?? true,
+      playbackSkipIntervals: _decodePlaybackSkipIntervals(
+        json[RpKeysConstants.playbackSkipIntervalsKey],
+      ),
+      rememberVideoPlaybackPositions:
+          json[RpKeysConstants.rememberVideoPlaybackPositionsKey] as bool? ??
+              true,
+      rememberAudioPlaybackPositions:
+          json[RpKeysConstants.rememberAudioPlaybackPositionsKey] as bool? ??
+              false,
+      showBookmarkMarkers:
+          json[RpKeysConstants.showBookmarkMarkersKey] as bool? ?? false,
+      promptBeforeAddingBookmark:
+          json[RpKeysConstants.promptBeforeAddingBookmarkKey] as bool? ?? false,
+      deleteBookmarkAfterJump:
+          json[RpKeysConstants.deleteBookmarkAfterJumpKey] as bool? ?? false,
+      bookmarkThumbnailView:
+          json[RpKeysConstants.bookmarkThumbnailViewKey] as bool? ?? false,
+      autoLoadExternalAudio:
+          json[RpKeysConstants.autoLoadExternalAudioKey] as bool? ?? false,
+      bookmarkPbfStorage:
+          json[RpKeysConstants.bookmarkPbfStorageKey] as bool? ?? false,
+      audioTimeStretchMode: _enumSetting(
+        AudioTimeStretchMode.values,
+        json[RpKeysConstants.audioTimeStretchModeKey],
+        AudioTimeStretchMode.preservePitch,
+      ),
       hideMouseCursorDuringPlayback:
           json[RpKeysConstants.hideMouseCursorDuringPlaybackKey] as bool? ??
               false,
@@ -1018,6 +1065,19 @@ class Settings {
       RpKeysConstants.skipIntroSecondsKey: skipIntroSeconds,
       RpKeysConstants.skipOutroSecondsKey: skipOutroSeconds,
       RpKeysConstants.skipFeatureEnabledKey: skipFeatureEnabled,
+      RpKeysConstants.playbackSkipIntervalsKey:
+          playbackSkipIntervals.map((interval) => interval.toJson()).toList(),
+      RpKeysConstants.rememberVideoPlaybackPositionsKey:
+          rememberVideoPlaybackPositions,
+      RpKeysConstants.rememberAudioPlaybackPositionsKey:
+          rememberAudioPlaybackPositions,
+      RpKeysConstants.showBookmarkMarkersKey: showBookmarkMarkers,
+      RpKeysConstants.promptBeforeAddingBookmarkKey: promptBeforeAddingBookmark,
+      RpKeysConstants.deleteBookmarkAfterJumpKey: deleteBookmarkAfterJump,
+      RpKeysConstants.bookmarkThumbnailViewKey: bookmarkThumbnailView,
+      RpKeysConstants.autoLoadExternalAudioKey: autoLoadExternalAudio,
+      RpKeysConstants.bookmarkPbfStorageKey: bookmarkPbfStorage,
+      RpKeysConstants.audioTimeStretchModeKey: audioTimeStretchMode.name,
       RpKeysConstants.hideMouseCursorDuringPlaybackKey:
           hideMouseCursorDuringPlayback,
       RpKeysConstants.seamlessPlaybackKey: seamlessPlayback,
@@ -1242,6 +1302,30 @@ List<String> _stringListSetting(dynamic value, {required int maxLength}) {
     }
   }
   return items;
+}
+
+List<PlaybackSkipInterval> _decodePlaybackSkipIntervals(dynamic value) {
+  if (value is! List) return const [];
+  final intervals = <PlaybackSkipInterval>[];
+  for (final item in value.take(PlaybackSkipInterval.maxIntervals)) {
+    try {
+      intervals.add(PlaybackSkipInterval.fromJson(item));
+    } on FormatException {
+      continue;
+    }
+  }
+  intervals.sort(
+    (first, second) =>
+        first.startMilliseconds.compareTo(second.startMilliseconds),
+  );
+  final nonOverlapping = <PlaybackSkipInterval>[];
+  for (final interval in intervals) {
+    if (nonOverlapping.isEmpty ||
+        interval.startMilliseconds >= nonOverlapping.last.endMilliseconds) {
+      nonOverlapping.add(interval);
+    }
+  }
+  return nonOverlapping;
 }
 
 List<double> _audioEqualizerGains(dynamic value) {
