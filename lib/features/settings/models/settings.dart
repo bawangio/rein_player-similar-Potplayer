@@ -42,6 +42,15 @@ class Settings {
   static const minVideoSdrLuminanceNits = 50;
   static const maxVideoSdrLuminanceNits = 300;
   static const defaultVideoSdrLuminanceNits = 100;
+  static const minAudioSyncMs = -5000;
+  static const maxAudioSyncMs = 5000;
+  static const defaultAudioSyncMs = 0;
+  static const minAudioBalancePercent = 0;
+  static const maxAudioBalancePercent = 200;
+  static const defaultAudioBalancePercent = 100;
+  static const minAudioPitchPercent = 50;
+  static const maxAudioPitchPercent = 200;
+  static const defaultAudioPitchPercent = 100;
   static const minVideoPanScanZoom = 0.0;
   static const maxVideoPanScanZoom = 1.0;
   static const defaultVideoPanScanZoom = 0.0;
@@ -135,6 +144,15 @@ class Settings {
   bool audioEqualizerEnabled;
   String audioEqualizerPreset;
   List<double> audioEqualizerGains;
+  AudioChannelMode audioChannelMode;
+  int audioSyncMs;
+  int audioLeftBalancePercent;
+  int audioRightBalancePercent;
+  AudioOutputLayout audioOutputLayout;
+  AudioSampleRateMode audioSampleRateMode;
+  bool audioVoiceRemovalEnabled;
+  bool audioVoiceEmphasisEnabled;
+  int audioPitchPercent;
   bool mpvHardwareDecodingEnabled;
   GStreamerVideoSink gstreamerVideoSink;
   GStreamerVideoShader gstreamerVideoShader;
@@ -322,6 +340,15 @@ class Settings {
       0,
       0,
     ],
+    this.audioChannelMode = AudioChannelMode.both,
+    this.audioSyncMs = defaultAudioSyncMs,
+    this.audioLeftBalancePercent = defaultAudioBalancePercent,
+    this.audioRightBalancePercent = defaultAudioBalancePercent,
+    this.audioOutputLayout = AudioOutputLayout.sameAsInput,
+    this.audioSampleRateMode = AudioSampleRateMode.sameAsInput,
+    this.audioVoiceRemovalEnabled = false,
+    this.audioVoiceEmphasisEnabled = false,
+    this.audioPitchPercent = defaultAudioPitchPercent,
     this.mpvHardwareDecodingEnabled = false,
     this.gstreamerVideoSink = GStreamerVideoSink.flutterTexture,
     this.gstreamerVideoShader = GStreamerVideoShader.off,
@@ -651,6 +678,49 @@ class Settings {
               : 'default',
       audioEqualizerGains: _audioEqualizerGains(
         json[RpKeysConstants.audioEqualizerGainsKey],
+      ),
+      audioChannelMode: _enumSetting(
+        AudioChannelMode.values,
+        json[RpKeysConstants.audioChannelModeKey],
+        AudioChannelMode.both,
+      ),
+      audioSyncMs: _boundedIntegerSetting(
+        json[RpKeysConstants.audioSyncMsKey],
+        min: minAudioSyncMs,
+        max: maxAudioSyncMs,
+        fallback: defaultAudioSyncMs,
+      ),
+      audioLeftBalancePercent: _boundedIntegerSetting(
+        json[RpKeysConstants.audioLeftBalanceKey],
+        min: minAudioBalancePercent,
+        max: maxAudioBalancePercent,
+        fallback: defaultAudioBalancePercent,
+      ),
+      audioRightBalancePercent: _boundedIntegerSetting(
+        json[RpKeysConstants.audioRightBalanceKey],
+        min: minAudioBalancePercent,
+        max: maxAudioBalancePercent,
+        fallback: defaultAudioBalancePercent,
+      ),
+      audioOutputLayout: _enumSetting(
+        AudioOutputLayout.values,
+        json[RpKeysConstants.audioOutputLayoutKey],
+        AudioOutputLayout.sameAsInput,
+      ),
+      audioSampleRateMode: _enumSetting(
+        AudioSampleRateMode.values,
+        json[RpKeysConstants.audioSampleRateModeKey],
+        AudioSampleRateMode.sameAsInput,
+      ),
+      audioVoiceRemovalEnabled:
+          json[RpKeysConstants.audioVoiceRemovalEnabledKey] as bool? ?? false,
+      audioVoiceEmphasisEnabled:
+          json[RpKeysConstants.audioVoiceEmphasisEnabledKey] as bool? ?? false,
+      audioPitchPercent: _boundedIntegerSetting(
+        json[RpKeysConstants.audioPitchPercentKey],
+        min: minAudioPitchPercent,
+        max: maxAudioPitchPercent,
+        fallback: defaultAudioPitchPercent,
       ),
       mpvHardwareDecodingEnabled:
           json[RpKeysConstants.mpvHardwareDecodingEnabledKey] as bool? ?? false,
@@ -1141,6 +1211,15 @@ class Settings {
       RpKeysConstants.audioEqualizerEnabledKey: audioEqualizerEnabled,
       RpKeysConstants.audioEqualizerPresetKey: audioEqualizerPreset,
       RpKeysConstants.audioEqualizerGainsKey: audioEqualizerGains,
+      RpKeysConstants.audioChannelModeKey: audioChannelMode.name,
+      RpKeysConstants.audioSyncMsKey: audioSyncMs,
+      RpKeysConstants.audioLeftBalanceKey: audioLeftBalancePercent,
+      RpKeysConstants.audioRightBalanceKey: audioRightBalancePercent,
+      RpKeysConstants.audioOutputLayoutKey: audioOutputLayout.name,
+      RpKeysConstants.audioSampleRateModeKey: audioSampleRateMode.name,
+      RpKeysConstants.audioVoiceRemovalEnabledKey: audioVoiceRemovalEnabled,
+      RpKeysConstants.audioVoiceEmphasisEnabledKey: audioVoiceEmphasisEnabled,
+      RpKeysConstants.audioPitchPercentKey: audioPitchPercent,
       RpKeysConstants.mpvHardwareDecodingEnabledKey: mpvHardwareDecodingEnabled,
       RpKeysConstants.gstreamerVideoSinkKey: gstreamerVideoSink.name,
       RpKeysConstants.gstreamerVideoShaderKey: gstreamerVideoShader.name,

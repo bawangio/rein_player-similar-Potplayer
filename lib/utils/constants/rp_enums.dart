@@ -38,6 +38,30 @@ enum AudioTimeStretchMode {
   ffmpegAtempo,
 }
 
+enum AudioChannelMode {
+  both,
+  left,
+  right,
+  swap,
+}
+
+enum AudioOutputLayout {
+  sameAsInput,
+  mono,
+  stereo,
+  quad,
+  surround5_1,
+  surround7_1,
+}
+
+enum AudioSampleRateMode {
+  sameAsInput,
+  hz32000,
+  hz44100,
+  hz48000,
+  hz96000,
+}
+
 enum DiscResumeBehavior {
   resumeAutomatically,
   prompt,

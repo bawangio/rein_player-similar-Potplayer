@@ -112,6 +112,17 @@ class RpKeysConstants {
   static const String audioEqualizerEnabledKey = "audioEqualizerEnabledKey";
   static const String audioEqualizerPresetKey = "audioEqualizerPresetKey";
   static const String audioEqualizerGainsKey = "audioEqualizerGainsKey";
+  static const String audioChannelModeKey = "audioChannelModeKey";
+  static const String audioSyncMsKey = "audioSyncMsKey";
+  static const String audioLeftBalanceKey = "audioLeftBalanceKey";
+  static const String audioRightBalanceKey = "audioRightBalanceKey";
+  static const String audioOutputLayoutKey = "audioOutputLayoutKey";
+  static const String audioSampleRateModeKey = "audioSampleRateModeKey";
+  static const String audioVoiceRemovalEnabledKey =
+      "audioVoiceRemovalEnabledKey";
+  static const String audioVoiceEmphasisEnabledKey =
+      "audioVoiceEmphasisEnabledKey";
+  static const String audioPitchPercentKey = "audioPitchPercentKey";
   static const String gstreamerVideoSinkKey = "gstreamerVideoSinkKey";
   static const String gstreamerVideoShaderKey = "gstreamerVideoShaderKey";
   static const String gstreamerVideoShaderPathKey =

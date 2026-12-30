@@ -9,6 +9,7 @@ import 'package:rein_player/features/playback/controller/native_playback_backend
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/features/settings/models/settings.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
+import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
 
 enum VideoColorControl { brightness, contrast, saturation, hue }
@@ -1271,6 +1272,86 @@ class VideoProcessingController extends GetxController {
         filterType: 'af',
       );
 
+  Future<void> applyMpvAudioProcessingFilter({
+    required String graph,
+    required bool enabled,
+  }) =>
+      _applyMpvFilter(
+        name: 'reinplayer-audio-processing',
+        graph: graph,
+        enabled: enabled,
+        filterType: 'af',
+      );
+
+  static String? mpvAudioProcessingFilterGraph({
+    required AudioChannelMode channelMode,
+    required int leftBalancePercent,
+    required int rightBalancePercent,
+    required AudioOutputLayout outputLayout,
+    required AudioSampleRateMode sampleRateMode,
+    required bool voiceRemovalEnabled,
+    required bool voiceEmphasisEnabled,
+    required int pitchPercent,
+  }) {
+    if (leftBalancePercent < Settings.minAudioBalancePercent ||
+        leftBalancePercent > Settings.maxAudioBalancePercent ||
+        rightBalancePercent < Settings.minAudioBalancePercent ||
+        rightBalancePercent > Settings.maxAudioBalancePercent) {
+      throw RangeError('Audio balance must remain between 0 and 200 percent.');
+    }
+    if (pitchPercent < Settings.minAudioPitchPercent ||
+        pitchPercent > Settings.maxAudioPitchPercent) {
+      throw RangeError('Audio pitch must remain between 50 and 200 percent.');
+    }
+    final filters = <String>[];
+    switch (channelMode) {
+      case AudioChannelMode.left:
+        filters.add('pan=stereo|c0=c0|c1=c0');
+      case AudioChannelMode.right:
+        filters.add('pan=stereo|c0=c1|c1=c1');
+      case AudioChannelMode.swap:
+        filters.add('pan=stereo|c0=c1|c1=c0');
+      case AudioChannelMode.both:
+        if (leftBalancePercent != 100 || rightBalancePercent != 100) {
+          final left = (leftBalancePercent / 100).toStringAsFixed(2);
+          final right = (rightBalancePercent / 100).toStringAsFixed(2);
+          filters.add('pan=stereo|c0=$left*c0|c1=$right*c1');
+        }
+    }
+    if (voiceRemovalEnabled) {
+      filters.add('pan=stereo|c0=0.5*c0-0.5*c1|c1=0.5*c1-0.5*c0');
+    }
+    if (voiceEmphasisEnabled) {
+      filters.add('highpass=f=300,lowpass=f=3000,volume=1.25');
+    }
+    final channelLayout = switch (outputLayout) {
+      AudioOutputLayout.sameAsInput => null,
+      AudioOutputLayout.mono => 'mono',
+      AudioOutputLayout.stereo => 'stereo',
+      AudioOutputLayout.quad => 'quad',
+      AudioOutputLayout.surround5_1 => '5.1',
+      AudioOutputLayout.surround7_1 => '7.1',
+    };
+    final sampleRate = switch (sampleRateMode) {
+      AudioSampleRateMode.sameAsInput => null,
+      AudioSampleRateMode.hz32000 => 32000,
+      AudioSampleRateMode.hz44100 => 44100,
+      AudioSampleRateMode.hz48000 => 48000,
+      AudioSampleRateMode.hz96000 => 96000,
+    };
+    if (channelLayout != null || sampleRate != null) {
+      final options = <String>[];
+      if (channelLayout != null) options.add('channel_layouts=$channelLayout');
+      if (sampleRate != null) options.add('sample_rates=$sampleRate');
+      filters.add('aformat=${options.join(':')}');
+    }
+    if (pitchPercent != 100) {
+      final factor = (pitchPercent / 100).toStringAsFixed(2);
+      filters.add('rubberband=pitch=$factor:tempo=1');
+    }
+    return filters.isEmpty ? null : 'lavfi=[${filters.join(',')}]';
+  }
+
   static String vapourSynthFilterGraph(String scriptPath) {
     final escapedPath = scriptPath
         .replaceAll(r'\', r'\\')
@@ -1658,6 +1739,25 @@ class VideoProcessingController extends GetxController {
           appliedSaturation.round().toString(),
         );
         await player.setProperty('hue', appliedHue.round().toString());
+        final audioSettings = SettingsController.to.settings;
+        await player.setProperty(
+          'audio-delay',
+          (audioSettings.audioSyncMs / 1000).toStringAsFixed(3),
+        );
+        final audioProcessingGraph = mpvAudioProcessingFilterGraph(
+          channelMode: audioSettings.audioChannelMode,
+          leftBalancePercent: audioSettings.audioLeftBalancePercent,
+          rightBalancePercent: audioSettings.audioRightBalancePercent,
+          outputLayout: audioSettings.audioOutputLayout,
+          sampleRateMode: audioSettings.audioSampleRateMode,
+          voiceRemovalEnabled: audioSettings.audioVoiceRemovalEnabled,
+          voiceEmphasisEnabled: audioSettings.audioVoiceEmphasisEnabled,
+          pitchPercent: audioSettings.audioPitchPercent,
+        );
+        await applyMpvAudioProcessingFilter(
+          graph: audioProcessingGraph ?? '',
+          enabled: audioProcessingGraph != null,
+        );
         if (mpvIccProfilePath.value.isNotEmpty) {
           if (await File(mpvIccProfilePath.value).exists()) {
             await player.setProperty('icc-profile', mpvIccProfilePath.value);

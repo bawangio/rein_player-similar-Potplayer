@@ -271,6 +271,69 @@ class SettingsController extends GetxController {
     await _saveSettings();
   }
 
+  Future<void> updateAudioProcessing({
+    AudioChannelMode? channelMode,
+    int? syncMs,
+    int? leftBalancePercent,
+    int? rightBalancePercent,
+    AudioOutputLayout? outputLayout,
+    AudioSampleRateMode? sampleRateMode,
+    bool? voiceRemovalEnabled,
+    bool? voiceEmphasisEnabled,
+    int? pitchPercent,
+  }) async {
+    if (syncMs != null &&
+        (syncMs < Settings.minAudioSyncMs ||
+            syncMs > Settings.maxAudioSyncMs)) {
+      throw RangeError.range(
+        syncMs,
+        Settings.minAudioSyncMs,
+        Settings.maxAudioSyncMs,
+        'syncMs',
+      );
+    }
+    for (final balance in [leftBalancePercent, rightBalancePercent]) {
+      if (balance != null &&
+          (balance < Settings.minAudioBalancePercent ||
+              balance > Settings.maxAudioBalancePercent)) {
+        throw RangeError.range(
+          balance,
+          Settings.minAudioBalancePercent,
+          Settings.maxAudioBalancePercent,
+          'balance',
+        );
+      }
+    }
+    if (pitchPercent != null &&
+        (pitchPercent < Settings.minAudioPitchPercent ||
+            pitchPercent > Settings.maxAudioPitchPercent)) {
+      throw RangeError.range(
+        pitchPercent,
+        Settings.minAudioPitchPercent,
+        Settings.maxAudioPitchPercent,
+        'pitchPercent',
+      );
+    }
+    if (channelMode != null) settings.audioChannelMode = channelMode;
+    if (syncMs != null) settings.audioSyncMs = syncMs;
+    if (leftBalancePercent != null) {
+      settings.audioLeftBalancePercent = leftBalancePercent;
+    }
+    if (rightBalancePercent != null) {
+      settings.audioRightBalancePercent = rightBalancePercent;
+    }
+    if (outputLayout != null) settings.audioOutputLayout = outputLayout;
+    if (sampleRateMode != null) settings.audioSampleRateMode = sampleRateMode;
+    if (voiceRemovalEnabled != null) {
+      settings.audioVoiceRemovalEnabled = voiceRemovalEnabled;
+    }
+    if (voiceEmphasisEnabled != null) {
+      settings.audioVoiceEmphasisEnabled = voiceEmphasisEnabled;
+    }
+    if (pitchPercent != null) settings.audioPitchPercent = pitchPercent;
+    await _saveSettings();
+  }
+
   Future<void> updateMpvHardwareDecodingEnabled(bool enabled) async {
     settings.mpvHardwareDecodingEnabled = enabled;
     await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());

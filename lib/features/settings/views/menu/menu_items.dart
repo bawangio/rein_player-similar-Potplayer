@@ -2747,29 +2747,45 @@ List<RpMenuItem> _buildAudioTrackMenu(
         onTap: () {},
       ),
     );
-    return audioMenuItems;
-  }
+  } else {
+    // Add all available audio tracks
+    for (int i = 0; i < availableAudioTracks.length; i++) {
+      final track = availableAudioTracks[i];
+      final isSelected = currentAudioTrack?.id == track.id;
+      final displayName =
+          AudioTrackController.to.getAudioTrackDisplayName(track);
 
-  // Add all available audio tracks
-  for (int i = 0; i < availableAudioTracks.length; i++) {
-    final track = availableAudioTracks[i];
-    final isSelected = currentAudioTrack?.id == track.id;
-    final displayName = AudioTrackController.to.getAudioTrackDisplayName(track);
-
-    audioMenuItems.add(
-      RpMenuItem(
-        icon: isSelected ? Icons.check : null,
-        text: displayName,
-        onTap: () async {
-          try {
-            await AudioTrackController.to.selectAudioTrack(track);
-          } catch (e) {
-            //do nothing
-          }
-        },
-      ),
-    );
+      audioMenuItems.add(
+        RpMenuItem(
+          icon: isSelected ? Icons.check : null,
+          text: displayName,
+          onTap: () async {
+            try {
+              await AudioTrackController.to.selectAudioTrack(track);
+            } catch (e) {
+              //do nothing
+            }
+          },
+        ),
+      );
+    }
   }
+  audioMenuItems.add(
+    RpMenuItem(
+      icon: ToolsController.to.isStreamRecording.value
+          ? Icons.stop_circle
+          : Icons.audiotrack,
+      text: ToolsController.to.isStreamRecording.value
+          ? LocaleKeys.menuStopStreamRecording.tr
+          : LocaleKeys.menuStartAudioOnlyRecording.tr,
+      onTap: () async {
+        if (!ToolsController.to.isStreamRecording.value) {
+          await SettingsController.to.updateFfmpegAudioOnlyRecording(true);
+        }
+        await ToolsController.to.toggleStreamRecording();
+      },
+    ),
+  );
 
   return audioMenuItems;
 }

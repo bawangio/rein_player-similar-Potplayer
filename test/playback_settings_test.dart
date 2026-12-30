@@ -8,6 +8,83 @@ import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
 
 void main() {
+  test('audio processing settings default and persist safely', () {
+    final defaults = Settings.fromJson({});
+    expect(defaults.audioChannelMode, AudioChannelMode.both);
+    expect(defaults.audioSyncMs, 0);
+    expect(defaults.audioLeftBalancePercent, 100);
+    expect(defaults.audioRightBalancePercent, 100);
+    expect(defaults.audioOutputLayout, AudioOutputLayout.sameAsInput);
+    expect(defaults.audioSampleRateMode, AudioSampleRateMode.sameAsInput);
+    expect(defaults.audioVoiceRemovalEnabled, isFalse);
+    expect(defaults.audioVoiceEmphasisEnabled, isFalse);
+    expect(defaults.audioPitchPercent, 100);
+
+    final restored = Settings.fromJson(
+      Settings(
+        audioChannelMode: AudioChannelMode.swap,
+        audioSyncMs: 125,
+        audioLeftBalancePercent: 75,
+        audioRightBalancePercent: 125,
+        audioOutputLayout: AudioOutputLayout.surround5_1,
+        audioSampleRateMode: AudioSampleRateMode.hz48000,
+        audioVoiceRemovalEnabled: true,
+        audioVoiceEmphasisEnabled: true,
+        audioPitchPercent: 125,
+      ).toJson(),
+    );
+    expect(restored.audioChannelMode, AudioChannelMode.swap);
+    expect(restored.audioSyncMs, 125);
+    expect(restored.audioLeftBalancePercent, 75);
+    expect(restored.audioRightBalancePercent, 125);
+    expect(restored.audioOutputLayout, AudioOutputLayout.surround5_1);
+    expect(restored.audioSampleRateMode, AudioSampleRateMode.hz48000);
+    expect(restored.audioVoiceRemovalEnabled, isTrue);
+    expect(restored.audioVoiceEmphasisEnabled, isTrue);
+    expect(restored.audioPitchPercent, 125);
+
+    final bounded = Settings.fromJson({
+      RpKeysConstants.audioSyncMsKey: 9000,
+      RpKeysConstants.audioLeftBalanceKey: 999,
+      RpKeysConstants.audioPitchPercentKey: 25,
+    });
+    expect(bounded.audioSyncMs, Settings.maxAudioSyncMs);
+    expect(bounded.audioLeftBalancePercent, Settings.maxAudioBalancePercent);
+    expect(bounded.audioPitchPercent, Settings.minAudioPitchPercent);
+  });
+
+  test('mpv audio processing graph preserves default and composes options', () {
+    expect(
+      VideoProcessingController.mpvAudioProcessingFilterGraph(
+        channelMode: AudioChannelMode.both,
+        leftBalancePercent: 100,
+        rightBalancePercent: 100,
+        outputLayout: AudioOutputLayout.sameAsInput,
+        sampleRateMode: AudioSampleRateMode.sameAsInput,
+        voiceRemovalEnabled: false,
+        voiceEmphasisEnabled: false,
+        pitchPercent: 100,
+      ),
+      isNull,
+    );
+    expect(
+      VideoProcessingController.mpvAudioProcessingFilterGraph(
+        channelMode: AudioChannelMode.swap,
+        leftBalancePercent: 100,
+        rightBalancePercent: 100,
+        outputLayout: AudioOutputLayout.surround5_1,
+        sampleRateMode: AudioSampleRateMode.hz48000,
+        voiceRemovalEnabled: true,
+        voiceEmphasisEnabled: true,
+        pitchPercent: 125,
+      ),
+      'lavfi=[pan=stereo|c0=c1|c1=c0,'
+      'pan=stereo|c0=0.5*c0-0.5*c1|c1=0.5*c1-0.5*c0,'
+      'highpass=f=300,lowpass=f=3000,volume=1.25,'
+      'aformat=channel_layouts=5.1:sample_rates=48000,'
+      'rubberband=pitch=1.25:tempo=1]',
+    );
+  });
   test('subtitle loading codepage preserves mpv auto decoding by default', () {
     final defaults = Settings.fromJson({});
     expect(defaults.subtitleCodepage, 'auto');
