@@ -977,6 +977,19 @@ class VideoProcessingController extends GetxController {
     try {
       await _applyMpvYcgcoConversion();
     } catch (error) {
+      try {
+        await _applyMpvFilter(
+          name: 'reinplayer-ycgco',
+          graph: '',
+          enabled: false,
+        );
+      } catch (cleanupError) {
+        RpSnackbar.error(
+          message: '${LocaleKeys.menuMpvYcgcoFailed.tr}: $error '
+              '(${LocaleKeys.menuMpvYcgcoFailed.tr}: $cleanupError)',
+        );
+        return;
+      }
       RpSnackbar.error(
         message: '${LocaleKeys.menuMpvYcgcoFailed.tr}: $error',
       );

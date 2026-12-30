@@ -993,7 +993,11 @@ opt-in libplacebo HDR10+ ST 2094-40 filter, and an opt-in YCgCo conversion
 which requires supported source metadata. Targeted `flutter analyze --no-pub`
 reported no issues; `native_playback_backend_controller_test.dart` and
 `playback_settings_test.dart` passed. `flutter build linux --release --no-pub`
-and `./dist/build.sh deb` succeeded. The validation artifact
+and `./dist/build.sh deb` succeeded. During metadata refresh, YCgCo now removes
+a previously applied filter before reporting missing or unsupported source
+metadata, preventing stale conversion when playback switches to a different
+media item. The opt-in setting remains enabled and can apply again if later
+media exposes supported metadata. The validation artifact
 `build/reinplayer_1.1.0_linux_amd64_video_processing_validation.deb` has the
 existing `reinplayer` 1.1.0 amd64 metadata and an unchanged runtime dependency
 list; the original `build/reinplayer_1.1.0_linux_amd64.deb` was preserved.

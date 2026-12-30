@@ -912,6 +912,33 @@ void main() {
       ),
       isNull,
     );
+    expect(
+      VideoProcessingController.mpvYcgcoFilterGraph(
+        colorMatrix: 'bt.709',
+        primaries: null,
+        transfer: 'bt.709',
+        colorLevels: 'tv',
+      ),
+      isNull,
+    );
+    expect(
+      VideoProcessingController.mpvYcgcoFilterGraph(
+        colorMatrix: 'bt.709',
+        primaries: 'bt.709',
+        transfer: null,
+        colorLevels: 'tv',
+      ),
+      isNull,
+    );
+    expect(
+      VideoProcessingController.mpvYcgcoFilterGraph(
+        colorMatrix: 'bt.709',
+        primaries: 'bt.709',
+        transfer: 'bt.709',
+        colorLevels: null,
+      ),
+      isNull,
+    );
   });
 
   test('mpv source frame rates are bounded for 2x interpolation', () {

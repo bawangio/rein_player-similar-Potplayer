@@ -241,8 +241,11 @@ configurable shortcut dialog for these actions.
   opt-in HDR10+ ST 2094-40 dynamic tone-map path through libplacebo, plus an
   opt-in YCgCo conversion path using explicit source color metadata. YCgCo
   refuses missing or unsupported matrix/primaries/transfer/range metadata
-  rather than guessing. HDR10+ requires a working mpv/libplacebo GPU device;
-  it could not be exercised in the headless implementation environment. These
+  rather than guessing and removes any previously applied YCgCo filter before
+  reporting the failure, preventing stale conversion on later media. The setting
+  remains opt-in and can apply again when supported metadata becomes available.
+  HDR10+ requires a working mpv/libplacebo GPU device; it could not be exercised
+  in the headless implementation environment. These
   are processing alternatives, not GLSL shader files/stacks or guaranteed
   display/monitor output controls.
 - Windows Direct3D/VMR/EVR devices, NVIDIA 3D Vision, Windows exclusive-output
