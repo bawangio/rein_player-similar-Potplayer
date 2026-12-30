@@ -860,6 +860,7 @@ class LocaleKeys {
   static const playbackSkipIntervals = 'playback.skipIntervals';
   static const playbackSkipIntervalStart = 'playback.skipIntervalStart';
   static const playbackSkipIntervalEnd = 'playback.skipIntervalEnd';
+  static const playbackSkipIntervalBackward = 'playback.skipIntervalBackward';
   static const playbackSkipIntervalAdd = 'playback.skipIntervalAdd';
   static const playbackSkipIntervalRemove = 'playback.skipIntervalRemove';
   static const playbackSkipIntervalInvalid = 'playback.skipIntervalInvalid';
@@ -882,6 +883,12 @@ class LocaleKeys {
       'playback.audioTimeStretchPreservePitch';
   static const playbackAudioTimeStretchShiftPitch =
       'playback.audioTimeStretchShiftPitch';
+  static const playbackAudioTimeStretchRubberband =
+      'playback.audioTimeStretchRubberband';
+  static const playbackAudioTimeStretchFfmpegAtempo =
+      'playback.audioTimeStretchFfmpegAtempo';
+  static const playbackAudioAlgorithmUnavailable =
+      'playback.audioAlgorithmUnavailable';
   static const playbackAudioTimeStretchMpvOnly =
       'playback.audioTimeStretchMpvOnly';
   static const playbackABQuickRepeatInterval = 'playback.abQuickRepeatInterval';

@@ -44,4 +44,33 @@ void main() {
       isNull,
     );
   });
+
+  test('reverse skips only enabled intervals and lands before their start', () {
+    const interval = PlaybackSkipInterval(
+      startMilliseconds: 1000,
+      endMilliseconds: 2500,
+      skipBackward: true,
+    );
+    expect(
+      reverseSkipTargetMilliseconds(
+        interval: interval,
+        targetMilliseconds: 1200,
+      ),
+      999,
+    );
+    expect(
+      reverseSkipTargetMilliseconds(
+        interval: intervals.first,
+        targetMilliseconds: 1200,
+      ),
+      isNull,
+    );
+    expect(
+      reverseSkipTargetMilliseconds(
+        interval: interval,
+        targetMilliseconds: 2500,
+      ),
+      isNull,
+    );
+  });
 }

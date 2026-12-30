@@ -838,6 +838,8 @@ class IdTranslations {
       LocaleKeys.playbackSkipIntervals: 'Interval lewati khusus',
       LocaleKeys.playbackSkipIntervalStart: 'Mulai (detik)',
       LocaleKeys.playbackSkipIntervalEnd: 'Akhir (detik)',
+      LocaleKeys.playbackSkipIntervalBackward:
+          'Lewati interval ini saat mencari mundur',
       LocaleKeys.playbackSkipIntervalAdd: 'Tambah interval lewati',
       LocaleKeys.playbackSkipIntervalRemove: 'Hapus interval lewati',
       LocaleKeys.playbackSkipIntervalInvalid:
@@ -862,13 +864,19 @@ class IdTranslations {
       LocaleKeys.playbackAutoLoadExternalAudio:
           'Muat otomatis audio eksternal yang cocok (mpv saja)',
       LocaleKeys.playbackBookmarkPbfStorage:
-          'Gunakan format sidecar PBF Rein Player (kompatibilitas PotPlayer belum terverifikasi)',
+          'Baca dan tulis sidecar bookmark PBF yang kompatibel dengan PotPlayer',
       LocaleKeys.playbackAudioTimeStretchMode:
           'Pemrosesan kecepatan audio (mpv)',
       LocaleKeys.playbackAudioTimeStretchPreservePitch:
           'Pertahankan nada (time-stretch)',
       LocaleKeys.playbackAudioTimeStretchShiftPitch:
           'Ubah nada mengikuti kecepatan pemutaran',
+      LocaleKeys.playbackAudioTimeStretchRubberband:
+          'Time-stretch Rubber Band berkualitas tinggi',
+      LocaleKeys.playbackAudioTimeStretchFfmpegAtempo:
+          'Time-stretch FFmpeg atempo',
+      LocaleKeys.playbackAudioAlgorithmUnavailable:
+          'Algoritma audio tidak dapat diterapkan: @error',
       LocaleKeys.playbackAudioTimeStretchMpvOnly:
           'Pilihan ini diterapkan oleh mpv. GStreamer dan VLC menggunakan perilaku laju bawaannya.',
       LocaleKeys.playbackABQuickRepeatInterval: 'Interval ulang cepat',

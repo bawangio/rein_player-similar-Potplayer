@@ -98,6 +98,7 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
         _SkipIntervalDraft(
           startSeconds: (interval.startMilliseconds ~/ 1000).toString(),
           endSeconds: (interval.endMilliseconds ~/ 1000).toString(),
+          skipBackward: interval.skipBackward,
         ),
       );
     }
@@ -141,6 +142,7 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
           (draft) => PlaybackSkipInterval(
             startMilliseconds: int.parse(draft.startSeconds.text.trim()) * 1000,
             endMilliseconds: int.parse(draft.endSeconds.text.trim()) * 1000,
+            skipBackward: draft.skipBackward,
           ),
         )
         .toList()
@@ -155,6 +157,17 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
               skipIntervals[entry.$1 - 1].endMilliseconds,
     )) {
       RpSnackbar.warning(message: LocaleKeys.playbackSkipIntervalsOverlap.tr);
+      return;
+    }
+    try {
+      await PlaybackSpeedController.to.applyCurrentSpeed(
+        mode: _audioTimeStretchMode,
+      );
+    } catch (error) {
+      RpSnackbar.error(
+        message: LocaleKeys.playbackAudioAlgorithmUnavailable
+            .trParams({'error': error.toString()}),
+      );
       return;
     }
     await SettingsController.to.updatePlaybackPreferences(
@@ -201,7 +214,6 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
     if (Get.isRegistered<VideoAndControlController>()) {
       await VideoAndControlController.to.refreshSeamlessQueue();
     }
-    await PlaybackSpeedController.to.applyCurrentSpeed();
     RpSnackbar.success(message: LocaleKeys.playbackSettingsSaved.tr);
     if (mounted) Navigator.pop(context);
   }
@@ -355,6 +367,18 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
                           LocaleKeys.playbackAudioTimeStretchShiftPitch.tr,
                         ),
                       ),
+                      DropdownMenuItem(
+                        value: AudioTimeStretchMode.rubberband,
+                        child: Text(
+                          LocaleKeys.playbackAudioTimeStretchRubberband.tr,
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: AudioTimeStretchMode.ffmpegAtempo,
+                        child: Text(
+                          LocaleKeys.playbackAudioTimeStretchFfmpegAtempo.tr,
+                        ),
+                      ),
                     ],
                     onChanged: SettingsController.to.settings.playbackBackend ==
                             PlaybackBackendKind.mpv
@@ -425,6 +449,20 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
                             controller: draft.endSeconds,
                             label: LocaleKeys.playbackSkipIntervalEnd.tr,
                             startController: draft.startSeconds,
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: LocaleKeys.playbackSkipIntervalBackward.tr,
+                          onPressed: _skipFeatureEnabled
+                              ? () => setState(
+                                    () => draft.skipBackward =
+                                        !draft.skipBackward,
+                                  )
+                              : null,
+                          icon: Icon(
+                            draft.skipBackward
+                                ? Icons.fast_rewind
+                                : Icons.fast_rewind_outlined,
                           ),
                         ),
                         IconButton(
@@ -799,12 +837,16 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
 }
 
 class _SkipIntervalDraft {
-  _SkipIntervalDraft({String startSeconds = '', String endSeconds = ''})
-      : startSeconds = TextEditingController(text: startSeconds),
+  _SkipIntervalDraft({
+    String startSeconds = '',
+    String endSeconds = '',
+    this.skipBackward = false,
+  })  : startSeconds = TextEditingController(text: startSeconds),
         endSeconds = TextEditingController(text: endSeconds);
 
   final TextEditingController startSeconds;
   final TextEditingController endSeconds;
+  bool skipBackward;
 
   void dispose() {
     startSeconds.dispose();

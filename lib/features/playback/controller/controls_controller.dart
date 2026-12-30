@@ -95,12 +95,15 @@ class ControlsController extends GetxController {
   }
 
   Future<void> _seek(Duration position) async {
+    final target = VideoAndControlController.to.resolveSkipIntervalSeekTarget(
+      position,
+    );
     if (_usesNativeBackend) {
       if (NativePlaybackBackendController.to.hasLiveAudioCapture) return;
       await NativePlaybackBackendController.to
-          .seek(position.inMilliseconds / 1000);
+          .seek(target.inMilliseconds / 1000);
     } else {
-      await player.seek(position);
+      await player.seek(target);
     }
   }
 

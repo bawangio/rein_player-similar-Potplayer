@@ -86,9 +86,9 @@ class RpVideoProgressBar extends StatelessWidget {
                             Duration.zero)
                       Align(
                         alignment: Alignment(
-                          ((bookmark.timestamp /
+                          ((bookmark.timestampMilliseconds /
                                           ControlsController.to.videoDuration
-                                              .value!.inSeconds)
+                                              .value!.inMilliseconds)
                                       .clamp(0.0, 1.0) *
                                   2) -
                               1,

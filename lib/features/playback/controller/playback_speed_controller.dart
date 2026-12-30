@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'package:get/get.dart';
+import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/core/video_player.dart';
 import 'package:rein_player/features/playback/controller/native_playback_backend_controller.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
+import 'package:rein_player/utils/localization/locale_keys.dart';
 
 class PlaybackSpeedController extends GetxController {
   static PlaybackSpeedController get to => Get.find();
@@ -65,7 +67,14 @@ class PlaybackSpeedController extends GetxController {
     final index = speedOptions.indexOf(speed);
     if (index >= 0) currentSpeedIndex.value = index;
     unawaited(SettingsController.to.updatePlaybackSpeed(speed));
-    unawaited(_applySpeed(speed));
+    unawaited(
+      _applySpeed(speed).catchError((Object error) {
+        RpSnackbar.error(
+          message: LocaleKeys.playbackAudioAlgorithmUnavailable
+              .trParams({'error': error.toString()}),
+        );
+      }),
+    );
     showOverlay.value = true;
 
     _overlayTimer?.cancel();
@@ -74,20 +83,49 @@ class PlaybackSpeedController extends GetxController {
     });
   }
 
-  Future<void> applyCurrentSpeed() async {
-    await _applySpeed(currentSpeed.value);
+  Future<void> applyCurrentSpeed({AudioTimeStretchMode? mode}) async {
+    await _applySpeed(currentSpeed.value, mode: mode);
   }
 
-  Future<void> _applySpeed(double speed) async {
+  Future<void> _applySpeed(
+    double speed, {
+    AudioTimeStretchMode? mode,
+  }) async {
     final settings = SettingsController.to.settings;
     if (settings.playbackBackend == PlaybackBackendKind.mpv) {
       final player = VideoPlayer.getInstance.player;
-      await VideoPlayer.getInstance.setProperty(
-        'audio-pitch-correction',
-        settings.audioTimeStretchMode == AudioTimeStretchMode.shiftPitch
-            ? 'no'
-            : 'yes',
-      );
+      switch (mode ?? settings.audioTimeStretchMode) {
+        case AudioTimeStretchMode.preservePitch:
+          await VideoPlayer.getInstance.setProperty('af', '');
+          await VideoPlayer.getInstance.setProperty(
+            'audio-pitch-correction',
+            'yes',
+          );
+        case AudioTimeStretchMode.shiftPitch:
+          await VideoPlayer.getInstance.setProperty('af', '');
+          await VideoPlayer.getInstance.setProperty(
+            'audio-pitch-correction',
+            'no',
+          );
+        case AudioTimeStretchMode.rubberband:
+          await VideoPlayer.getInstance.setProperty(
+            'af',
+            'rubberband=tempo=${speed.toStringAsFixed(2)}',
+          );
+          await VideoPlayer.getInstance.setProperty(
+            'audio-pitch-correction',
+            'no',
+          );
+        case AudioTimeStretchMode.ffmpegAtempo:
+          await VideoPlayer.getInstance.setProperty(
+            'af',
+            _ffmpegAtempoFilter(speed),
+          );
+          await VideoPlayer.getInstance.setProperty(
+            'audio-pitch-correction',
+            'no',
+          );
+      }
       await player.setRate(speed);
     } else {
       final nativeController = NativePlaybackBackendController.to;
@@ -95,6 +133,24 @@ class PlaybackSpeedController extends GetxController {
         await nativeController.setRate(speed);
       }
     }
+  }
+
+  String _ffmpegAtempoFilter(double speed) {
+    var remaining = speed;
+    final factors = <double>[];
+    while (remaining < 0.5) {
+      factors.add(0.5);
+      remaining /= 0.5;
+    }
+    while (remaining > 2) {
+      factors.add(2);
+      remaining /= 2;
+    }
+    factors.add(remaining);
+    final filters = factors
+        .map((factor) => 'atempo=${factor.toStringAsFixed(2)}')
+        .join(',');
+    return 'lavfi=[$filters]';
   }
 
   String get speedText => '${currentSpeed.value}x';

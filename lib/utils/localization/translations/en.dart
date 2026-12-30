@@ -904,6 +904,8 @@ class EnTranslations {
     LocaleKeys.playbackSkipIntervals: 'Custom skip intervals',
     LocaleKeys.playbackSkipIntervalStart: 'Start (seconds)',
     LocaleKeys.playbackSkipIntervalEnd: 'End (seconds)',
+    LocaleKeys.playbackSkipIntervalBackward:
+        'Skip this interval when seeking backward',
     LocaleKeys.playbackSkipIntervalAdd: 'Add skip interval',
     LocaleKeys.playbackSkipIntervalRemove: 'Remove skip interval',
     LocaleKeys.playbackSkipIntervalInvalid:
@@ -929,12 +931,18 @@ class EnTranslations {
     LocaleKeys.playbackAutoLoadExternalAudio:
         'Automatically load matching external audio (mpv only)',
     LocaleKeys.playbackBookmarkPbfStorage:
-        'Use Rein Player PBF sidecar format (PotPlayer compatibility unverified)',
+        'Read and write PotPlayer-compatible PBF bookmark sidecars',
     LocaleKeys.playbackAudioTimeStretchMode: 'Audio speed processing (mpv)',
     LocaleKeys.playbackAudioTimeStretchPreservePitch:
         'Preserve pitch (time-stretch)',
     LocaleKeys.playbackAudioTimeStretchShiftPitch:
         'Shift pitch with playback speed',
+    LocaleKeys.playbackAudioTimeStretchRubberband:
+        'Rubber Band high-quality time-stretch',
+    LocaleKeys.playbackAudioTimeStretchFfmpegAtempo:
+        'FFmpeg atempo time-stretch',
+    LocaleKeys.playbackAudioAlgorithmUnavailable:
+        'Could not apply the selected audio algorithm: @error',
     LocaleKeys.playbackAudioTimeStretchMpvOnly:
         'This choice is applied by mpv. GStreamer and VLC use their native rate behavior.',
     LocaleKeys.playbackABQuickRepeatInterval: 'Quick repeat interval',

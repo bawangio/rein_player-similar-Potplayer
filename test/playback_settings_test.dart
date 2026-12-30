@@ -140,11 +140,12 @@ void main() {
   });
 
   test('audio time-stretch selection persists and rejects unknown values', () {
-    final restored = Settings.fromJson(
-      Settings(audioTimeStretchMode: AudioTimeStretchMode.shiftPitch).toJson(),
-    );
-
-    expect(restored.audioTimeStretchMode, AudioTimeStretchMode.shiftPitch);
+    for (final mode in AudioTimeStretchMode.values) {
+      final restored = Settings.fromJson(
+        Settings(audioTimeStretchMode: mode).toJson(),
+      );
+      expect(restored.audioTimeStretchMode, mode);
+    }
     expect(
       Settings.fromJson({'audioTimeStretchModeKey': 'unknown'})
           .audioTimeStretchMode,
@@ -156,7 +157,11 @@ void main() {
       () {
     final settings = Settings(
       playbackSkipIntervals: const [
-        PlaybackSkipInterval(startMilliseconds: 1000, endMilliseconds: 2000),
+        PlaybackSkipInterval(
+          startMilliseconds: 1000,
+          endMilliseconds: 2000,
+          skipBackward: true,
+        ),
         PlaybackSkipInterval(startMilliseconds: 3000, endMilliseconds: 4000),
       ],
     );

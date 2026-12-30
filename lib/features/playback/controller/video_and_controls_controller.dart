@@ -96,6 +96,8 @@ class VideoAndControlController extends GetxController {
   int? _lastChapterTitleSkipCheckSecond;
   bool _chapterTitleSkipInProgress = false;
   String? _lastSkippedIntervalKey;
+  String? _ignoredBackwardSkipIntervalKey;
+  int? _ignoredBackwardSkipTargetMilliseconds;
 
   @override
   void dispose() async {
@@ -517,22 +519,27 @@ class VideoAndControlController extends GetxController {
     final nativeController = NativePlaybackBackendController.to;
     final isMpv = backend == PlaybackBackendKind.mpv;
     final isGStreamer = backend == PlaybackBackendKind.gstreamer;
-    if ((!isMpv && !isGStreamer) ||
-        (isGStreamer && !nativeController.hasOpenedMedia) ||
+    final isVlc = backend == PlaybackBackendKind.vlc;
+    if ((!isMpv && !isGStreamer && !isVlc) ||
+        ((isGStreamer || isVlc) && !nativeController.hasOpenedMedia) ||
         (isMpv && player.state.playlist.medias.isEmpty) ||
         currentVideo.value?.sourceDevice ==
             LinuxMediaInputLocations.liveScreenCaptureSourceDevice ||
         currentVideo.value?.audioCaptureDevice != null ||
         currentVideo.value?.isV4l2Timeshift == true ||
         currentVideo.value?.isDvbTimeshift == true) {
-      if (isGStreamer) await nativeController.setNextMedia(null);
+      if (isGStreamer || isVlc) {
+        await nativeController.setNextMedia(null);
+      }
       if (isMpv) await _removePreparedMpvQueue();
       _preparedSeamlessNextItem = null;
       _hasPreparedNextSelection = false;
       return;
     }
     if (!settings.seamlessPlayback) {
-      if (isGStreamer) await nativeController.setNextMedia(null);
+      if (isGStreamer || isVlc) {
+        await nativeController.setNextMedia(null);
+      }
       if (isMpv) await _removePreparedMpvQueue();
       _preparedSeamlessNextItem = null;
       _hasPreparedNextSelection = false;
@@ -542,7 +549,9 @@ class VideoAndControlController extends GetxController {
     final currentIndex =
         AlbumContentController.to.getIndexOfCurrentItemInPlaylist();
     if (currentIndex < 0) {
-      if (isGStreamer) await nativeController.setNextMedia(null);
+      if (isGStreamer || isVlc) {
+        await nativeController.setNextMedia(null);
+      }
       if (isMpv) await _removePreparedMpvQueue();
       _preparedSeamlessNextItem = null;
       _hasPreparedNextSelection = false;
@@ -558,10 +567,14 @@ class VideoAndControlController extends GetxController {
         : AlbumContentController.to.currentContent[nextIndex];
     final nextMedia = nextItem?.toVideoOrAudioItem();
     final location = nextMedia?.playbackLocation ?? nextMedia?.location;
-    if (isGStreamer) {
+    if (isGStreamer || isVlc) {
       _preparedSeamlessNextItem = nextItem;
       _hasPreparedNextSelection = true;
-      await nativeController.setNextMedia(location);
+      final queued = await nativeController.setNextMedia(location);
+      if (!queued) {
+        _preparedSeamlessNextItem = null;
+        _hasPreparedNextSelection = false;
+      }
       return;
     }
     if (_preparedSeamlessNextItem == nextItem &&
@@ -808,10 +821,19 @@ class VideoAndControlController extends GetxController {
     );
     if (interval == null) {
       _lastSkippedIntervalKey = null;
+      if (_ignoredBackwardSkipTargetMilliseconds == null) {
+        _ignoredBackwardSkipIntervalKey = null;
+      }
       return;
     }
     final key =
         '${video.location}:${interval.startMilliseconds}:${interval.endMilliseconds}';
+    if (_ignoredBackwardSkipIntervalKey == key) {
+      _ignoredBackwardSkipTargetMilliseconds = null;
+      return;
+    }
+    _ignoredBackwardSkipIntervalKey = null;
+    _ignoredBackwardSkipTargetMilliseconds = null;
     if (_lastSkippedIntervalKey == key) return;
     _lastSkippedIntervalKey = key;
     unawaited(
@@ -831,7 +853,47 @@ class VideoAndControlController extends GetxController {
     );
   }
 
+  Duration resolveSkipIntervalSeekTarget(Duration target) {
+    final settings = SettingsController.to.settings;
+    final currentPosition = ControlsController.to.videoPosition.value;
+    _ignoredBackwardSkipIntervalKey = null;
+    _ignoredBackwardSkipTargetMilliseconds = null;
+    if (!settings.skipFeatureEnabled ||
+        currentPosition == null ||
+        target >= currentPosition) {
+      return target;
+    }
+    final interval = skipIntervalAtPosition(
+      intervals: settings.playbackSkipIntervals,
+      positionMilliseconds: target.inMilliseconds,
+    );
+    if (interval == null) return target;
+    final skipTarget = reverseSkipTargetMilliseconds(
+      interval: interval,
+      targetMilliseconds: target.inMilliseconds,
+    );
+    if (skipTarget != null) {
+      if (skipTarget >= interval.startMilliseconds) {
+        final video = currentVideo.value;
+        _ignoredBackwardSkipIntervalKey = video == null
+            ? null
+            : '${video.location}:${interval.startMilliseconds}:${interval.endMilliseconds}';
+        _ignoredBackwardSkipTargetMilliseconds = target.inMilliseconds;
+      }
+      return Duration(milliseconds: skipTarget);
+    }
+    final video = currentVideo.value;
+    _ignoredBackwardSkipIntervalKey = video == null
+        ? null
+        : '${video.location}:${interval.startMilliseconds}:${interval.endMilliseconds}';
+    _ignoredBackwardSkipTargetMilliseconds = target.inMilliseconds;
+    _lastSkippedIntervalKey = null;
+    return target;
+  }
+
   void _resetChapterTitleSkipState(String location) {
+    _ignoredBackwardSkipIntervalKey = null;
+    _ignoredBackwardSkipTargetMilliseconds = null;
     _chapterTitleSkipMediaLocation = location;
     _lastChapterTitleSkipCheckSecond = null;
     _checkedChapterTitleIndexes.clear();

@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:rein_player/features/playback/models/ab_loop_segment.dart';
 import 'package:rein_player/features/playback/models/pbf_bookmark_file.dart';
+import 'package:rein_player/utils/parsers/pbf_text_codec.dart';
 
 class PBFParser {
   /// Parse a PBF file from the given file path
@@ -10,7 +11,7 @@ class PBFParser {
       throw FileSystemException('PBF file not found', filePath);
     }
 
-    final content = await file.readAsString();
+    final content = PbfTextCodec.decode(await file.readAsBytes());
     return parseContent(content, filePath);
   }
 
@@ -110,11 +111,22 @@ class PBFParser {
   }
 
   /// Export PBFBookmarkFile to a file
-  static Future<void> exportToFile(
-      PBFBookmarkFile pbf, String filePath) async {
-    final content = generatePBFContent(pbf.segments);
+  static Future<void> exportToFile(PBFBookmarkFile pbf, String filePath) async {
     final file = File(filePath);
-    await file.writeAsString(content);
+    final existing = await file.exists()
+        ? PbfTextCodec.decode(await file.readAsBytes())
+        : '';
+    final sectionLines =
+        generatePBFContent(pbf.segments).replaceAll('\r\n', '\n').split('\n');
+    while (sectionLines.isNotEmpty && sectionLines.last.isEmpty) {
+      sectionLines.removeLast();
+    }
+    final content = PbfTextCodec.replaceSection(
+      existing,
+      header: '[PlayRepeat]',
+      lines: sectionLines,
+    );
+    await file.writeAsBytes(PbfTextCodec.encode(content), flush: true);
   }
 
   /// Generate PBF content string from segments
@@ -147,7 +159,7 @@ class PBFParser {
       final file = File(filePath);
       if (!await file.exists()) return false;
 
-      final content = await file.readAsString();
+      final content = PbfTextCodec.decode(await file.readAsBytes());
       return content.contains('[PlayRepeat]');
     } catch (e) {
       return false;

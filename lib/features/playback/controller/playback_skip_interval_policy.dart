@@ -12,3 +12,15 @@ PlaybackSkipInterval? skipIntervalAtPosition({
   }
   return null;
 }
+
+int? reverseSkipTargetMilliseconds({
+  required PlaybackSkipInterval interval,
+  required int targetMilliseconds,
+}) {
+  if (!interval.skipBackward ||
+      targetMilliseconds < interval.startMilliseconds ||
+      targetMilliseconds >= interval.endMilliseconds) {
+    return null;
+  }
+  return interval.startMilliseconds > 0 ? interval.startMilliseconds - 1 : 0;
+}

@@ -34,6 +34,8 @@ enum PlaybackRepeatMode {
 enum AudioTimeStretchMode {
   preservePitch,
   shiftPitch,
+  rubberband,
+  ffmpegAtempo,
 }
 
 enum DiscResumeBehavior {

@@ -17,6 +17,8 @@
 #include <gdk/gdkx.h>
 #include <glib/gstdio.h>
 #include <libbluray/bluray.h>
+#include <vlc/libvlc_media_list.h>
+#include <vlc/libvlc_media_list_player.h>
 
 #include <algorithm>
 #include <cerrno>
@@ -97,10 +99,22 @@ struct Plugin {
   std::mutex stereo_mutex;
   std::string pending_next_uri;
   bool transition_armed = false;
-  uint64_t transition_count = 0;
+  std::atomic<uint64_t> transition_count = 0;
   std::vector<gint64> chapter_starts;
   libvlc_instance_t* vlc_instance = nullptr;
   libvlc_media_player_t* vlc_player = nullptr;
+  libvlc_media_list_player_t* vlc_list_player = nullptr;
+  libvlc_media_list_t* vlc_media_list = nullptr;
+  libvlc_event_manager_t* vlc_event_manager = nullptr;
+  std::mutex vlc_transition_mutex;
+  libvlc_media_t* vlc_pending_media = nullptr;
+  std::string vlc_pending_mrl;
+  int vlc_pending_media_index = -1;
+  bool vlc_list_player_started = false;
+  std::atomic<bool> vlc_transition_pending = false;
+  std::atomic<bool> vlc_transition_failed = false;
+  libvlc_time_t vlc_pending_seek_ms = -1;
+  guint vlc_pending_seek_timeout_id = 0;
   std::mutex vlc_frame_mutex;
   std::vector<uint8_t> vlc_frame;
   uint32_t vlc_width = 0;
@@ -2976,8 +2990,92 @@ void vlc_video_display(void* opaque, void* picture) {
   publish_frame(plugin, std::move(rgba), width, height);
 }
 
+void on_vlc_media_player_event(const libvlc_event_t* event, void* opaque) {
+  auto* plugin = static_cast<Plugin*>(opaque);
+  if (event->type == libvlc_MediaPlayerMediaChanged) {
+    std::lock_guard<std::mutex> lock(plugin->vlc_transition_mutex);
+    auto* new_media = event->u.media_player_media_changed.new_media;
+    bool is_pending_media =
+        plugin->vlc_pending_media != nullptr &&
+        new_media == plugin->vlc_pending_media;
+    if (!is_pending_media && new_media != nullptr &&
+        !plugin->vlc_pending_mrl.empty()) {
+      char* mrl = libvlc_media_get_mrl(new_media);
+      is_pending_media = mrl != nullptr && plugin->vlc_pending_mrl == mrl;
+      if (mrl != nullptr) libvlc_free(mrl);
+    }
+    if (is_pending_media) {
+      plugin->vlc_pending_media_index = -1;
+      libvlc_media_release(plugin->vlc_pending_media);
+      plugin->vlc_pending_media = nullptr;
+      plugin->vlc_pending_mrl.clear();
+      plugin->vlc_transition_pending = false;
+      plugin->vlc_transition_failed = false;
+      ++plugin->transition_count;
+    }
+  } else if (event->type == libvlc_MediaPlayerEncounteredError) {
+    std::lock_guard<std::mutex> lock(plugin->vlc_transition_mutex);
+    if (plugin->vlc_pending_media != nullptr) {
+      plugin->vlc_pending_media_index = -1;
+      libvlc_media_release(plugin->vlc_pending_media);
+      plugin->vlc_pending_media = nullptr;
+      plugin->vlc_pending_mrl.clear();
+      plugin->vlc_transition_pending = false;
+      plugin->vlc_transition_failed = true;
+    }
+  }
+}
+
+gboolean apply_vlc_pending_seek(gpointer opaque) {
+  auto* plugin = static_cast<Plugin*>(opaque);
+  if (plugin->vlc_player == nullptr || plugin->vlc_pending_seek_ms < 0) {
+    plugin->vlc_pending_seek_timeout_id = 0;
+    return G_SOURCE_REMOVE;
+  }
+  const auto state = libvlc_media_player_get_state(plugin->vlc_player);
+  if (state == libvlc_Playing || state == libvlc_Paused) {
+    libvlc_media_player_set_time(plugin->vlc_player,
+                                 plugin->vlc_pending_seek_ms);
+    plugin->vlc_pending_seek_ms = -1;
+    plugin->vlc_pending_seek_timeout_id = 0;
+    return G_SOURCE_REMOVE;
+  }
+  return G_SOURCE_CONTINUE;
+}
+
+void schedule_vlc_pending_seek(Plugin* plugin) {
+  if (plugin->vlc_pending_seek_ms >= 0 &&
+      plugin->vlc_pending_seek_timeout_id == 0) {
+    plugin->vlc_pending_seek_timeout_id =
+        g_timeout_add(50, apply_vlc_pending_seek, plugin);
+  }
+}
+
+libvlc_media_t* create_vlc_media(Plugin* plugin,
+                                 const gchar* location,
+                                 std::string* error) {
+  gchar* uri = nullptr;
+  if (!parse_media_uri(location, &uri, error)) return nullptr;
+  libvlc_media_t* media = nullptr;
+  if (g_str_has_prefix(uri, "file://")) {
+    gchar* file_path = g_filename_from_uri(uri, nullptr, nullptr);
+    if (file_path != nullptr) {
+      media = libvlc_media_new_path(plugin->vlc_instance, file_path);
+      g_free(file_path);
+    }
+  } else {
+    media = libvlc_media_new_location(plugin->vlc_instance, uri);
+  }
+  g_free(uri);
+  if (media == nullptr) {
+    *error = "libVLC could not open the requested media location.";
+  }
+  return media;
+}
+
 bool initialize_vlc(Plugin* plugin, std::string* error) {
-  if (plugin->vlc_player != nullptr) {
+  if (plugin->vlc_player != nullptr &&
+      plugin->vlc_list_player != nullptr) {
     return true;
   }
   plugin->vlc_instance = libvlc_new(0, nullptr);
@@ -2990,6 +3088,45 @@ bool initialize_vlc(Plugin* plugin, std::string* error) {
     libvlc_release(plugin->vlc_instance);
     plugin->vlc_instance = nullptr;
     *error = "Could not create a libVLC media player.";
+    return false;
+  }
+  plugin->vlc_list_player =
+      libvlc_media_list_player_new(plugin->vlc_instance);
+  if (plugin->vlc_list_player == nullptr) {
+    libvlc_media_player_release(plugin->vlc_player);
+    plugin->vlc_player = nullptr;
+    libvlc_release(plugin->vlc_instance);
+    plugin->vlc_instance = nullptr;
+    *error = "Could not create a libVLC media-list player.";
+    return false;
+  }
+  libvlc_media_list_player_set_media_player(plugin->vlc_list_player,
+                                            plugin->vlc_player);
+  plugin->vlc_event_manager =
+      libvlc_media_player_event_manager(plugin->vlc_player);
+  if (plugin->vlc_event_manager == nullptr ||
+      libvlc_event_attach(plugin->vlc_event_manager,
+                          libvlc_MediaPlayerMediaChanged,
+                          on_vlc_media_player_event, plugin) != 0 ||
+      libvlc_event_attach(plugin->vlc_event_manager,
+                          libvlc_MediaPlayerEncounteredError,
+                          on_vlc_media_player_event, plugin) != 0) {
+    if (plugin->vlc_event_manager != nullptr) {
+      libvlc_event_detach(plugin->vlc_event_manager,
+                          libvlc_MediaPlayerMediaChanged,
+                          on_vlc_media_player_event, plugin);
+      libvlc_event_detach(plugin->vlc_event_manager,
+                          libvlc_MediaPlayerEncounteredError,
+                          on_vlc_media_player_event, plugin);
+    }
+    libvlc_media_list_player_release(plugin->vlc_list_player);
+    plugin->vlc_list_player = nullptr;
+    libvlc_media_player_release(plugin->vlc_player);
+    plugin->vlc_player = nullptr;
+    libvlc_release(plugin->vlc_instance);
+    plugin->vlc_instance = nullptr;
+    plugin->vlc_event_manager = nullptr;
+    *error = "Could not attach libVLC media events.";
     return false;
   }
   libvlc_video_set_callbacks(plugin->vlc_player, vlc_video_lock,
@@ -3006,23 +3143,40 @@ bool open_vlc_media(Plugin* plugin,
   if (!initialize_vlc(plugin, error)) {
     return false;
   }
-  gchar* uri = nullptr;
-  if (!parse_media_uri(location, &uri, error)) {
+  libvlc_media_t* media = create_vlc_media(plugin, location, error);
+  if (media == nullptr) {
     return false;
   }
-  libvlc_media_t* media = nullptr;
-  if (g_str_has_prefix(uri, "file://")) {
-    gchar* file_path = g_filename_from_uri(uri, nullptr, nullptr);
-    if (file_path != nullptr) {
-      media = libvlc_media_new_path(plugin->vlc_instance, file_path);
-      g_free(file_path);
-    }
-  } else {
-    media = libvlc_media_new_location(plugin->vlc_instance, uri);
+
+  libvlc_media_list_player_stop(plugin->vlc_list_player);
+  if (plugin->vlc_pending_seek_timeout_id != 0) {
+    g_source_remove(plugin->vlc_pending_seek_timeout_id);
+    plugin->vlc_pending_seek_timeout_id = 0;
   }
-  g_free(uri);
-  if (media == nullptr) {
-    *error = "libVLC could not open the requested media location.";
+  plugin->vlc_pending_seek_ms = -1;
+  {
+    std::lock_guard<std::mutex> lock(plugin->vlc_transition_mutex);
+    if (plugin->vlc_pending_media != nullptr) {
+      libvlc_media_release(plugin->vlc_pending_media);
+      plugin->vlc_pending_media = nullptr;
+    }
+    plugin->vlc_pending_mrl.clear();
+    plugin->vlc_pending_media_index = -1;
+    plugin->vlc_list_player_started = false;
+    plugin->vlc_transition_pending = false;
+    plugin->vlc_transition_failed = false;
+  }
+  libvlc_media_list_t* media_list = libvlc_media_list_new(plugin->vlc_instance);
+  int add_result = -1;
+  if (media_list != nullptr) {
+    libvlc_media_list_lock(media_list);
+    add_result = libvlc_media_list_add_media(media_list, media);
+    libvlc_media_list_unlock(media_list);
+  }
+  if (media_list == nullptr || add_result != 0) {
+    if (media_list != nullptr) libvlc_media_list_release(media_list);
+    libvlc_media_release(media);
+    *error = "Could not prepare the libVLC media queue.";
     return false;
   }
 
@@ -3034,6 +3188,11 @@ bool open_vlc_media(Plugin* plugin,
           ? nullptr
           : plugin->vlc_audio_output_device.c_str());
   libvlc_media_player_set_media(plugin->vlc_player, media);
+  libvlc_media_list_player_set_media_list(plugin->vlc_list_player, media_list);
+  if (plugin->vlc_media_list != nullptr) {
+    libvlc_media_list_release(plugin->vlc_media_list);
+  }
+  plugin->vlc_media_list = media_list;
   libvlc_media_release(media);
   if (!apply_vlc_audio_equalizer(plugin, error)) return false;
   return true;
@@ -3106,8 +3265,14 @@ FlValue* get_player_state(Plugin* plugin) {
     if (total > 0) {
       duration = static_cast<double>(total) / 1000.0;
     }
+    const bool transition_failed = plugin->vlc_transition_failed.exchange(false);
     plugin->completed =
-        libvlc_media_player_get_state(plugin->vlc_player) == libvlc_Ended;
+        transition_failed ||
+        (libvlc_media_player_get_state(plugin->vlc_player) == libvlc_Ended &&
+         !plugin->vlc_transition_pending.load());
+    if (transition_failed) {
+      plugin->error = "libVLC could not play the queued next media item.";
+    }
   }
 
   fl_value_set_string_take(result, "backend",
@@ -3129,7 +3294,8 @@ FlValue* get_player_state(Plugin* plugin) {
                            fl_value_new_bool(plugin->completed));
   fl_value_set_string_take(
       result, "transitionCount",
-      fl_value_new_int(static_cast<int64_t>(plugin->transition_count)));
+      fl_value_new_int(
+          static_cast<int64_t>(plugin->transition_count.load())));
   FlValue* subtitle_tracks = fl_value_new_list();
   int current_subtitle_track = -1;
   if (plugin->backend == Backend::kGStreamer &&
@@ -3180,6 +3346,25 @@ FlValue* get_player_state(Plugin* plugin) {
   return result;
 }
 
+void clear_vlc_next_media(Plugin* plugin) {
+  std::lock_guard<std::mutex> lock(plugin->vlc_transition_mutex);
+  if (plugin->vlc_media_list != nullptr &&
+      plugin->vlc_pending_media_index >= 0) {
+    libvlc_media_list_lock(plugin->vlc_media_list);
+    libvlc_media_list_remove_index(plugin->vlc_media_list,
+                                   plugin->vlc_pending_media_index);
+    libvlc_media_list_unlock(plugin->vlc_media_list);
+  }
+  plugin->vlc_pending_media_index = -1;
+  plugin->vlc_transition_pending = false;
+  plugin->vlc_transition_failed = false;
+  if (plugin->vlc_pending_media != nullptr) {
+    libvlc_media_release(plugin->vlc_pending_media);
+    plugin->vlc_pending_media = nullptr;
+  }
+  plugin->vlc_pending_mrl.clear();
+}
+
 void stop_native_player(Plugin* plugin) {
   if (plugin->active_portal_capture_request != nullptr) {
     finish_portal_capture_request(
@@ -3188,9 +3373,18 @@ void stop_native_player(Plugin* plugin) {
   }
   stop_v4l2_timeshift(plugin);
   destroy_gstreamer_pipeline(plugin);
-  if (plugin->vlc_player != nullptr) {
+  if (plugin->vlc_pending_seek_timeout_id != 0) {
+    g_source_remove(plugin->vlc_pending_seek_timeout_id);
+    plugin->vlc_pending_seek_timeout_id = 0;
+  }
+  plugin->vlc_pending_seek_ms = -1;
+  if (plugin->vlc_list_player != nullptr) {
+    libvlc_media_list_player_stop(plugin->vlc_list_player);
+    plugin->vlc_list_player_started = false;
+  } else if (plugin->vlc_player != nullptr) {
     libvlc_media_player_stop(plugin->vlc_player);
   }
+  clear_vlc_next_media(plugin);
   plugin->completed = false;
 }
 
@@ -4050,6 +4244,21 @@ void capture_screen(FlMethodCall* call, FlValue* arguments) {
 void destroy_plugin(gpointer user_data) {
   auto* plugin = static_cast<Plugin*>(user_data);
   stop_native_player(plugin);
+  if (plugin->vlc_event_manager != nullptr) {
+    libvlc_event_detach(plugin->vlc_event_manager,
+                        libvlc_MediaPlayerMediaChanged,
+                        on_vlc_media_player_event, plugin);
+    libvlc_event_detach(plugin->vlc_event_manager,
+                        libvlc_MediaPlayerEncounteredError,
+                        on_vlc_media_player_event, plugin);
+  }
+  if (plugin->vlc_list_player != nullptr) {
+    libvlc_media_list_player_set_media_list(plugin->vlc_list_player, nullptr);
+    libvlc_media_list_player_release(plugin->vlc_list_player);
+  }
+  if (plugin->vlc_media_list != nullptr) {
+    libvlc_media_list_release(plugin->vlc_media_list);
+  }
   if (plugin->vlc_player != nullptr) {
     libvlc_media_player_release(plugin->vlc_player);
   }
@@ -4616,9 +4825,53 @@ void on_method_call(FlMethodChannel* channel,
     std::string error;
     gchar* uri = nullptr;
     if (location == nullptr || *location == '\0') {
-      std::lock_guard<std::mutex> lock(plugin->transition_mutex);
-      plugin->pending_next_uri.clear();
+      if (plugin->backend == Backend::kGStreamer) {
+        std::lock_guard<std::mutex> lock(plugin->transition_mutex);
+        plugin->pending_next_uri.clear();
+      } else if (plugin->backend == Backend::kVlc) {
+        clear_vlc_next_media(plugin);
+      }
       respond(call, fl_value_new_bool(true));
+    } else if (plugin->backend == Backend::kVlc) {
+      if (plugin->vlc_media_list == nullptr ||
+          plugin->vlc_list_player == nullptr) {
+        respond(call, fl_value_new_bool(false));
+        return;
+      }
+      libvlc_media_t* media = create_vlc_media(plugin, location, &error);
+      if (media == nullptr) {
+        respond_error(call, "invalid_media", error);
+        return;
+      }
+      char* media_mrl = libvlc_media_get_mrl(media);
+      const std::string pending_mrl =
+          media_mrl == nullptr ? "" : media_mrl;
+      if (media_mrl != nullptr) libvlc_free(media_mrl);
+      clear_vlc_next_media(plugin);
+      int add_result = -1;
+      {
+        std::lock_guard<std::mutex> lock(plugin->vlc_transition_mutex);
+        libvlc_media_list_lock(plugin->vlc_media_list);
+        add_result =
+            libvlc_media_list_add_media(plugin->vlc_media_list, media);
+        if (add_result == 0) {
+          plugin->vlc_pending_media_index =
+              libvlc_media_list_count(plugin->vlc_media_list) - 1;
+          libvlc_media_retain(media);
+          plugin->vlc_pending_media = media;
+          plugin->vlc_pending_mrl = pending_mrl;
+          plugin->vlc_transition_pending = true;
+          plugin->vlc_transition_failed = false;
+        }
+        libvlc_media_list_unlock(plugin->vlc_media_list);
+      }
+      libvlc_media_release(media);
+      if (add_result != 0) {
+        respond_error(call, "queue_failed",
+                      "libVLC could not queue the next media item.");
+      } else {
+        respond(call, fl_value_new_bool(true));
+      }
     } else if (plugin->backend != Backend::kGStreamer) {
       respond(call, fl_value_new_bool(false));
     } else if (!parse_media_uri(location, &uri, &error)) {
@@ -4929,8 +5182,19 @@ void on_method_call(FlMethodChannel* channel,
       success = gst_element_set_state(plugin->pipeline, GST_STATE_PLAYING) !=
                 GST_STATE_CHANGE_FAILURE;
     } else if (plugin->backend == Backend::kVlc &&
-               plugin->vlc_player != nullptr) {
-      success = libvlc_media_player_play(plugin->vlc_player) == 0;
+               plugin->vlc_list_player != nullptr) {
+      if (!plugin->vlc_list_player_started) {
+        success =
+            libvlc_media_list_player_play_item_at_index(
+                plugin->vlc_list_player, 0) == 0;
+        if (success) {
+          plugin->vlc_list_player_started = true;
+          schedule_vlc_pending_seek(plugin);
+        }
+      } else {
+        libvlc_media_list_player_play(plugin->vlc_list_player);
+        success = true;
+      }
     }
     if (!success) {
       respond_error(call, "play_failed", "No native media is ready to play.");
@@ -4945,8 +5209,8 @@ void on_method_call(FlMethodChannel* channel,
         plugin->pipeline != nullptr) {
       gst_element_set_state(plugin->pipeline, GST_STATE_PAUSED);
     } else if (plugin->backend == Backend::kVlc &&
-               plugin->vlc_player != nullptr) {
-      libvlc_media_player_set_pause(plugin->vlc_player, 1);
+               plugin->vlc_list_player != nullptr) {
+      libvlc_media_list_player_set_pause(plugin->vlc_list_player, 1);
     }
     respond(call, fl_value_new_bool(true));
     return;
@@ -4969,8 +5233,16 @@ void on_method_call(FlMethodChannel* channel,
           static_cast<gint64>(seconds * GST_SECOND));
     } else if (plugin->backend == Backend::kVlc &&
                plugin->vlc_player != nullptr) {
-      libvlc_media_player_set_time(
-          plugin->vlc_player, static_cast<libvlc_time_t>(seconds * 1000));
+      const auto state = libvlc_media_player_get_state(plugin->vlc_player);
+      plugin->vlc_pending_seek_ms =
+          static_cast<libvlc_time_t>(seconds * 1000);
+      if (state == libvlc_Playing || state == libvlc_Paused) {
+        libvlc_media_player_set_time(plugin->vlc_player,
+                                     plugin->vlc_pending_seek_ms);
+        plugin->vlc_pending_seek_ms = -1;
+      } else {
+        schedule_vlc_pending_seek(plugin);
+      }
       success = true;
     }
     if (!success) {

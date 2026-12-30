@@ -56,12 +56,14 @@ features and are inventoried in their respective feature groups.
   and navigation. The editor now provides list/grid thumbnails, current-file
   or current-playlist filtering, search, name/time editing, batch time shifts,
   delete, and manual Up/Down ordering. Prompt-before-add, delete after
-  jumping, and optional sidecar storage are settings. Existing A-B PBF data is
-  preserved when writing the separate `[Bookmark]` section. That section's
-  PotPlayer bookmark syntax is not verified; unsupported existing bookmark
-  sections are left untouched and are not imported/exported. Bookmark type
-  titles and showing the complete bookmark list directly in the Playback menu
-  remain gaps.
+  jumping, and optional sidecar storage are settings. PotPlayer bookmark
+  sections are read and written as UTF-16LE with BOM, CRLF, millisecond
+  positions, `index=milliseconds*title*` records, the trailing next-index slot,
+  and a final blank line. Import retains millisecond precision and duplicate
+  timestamps. Existing `[PlayRepeat]` and other sections are preserved when
+  updating bookmarks or A-B data; older Rein Player UTF-8 sidecars remain
+  readable. Bookmark type titles and showing the complete bookmark list
+  directly in the Playback menu remain gaps.
 
 ## Pages 7–9: Jump (to)
 
@@ -283,13 +285,14 @@ playlist-end choices (show home screen or shut down).
 - Screenshot values are not confirmed application defaults. Combining files
   without interruption depends on codec/container/backend behavior; parity
   cannot be promised across mpv, GStreamer, and VLC.
-- Rein Player offers opt-in best-effort queue transitions in mpv and
-  GStreamer: mpv queues the next eligible playlist item and reconciles app
-  state after the native playlist index changes; GStreamer sets the next URI
-  on the existing playbin pipeline's `about-to-finish` signal. VLC and
-  unsupported/live sources retain ordinary completion/open behavior. No
+- Rein Player offers opt-in best-effort queue transitions in mpv,
+  GStreamer, and VLC: mpv queues the next eligible playlist item and reconciles
+  app state after the native playlist index changes; GStreamer sets the next
+  URI on the existing playbin pipeline's `about-to-finish` signal; VLC uses a
+  libVLC media-list player and adopts the active-item event without reopening
+  the media. VLC resume seeks are applied after the list player starts. No
   backend is switched implicitly, and gapless output is not guaranteed for
-  every format.
+  every format, particularly with VLC's single-player queue.
 
 ## Pages 66–73: Playback Settings
 
@@ -375,10 +378,12 @@ Windows priority or shell deletion to Linux process/nuke operations.
 - Mouse-drag seeking can optionally pause and restore playback afterward. The
   setting defaults off to preserve the existing interaction; click-to-seek is
   unchanged.
-- Seamless preload/combine outside mpv and GStreamer, VLC seamless transition,
-  PotPlayer's other named audio time-stretch algorithms, and reverse custom
-  skip intervals remain unsupported; use ordinary backend transitions as
-  fallback.
+- PotPlayer's multi-file preload/combine modes remain unsupported. VLC now
+  queues the next media item with its native list player, but this does not
+  guarantee gapless output. mpv offers Rubber Band and FFmpeg `atempo`
+  processing in addition to pitch preservation and pitch shifting. Custom
+  skip intervals can optionally skip a backward seek to immediately before
+  the interval; reverse-speed playback is not implemented.
 - Registry/INI storage, Windows shell dialogs, Recycle Bin and process
   priority are Windows-specific. Linux alternatives should use existing app
   storage and Linux desktop APIs only where there is a meaningful equivalent.
@@ -391,12 +396,12 @@ Windows priority or shell deletion to Linux process/nuke operations.
 |---|---|---|
 | Basic transport, previous/next item, configurable regular/big seeks | Ada | Existing menu/controllers and seek preferences; does not provide the PDF's fixed shortcut matrix. |
 | Jump submenu, frame/keyframe, exact-time dialog, subtitle position and scene browsers | Sebagian | Time jump/dialog, relative positions, remappable `G`, and Linux/mpv frame-step are implemented. Linux local-file keyframes are indexed by ffprobe and sought through all three backends; scene categories include chapter, bookmark, subtitle cue, and keyframe. Remote keyframe indexing and subtitle-position shortcut parity are not claimed. |
-| Playback-rate step controls | Sebagian | Backend rate controls and reset/direct choices exist; persistence is opt-in. Named audio time-stretch/pitch algorithms remain unsupported across backends. |
-| Time-based intro/outro and chapter navigation | Sebagian | Intro/outro values and per-backend chapter navigation remain; master toggle defaults on. Arbitrary custom interval lists remain absent. |
-| Bookmark storage and editor | Sebagian (editor expanded) | Existing per-video storage now supports file/playlist filter, search, rename, time edit, selected batch shift, and delete. Thumbnail mode, auto-delete, prompt, manual sort, and bookmark PBF are absent. |
+| Playback-rate step controls | Sebagian | Backend rate controls and reset/direct choices exist; persistence is opt-in. mpv offers pitch preservation, pitch shifting, Rubber Band, and FFmpeg `atempo`; GStreamer/VLC keep native rate behavior. |
+| Time-based intro/outro and chapter navigation | Sebagian | Intro/outro values and per-backend chapter navigation remain; custom intervals support forward skipping and optional reverse-seek skipping. Reverse-speed playback and chapter-title matching in Skip Setup remain absent. |
+| Bookmark storage and editor | Sebagian (editor expanded) | Existing per-video storage now supports file/playlist filter, search, rename, time edit, selected batch shift, delete, thumbnails, auto-delete, prompt, manual sort, and PotPlayer-format PBF read/write. UTF-16 fixtures cover encoding, millisecond positions, duplicate times, and section preservation; a real PotPlayer-exported file is still needed to verify external compatibility. Bookmark-type titles and full menu listing remain absent. |
 | A-B segment playback | Sebagian | Segment duration/count/delay/title/import/export remain; temporary mpv-only quick-repeat and A/B point nudging are added. Subtitle-cue and marked-section repeat now use the shared position/seek path with persisted independent loop/delay/shift/advance settings. General A-B still uses its existing per-segment policy, not a second global settings group. |
 | Playlist/current-item repeat and shuffle | Ada (with different surface) | Off/playlist/current-item repeat and persistent random-next policy work; separate stream-level video/audio repeat/shuffle are absent. |
-| Seamless transition | Sebagian | Opt-in GStreamer same-pipeline `about-to-finish` only; no multi-file preload/combine controls and no parity claim for mpv/VLC. |
+| Seamless transition | Sebagian | Opt-in mpv, GStreamer, and VLC next-item queues are reconciled with the app playlist; VLC uses libVLC media-list playback. No multi-file preload/combine controls or universal gapless guarantee. |
 | Position persistence and hover thumbnail | Sebagian | Video resume remains automatic; hover preview and timestamp now have persisted controls, default on. Audio-position persistence is absent. |
 | Playback Settings parity | Sebagian | Existing repeat/skip/cursor/seamless settings are retained; thumbnail/time display and mouse-drag pause controls are added. Screen-saver inhibition and Windows-only policies remain absent. |
 | Windows process/shell actions | Tidak bisa di Linux (exact parity) | Recycle Bin and Windows process-priority semantics are not portable product behavior. |

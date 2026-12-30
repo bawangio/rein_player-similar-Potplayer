@@ -438,7 +438,9 @@ class NativePlaybackBackendController extends GetxController {
   }
 
   Future<bool> setNextMedia(String? location) async {
-    if (_backend != PlaybackBackendKind.gstreamer || !hasOpenedMedia) {
+    if ((_backend != PlaybackBackendKind.gstreamer &&
+            _backend != PlaybackBackendKind.vlc) ||
+        !hasOpenedMedia) {
       return false;
     }
     final result = await _channel.invokeMethod<bool>('setNextMedia', {

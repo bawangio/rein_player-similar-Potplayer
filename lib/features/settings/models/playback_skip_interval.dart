@@ -2,6 +2,7 @@ class PlaybackSkipInterval {
   const PlaybackSkipInterval({
     required this.startMilliseconds,
     required this.endMilliseconds,
+    this.skipBackward = false,
   });
 
   static const maxTimeMilliseconds = 24 * 60 * 60 * 1000;
@@ -9,6 +10,7 @@ class PlaybackSkipInterval {
 
   final int startMilliseconds;
   final int endMilliseconds;
+  final bool skipBackward;
 
   factory PlaybackSkipInterval.fromJson(Object? value) {
     if (value is! Map) {
@@ -16,8 +18,10 @@ class PlaybackSkipInterval {
     }
     final start = value['startMilliseconds'];
     final end = value['endMilliseconds'];
+    final skipBackward = value['skipBackward'];
     if (start is! int ||
         end is! int ||
+        (skipBackward != null && skipBackward is! bool) ||
         start < 0 ||
         end <= start ||
         end > maxTimeMilliseconds) {
@@ -26,11 +30,13 @@ class PlaybackSkipInterval {
     return PlaybackSkipInterval(
       startMilliseconds: start,
       endMilliseconds: end,
+      skipBackward: skipBackward == true,
     );
   }
 
-  Map<String, int> toJson() => {
+  Map<String, dynamic> toJson() => {
         'startMilliseconds': startMilliseconds,
         'endMilliseconds': endMilliseconds,
+        'skipBackward': skipBackward,
       };
 }

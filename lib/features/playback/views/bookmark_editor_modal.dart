@@ -168,7 +168,7 @@ class _BookmarkEditorModalState extends State<BookmarkEditorModal> {
       (candidate) =>
           candidate != entry &&
           candidate.location == entry.location &&
-          candidate.bookmark.timestamp == timestamp,
+          candidate.bookmark.timestampMilliseconds == timestamp * 1000,
     );
     if (duplicate) {
       RpSnackbar.warning(message: LocaleKeys.bookmarkTimeAlreadyExists.tr);
@@ -238,6 +238,8 @@ class _BookmarkEditorModalState extends State<BookmarkEditorModal> {
             entry.location,
             entry.bookmark.copyWith(
               timestamp: entry.bookmark.timestamp + offset,
+              timestampMilliseconds:
+                  entry.bookmark.timestampMilliseconds + offset * 1000,
             ),
           ),
         )
@@ -256,7 +258,8 @@ class _BookmarkEditorModalState extends State<BookmarkEditorModal> {
             : a.bookmark.sortOrder.compareTo(b.bookmark.sortOrder);
       });
     final timestampKeys = changedEntries
-        .map((entry) => '${entry.location}\u0000${entry.bookmark.timestamp}')
+        .map((entry) =>
+            '${entry.location}\u0000${entry.bookmark.timestampMilliseconds}')
         .toList();
     if (timestampKeys.toSet().length != timestampKeys.length) {
       RpSnackbar.warning(message: LocaleKeys.bookmarkTimeAlreadyExists.tr);
@@ -312,12 +315,13 @@ class _BookmarkEditorModalState extends State<BookmarkEditorModal> {
   }
 
   Future<Uint8List> _loadThumbnail(_BookmarkEntry entry) {
-    final key = '${entry.location}\u0000${entry.bookmark.timestamp}';
+    final key = '${entry.location}\u0000'
+        '${entry.bookmark.timestampMilliseconds}';
     return _thumbnailLoads.putIfAbsent(
       key,
       () => const VideoThumbnailLoader().load(
         entry.location,
-        timestamp: Duration(seconds: entry.bookmark.timestamp),
+        timestamp: Duration(milliseconds: entry.bookmark.timestampMilliseconds),
       ),
     );
   }
@@ -374,7 +378,10 @@ class _BookmarkEditorModalState extends State<BookmarkEditorModal> {
       );
     }
     final index = BookmarkController.to.bookmarks.indexWhere(
-      (bookmark) => bookmark.timestamp == entry.bookmark.timestamp,
+      (bookmark) =>
+          bookmark.timestampMilliseconds ==
+              entry.bookmark.timestampMilliseconds &&
+          bookmark.sortOrder == entry.bookmark.sortOrder,
     );
     if (index >= 0) {
       await BookmarkController.to.jumpToBookmark(index);
@@ -546,11 +553,11 @@ class _BookmarkEditorModalState extends State<BookmarkEditorModal> {
                                 itemBuilder: (context, index) {
                                   final entry = visibleEntries[index];
                                   final key =
-                                      '${entry.location}\u0000${entry.bookmark.timestamp}';
+                                      '${entry.location}\u0000${entry.bookmark.timestampMilliseconds}';
                                   return CheckboxListTile(
                                     value: _selectedEntries.any(
                                       (selected) =>
-                                          '${selected.location}\u0000${selected.bookmark.timestamp}' ==
+                                          '${selected.location}\u0000${selected.bookmark.timestampMilliseconds}' ==
                                           key,
                                     ),
                                     onChanged: (selected) {
@@ -562,8 +569,10 @@ class _BookmarkEditorModalState extends State<BookmarkEditorModal> {
                                             (candidate) =>
                                                 candidate.location ==
                                                     entry.location &&
-                                                candidate.bookmark.timestamp ==
-                                                    entry.bookmark.timestamp,
+                                                candidate.bookmark
+                                                        .timestampMilliseconds ==
+                                                    entry.bookmark
+                                                        .timestampMilliseconds,
                                           );
                                         }
                                       });

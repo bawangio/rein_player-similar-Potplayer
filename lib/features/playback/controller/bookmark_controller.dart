@@ -59,7 +59,7 @@ class BookmarkController extends GetxController {
 
       // Check if bookmark already exists at this exact timestamp
       final existingBookmark = bookmarks.firstWhereOrNull(
-        (b) => b.timestamp == timestamp,
+        (b) => b.timestampMilliseconds == position.inMilliseconds,
       );
 
       if (existingBookmark != null) {
@@ -79,6 +79,7 @@ class BookmarkController extends GetxController {
       // Create new bookmark
       final bookmark = VideoBookmark(
         timestamp: timestamp,
+        timestampMilliseconds: position.inMilliseconds,
         name: customName ?? '',
         sortOrder: bookmarks.isEmpty
             ? 0
@@ -201,15 +202,19 @@ class BookmarkController extends GetxController {
     }
 
     final currentPosition =
-        ControlsController.to.videoPosition.value?.inSeconds ?? 0;
+        ControlsController.to.videoPosition.value?.inMilliseconds ?? 0;
     final chronologicalBookmarks = List<VideoBookmark>.of(bookmarks)
-      ..sort((first, second) => first.timestamp.compareTo(second.timestamp));
+      ..sort(
+        (first, second) => first.timestampMilliseconds.compareTo(
+          second.timestampMilliseconds,
+        ),
+      );
 
     // Find the next bookmark after current position
     VideoBookmark? nextBookmark;
 
     for (final bookmark in chronologicalBookmarks) {
-      if (bookmark.timestamp > currentPosition) {
+      if (bookmark.timestampMilliseconds > currentPosition) {
         nextBookmark = bookmark;
         break;
       }
@@ -345,16 +350,12 @@ class BookmarkController extends GetxController {
     }
   }
 
-  /// Jump to a specific timestamp in the video
-  Future<void> _jumpToTimestamp(int seconds) async {
-    await ControlsController.to.seekTo(Duration(seconds: seconds));
-  }
-
   Future<void> _jumpToBookmark(VideoBookmark bookmark) async {
-    await _jumpToTimestamp(bookmark.timestamp);
+    await ControlsController.to.seekTo(
+      Duration(milliseconds: bookmark.timestampMilliseconds),
+    );
     if (!SettingsController.to.settings.deleteBookmarkAfterJump) return;
-    final index =
-        bookmarks.indexWhere((item) => item.timestamp == bookmark.timestamp);
+    final index = bookmarks.indexOf(bookmark);
     if (index < 0) return;
     bookmarks.removeAt(index);
     final location = VideoAndControlController.to.currentVideo.value?.location;

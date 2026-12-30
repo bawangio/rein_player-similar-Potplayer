@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as path;
 import 'package:rein_player/features/playback/models/video_bookmark.dart';
+import 'package:rein_player/utils/parsers/pbf_text_codec.dart';
 
 class BookmarkPbfStorage {
   const BookmarkPbfStorage();
@@ -16,7 +17,11 @@ class BookmarkPbfStorage {
     if (filePath == null) return null;
     final file = File(filePath);
     if (!await file.exists()) return null;
-    return parse(await file.readAsString());
+    final bytes = await file.readAsBytes();
+    return parse(
+      PbfTextCodec.decode(bytes),
+      potPlayerFormat: PbfTextCodec.hasUtf16Bom(bytes),
+    );
   }
 
   Future<void> write(
@@ -29,46 +34,45 @@ class BookmarkPbfStorage {
           mediaPath, 'mediaPath', 'Must be a local path.');
     }
     final file = File(filePath);
-    final content = await file.exists() ? await file.readAsString() : '';
-    if (_hasBookmarkSection(content) && parse(content) == null) {
+    final existingBytes = await file.exists() ? await file.readAsBytes() : null;
+    final content =
+        existingBytes == null ? '' : PbfTextCodec.decode(existingBytes);
+    if (_hasBookmarkSection(content) &&
+        parse(
+              content,
+              potPlayerFormat: existingBytes != null &&
+                  PbfTextCodec.hasUtf16Bom(existingBytes),
+            ) ==
+            null) {
       throw FormatException(
         'The existing PBF bookmark section uses an unsupported format.',
         filePath,
       );
     }
-    final retainedLines = <String>[];
-    var skippingBookmarks = false;
-    for (final line in content.split('\n')) {
-      final trimmed = line.trim();
-      if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
-        skippingBookmarks = trimmed == '[Bookmark]';
-      }
-      if (!skippingBookmarks) retainedLines.add(line);
-    }
-    while (retainedLines.isNotEmpty && retainedLines.last.trim().isEmpty) {
-      retainedLines.removeLast();
-    }
-    final output = StringBuffer();
-    if (retainedLines.isNotEmpty) {
-      output
-        ..write(retainedLines.join('\n'))
-        ..writeln()
-        ..writeln();
-    }
-    output.writeln('[Bookmark]');
     final ordered = List<VideoBookmark>.of(bookmarks)
       ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    final lines = <String>['[Bookmark]'];
     for (var index = 0; index < ordered.length; index++) {
       final bookmark = ordered[index];
-      output.writeln(
-        '$index=${bookmark.timestamp * 1000}*${bookmark.name.replaceAll('\n', ' ')}',
-      );
+      final name = bookmark.name
+          .replaceAll('*', ' ')
+          .replaceAll('\r', ' ')
+          .replaceAll('\n', ' ');
+      lines.add('$index=${bookmark.timestampMilliseconds}*$name*');
     }
+    lines.add('${ordered.length}=');
+    final output = PbfTextCodec.replaceSection(
+      content,
+      header: '[Bookmark]',
+      lines: lines,
+      trailingEmptyLines: 2,
+    );
 
     await file.parent.create(recursive: true);
     final temporaryFile = File('${file.path}.tmp');
     try {
-      await temporaryFile.writeAsString(output.toString(), flush: true);
+      await temporaryFile.writeAsBytes(PbfTextCodec.encode(output),
+          flush: true);
       await temporaryFile.rename(file.path);
     } catch (_) {
       if (await temporaryFile.exists()) await temporaryFile.delete();
@@ -76,7 +80,10 @@ class BookmarkPbfStorage {
     }
   }
 
-  List<VideoBookmark>? parse(String content) {
+  List<VideoBookmark>? parse(
+    String content, {
+    bool potPlayerFormat = false,
+  }) {
     final bookmarks = <VideoBookmark>[];
     var inBookmarkSection = false;
     var foundBookmarkSection = false;
@@ -88,25 +95,32 @@ class BookmarkPbfStorage {
         continue;
       }
       if (!inBookmarkSection || trimmed.isEmpty) continue;
+      if (RegExp(r'^\d+=$').hasMatch(trimmed)) continue;
       final match = RegExp(r'^(\d+)=(\d+)\*(.*)$').firstMatch(trimmed);
       if (match == null) return null;
       final milliseconds = int.tryParse(match.group(2)!);
       if (milliseconds == null) return null;
+      final fields = match.group(3)!.split('*');
+      final name = potPlayerFormat
+          ? fields.first
+          : fields.length > 1 && fields.last.isEmpty
+              ? fields.sublist(0, fields.length - 1).join('*')
+              : fields.join('*');
       bookmarks.add(
         VideoBookmark(
           timestamp: milliseconds ~/ 1000,
-          name: match.group(3)!.trim(),
+          timestampMilliseconds: milliseconds,
+          name: name.trim(),
           sortOrder: bookmarks.length,
         ),
       );
     }
     if (!foundBookmarkSection) return null;
-    final seenTimestamps = <int>{};
-    return bookmarks
-        .where((bookmark) => seenTimestamps.add(bookmark.timestamp))
-        .toList(growable: false);
+    return bookmarks;
   }
 
   bool _hasBookmarkSection(String content) =>
-      content.split('\n').any((line) => line.trim() == '[Bookmark]');
+      content.split(RegExp(r'\r\n|\n|\r')).any(
+            (line) => line.trim() == '[Bookmark]',
+          );
 }
