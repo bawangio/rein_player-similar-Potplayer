@@ -233,6 +233,13 @@ class LocaleKeys {
   static const subtitleEditorOpen = 'subtitle.editor.open';
   static const subtitleEditorAddCue = 'subtitle.editor.addCue';
   static const subtitleEditorDeleteCue = 'subtitle.editor.deleteCue';
+  static const subtitleEditorShiftAll = 'subtitle.editor.shiftAll';
+  static const subtitleEditorShiftOffset = 'subtitle.editor.shiftOffset';
+  static const subtitleEditorShiftOffsetHelp =
+      'subtitle.editor.shiftOffsetHelp';
+  static const subtitleEditorShiftOffsetInvalid =
+      'subtitle.editor.shiftOffsetInvalid';
+  static const subtitleEditorShiftInvalid = 'subtitle.editor.shiftInvalid';
   static const subtitleEditorStart = 'subtitle.editor.start';
   static const subtitleEditorEnd = 'subtitle.editor.end';
   static const subtitleEditorText = 'subtitle.editor.text';
@@ -283,6 +290,13 @@ class LocaleKeys {
   static const subtitleTranscriptionTitle = 'subtitle.transcription.title';
   static const subtitleTranscriptionEngine = 'subtitle.transcription.engine';
   static const subtitleTranscriptionMedia = 'subtitle.transcription.media';
+  static const subtitleTranscriptionAudio = 'subtitle.transcription.audio';
+  static const subtitleTranscriptionAudioAutomatic =
+      'subtitle.transcription.audioAutomatic';
+  static const subtitleTranscriptionAudioTrack =
+      'subtitle.transcription.audioTrack';
+  static const subtitleTranscriptionInspectAudio =
+      'subtitle.transcription.inspectAudio';
   static const subtitleTranscriptionWhisper = 'subtitle.transcription.whisper';
   static const subtitleTranscriptionWhisperCpu =
       'subtitle.transcription.whisperCpu';
@@ -757,7 +771,12 @@ class LocaleKeys {
   static const menuSubtitleSync = 'menu.subtitleSync';
   static const menuSubtitleSyncEarlier = 'menu.subtitleSyncEarlier';
   static const menuSubtitleSyncLater = 'menu.subtitleSyncLater';
+  static const menuSubtitleSyncEarlier5 = 'menu.subtitleSyncEarlier5';
+  static const menuSubtitleSyncLater5 = 'menu.subtitleSyncLater5';
+  static const menuSubtitleSyncEarlier50 = 'menu.subtitleSyncEarlier50';
+  static const menuSubtitleSyncLater50 = 'menu.subtitleSyncLater50';
   static const menuSubtitleSyncReset = 'menu.subtitleSyncReset';
+  static const menuCopyCurrentSubtitle = 'menu.copyCurrentSubtitle';
   static const menuSubtitleSettings = 'menu.subtitleSettings';
   static const menuAudio = 'menu.audio';
   static const menuPreferences = 'menu.preferences';
@@ -1159,6 +1178,12 @@ class LocaleKeys {
       'subtitle.preferredLanguagesHint';
   static const subtitlePreferredLanguagesHelp =
       'subtitle.preferredLanguagesHelp';
+  static const subtitleCodepage = 'subtitle.codepage';
+  static const subtitleCodepageHelp = 'subtitle.codepageHelp';
+  static const subtitleClipboardCopied = 'subtitle.clipboardCopied';
+  static const subtitleClipboardNoText = 'subtitle.clipboardNoText';
+  static const subtitleClipboardBackendRequired =
+      'subtitle.clipboardBackendRequired';
   static const subtitleSearchPaths = 'subtitle.searchPaths';
   static const subtitleAddSearchPath = 'subtitle.addSearchPath';
   static const subtitleRemoveSearchPath = 'subtitle.removeSearchPath';
@@ -1176,6 +1201,13 @@ class LocaleKeys {
   static const subtitleResetToDefaults = 'subtitle.resetToDefaults';
   static const subtitleFont = 'subtitle.font';
   static const subtitleSize = 'subtitle.size';
+  static const subtitleBold = 'subtitle.bold';
+  static const subtitleItalic = 'subtitle.italic';
+  static const subtitleUnderline = 'subtitle.underline';
+  static const subtitleStrikethrough = 'subtitle.strikethrough';
+  static const subtitleLetterSpacing = 'subtitle.letterSpacing';
+  static const subtitleLetterSpacingHelp = 'subtitle.letterSpacingHelp';
+  static const subtitleStyleBackendHelp = 'subtitle.styleBackendHelp';
   static const subtitlePreview = 'subtitle.preview';
   static const subtitleSampleText = 'subtitle.sampleText';
   static const subtitleUp = 'subtitle.up';
@@ -1269,6 +1301,9 @@ class LocaleKeys {
   static const kbdReopenCurrentItem = 'kbd.reopenCurrentItem';
   static const kbdLoadSubtitle = 'kbd.loadSubtitle';
   static const kbdReloadSubtitle = 'kbd.reloadSubtitle';
+  static const kbdToggleSubtitleBold = 'kbd.toggleSubtitleBold';
+  static const kbdIncreaseSubtitleSize = 'kbd.increaseSubtitleSize';
+  static const kbdDecreaseSubtitleSize = 'kbd.decreaseSubtitleSize';
   static const kbdOpenScreenCapture = 'kbd.openScreenCapture';
   static const kbdBrowserWindow = 'kbd.browserWindow';
   static const kbdOpenControlPanel = 'kbd.openControlPanel';

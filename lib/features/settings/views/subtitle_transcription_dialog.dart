@@ -53,6 +53,8 @@ class _SubtitleTranscriptionDialogState
     for (final engine in _TranscriptionEngine.values)
       engine.name: 'whisper-cli',
   };
+  List<SubtitleAudioStream> _audioStreams = const [];
+  int _audioStreamIndex = -1;
   String _modelVariant = 'tiny';
   String _language = 'auto';
   bool _allowRemoteUpload = false;
@@ -111,6 +113,13 @@ class _SubtitleTranscriptionDialogState
         _argumentsController.text =
             saved['arguments'] as String? ?? _argumentsController.text;
         _language = _validLanguage(saved['language'] as String?) ?? 'auto';
+        final savedAudioStreamIndex = saved['audioStreamIndex'];
+        if (savedAudioStreamIndex is int &&
+            savedAudioStreamIndex >= -1 &&
+            savedAudioStreamIndex <=
+                SubtitleTranscriptionService.maximumAudioStreamIndex) {
+          _audioStreamIndex = savedAudioStreamIndex;
+        }
       }
       _apiKeyController.text =
           await _credentials.readOpenAiTranscriptionApiKey() ?? '';
@@ -134,6 +143,7 @@ class _SubtitleTranscriptionDialogState
       'modelVariant': _modelVariant,
       'arguments': _argumentsController.text,
       'language': _language,
+      'audioStreamIndex': _audioStreamIndex,
     });
   }
 
@@ -143,7 +153,64 @@ class _SubtitleTranscriptionDialogState
       allowMultiple: false,
     );
     final path = result?.files.single.path;
-    if (path != null && mounted) _mediaController.text = path;
+    if (path != null && mounted) {
+      _mediaController.text = path;
+      await _inspectAudioStreams();
+    }
+  }
+
+  Future<void> _inspectAudioStreams() async {
+    setState(() => _working = true);
+    try {
+      final mediaPath = _mediaController.text.trim().isEmpty
+          ? _currentLocalMediaPath()
+          : _mediaController.text.trim();
+      if (mediaPath == null || mediaPath.isEmpty) {
+        throw const FormatException(
+          'Choose a local media file or start local playback first.',
+        );
+      }
+      _mediaController.text = mediaPath;
+      final streams = await _service.listAudioStreams(
+        mediaPath: mediaPath,
+      );
+      if (!mounted) return;
+      setState(() {
+        _audioStreams = streams;
+        if (_audioStreamIndex >= streams.length) {
+          _audioStreamIndex = -1;
+        }
+      });
+      if (streams.isEmpty) {
+        throw const FormatException('The selected file has no audio streams.');
+      }
+    } catch (error) {
+      if (mounted) _showFailure(error);
+    } finally {
+      if (mounted) setState(() => _working = false);
+    }
+  }
+
+  String _audioStreamLabel(SubtitleAudioStream stream) {
+    final details = [
+      if (stream.title.isNotEmpty) stream.title,
+      if (stream.language.isNotEmpty) stream.language,
+      if (stream.codec.isNotEmpty) stream.codec,
+      'stream ${stream.streamIndex}',
+    ].join(' · ');
+    return '${LocaleKeys.subtitleTranscriptionAudioTrack.trParams({
+          'number': '${stream.audioIndex + 1}',
+        })} · $details';
+  }
+
+  String? _currentLocalMediaPath() {
+    final media = VideoAndControlController.to.currentVideo.value;
+    if (media == null || media.sourceDevice != null) return null;
+    final location = media.playbackLocation ?? media.location;
+    final uri = Uri.tryParse(location);
+    if (uri != null && uri.scheme == 'file') return uri.toFilePath();
+    if (uri != null && uri.hasScheme) return null;
+    return path.normalize(path.absolute(location));
   }
 
   Future<void> _chooseModelFile() async {
@@ -234,11 +301,21 @@ class _SubtitleTranscriptionDialogState
   Future<void> _startRealtime() async {
     setState(() => _working = true);
     try {
+      final mediaPath = _currentLocalMediaPath();
+      if (mediaPath != null) {
+        final streams = await _service.listAudioStreams(mediaPath: mediaPath);
+        if (_audioStreamIndex >= streams.length) {
+          throw const FormatException(
+            'The selected audio stream is unavailable in the current media.',
+          );
+        }
+      }
       await _saveSettings();
       await LiveSubtitleTranscriptionController.to.start(
         executable: _executableController.text,
         modelPath: _modelController.text,
         language: _language,
+        audioStreamIndex: _audioStreamIndex < 0 ? 0 : _audioStreamIndex,
       );
     } catch (error) {
       if (mounted) _showFailure(error);
@@ -302,6 +379,14 @@ class _SubtitleTranscriptionDialogState
       if (mediaPath.isEmpty || !await File(mediaPath).exists()) {
         throw const FormatException('Choose an existing audio or video file.');
       }
+      if (_audioStreamIndex >= 0) {
+        final streams = await _service.listAudioStreams(mediaPath: mediaPath);
+        if (_audioStreamIndex >= streams.length) {
+          throw const FormatException(
+            'The selected audio stream is unavailable in this file.',
+          );
+        }
+      }
       if (_engine == _TranscriptionEngine.openAi && !_allowRemoteUpload) {
         throw const FormatException(
           'Confirm that you want to send extracted audio to OpenAI.',
@@ -336,6 +421,7 @@ class _SubtitleTranscriptionDialogState
       final audioPath = await _service.extractAudio(
         mediaPath: mediaPath,
         outputPath: '${temporaryDirectory.path}/audio.mp3',
+        audioStreamIndex: _audioStreamIndex < 0 ? null : _audioStreamIndex,
       );
       final outputBase = '${temporaryDirectory.path}/transcription';
       final language = _language;
@@ -432,6 +518,11 @@ class _SubtitleTranscriptionDialogState
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
+    final visibleAudioStreamIndex = _audioStreams.any(
+      (stream) => stream.audioIndex == _audioStreamIndex,
+    )
+        ? _audioStreamIndex
+        : -1;
     return Dialog(
       backgroundColor: RpColors.gray_900,
       child: SizedBox(
@@ -454,6 +545,12 @@ class _SubtitleTranscriptionDialogState
                       const SizedBox(height: 12),
                       TextField(
                         controller: _mediaController,
+                        onChanged: (_) {
+                          setState(() {
+                            _audioStreams = const [];
+                            _audioStreamIndex = -1;
+                          });
+                        },
                         decoration: InputDecoration(
                           labelText: LocaleKeys.subtitleTranscriptionMedia.tr,
                           suffixIcon: IconButton(
@@ -461,6 +558,53 @@ class _SubtitleTranscriptionDialogState
                             icon: const Icon(Icons.folder_open),
                           ),
                         ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: DropdownButtonFormField<int>(
+                              initialValue: visibleAudioStreamIndex,
+                              decoration: InputDecoration(
+                                labelText:
+                                    LocaleKeys.subtitleTranscriptionAudio.tr,
+                              ),
+                              items: [
+                                DropdownMenuItem(
+                                  value: -1,
+                                  child: Text(
+                                    LocaleKeys
+                                        .subtitleTranscriptionAudioAutomatic.tr,
+                                  ),
+                                ),
+                                for (final stream in _audioStreams)
+                                  DropdownMenuItem(
+                                    value: stream.audioIndex,
+                                    child: Text(
+                                      _audioStreamLabel(stream),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                              ],
+                              onChanged: _working
+                                  ? null
+                                  : (value) {
+                                      if (value != null) {
+                                        setState(
+                                          () => _audioStreamIndex = value,
+                                        );
+                                      }
+                                    },
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          IconButton(
+                            tooltip:
+                                LocaleKeys.subtitleTranscriptionInspectAudio.tr,
+                            onPressed: _working ? null : _inspectAudioStreams,
+                            icon: const Icon(Icons.search),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 12),
                       DropdownButtonFormField<_TranscriptionEngine>(

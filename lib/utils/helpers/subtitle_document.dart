@@ -134,6 +134,24 @@ class SubtitleDocument {
           if (part is _SubtitleCuePart) part.cue,
       ];
 
+  void shiftAllCues(int milliseconds) {
+    final documentCues = cues;
+    for (final cue in documentCues) {
+      final start = cue.startMilliseconds + milliseconds;
+      final end = cue.endMilliseconds + milliseconds;
+      if (start < 0 || end < start) {
+        throw const FormatException(
+          'The shift would create an invalid cue time range.',
+        );
+      }
+    }
+    for (final cue in documentCues) {
+      cue
+        ..startMilliseconds += milliseconds
+        ..endMilliseconds += milliseconds;
+    }
+  }
+
   static SubtitleDocument parse(
     String contents, {
     required SubtitleDocumentFormat format,

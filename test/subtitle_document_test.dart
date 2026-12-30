@@ -78,6 +78,26 @@ void main() {
     expect(document.serialize(), contains('[V4+ Styles]'));
   });
 
+  test('cue shifts preserve structure and reject invalid time ranges', () {
+    const source = '1\n00:00:01,000 --> 00:00:02,000\nHello';
+    final document = SubtitleDocument.parse(
+      source,
+      format: SubtitleDocumentFormat.srt,
+    );
+
+    document.shiftAllCues(500);
+    expect(
+      document.serialize(),
+      '1\n00:00:01,500 --> 00:00:02,500\nHello',
+    );
+
+    expect(() => document.shiftAllCues(-2000), throwsFormatException);
+    expect(
+      document.serialize(),
+      '1\n00:00:01,500 --> 00:00:02,500\nHello',
+    );
+  });
+
   test('SSA cues can be added and deleted while retaining their format fields',
       () {
     const source = '[Events]\nFormat: Marked, Start, End, Style, Name, '

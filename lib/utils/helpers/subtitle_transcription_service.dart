@@ -10,6 +10,7 @@ class SubtitleTranscriptionService {
   static const maximumRemoteAudioBytes = 24 * 1024 * 1024;
   static const defaultLiveChunkDuration = Duration(seconds: 5);
   static const liveChunkOverlap = Duration(milliseconds: 700);
+  static const maximumAudioStreamIndex = 99;
   static const whisperModelVariants = [
     'tiny',
     'tiny.en',
@@ -127,10 +128,71 @@ class SubtitleTranscriptionService {
     SubtitleTranscriptionLanguage('yue', 'Cantonese'),
   ];
 
+  Future<List<SubtitleAudioStream>> listAudioStreams({
+    required String mediaPath,
+  }) async {
+    final mediaFile = File(mediaPath);
+    if (mediaPath.trim().isEmpty || !await mediaFile.exists()) {
+      throw const FormatException('Choose an existing local media file.');
+    }
+    final result = await Process.run(
+      'ffprobe',
+      [
+        '-v',
+        'error',
+        '-select_streams',
+        'a',
+        '-show_entries',
+        'stream=index,codec_name:stream_tags=language,title',
+        '-of',
+        'json',
+        mediaPath,
+      ],
+      runInShell: false,
+    );
+    if (result.exitCode != 0) {
+      throw StateError(
+        'ffprobe could not list audio streams: ${_shortError(result.stderr)}',
+      );
+    }
+    return parseAudioStreams(result.stdout as String);
+  }
+
+  static List<SubtitleAudioStream> parseAudioStreams(String json) {
+    final decoded = jsonDecode(json);
+    final streams = decoded is Map ? decoded['streams'] : null;
+    if (streams is! List) {
+      throw const FormatException('ffprobe returned an invalid stream list.');
+    }
+    final audioStreams = <SubtitleAudioStream>[];
+    for (final stream in streams) {
+      if (stream is! Map || stream['index'] is! int) continue;
+      final tags = stream['tags'];
+      audioStreams.add(
+        SubtitleAudioStream(
+          audioIndex: audioStreams.length,
+          streamIndex: stream['index'] as int,
+          codec: stream['codec_name'] is String
+              ? stream['codec_name'] as String
+              : '',
+          language: tags is Map && tags['language'] is String
+              ? tags['language'] as String
+              : '',
+          title: tags is Map && tags['title'] is String
+              ? tags['title'] as String
+              : '',
+        ),
+      );
+    }
+    return audioStreams;
+  }
+
   Future<String> extractAudio({
     required String mediaPath,
     required String outputPath,
+    int? audioStreamIndex,
   }) async {
+    _validateAudioStreamIndex(audioStreamIndex);
     final result = await Process.run(
       'ffmpeg',
       [
@@ -139,6 +201,7 @@ class SubtitleTranscriptionService {
         'error',
         '-i',
         mediaPath,
+        if (audioStreamIndex != null) ...['-map', '0:a:$audioStreamIndex'],
         '-vn',
         '-ac',
         '1',
@@ -168,10 +231,12 @@ class SubtitleTranscriptionService {
     required String outputPath,
     required Duration start,
     required Duration duration,
+    int audioStreamIndex = 0,
   }) async {
     if (start.isNegative || duration <= Duration.zero) {
       throw RangeError('Audio segment start and duration must be positive.');
     }
+    _validateAudioStreamIndex(audioStreamIndex);
     final result = await Process.run(
       'ffmpeg',
       [
@@ -185,7 +250,7 @@ class SubtitleTranscriptionService {
         '-t',
         (duration.inMilliseconds / 1000).toStringAsFixed(3),
         '-map',
-        '0:a:0',
+        '0:a:$audioStreamIndex',
         '-vn',
         '-ac',
         '1',
@@ -204,11 +269,24 @@ class SubtitleTranscriptionService {
         '${_shortError(result.stderr)}',
       );
     }
+
     final file = File(outputPath);
     if (!await file.exists() || await file.length() == 0) {
       throw StateError('ffmpeg produced an empty audio segment.');
     }
+
     return outputPath;
+  }
+
+  static void _validateAudioStreamIndex(int? index) {
+    if (index != null && (index < 0 || index > maximumAudioStreamIndex)) {
+      throw RangeError.range(
+        index,
+        0,
+        maximumAudioStreamIndex,
+        'audioStreamIndex',
+      );
+    }
   }
 
   Future<String> runWhisperCpp({
@@ -391,6 +469,32 @@ class SubtitleTranscriptionLanguage {
 
   final String code;
   final String name;
+}
+
+class SubtitleAudioStream {
+  const SubtitleAudioStream({
+    required this.audioIndex,
+    required this.streamIndex,
+    required this.codec,
+    required this.language,
+    required this.title,
+  });
+
+  final int audioIndex;
+  final int streamIndex;
+  final String codec;
+  final String language;
+  final String title;
+
+  String get label {
+    final details = [
+      if (title.isNotEmpty) title,
+      if (language.isNotEmpty) language,
+      if (codec.isNotEmpty) codec,
+    ];
+    final description = details.isEmpty ? 'Audio' : details.join(' · ');
+    return 'Audio ${audioIndex + 1} (stream $streamIndex, $description)';
+  }
 }
 
 class TranscribedSubtitleCue {

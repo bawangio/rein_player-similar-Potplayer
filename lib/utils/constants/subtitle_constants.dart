@@ -22,6 +22,11 @@ class SubtitleConstants {
   static const double minFontSize = 8.0;
   static const double maxFontSize = 72.0;
   static const double defaultFontSize = 20.0;
+  static const double fontSizeStep = 1.0;
+
+  /// Additional letter-spacing range in logical pixels
+  static const double minLetterSpacing = -2.0;
+  static const double maxLetterSpacing = 8.0;
 
   /// Position adjustment step (in pixels)
   static const double positionStep = 5.0;

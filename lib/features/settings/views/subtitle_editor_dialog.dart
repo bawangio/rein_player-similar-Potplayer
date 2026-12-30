@@ -122,6 +122,88 @@ class _SubtitleEditorDialogState extends State<SubtitleEditorDialog> {
     }
   }
 
+  Future<void> _shiftAllCues() async {
+    final document = _document;
+    if (document == null || document.cues.isEmpty) return;
+    if (_selectedCue != null && !_isTimeRangeValid) {
+      RpSnackbar.warning(message: LocaleKeys.subtitleEditorInvalidTime.tr);
+      return;
+    }
+    final offsetController = TextEditingController(text: '500');
+    var invalidOffset = false;
+    final offset = await showDialog<int>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          backgroundColor: RpColors.gray_900,
+          title: Text(
+            LocaleKeys.subtitleEditorShiftAll.tr,
+            style: const TextStyle(color: RpColors.white),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: offsetController,
+                autofocus: true,
+                keyboardType: const TextInputType.numberWithOptions(
+                  signed: true,
+                ),
+                decoration: InputDecoration(
+                  labelText: LocaleKeys.subtitleEditorShiftOffset.tr,
+                  helperText: LocaleKeys.subtitleEditorShiftOffsetHelp.tr,
+                ),
+                onChanged: (_) => setDialogState(() => invalidOffset = false),
+              ),
+              if (invalidOffset)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      LocaleKeys.subtitleEditorShiftOffsetInvalid.tr,
+                      style: const TextStyle(color: RpColors.red),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(LocaleKeys.cancel.tr),
+            ),
+            FilledButton(
+              onPressed: () {
+                final milliseconds = int.tryParse(offsetController.text.trim());
+                if (milliseconds == null) {
+                  setDialogState(() => invalidOffset = true);
+                  return;
+                }
+                Navigator.pop(context, milliseconds);
+              },
+              child: Text(LocaleKeys.confirm.tr),
+            ),
+          ],
+        ),
+      ),
+    );
+    offsetController.dispose();
+    if (offset == null || !mounted) return;
+
+    try {
+      document.shiftAllCues(offset);
+      setState(() => _dirty = true);
+      _loadSelectedCue();
+    } on FormatException catch (error) {
+      RpSnackbar.error(
+        message: LocaleKeys.subtitleEditorShiftInvalid.trParams({
+          'error': error.message,
+        }),
+      );
+    }
+  }
+
   bool get _isTimeRangeValid {
     final start = parseSubtitleTimestamp(_startController.text);
     final end = parseSubtitleTimestamp(_endController.text);
@@ -266,6 +348,11 @@ class _SubtitleEditorDialogState extends State<SubtitleEditorDialog> {
                       tooltip: LocaleKeys.subtitleEditorDeleteCue.tr,
                       onPressed: _selectedCue == null ? null : _deleteCue,
                       icon: const Icon(Icons.delete_outline),
+                    ),
+                    IconButton(
+                      tooltip: LocaleKeys.subtitleEditorShiftAll.tr,
+                      onPressed: cues.isEmpty ? null : _shiftAllCues,
+                      icon: const Icon(Icons.schedule),
                     ),
                     const Spacer(),
                     TextButton(

@@ -56,6 +56,9 @@ void main() {
     expect(bindings['reopen_current_item'], LogicalKeyboardKey.keyY);
     expect(bindings['load_subtitle'], LogicalKeyboardKey.keyO);
     expect(bindings['reload_subtitle'], LogicalKeyboardKey.keyY);
+    expect(bindings['toggle_subtitle_bold'], LogicalKeyboardKey.keyB);
+    expect(bindings['increase_subtitle_size'], LogicalKeyboardKey.pageUp);
+    expect(bindings['decrease_subtitle_size'], LogicalKeyboardKey.pageDown);
     expect(bindings['open_screen_capture'], LogicalKeyboardKey.keyS);
     expect(bindings['open_browser_window'], LogicalKeyboardKey.f9);
     expect(bindings['open_control_panel'], LogicalKeyboardKey.f7);

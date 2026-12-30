@@ -71,6 +71,9 @@ class KeyboardPreferencesController extends GetxController {
     'reopen_current_item': LogicalKeyboardKey.keyY, // With Ctrl
     'load_subtitle': LogicalKeyboardKey.keyO, // With Alt
     'reload_subtitle': LogicalKeyboardKey.keyY, // With Ctrl+Alt
+    'toggle_subtitle_bold': LogicalKeyboardKey.keyB, // With Alt
+    'increase_subtitle_size': LogicalKeyboardKey.pageUp, // With Alt
+    'decrease_subtitle_size': LogicalKeyboardKey.pageDown, // With Alt
     'open_screen_capture': LogicalKeyboardKey.keyS, // With Ctrl
     'open_browser_window': LogicalKeyboardKey.f9,
     'open_control_panel': LogicalKeyboardKey.f7,
@@ -165,6 +168,9 @@ class KeyboardPreferencesController extends GetxController {
         'reopen_current_item': LocaleKeys.kbdReopenCurrentItem.tr,
         'load_subtitle': LocaleKeys.kbdLoadSubtitle.tr,
         'reload_subtitle': LocaleKeys.kbdReloadSubtitle.tr,
+        'toggle_subtitle_bold': LocaleKeys.kbdToggleSubtitleBold.tr,
+        'increase_subtitle_size': LocaleKeys.kbdIncreaseSubtitleSize.tr,
+        'decrease_subtitle_size': LocaleKeys.kbdDecreaseSubtitleSize.tr,
         'open_screen_capture': LocaleKeys.kbdOpenScreenCapture.tr,
         'open_browser_window': LocaleKeys.kbdBrowserWindow.tr,
         'open_control_panel': LocaleKeys.kbdOpenControlPanel.tr,
@@ -346,6 +352,9 @@ class KeyboardPreferencesController extends GetxController {
     'open_remote': 4,
     'load_subtitle': 4,
     'add_current_item_to_favorites': 4,
+    'toggle_subtitle_bold': 4,
+    'increase_subtitle_size': 4,
+    'decrease_subtitle_size': 4,
   };
 
   int _modifierMask(String action) => _modifierMasks[action] ?? 0;

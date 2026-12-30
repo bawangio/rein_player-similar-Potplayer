@@ -8,6 +8,21 @@ import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
 
 void main() {
+  test('subtitle loading codepage preserves mpv auto decoding by default', () {
+    final defaults = Settings.fromJson({});
+    expect(defaults.subtitleCodepage, 'auto');
+
+    final restored = Settings.fromJson(
+      Settings(subtitleCodepage: 'cp1252').toJson(),
+    );
+    expect(restored.subtitleCodepage, 'cp1252');
+    expect(
+      Settings.fromJson({RpKeysConstants.subtitleCodepageKey: 'utf-8'})
+          .subtitleCodepage,
+      'utf-8',
+    );
+  });
+
   test('playback preferences default to behavior-preserving values', () {
     final settings = Settings();
 

@@ -471,6 +471,30 @@ class NativePlaybackBackendController extends GetxController {
     );
   }
 
+  Future<void> loadExternalSubtitle(String filePath) async {
+    if (!Platform.isLinux) {
+      throw UnsupportedError(
+          'External native subtitles are supported on Linux.');
+    }
+    if (_backend == null || _backend == PlaybackBackendKind.mpv) {
+      throw StateError('Select the GStreamer or VLC backend first.');
+    }
+    if (!hasOpenedMedia) {
+      throw StateError('Open media before loading an external subtitle.');
+    }
+    if (filePath.trim().isEmpty || !await File(filePath).exists()) {
+      throw ArgumentError.value(
+          filePath, 'filePath', 'Subtitle file not found.');
+    }
+    final loaded = await _channel.invokeMethod<bool>(
+      'loadExternalSubtitle',
+      {'path': File(filePath).absolute.path},
+    );
+    if (loaded != true) {
+      throw StateError('The native backend could not load the subtitle.');
+    }
+  }
+
   Future<void> setSubtitleDelay(double seconds) async {
     if (!seconds.isFinite || seconds.abs() > 3600) {
       throw RangeError.range(seconds, -3600, 3600, 'seconds');

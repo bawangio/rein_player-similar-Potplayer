@@ -9,6 +9,7 @@ import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/core/subtitle_credentials_store.dart';
 import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
+import 'package:rein_player/utils/helpers/ass_subtitle_text_translation.dart';
 import 'package:rein_player/utils/helpers/subtitle_document.dart';
 import 'package:rein_player/utils/helpers/subtitle_manual_sites.dart';
 import 'package:rein_player/utils/helpers/subtitle_translation_api.dart';
@@ -111,7 +112,7 @@ class _SubtitleTranslationDialogState extends State<SubtitleTranslationDialog> {
       await _saveSettings();
       final selection = await FilePicker.platform.pickFiles(
         type: FileType.custom,
-        allowedExtensions: const ['srt', 'vtt'],
+        allowedExtensions: const ['srt', 'vtt', 'ass', 'ssa'],
         allowMultiple: false,
       );
       final inputPath = selection?.files.single.path;
@@ -130,10 +131,34 @@ class _SubtitleTranslationDialogState extends State<SubtitleTranslationDialog> {
         throw const FormatException('The selected subtitle has no text cues.');
       }
 
+      final isAss = format == SubtitleDocumentFormat.ass ||
+          format == SubtitleDocumentFormat.ssa;
+      final protectedAssTexts = <int, AssSubtitleTextTranslation>{};
+      final translatableIndexes = <int>[];
+      final texts = <String>[];
+      for (final index in indexes) {
+        if (isAss) {
+          final protected = AssSubtitleTextTranslation.protect(
+            cues[index].text,
+            cueIndex: index,
+          );
+          if (!protected.hasTranslatableText) continue;
+          protectedAssTexts[index] = protected;
+          texts.add(protected.text);
+        } else {
+          texts.add(cues[index].text);
+        }
+        translatableIndexes.add(index);
+      }
+      if (texts.isEmpty) {
+        throw const FormatException(
+            'The selected subtitle has no translatable text.');
+      }
+
       api = SubtitleTranslationApi();
       final translated = await api.translate(
         provider: _provider,
-        texts: [for (final index in indexes) cues[index].text],
+        texts: texts,
         targetLanguage: _targetController.text,
         sourceLanguage: _sourceController.text.trim().isEmpty
             ? 'auto'
@@ -143,15 +168,18 @@ class _SubtitleTranslationDialogState extends State<SubtitleTranslationDialog> {
         model: _modelController.text,
         regionOrFolderId: _regionController.text,
       );
-      for (var index = 0; index < indexes.length; index++) {
-        cues[indexes[index]].text = translated[index];
+      for (var index = 0; index < translatableIndexes.length; index++) {
+        final cueIndex = translatableIndexes[index];
+        cues[cueIndex].text =
+            protectedAssTexts[cueIndex]?.restore(translated[index]) ??
+                translated[index];
       }
 
       final originalName = inputPath.split('/').last;
       final savePath = await FilePicker.platform.saveFile(
         fileName: 'translated_$originalName',
         type: FileType.custom,
-        allowedExtensions: const ['srt', 'vtt'],
+        allowedExtensions: [format.extension],
       );
       if (savePath == null) return;
       final extension = format.extension;

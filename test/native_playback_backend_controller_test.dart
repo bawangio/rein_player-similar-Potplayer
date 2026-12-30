@@ -93,6 +93,26 @@ void main() {
     controller.onClose();
   });
 
+  test('loads an external subtitle on a native Linux backend', () async {
+    final subtitleFile = File('${storageDirectory.path}/native-subtitle.srt');
+    await subtitleFile.writeAsString(
+      '1\n00:00:01,000 --> 00:00:02,000\nHello',
+    );
+    final controller = NativePlaybackBackendController();
+    await controller.setBackend(PlaybackBackendKind.gstreamer);
+    await controller.open('/tmp/video.mp4');
+    await controller.loadExternalSubtitle(subtitleFile.path);
+
+    expect(
+      calls
+          .lastWhere((call) => call.method == 'loadExternalSubtitle')
+          .arguments,
+      {'path': subtitleFile.path},
+    );
+    controller.onClose();
+    await subtitleFile.delete();
+  }, skip: !Platform.isLinux);
+
   test('passes Linux live capture rate and smoothing settings to native code',
       () async {
     final controller = NativePlaybackBackendController();

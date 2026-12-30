@@ -495,11 +495,13 @@ class SettingsController extends GetxController {
   Future<void> updateSubtitleLoadingPreferences({
     required SubtitleAutoLoadMode autoLoadMode,
     required String preferredLanguages,
+    required String codepage,
     required List<String> searchPaths,
     required bool autoReload,
   }) async {
     settings.subtitleAutoLoadMode = autoLoadMode;
     settings.subtitlePreferredLanguages = preferredLanguages;
+    settings.subtitleCodepage = codepage;
     settings.subtitleSearchPaths = List.of(searchPaths);
     settings.subtitleAutoReload = autoReload;
     await _saveSettings();

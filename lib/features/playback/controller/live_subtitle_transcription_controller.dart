@@ -33,6 +33,7 @@ class LiveSubtitleTranscriptionController extends GetxController {
   String _executable = '';
   String _modelPath = '';
   String _language = 'auto';
+  int _audioStreamIndex = 0;
   int _nextChunkStartMilliseconds = 0;
   int? _lastPositionMilliseconds;
   int _session = 0;
@@ -51,6 +52,7 @@ class LiveSubtitleTranscriptionController extends GetxController {
     required String executable,
     required String modelPath,
     required String language,
+    required int audioStreamIndex,
   }) async {
     if (isActive.value) {
       throw StateError('Real-time transcription is already running.');
@@ -69,6 +71,16 @@ class LiveSubtitleTranscriptionController extends GetxController {
     if (modelPath.trim().isEmpty || !await File(modelPath).exists()) {
       throw const FormatException('Choose an existing whisper.cpp model file.');
     }
+    if (audioStreamIndex < 0 ||
+        audioStreamIndex >
+            SubtitleTranscriptionService.maximumAudioStreamIndex) {
+      throw RangeError.range(
+        audioStreamIndex,
+        0,
+        SubtitleTranscriptionService.maximumAudioStreamIndex,
+        'audioStreamIndex',
+      );
+    }
     if (RegExp(r'\.en(?:\.|$)', caseSensitive: false)
             .hasMatch(path.basename(modelPath)) &&
         language != 'auto' &&
@@ -85,6 +97,12 @@ class LiveSubtitleTranscriptionController extends GetxController {
     final mediaPath = _resolveLocalMediaPath(video);
     if (!await File(mediaPath).exists()) {
       throw StateError('The current local media file is unavailable.');
+    }
+    final audioStreams = await _service.listAudioStreams(mediaPath: mediaPath);
+    if (audioStreams.isEmpty || audioStreamIndex >= audioStreams.length) {
+      throw const FormatException(
+        'The selected audio stream is unavailable in the current media.',
+      );
     }
     final position = ControlsController.to.videoPosition.value;
     if (position == null) {
@@ -120,6 +138,7 @@ class LiveSubtitleTranscriptionController extends GetxController {
     _executable = executable.trim();
     _modelPath = modelPath.trim();
     _language = language;
+    _audioStreamIndex = audioStreamIndex;
     _nextChunkStartMilliseconds = position.inMilliseconds;
     _lastPositionMilliseconds = position.inMilliseconds;
     _cues.clear();
@@ -243,6 +262,7 @@ class LiveSubtitleTranscriptionController extends GetxController {
       outputPath: audioPath,
       start: Duration(milliseconds: startMilliseconds),
       duration: audioDuration,
+      audioStreamIndex: _audioStreamIndex,
     );
     final srt = await _service.runWhisperCpp(
       executable: _executable,

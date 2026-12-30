@@ -10,11 +10,52 @@ diambil, bukan bukti default pabrik PotPlayer maupun default Rein Player.
 Pemilih berkas dan API render Windows tidak dianggap sebagai persyaratan paket
 Linux `.deb`.
 
+### Cakupan setiap halaman
+
+Pemetaan berikut mencakup semua 123 halaman. Rentang yang beririsan
+menunjukkan halaman yang memuat lebih dari satu menu/dialog atau toolbar.
+
+| Halaman | Isi screenshot |
+|---:|---|
+| 1 | Menu utama Subtitles, status beberapa toggle, dan submenu yang tersedia |
+| 2–6 | Pemilih berkas subtitle Windows, filter Subtitle files / All files, serta variasi tampilan file |
+| 7–9 | Browse/Edit/Sync Subtitles dan jendela browser/editor |
+| 10 | Subtitle Input: Direct input atau Line/File input |
+| 11–24 | Font renderer, menu style, Font Settings, dan Subtitle Font Style Settings |
+| 25–27 | Language/Sync/Other, pilihan track/bahasa, serta Subtitle Saving |
+| 28–32 | Stereo 3D Subtitle Mode dan Fade/3D/Location settings |
+| 33–45 | Subtitle Searching, uploader/downloader, metadata, dan online-search settings |
+| 46–59 | Online Subtitle Translation, provider, bahasa, dan pengaturan API |
+| 60–71 | Create subtitles from audio: engine, model, bahasa, parameter, dan pengaturan batch |
+| 72–83 | Pilihan real-time transcription, condition, engine/model, bahasa, dan alignment; sebagian screenshot juga menunjukkan menu transcription batch |
+| 84–96 | Subtitle Processing Settings, termasuk output, rendering, pemrosesan file, texture, dan buffer; browser juga terlihat pada pp. 93–96 |
+| 97–123 | Browser/toolbar: sync, navigasi cue, edit, insert/delete, pilihan track, serta saving |
+
 Fitur yang bertumpang-tindih digabung di gap analysis: menu utama juga tampak
 di `Main.pdf` pp. 3–14; tab Subtitles Browser ada di `Tools.pdf` p. 6;
 pengulangan bagian subtitle ada di `Playback.pdf` pp. 57–59; dan alur buka
 subtitle juga dirujuk `Open.pdf` p. 1. Rujukan ini bukan implementasi tambahan
 yang terpisah.
+
+### Nilai default dan keadaan yang terlihat
+
+Screenshot tidak memberi penanda yang membedakan nilai pabrik dari perubahan
+pengguna, profil, atau keadaan saat capture. Karena itu nilai yang disebut
+sebagai terpilih/tercentang di bawah adalah **keadaan screenshot**, bukan
+default PotPlayer yang terverifikasi. Default Rein Player yang dapat diverifikasi
+dari model/settings source dicatat terpisah di bagian perbandingan.
+
+| Area | Keadaan yang tampak di screenshot | Batas kesimpulan |
+|---|---|---|
+| Menu utama | Show/Hide Subtitles aktif; Display bitmap subtitles outside the video aktif; Display text subtitles inside the video terpilih; opsi display lain yang dicatat di bawah tampak tidak aktif | Hanya keadaan menu pada p. 1 |
+| Font/style | GDI pada p. 11; bold dan Align Center pada pp. 12–13; contoh Segoe UI/Bold/18/putih/Western pada p. 14 | Bukan default pabrik; halaman pengaturan menampilkan contoh yang bisa diedit |
+| Language/sync | Subtitle priority Default; posisi subtitle kedua 5%; Remember subtitle track selections aktif pada pp. 25–26; angka 0.5/5/50 sec ditampilkan sebagai pilihan step | Screenshot tidak membuktikan nilai sync runtime atau konfigurasi reset |
+| Saving | Save translation when saving subtitles aktif pada pp. 27, 95, dan 114 | Keadaan checkbox pada screenshot |
+| Stereo 3D | Disable, scale after output, Move Right, dan auto-detect tampak terpilih pada pp. 28–32; fade/depth override tidak aktif | Bukan default global yang terverifikasi |
+| Search | Auto search Never, after search Do nothing, dan exact filename matching aktif pada pp. 36–38 | Keadaan dialog saat screenshot |
+| Translation | Do not use, Show translation only, Google Translate, Auto detect ke English pada p. 50 | Keadaan dialog saat screenshot |
+| Transcription | Faster-Whisper-XXL/tiny/Auto dan auto-start bila belum ada subtitle tampak pada p. 66; real-time condition Not used dan Vulkan/tiny/Auto tampak pada pp. 72–83 | Pilihan engine bukan jaminan dukungan di Linux atau default PotPlayer |
+| Processing | Nilai p. 85 dan pilihan texture/buffer yang tampak dirinci di bagian pp. 84–96 | Tidak semua screenshot menampilkan konfigurasi yang sama |
 
 ## Menu Subtitles dan pintasan (pp. 1–10)
 
@@ -161,8 +202,8 @@ terakses, sehingga keberhasilan pencarian hash langsung dengan layanan belum
 terkonfirmasi.
 Kredensial disimpan di keyring Linux. Upload, provider lain, dan keseluruhan
 Browser/settings pada screenshot belum tersedia. Pemutaran file subtitle
-eksternal hasil unduhan tetap dibatasi kemampuan backend; pemuatan langsung
-hanya tersedia di mpv.
+eksternal hasil unduhan didukung mpv, GStreamer, dan VLC untuk file lokal;
+pemuatan URL tetap mpv-only.
 
 Pintasan browser manual tersedia untuk Napisy24, Podnapisi, SubDL, Titlovi,
 dan kemungkinan pasangan YSUB/YIFY. Tautan hanya membuka situs eksternal;
@@ -192,14 +233,16 @@ Menu dan dialog **Online Subtitle Translation** menyediakan:
   source **Auto detect**, target **English**. Ini keadaan screenshot, bukan
   default yang diverifikasi.
 
-**Status Linux saat ini:** menu menyediakan terjemahan file SRT/VTT dengan
+**Status Linux saat ini:** menu menyediakan terjemahan file SRT/VTT/ASS/SSA dengan
 Microsoft Translator, DeepL, Google Translate, LibreTranslate, LM Studio
 (OpenAI-compatible), Yandex Cloud Translate, atau endpoint manual yang
 kompatibel dengan LibreTranslate. Pilihan pengguna/API credentials disimpan
 secara lokal atau di keyring Linux; terjemahan bersifat opt-in dan disimpan
-sebagai file baru tanpa mengubah timing/metadata. Terjemahan otomatis/real-time
-dan ASS/SSA belum didukung. Papago tidak ditawarkan karena layanan Translation
-API resminya dihentikan pada 29 Februari 2024. Pintasan browser manual tersedia
+sebagai file baru tanpa mengubah timing/metadata. Penanda format ASS/SSA dan
+escape baris diproteksi dan diverifikasi; jika provider mengubah atau
+mengurutkan ulang token, penyimpanan dibatalkan. Terjemahan otomatis/real-time
+belum didukung. Papago tidak ditawarkan karena layanan Translation API
+resminya dihentikan pada 29 Februari 2024. Pintasan browser manual tersedia
 untuk Bing, DeepL, Google Translate, LibreTranslate, LM Studio, Papago, dan
 Yandex; pintasan tersebut tidak mengirim isi file dari Rein Player. Situs
 LM Studio adalah situs aplikasi lokalnya, bukan layanan terjemahan web;
@@ -310,17 +353,24 @@ dan toolbar. Tooltip toolbar (pp. 97–104, 108–113) menunjukkan:
 
 - [`subtitle_controller.dart`](../../lib/features/playback/controller/subtitle_controller.dart)
   memuat satu subtitle manual dengan ekstensi SRT, VTT, ASS, atau SSA pada
-  backend mpv; reload, enable/disable, dan combine dua atau lebih SRT/WebVTT
-  juga tersedia. External loading dan combining menolak backend selain mpv.
+  mpv, GStreamer, dan VLC; reload, enable/disable, dan combine dua atau lebih
+  SRT/WebVTT tersedia pada mpv. URL dan combining tetap mpv-only. GStreamer
+  memakai playbin `suburi`, sementara VLC memakai libVLC `add_slave`; sumber
+  live dikecualikan.
 - [`subtitle_settings_modal.dart`](../../lib/features/settings/views/subtitle_settings_modal.dart)
   dan
   [`subtitle_styling_controller.dart`](../../lib/features/settings/controller/subtitle_styling_controller.dart)
   menyimpan pilihan keluarga/ukuran font, posisi, alignment, warna teks/latar,
-  dan outline width. UI styling tersedia pada jalur mpv di
+    outline width, Bold/Italic/Underline/Strikethrough, dan letter spacing.
+    Default tambahan tidak mengubah style lama. Pintasan remappable `Alt+B`,
+    `Alt+PageUp`, dan `Alt+PageDown` tersedia untuk bold dan ukuran font.
+    UI styling diterapkan pada jalur mpv dan overlay subtitle hasil transkripsi
+    real-time; backend native lain mungkin tidak mengikuti style Flutter. UI
+    styling tersedia pada jalur mpv di
   [`video_screen.dart`](../../lib/features/playback/views/video_screen.dart).
 - Menu Linux sekarang menampilkan track subtitle yang tersedia dan pilihan
-  otomatis pada mpv, serta tindakan sync -0,5/+0,5 detik dan reset pada ketiga
-  backend. mpv memakai `sub-delay`; GStreamer memakai properti playbin
+  otomatis pada mpv, serta tindakan sync ±0,5/±5/±50 detik dan reset pada
+  ketiga backend. Tombol dan shortcut lama tetap ±0,5 detik. mpv memakai `sub-delay`; GStreamer memakai properti playbin
   `current-text`/`subtitle-offset`; VLC memakai API libVLC `spu`/`spu_delay`.
   Menu ada di
   [`menu_items.dart`](../../lib/features/settings/views/menu/menu_items.dart),
@@ -332,7 +382,9 @@ dan toolbar. Tooltip toolbar (pp. 97–104, 108–113) menunjukkan:
   otomatis (off, nama file persis, nama serupa/default, semua subtitle dalam
   folder) dan urutan kode bahasa pilihan, disimpan dalam pengaturan aplikasi
   dan diterapkan ke mpv saat membuka item berikutnya. Backend GStreamer/VLC
-  tidak mendukung kontrol ini. Folder pencarian tambahan disimpan untuk mpv
+  tidak mendukung kontrol ini. Pemilih encoding eksternal mpv menyediakan Auto
+  (default setara deteksi backend), UTF-8, Windows-1250/1251/1252, GB18030,
+  Big5, Shift-JIS, EUC-KR, dan ISO-8859-1. Folder pencarian tambahan disimpan untuk mpv
   dan ditambahkan ke `sub-file-paths` yang sudah ada; daftar default kosong.
   Opsi **Reload selected subtitle when changed** default nonaktif dan
   memantau file subtitle eksternal yang dimuat manual (termasuk file gabungan)
@@ -348,16 +400,21 @@ dan toolbar. Tooltip toolbar (pp. 97–104, 108–113) menunjukkan:
   Serializer mempertahankan metadata dan field format yang tidak diedit.
   **Subtitle Browser** kini menampilkan cue file secara read-only, mencari teks,
   melompatkan playback ke cue terpilih, dan menyorot cue yang sesuai posisi
-  playback. Browser tidak mengganti track subtitle aktif. Pemilihan beberapa
-  track, sync per-cue, preview/edit terintegrasi, pilihan encoding, dan save
-  subtitle terjemahan masih belum tersedia.
+  playback. Editor menyediakan Shift all cue times memakai offset milidetik
+  bertanda, mengubah cue secara atomik dan menolak rentang waktu invalid.
+  Browser tidak mengganti track subtitle aktif. Menu juga dapat menyalin teks
+  cue mpv yang sedang terlihat; native GStreamer/VLC tidak mengekspos teks
+  tersebut ke Flutter. Pemilihan beberapa track, sync terhadap cue terpilih,
+  dan preview/edit terintegrasi masih belum tersedia.
 - Pencarian OpenSubtitles by title/language dan hash file lokal serta download
   dengan API key/akun pengguna tersedia, tetapi uploader, provider lain, dan
   UI Browser lengkap belum ada.
-- Terjemahan subtitle file SRT/VTT sudah mendukung Microsoft Translator,
+- Terjemahan subtitle file SRT/VTT/ASS/SSA sudah mendukung Microsoft Translator,
   DeepL, Google Translate, LibreTranslate, LM Studio, Yandex Cloud, dan endpoint
-  LibreTranslate-compatible manual. Papago tidak tersedia karena API-nya
-  dihentikan. Terjemahan ASS/SSA dan otomatis/real-time belum ada.
+  LibreTranslate-compatible manual. Penanda format ASS/SSA dan escape baris
+  diproteksi dan diverifikasi; jika provider mengubah/mengurutkan token,
+  penyimpanan dibatalkan. Papago tidak tersedia karena API-nya dihentikan;
+  terjemahan otomatis/real-time belum ada.
 - Transkripsi file mendukung whisper.cpp, CLI lokal kustom, dan OpenAI Whisper
   dengan ekstraksi ffmpeg; daftar model/bahasa sekarang dropdown. Transkripsi
   real-time memakai potongan dari file lokal serta overlay lintas-backend;
@@ -365,8 +422,12 @@ dan toolbar. Tooltip toolbar (pp. 97–104, 108–113) menunjukkan:
   di atas. Model/binary lokal harus disediakan sendiri.
 - Auto-load filename mode, preferensi bahasa, folder pencarian tambahan, dan
   auto-reload file eksternal yang dimuat manual kini tersedia untuk mpv.
-  Pemuatan ulang otomatis subtitle yang ditemukan mpv sendiri, pilihan
-  encoding, dan dukungan folder/reload untuk GStreamer/VLC belum tersedia.
+  Pemuatan ulang otomatis subtitle yang ditemukan mpv sendiri dan dukungan
+  folder/reload untuk GStreamer/VLC belum tersedia.
+- Transkripsi file dan real-time dapat memilih stream audio melalui metadata
+  `ffprobe`; default file tetap pilihan otomatis FFmpeg, sedangkan real-time
+  mempertahankan stream pertama jika tidak dipilih. File `ffprobe` berasal dari
+  dependensi apt `ffmpeg` yang sudah ada.
 - Style aplikasi memiliki font size default 20, posisi 0/0, putih, latar hitam
   semi-transparan, outline hitam 1.5, dan center alignment di model
   [`subtitle_settings.dart`](../../lib/features/settings/models/subtitle_settings.dart).
@@ -379,9 +440,10 @@ untuk UI/teks, serta mpv, GStreamer, atau VLC untuk decode dan output video.
 Pemilihan TV/HDMI/DisplayPort dikelola Display Settings desktop/compositor;
 aplikasi tidak mengubah mode DRM/KMS/XRandR/Wayland. Ini memberi fungsi setara
 untuk penggunaan sehari-hari, bukan implementasi API Windows yang sama.
-Subtitle eksternal dan preferensi auto-load saat ini masih dibatasi ke mpv;
-jangan mengubah alur pemuatan yang ada tanpa kebutuhan dan uji backend
-tersendiri.
+Subtitle eksternal lokal memakai API masing-masing backend; remote URL,
+preferensi auto-load, codepage yang dapat dipilih, serta watcher tetap mpv-only.
+Perubahan `suburi`/slave saat playback berjalan masih memerlukan validasi manual
+GStreamer/VLC.
 
 ## Paket dan dependensi
 

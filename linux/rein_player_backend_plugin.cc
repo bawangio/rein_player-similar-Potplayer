@@ -4938,6 +4938,50 @@ void on_method_call(FlMethodChannel* channel,
     }
     return;
   }
+  if (g_strcmp0(method, "loadExternalSubtitle") == 0) {
+    const gchar* path = get_string_argument(arguments, "path");
+    if (path == nullptr || *path == '\0' ||
+        !g_path_is_absolute(path) ||
+        !g_file_test(path, G_FILE_TEST_IS_REGULAR)) {
+      respond_error(call, "invalid_argument",
+                    "Choose an existing absolute subtitle file path.");
+      return;
+    }
+    GError* error = nullptr;
+    gchar* uri = g_filename_to_uri(path, nullptr, &error);
+    if (uri == nullptr) {
+      respond_error(call, "subtitle_load_failed",
+                    error == nullptr ? "Could not convert subtitle path to URI."
+                                     : error->message);
+      g_clear_error(&error);
+      return;
+    }
+    bool success = false;
+    if (plugin->backend == Backend::kGStreamer &&
+        plugin->pipeline != nullptr && !plugin->live_screen_capture &&
+        !plugin->live_v4l2_audio_capture) {
+      GParamSpec* property = g_object_class_find_property(
+          G_OBJECT_GET_CLASS(plugin->pipeline), "suburi");
+      if (property != nullptr &&
+          (property->flags & G_PARAM_WRITABLE) != 0) {
+        g_object_set(plugin->pipeline, "suburi", uri, nullptr);
+        success = true;
+      }
+    } else if (plugin->backend == Backend::kVlc &&
+               plugin->vlc_player != nullptr) {
+      success = libvlc_media_player_add_slave(
+                    plugin->vlc_player, libvlc_media_slave_type_subtitle, uri,
+                    true) == 0;
+    }
+    g_free(uri);
+    if (!success) {
+      respond_error(call, "subtitle_load_failed",
+                    "The current native backend could not load the subtitle.");
+    } else {
+      respond(call, fl_value_new_bool(true));
+    }
+    return;
+  }
   if (g_strcmp0(method, "setSubtitleDelay") == 0) {
     FlValue* delay_value =
         arguments == nullptr

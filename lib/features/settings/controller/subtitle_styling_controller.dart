@@ -54,6 +54,41 @@ class SubtitleStylingController extends GetxController {
     await _saveSettings();
   }
 
+  Future<void> increaseFontSize() =>
+      updateFontSize(settings.value.fontSize + SubtitleConstants.fontSizeStep);
+
+  Future<void> decreaseFontSize() =>
+      updateFontSize(settings.value.fontSize - SubtitleConstants.fontSizeStep);
+
+  Future<void> updateBold(bool isBold) async {
+    settings.value = settings.value.copyWith(isBold: isBold);
+    await _saveSettings();
+  }
+
+  Future<void> updateItalic(bool isItalic) async {
+    settings.value = settings.value.copyWith(isItalic: isItalic);
+    await _saveSettings();
+  }
+
+  Future<void> updateUnderline(bool isUnderlined) async {
+    settings.value = settings.value.copyWith(isUnderlined: isUnderlined);
+    await _saveSettings();
+  }
+
+  Future<void> updateStrikethrough(bool isStrikethrough) async {
+    settings.value = settings.value.copyWith(isStrikethrough: isStrikethrough);
+    await _saveSettings();
+  }
+
+  Future<void> updateLetterSpacing(double letterSpacing) async {
+    final clampedSpacing = letterSpacing.clamp(
+      SubtitleConstants.minLetterSpacing,
+      SubtitleConstants.maxLetterSpacing,
+    );
+    settings.value = settings.value.copyWith(letterSpacing: clampedSpacing);
+    await _saveSettings();
+  }
+
   /// Move subtitle up
   Future<void> moveUp() async {
     final newPosition = (settings.value.verticalPosition -
@@ -149,37 +184,6 @@ class SubtitleStylingController extends GetxController {
 
   /// Get TextStyle for subtitles
   TextStyle getSubtitleTextStyle() {
-    return TextStyle(
-      fontFamily: settings.value.fontFamily,
-      fontSize: settings.value.fontSize,
-      color: settings.value.textColor,
-      backgroundColor: settings.value.backgroundColor,
-      shadows: [
-        Shadow(
-          offset:
-              Offset(settings.value.outlineWidth, settings.value.outlineWidth),
-          color: settings.value.outlineColor,
-          blurRadius: settings.value.outlineWidth,
-        ),
-        Shadow(
-          offset: Offset(
-              -settings.value.outlineWidth, -settings.value.outlineWidth),
-          color: settings.value.outlineColor,
-          blurRadius: settings.value.outlineWidth,
-        ),
-        Shadow(
-          offset:
-              Offset(settings.value.outlineWidth, -settings.value.outlineWidth),
-          color: settings.value.outlineColor,
-          blurRadius: settings.value.outlineWidth,
-        ),
-        Shadow(
-          offset:
-              Offset(-settings.value.outlineWidth, settings.value.outlineWidth),
-          color: settings.value.outlineColor,
-          blurRadius: settings.value.outlineWidth,
-        ),
-      ],
-    );
+    return settings.value.toTextStyle();
   }
 }

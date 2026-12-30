@@ -16,6 +16,7 @@ class RpKeysConstants {
   static const String subtitleAutoLoadModeKey = "subtitleAutoLoadMode";
   static const String subtitlePreferredLanguagesKey =
       "subtitlePreferredLanguages";
+  static const String subtitleCodepageKey = "subtitleCodepage";
   static const String discPreferredAudioLanguagesKey =
       "discPreferredAudioLanguages";
   static const String discSubtitlesEnabledKey = "discSubtitlesEnabled";
@@ -30,6 +31,11 @@ class RpKeysConstants {
   static const String subtitleAutoReloadKey = "subtitleAutoReload";
   static const String subtitleFontFamilyKey = "subtitleFontFamily";
   static const String subtitleFontSizeKey = "subtitleFontSize";
+  static const String subtitleBoldKey = "subtitleBold";
+  static const String subtitleItalicKey = "subtitleItalic";
+  static const String subtitleUnderlineKey = "subtitleUnderline";
+  static const String subtitleStrikethroughKey = "subtitleStrikethrough";
+  static const String subtitleLetterSpacingKey = "subtitleLetterSpacing";
   static const String subtitleVerticalPositionKey = "subtitleVerticalPosition";
   static const String subtitleHorizontalPositionKey =
       "subtitleHorizontalPosition";

@@ -24,6 +24,7 @@ import 'package:rein_player/features/playlist/controller/album_controller.dart';
 import 'package:rein_player/features/playlist/controller/playlist_controller.dart';
 import 'package:rein_player/features/playlist/models/playlist_sort.dart';
 import 'package:rein_player/features/settings/controller/keyboard_preferences_controller.dart';
+import 'package:rein_player/features/settings/controller/subtitle_styling_controller.dart';
 import 'package:rein_player/features/settings/views/about_dialog.dart';
 import 'package:rein_player/features/settings/views/control_panel_modal.dart';
 import 'package:rein_player/features/settings/views/keyboard_bindings_modal.dart';
@@ -232,6 +233,21 @@ class KeyboardController extends GetxController {
             currentKey == keyBindings['open_remote']) {
           PlaylistController.to.showAddRemoteNavigatorModal();
           return;
+        }
+        if (isAltPressed && !isCtrlPressed && !isShiftPressed) {
+          if (currentKey == keyBindings['toggle_subtitle_bold']) {
+            final styling = SubtitleStylingController.to;
+            await styling.updateBold(!styling.settings.value.isBold);
+            return;
+          }
+          if (currentKey == keyBindings['increase_subtitle_size']) {
+            await SubtitleStylingController.to.increaseFontSize();
+            return;
+          }
+          if (currentKey == keyBindings['decrease_subtitle_size']) {
+            await SubtitleStylingController.to.decreaseFontSize();
+            return;
+          }
         }
         if (isCtrlPressed &&
             !isShiftPressed &&

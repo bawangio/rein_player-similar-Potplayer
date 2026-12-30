@@ -2011,6 +2011,11 @@ List<RpMenuItem> get defaultMenuData {
           onTap: SubtitleController.to.disableSubtitle,
         ),
         RpMenuItem(
+          icon: Icons.copy,
+          text: LocaleKeys.menuCopyCurrentSubtitle.tr,
+          onTap: SubtitleController.to.copyCurrentSubtitleToClipboard,
+        ),
+        RpMenuItem(
           icon: Icons.settings,
           text: LocaleKeys.menuSubtitleSettings.tr,
           onTap: () {
@@ -2739,6 +2744,26 @@ List<RpMenuItem> _buildSubtitleSyncMenu(bool supportsMpvSubtitleControls) {
       icon: Icons.fast_forward,
       text: LocaleKeys.menuSubtitleSyncLater.tr,
       onTap: SubtitleController.to.showSubtitleLater,
+    ),
+    RpMenuItem(
+      icon: Icons.fast_rewind,
+      text: LocaleKeys.menuSubtitleSyncEarlier5.tr,
+      onTap: SubtitleController.to.showSubtitleEarlierByFiveSeconds,
+    ),
+    RpMenuItem(
+      icon: Icons.fast_forward,
+      text: LocaleKeys.menuSubtitleSyncLater5.tr,
+      onTap: SubtitleController.to.showSubtitleLaterByFiveSeconds,
+    ),
+    RpMenuItem(
+      icon: Icons.fast_rewind,
+      text: LocaleKeys.menuSubtitleSyncEarlier50.tr,
+      onTap: SubtitleController.to.showSubtitleEarlierByFiftySeconds,
+    ),
+    RpMenuItem(
+      icon: Icons.fast_forward,
+      text: LocaleKeys.menuSubtitleSyncLater50.tr,
+      onTap: SubtitleController.to.showSubtitleLaterByFiftySeconds,
     ),
     RpMenuItem(
       icon: Icons.restart_alt,

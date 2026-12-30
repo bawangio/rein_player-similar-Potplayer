@@ -139,6 +139,7 @@ class _LoadingTab extends StatefulWidget {
 
 class _LoadingTabState extends State<_LoadingTab> {
   late final TextEditingController _languagesController;
+  late String _codepage;
   late List<String> _searchPaths;
   late bool _autoReload;
 
@@ -148,6 +149,7 @@ class _LoadingTabState extends State<_LoadingTab> {
     _languagesController = TextEditingController(
       text: SettingsController.to.settings.subtitlePreferredLanguages,
     );
+    _codepage = SettingsController.to.settings.subtitleCodepage;
     _searchPaths = List.of(SettingsController.to.settings.subtitleSearchPaths);
     _autoReload = SettingsController.to.settings.subtitleAutoReload;
   }
@@ -168,6 +170,7 @@ class _LoadingTabState extends State<_LoadingTab> {
       await SettingsController.to.updateSubtitleLoadingPreferences(
         autoLoadMode: mode,
         preferredLanguages: languages,
+        codepage: _codepage,
         searchPaths: searchPaths,
         autoReload: _autoReload,
       );
@@ -287,6 +290,44 @@ class _LoadingTabState extends State<_LoadingTab> {
                   onSubmitted: (_) => _saveLoadingPreferences(mode),
                 ),
                 const SizedBox(height: 16),
+                DropdownButtonFormField<String>(
+                  initialValue: _codepage,
+                  dropdownColor: RpColors.gray_800,
+                  decoration: InputDecoration(
+                    labelText: LocaleKeys.subtitleCodepage.tr,
+                    helperText: LocaleKeys.subtitleCodepageHelp.tr,
+                    filled: true,
+                    fillColor: RpColors.gray_800,
+                    border: const OutlineInputBorder(),
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: 'auto', child: Text('Auto')),
+                    DropdownMenuItem(value: 'utf-8', child: Text('UTF-8')),
+                    DropdownMenuItem(
+                        value: 'cp1252', child: Text('Windows-1252')),
+                    DropdownMenuItem(
+                        value: 'cp1251', child: Text('Windows-1251')),
+                    DropdownMenuItem(
+                        value: 'cp1250', child: Text('Windows-1250')),
+                    DropdownMenuItem(value: 'gb18030', child: Text('GB18030')),
+                    DropdownMenuItem(value: 'big5', child: Text('Big5')),
+                    DropdownMenuItem(
+                        value: 'shift-jis', child: Text('Shift-JIS')),
+                    DropdownMenuItem(value: 'euc-kr', child: Text('EUC-KR')),
+                    DropdownMenuItem(
+                      value: 'iso-8859-1',
+                      child: Text('ISO-8859-1'),
+                    ),
+                  ],
+                  onChanged: supportsMpv
+                      ? (value) {
+                          if (value != null) {
+                            setState(() => _codepage = value);
+                          }
+                        }
+                      : null,
+                ),
+                const SizedBox(height: 16),
                 Text(
                   LocaleKeys.subtitleSearchPaths.tr,
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
@@ -387,6 +428,15 @@ class _FontTab extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Text(
+              LocaleKeys.subtitleStyleBackendHelp.tr,
+              style: const TextStyle(
+                color: RpColors.white_300,
+                fontSize: 12,
+              ),
+            ),
+            const SizedBox(height: 12),
+
             // Font Family
             Text(
               LocaleKeys.subtitleFont.tr,
@@ -458,6 +508,87 @@ class _FontTab extends StatelessWidget {
                         '${controller.settings.value.fontSize.toInt()}',
                         style: const TextStyle(color: RpColors.white),
                         textAlign: TextAlign.center,
+                      ),
+                    )),
+              ],
+            ),
+            const SizedBox(height: 24),
+
+            Obx(() => Column(
+                  children: [
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        LocaleKeys.subtitleBold.tr,
+                        style: const TextStyle(color: RpColors.white),
+                      ),
+                      value: controller.settings.value.isBold,
+                      onChanged: controller.updateBold,
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        LocaleKeys.subtitleItalic.tr,
+                        style: const TextStyle(color: RpColors.white),
+                      ),
+                      value: controller.settings.value.isItalic,
+                      onChanged: controller.updateItalic,
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        LocaleKeys.subtitleUnderline.tr,
+                        style: const TextStyle(color: RpColors.white),
+                      ),
+                      value: controller.settings.value.isUnderlined,
+                      onChanged: controller.updateUnderline,
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        LocaleKeys.subtitleStrikethrough.tr,
+                        style: const TextStyle(color: RpColors.white),
+                      ),
+                      value: controller.settings.value.isStrikethrough,
+                      onChanged: controller.updateStrikethrough,
+                    ),
+                  ],
+                )),
+            const SizedBox(height: 12),
+            Text(
+              LocaleKeys.subtitleLetterSpacing.tr,
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: RpColors.white,
+                    fontSize: 14,
+                  ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              LocaleKeys.subtitleLetterSpacingHelp.tr,
+              style: const TextStyle(color: RpColors.white_300, fontSize: 12),
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: Obx(() => Slider(
+                        value: controller.settings.value.letterSpacing,
+                        min: SubtitleConstants.minLetterSpacing,
+                        max: SubtitleConstants.maxLetterSpacing,
+                        divisions: 20,
+                        activeColor: RpColors.accent,
+                        onChanged: controller.updateLetterSpacing,
+                      )),
+                ),
+                Obx(() => SizedBox(
+                      width: 44,
+                      child: Text(
+                        controller.settings.value.letterSpacing
+                            .toStringAsFixed(1),
+                        style: const TextStyle(
+                          color: RpColors.white,
+                          fontSize: 12,
+                        ),
+                        textAlign: TextAlign.end,
                       ),
                     )),
               ],

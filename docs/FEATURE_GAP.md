@@ -4,7 +4,7 @@
 
 This comparison is limited to the Linux `.deb` product. Windows-only,
 macOS, Snap, Flatpak, Arch/AUR, and portable packaging are excluded. The PDF
-set is in `PotPlayer/` (17 PDFs); the checked-in spelling is case-sensitive.
+set is in `PotPlayer/` (18 PDFs); the checked-in spelling is case-sensitive.
 [`PotPlayer/Main.pdf`](../PotPlayer/Main.pdf) contains 81 screenshot pages,
 [`PotPlayer/Video.pdf`](../PotPlayer/Video.pdf) contains 105, and `Tools.pdf`
 contains 15. The supplied PDFs are screenshot-based and have no searchable
@@ -77,12 +77,12 @@ group and the English (US)/Indonesian language restriction are implemented.
 | Playback settings and Windows-only actions | `Playback.pdf` pp. 1, 66–73 | Sebagian | [`playback_settings_modal.dart`](../lib/features/settings/views/playback_settings_modal.dart) and [`settings.dart`](../lib/features/settings/models/settings.dart) expose persisted repeat, shuffle, intro/outro seconds, GStreamer seamless playback, and hide-cursor preferences. Video positions are already saved/restored automatically, with no toggle; hover seek thumbnails already render, with no enable/disable preference. Independent audio-position retention, audio/video stream repeat/shuffle, external audio autoload, window startup presets, exact playback-failure policies, screen-saver inhibition, and mouse-seek pause are absent. Linux window and video geometry controls live elsewhere. Windows process priority, Registry/INI and Recycle Bin have no exact Linux equivalent. | Preserve existing defaults and settings ownership; do not duplicate window/seek settings or remove automatic video resume. Add only independent portable behavior with explicit semantics; exclude Windows shell and process-priority actions. | Sedang–tinggi | P2 |
 | Playlist/Album content in Playback PDF | `Playback.pdf` pp. 16–56 | Sebagian | These pages show Album Settings, Playlist actions/settings, and custom playlist shortcuts. They overlap [`Album-or-Favorite.md`](inventory/Album-or-Favorite.md), the existing Album/Playlist code, and the Playlist gap row below; they are not new playback-controller features. | Do not duplicate Album/Playlist work. Handle remaining persistent ordering, custom shortcuts, and settings only in an explicitly approved Playlist stage; preserve read-only external lists and files. | Sedang | P2 |
 | Playlist sorting, search, selection, and controls | `Main.pdf` pp. 50–67; `Playback.pdf` pp. 16–56; `Playlist.pdf` p. 1 | Sebagian | [`video_collection_sources.dart`](../lib/features/playlist/views/video_collection_sources.dart) exposes in-memory sorting for natural name, extension, loaded duration, local file size, local modified date, and random order; **Ctrl+1/2** set ascending/descending, and **Ctrl+4–9** select those supported criteria in playlist context. **Ctrl+3** (title metadata) and **Ctrl+0** (sort by folder) remain unavailable because their semantics are not implemented. Sort shortcuts are remappable; typing in text fields and shortcuts outside playlist context are left alone. Search filters the visible current listing case-insensitively by filename/display name or path, not embedded title tags. Selection supports multi-select, select all/invert visible, remove selected/unselected/all, duplicate cleanup, and unavailable-local-item cleanup; all affect only the in-memory listing, not files or album/external source data. Remappable **Del/Ctrl+Del/confirmed Alt+Del** act only in playlist selection mode; **Shift+Del** retains delete-current-and-skip. Remove unselected is a no-op without a current selection and keeps selected entries selected. Remove all requires confirmation and resets keyboard selection/navigation. Missing-item cleanup probes only absolute local paths, skips URIs/relative paths, removes only paths reported not found, and leaves items in place on filesystem errors; **Ctrl+T** invokes it. Duplicate detection uses exact location equality and retains the first occurrence. Directories remain first; unavailable duration/file metadata sorts last. [`playlist_sort.dart`](../lib/features/playlist/models/playlist_sort.dart) and [`playlist_filter.dart`](../lib/features/playlist/models/playlist_filter.dart) hold sort/filter policies; [`playlist_selection_test.dart`](../test/playlist_selection_test.dart) and [`open_shortcuts_test.dart`](../test/open_shortcuts_test.dart) cover selection and keyboard bindings. Existing item context actions include play, open location, copy path, properties, and confirmed delete from disk. Title-tag/release-date sorting, persistent custom queue ordering, other bulk add/edit/reorder/file-copy actions, and the full settings dialog remain absent. The PDF's “played” status has no separate per-item representation; resume-position records are not a reliable equivalent. | Keep album and external/remote read-only models. Before persistent remove/reorder shortcuts, distinguish scanned folder listings, read-only external lists, and mutable user queues. Removing a scanned entry must not persistently remove or delete its source file. | Sedang | P2 |
-| Subtitle loading, visibility, and basic styling | `Main.pdf` pp. 3–10, 14, 17, 46–47; `Open.pdf` pp. 1, 74–80; [`Subtitles.pdf`](inventory/Subtitles.md) pp. 1–24, 84–96; `Tools.pdf` p. 6 | Sebagian | [`subtitle_controller.dart`](../lib/features/playback/controller/subtitle_controller.dart) loads/reloads local and remote SRT/VTT/ASS/SSA, combines SRT/WebVTT on mpv, and toggles/disables subtitles. [`subtitle_settings_modal.dart`](../lib/features/settings/views/subtitle_settings_modal.dart) and [`subtitle_styling_controller.dart`](../lib/features/settings/controller/subtitle_styling_controller.dart) persist basic font, position, alignment, color, and outline controls. Remote URL processing is limited to mpv and a 16 MiB response cap. Main.pdf shows translation/charset/style and second-subtitle menus, a 3D subtitle mode, the Control Panel Subtitle tab, and a font dialog. | Preserve current mpv behavior and style values. Add only Linux/backend-supported controls; do not imply GDI, DirectWrite, TV-OUT, VMR, or EVR parity. | Sedang | P1 |
-| Subtitle tracks, priority, sync, encoding, and auto-load | `Subtitles.pdf` pp. 1, 25–32, 84–96, 97–123; `Playback.pdf` pp. 57–59; `Tools.pdf` p. 6 | Sebagian | [`subtitle_controller.dart`](../lib/features/playback/controller/subtitle_controller.dart) selects tracks and adjusts/resets mpv `sub-delay`; Linux native GStreamer uses playbin `current-text`/`subtitle-offset`, and VLC uses libVLC `spu`/`spu_delay` through [`rein_player_backend_plugin.cc`](../linux/rein_player_backend_plugin.cc). [`subtitle_settings_modal.dart`](../lib/features/settings/views/subtitle_settings_modal.dart) applies `sub-auto`/`slang` and optional extra search folders to mpv while preserving its existing paths. An opt-in debounced watcher reloads manually loaded single/combined subtitle files only while mpv is active. Encoding and native-backend external subtitle loading remain gaps; automatically discovered subtitle files are not watched. | Preserve backend-specific APIs and defaults. Keep the new folder/watch controls mpv-only until other backends expose reliable equivalent APIs; retain file encoding and cue-level sync as separate gaps. | Sedang–tinggi | P1 |
-| Subtitle cue editor and save | `Subtitles.pdf` pp. 7–9, 97–123; `Tools.pdf` p. 6 | Sebagian | [`subtitle_editor_dialog.dart`](../lib/features/settings/views/subtitle_editor_dialog.dart) opens, edits, adds/deletes, and saves SRT, WebVTT, ASS, and SSA cues. [`subtitle_browser_dialog.dart`](../lib/features/settings/views/subtitle_browser_dialog.dart) opens a subtitle file for read-only cue browsing, seeks playback when a cue is selected, and highlights the cue at the current position. It does not change the active subtitle track. [`subtitle_document.dart`](../lib/utils/helpers/subtitle_document.dart) preserves cue IDs, timing syntax, ASS/SSA event fields, and non-cue metadata. Multi-track browsing, cue sync tools, preview/edit integration, and translated subtitle saving remain absent. | Keep editing independent of playback/backend and browsing read-only. Add sync/save actions only with explicit cue/time semantics; retain lossless format-specific serialization. | Sedang | P2 |
-| OpenSubtitles search, account, and download | `Subtitles.pdf` pp. 33–45; `Tools.pdf` pp. 6–8 | Sebagian | [`open_subtitles_api.dart`](../lib/utils/helpers/open_subtitles_api.dart) supports title/language and hash/size search and authenticates downloads with the user's own API key and account. [`open_subtitles_hash.dart`](../lib/utils/helpers/open_subtitles_hash.dart) computes the 64-bit media hash from the first/last 64 KiB and file size; the explicit local-file action sends only hash, size, and language, never media bytes. The hash query is covered by mocked API tests, but live API behavior remains unverified because the official docs could not be accessed. [`open_subtitles_dialog.dart`](../lib/features/settings/views/open_subtitles_dialog.dart) provides search, save, mpv load, and external-browser shortcuts for Napisy24, Podnapisi, SubDL, Titlovi, and a clearly marked possible YSUB/YIFY match. [`subtitle_credentials_store.dart`](../lib/core/subtitle_credentials_store.dart) stores OpenSubtitles credentials in the Linux keyring. Other sites are manual browser destinations only; upload and provider integration remain absent. Podnapisi DNS, SubDL/Titlovi HTTP 403, and the YSUB mapping could not be confirmed by the current availability check. | Keep all credentials user-provided and in the keyring. Hash search is opt-in and local-file-only; do not upload media. Verify the live hash query with a user account before claiming runtime support. Treat uploader as a separately consented operation; preserve backend limits (only mpv can load the saved external file). Do not scrape third-party sites or represent manual links as integrated providers. | Sedang | P2 |
-| Online subtitle translation | `Subtitles.pdf` pp. 46–59; `Tools.pdf` p. 6 | Sebagian | [`subtitle_translation_api.dart`](../lib/utils/helpers/subtitle_translation_api.dart) supports Microsoft Translator, DeepL, Google Translate, LibreTranslate, LM Studio OpenAI-compatible endpoints, Yandex Cloud Translate, and manual LibreTranslate-compatible endpoints. [`subtitle_translation_dialog.dart`](../lib/features/settings/views/subtitle_translation_dialog.dart) translates SRT/VTT cues to a separately saved file; timing and metadata are retained. Manual browser shortcuts are available for Bing, DeepL, Google, LibreTranslate, LM Studio, Papago, and Yandex; these do not send file contents from Rein Player. Papago's website is a manual fallback; its Translation API was discontinued in 2024. | Keep translation opt-in and file-based; never upload subtitle text without the user's provider choice. SRT/VTT only; retain cue timing and document structure. | Sedang | P2 |
-| Audio-to-subtitle transcription, including real-time | `Subtitles.pdf` pp. 60–83 | Sebagian | [`subtitle_transcription_service.dart`](../lib/utils/helpers/subtitle_transcription_service.dart) extracts local file audio with ffmpeg, invokes a user-configured whisper.cpp/custom CLI without a shell, or sends audio to OpenAI Whisper after explicit consent. [`subtitle_transcription_dialog.dart`](../lib/features/settings/views/subtitle_transcription_dialog.dart) now provides model/language dropdowns, CPU/BLAS/Vulkan/CUDA build choices, and batch/live controls. [`live_subtitle_transcription_controller.dart`](../lib/features/playback/controller/live_subtitle_transcription_controller.dart) re-decodes 5-second chunks from the local media file, offsets SRT cue times, and synchronizes them to playback position; [`live_subtitle_overlay.dart`](../lib/features/playback/views/live_subtitle_overlay.dart) displays cues across mpv/GStreamer/VLC. This is not desktop loopback or backend PCM capture; only the first audio stream is processed, and the selected executable/model must be supplied by the user. | Keep CPU/BLAS/Vulkan/CUDA selections explicit about requiring a matching user-provided whisper.cpp build. Continue local-file chunk decoding and overlay, while retaining backend-neutral timing and visible lag/error states. Remaining PDF gaps: active audio-stream selection, VAD/voice-emphasis, automatic mode/conditions, and engine/model downloads. Keep remote upload opt-in and size-bounded. | Sedang | P2 |
+| Subtitle loading, visibility, and basic styling | `Main.pdf` pp. 3–10, 14, 17, 46–47; `Open.pdf` pp. 1, 74–80; [`Subtitles.pdf`](inventory/Subtitles.md) pp. 1–24, 84–96; `Tools.pdf` p. 6 | Sebagian | [`subtitle_controller.dart`](../lib/features/playback/controller/subtitle_controller.dart) loads local SRT/VTT/ASS/SSA through mpv, GStreamer, and VLC; remote URLs and combining remain mpv-only. The same controller toggles/disables subtitles and copies the visible mpv cue to clipboard; native backends do not expose current cue text to Flutter. [`subtitle_settings_modal.dart`](../lib/features/settings/views/subtitle_settings_modal.dart) and [`subtitle_styling_controller.dart`](../lib/features/settings/controller/subtitle_styling_controller.dart) persist font, position, alignment, color, outline, bold/italic/underline/strikethrough, and letter spacing. Remappable `Alt+B` and `Alt+PageUp/PageDown` control bold and font size. Native GStreamer/VLC subtitle tracks may ignore Flutter styling. | Preserve existing defaults and backend limits. Do not imply GDI, DirectWrite, TV-OUT, VMR, or EVR parity. | Sedang | P1 |
+| Subtitle tracks, priority, sync, encoding, and auto-load | `Subtitles.pdf` pp. 1, 25–32, 84–96, 97–123; `Playback.pdf` pp. 57–59; `Tools.pdf` p. 6 | Sebagian | Native external loading uses playbin `suburi` and `libvlc_media_player_add_slave`; track selection and delay remain through each backend. Sync menu now offers ±0.5/±5/±50 seconds (existing shortcuts remain ±0.5). mpv Loading settings persist `sub-auto`, `slang`, extra search folders, and `sub-codepage` (default `auto`). An opt-in debounced watcher still covers only manually loaded mpv files; automatically discovered subtitle files are not watched. | Retain mpv-only auto-load/codepage/folder/watch features and backend decoders' native encoding behavior. Track priority classes, second-track rendering, and automatically discovered-file watching remain unsupported. | Sedang–tinggi | P1 |
+| Subtitle cue editor and save | `Subtitles.pdf` pp. 7–9, 97–123; `Tools.pdf` p. 6 | Sebagian | [`subtitle_editor_dialog.dart`](../lib/features/settings/views/subtitle_editor_dialog.dart) edits/adds/deletes and saves SRT/WebVTT/ASS/SSA cues; **Shift all cue times** takes a signed millisecond offset and atomically rejects negative starts or end-before-start. [`subtitle_browser_dialog.dart`](../lib/features/settings/views/subtitle_browser_dialog.dart) remains read-only and seeks/highlights selected/current cues. [`subtitle_document.dart`](../lib/utils/helpers/subtitle_document.dart) preserves timing syntax, cue IDs, ASS/SSA event fields and metadata. Multi-track browser, cue-to-current-playback sync, preview/edit integration and saving an embedded translated track remain unsupported. | Keep edits explicit and lossless; shift operations edit files and do not alter playback delay. | Sedang | P2 |
+| OpenSubtitles search, account, and download | `Subtitles.pdf` pp. 33–45; `Tools.pdf` pp. 6–8 | Sebagian | [`open_subtitles_api.dart`](../lib/utils/helpers/open_subtitles_api.dart) supports title/language and opt-in local hash/size search plus authenticated downloads. Hash search sends only hash, size and language. Credentials remain in the Linux keyring. Other sites are manual browser destinations; uploader and provider integration remain absent. Official API documentation could not be accessed/verified, so no upload endpoint or automatic filename-search flow is guessed. | Do not upload media/subtitle or transmit filenames automatically. Keep API-key/account actions explicit; do not scrape third-party sites. Native backends can load downloaded local subtitle files. | Sedang | P2 |
+| Online subtitle translation | `Subtitles.pdf` pp. 46–59; `Tools.pdf` p. 6 | Sebagian | [`subtitle_translation_api.dart`](../lib/utils/helpers/subtitle_translation_api.dart) supports Microsoft, DeepL, Google, LibreTranslate, LM Studio, Yandex and manual LibreTranslate-compatible endpoints. [`subtitle_translation_dialog.dart`](../lib/features/settings/views/subtitle_translation_dialog.dart) translates SRT/VTT/ASS/SSA file cues to a separate file. ASS override blocks and line-break escapes are protected; altered/reordered placeholders abort before saving. Translation remains opt-in; Papago API was discontinued in 2024. | Keep provider upload explicit and file-based; automatic translation/placement is not implemented. | Sedang | P2 |
+| Audio-to-subtitle transcription, including real-time | `Subtitles.pdf` pp. 60–83 | Sebagian | [`subtitle_transcription_service.dart`](../lib/utils/helpers/subtitle_transcription_service.dart) extracts local audio with ffmpeg, parses `ffprobe` audio streams, invokes user-provided whisper.cpp/custom CLI, or sends audio to OpenAI Whisper only after explicit consent. File transcription offers automatic FFmpeg selection (default) or a selected audio stream; real-time chunking defaults to the first audio stream and accepts an explicit selected stream index. Models/executables remain user-supplied. | Keep resource-intensive VAD/voice-emphasis, automatic start conditions, engine/model downloads, and desktop loopback out until implementation/API/resource behavior can be verified. Preserve explicit consent for OpenAI upload. | Sedang | P2 |
 | Windows subtitle output/rendering APIs | `Subtitles.pdf` pp. 1, 11, 84–91 | Tidak bisa di Linux (exact Windows APIs) | The Linux player uses Flutter UI/text and mpv/GStreamer/VLC video pipelines, not TV-OUT, VMR/EVR, GDI, or DirectWrite. Display connectors and modes are managed by the desktop environment/compositor. mpv hardware decoding is separately configurable on Linux. | Preserve those Linux-native paths and describe them as functional alternatives, not API parity. | Tinggi | P3 |
 | Audio tracks and external audio | `Main.pdf` p. 2, 15; `Open.pdf` pp. 81–83; `Audio.pdf` p. 1 | Sebagian | [`audio_track_controller.dart`](../lib/features/playback/controller/audio_track_controller.dart) selects tracks and loads external audio on mpv; `media_kit` is already a dependency. Open.pdf's external-audio picker is present, with the Linux action limited to the mpv backend. | Add missing supported audio controls through existing backend APIs; gate backend-specific capabilities clearly. | Sedang | P2 |
 | Audio equalizer, presets, output/channel and effects | `Main.pdf` pp. 15, 25–44; `Audio.pdf` p. 1 | Sebagian | [`audio_equalizer_controller.dart`](../lib/features/playback/controller/audio_equalizer_controller.dart) and [`audio_equalizer_preset.dart`](../lib/features/playback/models/audio_equalizer_preset.dart) add an opt-in persisted 10-band EQ and the screenshot preset names for mpv (FFmpeg audio filter), GStreamer (`equalizer-nbands`), and VLC (libVLC equalizer). Names match the screenshots; gain curves are approximate because numeric values are not legible. [`audio_output_controller.dart`](../lib/features/playback/controller/audio_output_controller.dart) lists/selects per-backend output devices; GStreamer/VLC selections take effect at the next media open. [`linux_system_volume.dart`](../lib/utils/helpers/linux_system_volume.dart) controls the default system sink using `pactl`, retaining channel balance. The `.deb` adds apt dependency `pulseaudio-utils`; a PulseAudio-compatible server is required. Existing player volume, track selection, and mpv external audio remain intact. [`Audio.md`](inventory/Audio.md) details the screenshots and residual gaps. Pass-through, second device, Windows renderer choices, channel-only output, output formats/modes, sync/effects/recording/pitch, and built-in transform filter remain unimplemented. | Preserve default sound with EQ disabled; validate each backend's EQ and output selection. Keep the system sink's global effect and PulseAudio-compatible-server requirement clear. Do not claim Windows renderer parity or exact preset-curve parity. | Tinggi | P2 |
@@ -643,11 +643,11 @@ packaging, and manual test steps before moving on.
    playlist storage. Add remaining safe actions incrementally; first establish
    whether they operate on a scanned folder, a read-only external list, or a
    mutable queue before exposing persistent remove/reorder shortcuts.
-5. **Subtitles (phase 1 approved):** mpv track selection and subtitle delay
-   controls are implemented; validate them on supported Linux builds before
-   expanding the scope. Preserve mpv loading, SRT/WebVTT combination,
-   reload/toggle, existing styling, and explicit backend limits; do not add
-   providers or engines by inference from screenshots.
+5. **Subtitles:** Linux-capable style, local loading, sync steps, cue editing,
+   translation, and audio-stream selection are implemented in their existing
+   feature owners. Preserve the current backend limits and defaults; remaining
+   Windows APIs, unverified provider APIs, and unsafe automatic search remain
+   documented rather than inferred from screenshots.
 6. **Audio:** add supported equalizer/output/effect controls only after
    confirming the selected backend and apt runtime capabilities.
 7. **Video (proposal; approval pending):** follow the focused phases below.
@@ -993,14 +993,14 @@ advance to the next menu group without approval. No new apt dependency is
 currently required; the tested Ubuntu `libmpv2` runtime already pulls in
 `liblcms2-2` transitively.
 
-### Subtitles phases — phases 1–2 implemented in part; later phases pending
+### Subtitle capability status and validation
 
 1. **Track and timing essentials (P1, implemented for Linux backends):** the
    Subtitles menu lists and selects tracks, disables subtitles, adjusts delay
    by 0.5 seconds in either direction, and resets it to zero on mpv,
-   GStreamer, and VLC. Automatic selection remains mpv-only. External subtitle
-   loading and auto-load preferences remain mpv-only. No new apt dependency
-   was added; targeted/runtime validation remains required.
+   GStreamer, and VLC. Automatic selection and remote URL loading remain
+   mpv-only; local external subtitle loading is also implemented for
+   GStreamer/VLC. No new apt dependency was added.
 2. **Loading preferences (P1/P2, implemented for mpv):** Subtitle Settings >
    Loading persists filename matching, preferred language codes, additional
    search folders, and an auto-reload toggle. Extra folders are appended to
@@ -1008,18 +1008,18 @@ currently required; the tested Ubuntu `libmpv2` runtime already pulls in
    and apply before the next media open. Auto-reload defaults off and watches
    only manually loaded external subtitle files (including combined SRT/VTT);
    it is debounced and stops when the user changes tracks or opens another
-   media item. GStreamer/VLC controls stay gated. Encoding selection and
-   watching mpv auto-discovered subtitle files remain gaps. Nine focused tests,
-   targeted analysis, Linux release build and `.deb` packaging pass. No apt
-   dependency was added; the existing `file_picker` package selects folders.
+   media item. GStreamer/VLC controls stay gated. External subtitle codepage
+   selection is mpv-only; watching mpv auto-discovered subtitle files remains
+   a gap. No apt dependency was added; the existing `file_picker` package
+   selects folders.
 3. **Browser/editor and save (P2, partially implemented):** the Subtitles menu
    has a lossless editor for SRT, WebVTT, ASS, and SSA, plus a read-only cue
    browser that filters cues, seeks playback on selection, and tracks the cue
    under the current playback position. Browsing does not replace the active
    subtitle. The focused cue navigation tests, targeted analysis, Linux release
    build and `.deb` packaging pass. Manual seek/highlight checks remain
-   necessary. Multiple-track browsing, per-cue sync tools, and translated
-   subtitle saving remain gaps; no apt dependency was added.
+   necessary. Multiple-track browsing, per-cue sync tools, and saving embedded
+   translations remain gaps; no apt dependency was added.
 4. **Online subtitle search and accounts (P2, partially implemented):**
    OpenSubtitles title/language search, local media hash search, and
    authenticated download are available using the user's own API key and
@@ -1034,21 +1034,166 @@ currently required; the tested Ubuntu `libmpv2` runtime already pulls in
    added.
 5. **Translation (P2, partially implemented):** Microsoft Translator, DeepL,
    Google Translate, LibreTranslate, LM Studio, Yandex Cloud, and a manual
-   LibreTranslate-compatible endpoint are available for SRT/VTT file
-   translation. Naver Papago is excluded because its Translation API ended
+   LibreTranslate-compatible endpoint are available for SRT, WebVTT, ASS, and
+   SSA file translation. ASS/SSA format tokens are protected and validated
+   before saving. Naver Papago is excluded because its Translation API ended
    service in 2024. Real-time/automatic subtitle translation remains absent.
 6. **Transcription (P2, partially implemented):** ffmpeg extracts audio for
    user-configured whisper.cpp, a custom no-shell local CLI, or OpenAI Whisper
    with explicit upload consent. Whisper model/language choices and CPU/BLAS/
    Vulkan/CUDA executable profiles are available. Live transcription re-decodes
    local playback in chunks and synchronizes SRT cues through a Flutter overlay
-   on all three backends. Runtime/model installation, active audio-stream
-   selection, VAD/voice emphasis, automatic conditions, and generation remain
-   absent.
-7. **Validation:** run focused tests and analyze the touched Dart files, then
-   verify the Linux
-   release and `.deb`; manually test each capability on supported backends.
-   Keep subtitle rendering behavior on unsupported backends explicit.
+   on all three backends. Audio stream selection is available for batch and
+   live local-file transcription. Runtime/model installation, VAD/voice
+   emphasis, automatic conditions, and generation remain absent.
+7. **Validation:** final `flutter analyze`, eight focused test suites,
+   `flutter build linux --release`, and `./dist/build.sh deb` passed. The
+   resulting `reinplayer_1.1.0_linux_amd64.deb` reports the existing runtime
+   dependency list; no new runtime apt package was added. Desktop/backend,
+   real-account, and physical-hardware checks listed below remain manual and
+   pending.
+
+### Implementasi lanjutan Subtitles — kelompok Linux-capable selesai
+
+Urutan ini hanya untuk gap yang belum ada atau masih sebagian. Fitur yang telah
+berfungsi pada tiap kelompok harus dipertahankan, bukan ditulis ulang. Tiap
+tahap tetap dipisah per kelompok menu. Fitur yang memerlukan API Windows,
+API/provider online yang tidak terverifikasi, atau perilaku otomatis yang
+mengirim metadata tanpa persetujuan tetap dicatat sebagai gap; aplikasi tidak
+mengklaim seluruh UI PotPlayer tersedia di Linux.
+
+| Tahap | Kelompok menu | Rencana terbatas dan gap utama | Kesulitan / prioritas |
+|---:|---|---|---|
+| 1 | Subtitle Style / Font Renderer | **Selesai:** pengaturan font mencakup bold/italic/underline/strikethrough dan letter spacing; shortcut remappable untuk bold dan ukuran font. Default baru mempertahankan tampilan yang ada. Renderer Windows tidak ditiru. | Sedang / P1 |
+| 2 | Subtitle Sync, Language/Other, dan auto-loading | **Diimplementasikan:** pilihan codepage eksternal mpv (default `auto`), pilihan sync ±0.5/±5/±50 dtk tanpa mengubah shortcut ±0.5, dan pemuatan subtitle lokal untuk GStreamer/VLC. `sub-auto`/`slang`/folder/watcher yang ada dipertahankan. Prioritas kelas track, auto-discovered watcher, dan preferensi codepage pada backend lain tidak didukung dengan API semantik setara. | Sedang / P1 |
+| 3 | Subtitle Processing Settings dan Stereo 3D Subtitle | **Dievaluasi:** background opaque sudah terwakili oleh style Flutter; renderer GDI/DirectWrite, TV-OUT, VMR/EVR, subtitle 3D/depth, fade/smoothing VMR/EVR, serta kontrol animasi ASS tidak punya padanan UI/backend lintas-platform yang dapat diklaim. Pertahankan output existing tanpa opsi palsu. | Tinggi / P2 |
+| 4 | Browse/Edit/Sync Subtitles dan Subtitle Saving | **Diimplementasikan:** editor lossless SRT/WebVTT/ASS/SSA menambahkan shift semua cue dengan offset milidetik bertanda dan validasi atomik; menu menyalin teks cue yang terlihat pada mpv. Browser tetap read-only; multi-track browser, cue-to-playback sync, dan save embedded translation masih tidak didukung. | Sedang / P2 |
+| 5 | Subtitle Searching | Pencarian/download OpenSubtitles dan keyring dipertahankan; hash tetap opt-in dan tidak mengirim media. Uploader dan provider otomatis tidak dibuat: dokumentasi API upload resmi tidak terverifikasi, layanan screenshot lain tak dapat diverifikasi, dan auto-search nama file akan mengirim metadata tanpa persetujuan granular. | Tinggi / P2 |
+| 6 | Subtitle Translation | **Diimplementasikan:** terjemahan file opt-in mencakup ASS/SSA dengan proteksi/tag-check untuk blok format dan line breaks. Jika provider mengubah atau mengurutkan token, file tidak ditulis. Auto translation/placement tidak punya alur sumber/overlay setara; Papago API dihentikan. | Sedang / P2 |
+| 7 | Create subtitles from audio | **Diimplementasikan:** ffprobe memilih audio stream; file transcription default tetap pemilihan otomatis FFmpeg, dan track tertentu dapat dipilih. VAD/voice-emphasis engine-specific, bukan standar `whisper.cpp` lintas versi; model/engine tetap disediakan pengguna. | Sedang / P2 |
+| 8 | Create subtitles from audio (Real-time) | **Diimplementasikan:** pilihan stream audio dipakai pada ekstraksi chunk real-time (default tetap stream pertama), dengan validasi bahwa stream ada. Tetap hanya decode file lokal, bukan desktop loopback/PCM tap; auto-start condition, model download, dan VAD tidak diaktifkan otomatis. | Sedang / P2 |
+
+Tidak ada dependensi runtime apt baru yang ditambahkan. `ffprobe` untuk
+memilih stream audio disediakan paket apt `ffmpeg` yang sudah diwajibkan
+`.deb`; pemuatan lokal memakai API GStreamer/libVLC yang sudah menjadi
+dependensi. Paket build host seperti `libvlc-dev` dan
+`libgstreamer1.0-dev` bukan dependensi runtime paket. whisper.cpp, model
+Whisper, akun/provider online, dan kredensial tetap disediakan/dipilih
+pengguna; tidak diunduh atau dipasang otomatis. Tidak ditemukan konflik apt
+baru dalam perubahan ini.
+
+#### Hasil Tahap 1 — Subtitle Style / Font Renderer
+
+Subtitle Style menambahkan toggle Bold, Italic, Underline, Strikethrough, dan
+pengaturan Letter spacing (-2 hingga 8 piksel logis) di tab Font. Nilai baru
+disimpan bersama model subtitle yang ada; data tersimpan lama memakai false/0
+sehingga tampilan sebelumnya tidak berubah. Pintasan default yang dapat
+di-remap: `Alt+B`, `Alt+PageUp`, dan `Alt+PageDown`; font size naik/turun satu
+poin dan tetap dibatasi rentang 8–72 yang sudah ada. Style diterapkan ke
+subtitle mpv dan overlay transkripsi langsung; subtitle native GStreamer/VLC
+tidak dijanjikan akan mengadopsi style Flutter. Pemilihan GDI/DirectWrite/
+FreeType renderer, X/Y scale, line spacing, dan API TV-OUT/VMR/EVR tetap di
+luar scope karena tidak setara dengan jalur render Linux yang digunakan.
+
+Tidak ada dependensi runtime atau paket apt baru pada `.deb`. Untuk validasi
+di lingkungan ini dipasang paket build host: `build-essential`, `ninja-build`,
+`libgtk-3-dev`, `libmpv-dev`, `libgstreamer1.0-dev`,
+`libgstreamer-plugins-base1.0-dev`, `libvlc-dev`,
+`libgdk-pixbuf-2.0-dev`, `libwebkit2gtk-4.1-dev`, dan `libbluray-dev`.
+Paket tersebut adalah header/toolchain build Linux, bukan dependensi fitur
+runtime baru yang ditambahkan ke metadata `.deb`; tidak ada bentrok paket yang
+ditemukan. SDK Flutter 3.35.1 sesuai `.fvmrc` dipakai dari `/tmp`, tanpa
+mengubah manifest atau lockfile.
+
+Validasi Tahap 1: `flutter analyze` pada file yang diubah lulus; dua suite
+terarah (`subtitle_settings_test.dart` dan `open_shortcuts_test.dart`) lulus
+dengan 22 test; `flutter build linux --release` dan `./dist/build.sh deb`
+berhasil menghasilkan `build/reinplayer_1.1.0_linux_amd64.deb`.
+
+Langkah uji manual di Debian/Ubuntu:
+
+1. Buka **Subtitles > Subtitle Settings > Font**; ubah Bold, Italic,
+   Underline, Strikethrough, dan Letter spacing. Periksa pratinjau berubah,
+   tutup/buka lagi dialog, dan pastikan nilai tetap tersimpan.
+2. Putar file lokal dengan subtitle eksternal pada backend mpv. Uji
+   `Alt+B`, `Alt+PageUp`, dan `Alt+PageDown`; pastikan bold toggle, ukuran
+   berubah satu poin per tekan, serta berhenti di batas 8/72.
+3. Remap ketiga shortcut melalui Keyboard Bindings; pastikan binding baru
+   bekerja dan `Ctrl+Alt+B` (video bottom margin) tetap tidak berubah.
+4. Putar media dengan subtitle pada GStreamer/VLC dan pastikan kontrol style
+   tidak menimbulkan error; catat bahwa rendering subtitle backend-native
+   mungkin tidak memakai style Flutter. Coba transkripsi real-time bila
+   tersedia dan pastikan overlay mengikuti style yang sama.
+
+#### Hasil implementasi lanjutan — kelompok Linux-capable
+
+Perubahan lanjutan menambahkan codepage eksternal mpv dengan default `auto`,
+pilihan sync ±0.5/±5/±50 detik tanpa mengubah langkah ±0.5 pada shortcut yang
+ada, pemuatan file subtitle lokal melalui GStreamer `suburi` dan libVLC
+`add_slave`, serta reload file lokal pada backend native. Subtitle URL,
+auto-load, extra search folders, codepage yang dapat dipilih, dan watcher
+tetap mpv-only. Pemilihan prioritas external-vs-embedded tidak ditambahkan
+karena backend yang ada tidak memaparkan klasifikasi track yang seragam.
+
+Subtitle Editor dapat menggeser seluruh cue dengan offset milidetik bertanda.
+Perubahan divalidasi untuk seluruh dokumen sebelum diterapkan; bila ada start
+negatif atau end sebelum start, tidak satu pun cue berubah. Menu Subtitles
+menyalin teks cue yang terlihat pada mpv; native GStreamer/VLC tidak
+menyediakan teks cue aktif melalui jembatan aplikasi.
+
+Terjemahan file sekarang menerima SRT, WebVTT, ASS, dan SSA. Untuk ASS/SSA,
+override blocks dan escape baris diproteksi menggunakan token yang harus
+dipertahankan dan tetap berurutan; file tidak disimpan bila respons provider
+mengubah token tersebut. Terjemahan tetap opt-in dan tidak otomatis mengirim
+file ke provider. Transkripsi file mempertahankan pemilihan audio FFmpeg
+otomatis sebagai default serta dapat memilih stream hasil `ffprobe`;
+real-time mempertahankan stream pertama sebagai default dan juga menerima
+pilihan stream tertentu.
+
+OpenSubtitles uploader, auto-search, provider pihak ketiga pada screenshot,
+serta transkripsi VAD/voice-emphasis tidak ditambahkan. API upload resmi tidak
+dapat diverifikasi; site/provider screenshot tidak memiliki API yang dapat
+dipastikan aktif. Auto-search judul/hash akan mengirim data lokal dan karena
+itu memerlukan alur persetujuan/privasi khusus. VAD bergantung pada opsi/model
+engine yang berbeda antar build whisper.cpp. Renderer GDI/DirectWrite,
+TV-OUT/VMR/EVR, output under-video, sync/priority kelas track, fade/smoothing
+Windows, stereo subtitle/depth, dan animasi renderer tetap tidak diklaim
+sebagai kemampuan Linux yang setara.
+
+Tidak ada paket apt runtime baru. Paket apt `ffmpeg` yang sudah diwajibkan
+`.deb` menyediakan `ffprobe`; API pemuatan subtitle memakai GStreamer/libVLC
+yang telah menjadi dependency paket. Paket apt build host `libvlc-dev` dan
+`libgstreamer1.0-dev` diperlukan untuk kompilasi Linux, bukan sebagai runtime
+dependency tambahan. Tidak ada konflik dependency baru yang diketahui.
+
+Langkah uji manual Debian/Ubuntu setelah final build:
+
+1. Putar video lokal secara bergantian memakai mpv, GStreamer, dan VLC. Tambah
+   file SRT dan ASS/SSA lokal; pastikan track muncul/aktif, dapat diganti dan
+   dinonaktifkan. Uji reload setelah mengubah file. Remote subtitle tetap uji
+   hanya pada mpv.
+2. Pada mpv, pilih **Subtitles > Subtitle Settings > Loading**, pilih codepage
+   UTF-8/Windows-1252 lalu buka ulang file subtitle ber-encoding yang sesuai.
+   Uji `Auto` dan pastikan pilihan tersimpan setelah dialog ditutup.
+3. Pada menu **Subtitle Sync**, uji ±0.5, ±5, ±50 detik dan Reset; pastikan
+   tombol/shortcut lama masih menggeser ±0.5 detik.
+4. Buka subtitle pada **Subtitle Editor**, geser semua cue +500 ms, simpan ke
+   file baru, dan periksa timing/metadata. Lalu uji offset negatif yang akan
+   membuat start negatif; harus menolak seluruh operasi tanpa perubahan parsial.
+5. Saat cue mpv terlihat, pilih **Copy current subtitle to clipboard** dan
+   tempelkan ke teks; uji tanpa cue terlihat serta di backend native untuk
+   memastikan pesan batas capability ditampilkan.
+6. Terjemahkan file SRT/VTT dan ASS/SSA melalui provider yang dipilih eksplisit.
+   Pastikan timing/metadata serta ASS tag/line break bertahan. Bila mock/provider
+   mengubah placeholder ASS, pastikan aplikasi gagal sebelum membuat file hasil.
+7. Pada Transcribe Audio, tekan Inspect audio streams untuk file dengan beberapa
+   bahasa/track, pilih masing-masing track lalu transkripsikan. Uji Automatic
+   dan real-time; default batch tetap pilihan FFmpeg otomatis, default live
+   tetap stream pertama. `ffprobe` harus menghasilkan metadata track, bukan
+   mengirim file ke jaringan.
+8. Uji OpenSubtitles hash search hanya setelah tindakan eksplisit; pastikan
+   request membawa hash/ukuran/bahasa, bukan bytes media. Uploader/provider
+   otomatis tidak tersedia.
 
 ## Manual verification — Album/Favorites
 

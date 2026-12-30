@@ -6,6 +6,22 @@ import 'package:http/testing.dart';
 import 'package:rein_player/utils/helpers/subtitle_transcription_service.dart';
 
 void main() {
+  test('ffprobe audio streams preserve language and track ordering', () {
+    final streams = SubtitleTranscriptionService.parseAudioStreams(
+      '{"streams":[{"index":1,"codec_name":"aac","tags":'
+      '{"language":"eng","title":"Main"}},'
+      '{"index":3,"codec_name":"ac3","tags":{"language":"jpn"}}]}',
+    );
+
+    expect(streams, hasLength(2));
+    expect(streams.first.audioIndex, 0);
+    expect(streams.first.streamIndex, 1);
+    expect(streams.first.language, 'eng');
+    expect(streams.first.title, 'Main');
+    expect(streams.last.audioIndex, 1);
+    expect(streams.last.label, contains('ac3'));
+  });
+
   test('custom CLI arguments substitute paths without shell parsing', () {
     final args = SubtitleTranscriptionService.parseArgumentTemplate(
       '--input\n{input}\n--output\n{output}\n--model\n{model}\n'

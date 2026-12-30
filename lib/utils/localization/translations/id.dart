@@ -273,6 +273,13 @@ class IdTranslations {
       LocaleKeys.subtitleEditorOpen: 'Buka subtitle',
       LocaleKeys.subtitleEditorAddCue: 'Tambah cue',
       LocaleKeys.subtitleEditorDeleteCue: 'Hapus cue',
+      LocaleKeys.subtitleEditorShiftAll: 'Geser semua waktu cue',
+      LocaleKeys.subtitleEditorShiftOffset: 'Offset (milidetik)',
+      LocaleKeys.subtitleEditorShiftOffsetHelp:
+          'Nilai positif menampilkan subtitle lebih lambat; nilai negatif lebih awal.',
+      LocaleKeys.subtitleEditorShiftOffsetInvalid:
+          'Masukkan bilangan bulat milidetik.',
+      LocaleKeys.subtitleEditorShiftInvalid: 'Cue tidak dapat digeser: @error',
       LocaleKeys.subtitleEditorStart: 'Waktu mulai',
       LocaleKeys.subtitleEditorEnd: 'Waktu selesai',
       LocaleKeys.subtitleEditorText: 'Teks subtitle',
@@ -336,6 +343,11 @@ class IdTranslations {
       LocaleKeys.subtitleTranscriptionTitle: 'Buat subtitle dari audio',
       LocaleKeys.subtitleTranscriptionEngine: 'Mesin transkripsi',
       LocaleKeys.subtitleTranscriptionMedia: 'File audio atau video',
+      LocaleKeys.subtitleTranscriptionAudio: 'Stream audio',
+      LocaleKeys.subtitleTranscriptionAudioAutomatic:
+          'Otomatis (file) / stream pertama (real-time)',
+      LocaleKeys.subtitleTranscriptionAudioTrack: 'Track audio @number',
+      LocaleKeys.subtitleTranscriptionInspectAudio: 'Periksa stream audio',
       LocaleKeys.subtitleTranscriptionWhisper: 'whisper.cpp',
       LocaleKeys.subtitleTranscriptionWhisperCpu: 'whisper.cpp (CPU)',
       LocaleKeys.subtitleTranscriptionWhisperBlas: 'whisper.cpp (BLAS)',
@@ -394,6 +406,14 @@ class IdTranslations {
       LocaleKeys.subtitlePreferredLanguagesHint: 'mis. eng,en,ja',
       LocaleKeys.subtitlePreferredLanguagesHelp:
           'Kode bahasa dipisahkan koma dan dicoba berurutan. Kosongkan untuk pemilihan otomatis.',
+      LocaleKeys.subtitleCodepage: 'Encoding subtitle eksternal',
+      LocaleKeys.subtitleCodepageHelp:
+          'Dipakai mpv saat membaca file subtitle eksternal. Auto mempertahankan deteksi backend.',
+      LocaleKeys.subtitleClipboardCopied: 'Subtitle saat ini disalin.',
+      LocaleKeys.subtitleClipboardNoText:
+          'Tidak ada teks subtitle yang sedang terlihat.',
+      LocaleKeys.subtitleClipboardBackendRequired:
+          'Penyalinan teks subtitle tersedia dengan backend mpv.',
       LocaleKeys.subtitleSearchPaths: 'Folder subtitle tambahan',
       LocaleKeys.subtitleAddSearchPath: 'Tambah folder',
       LocaleKeys.subtitleRemoveSearchPath: 'Hapus folder',
@@ -455,6 +475,9 @@ class IdTranslations {
       LocaleKeys.kbdReopenCurrentItem: 'Buka Ulang Item Saat Ini/Terakhir',
       LocaleKeys.kbdLoadSubtitle: 'Muat Subtitle',
       LocaleKeys.kbdReloadSubtitle: 'Muat Ulang Subtitle',
+      LocaleKeys.kbdToggleSubtitleBold: 'Ubah Ketebalan Subtitle',
+      LocaleKeys.kbdIncreaseSubtitleSize: 'Perbesar Ukuran Subtitle',
+      LocaleKeys.kbdDecreaseSubtitleSize: 'Perkecil Ukuran Subtitle',
       LocaleKeys.kbdOpenScreenCapture: 'Buka Tangkapan Layar',
       LocaleKeys.kbdBrowserWindow: 'Jendela Browser',
       LocaleKeys.kbdOpenControlPanel: 'Buka Panel Kontrol',
@@ -1124,7 +1147,12 @@ class IdTranslations {
       LocaleKeys.menuSubtitleSync: 'Sinkronisasi Subtitle',
       LocaleKeys.menuSubtitleSyncEarlier: 'Tampilkan lebih awal (-0,5 dtk)',
       LocaleKeys.menuSubtitleSyncLater: 'Tampilkan lebih lambat (+0,5 dtk)',
+      LocaleKeys.menuSubtitleSyncEarlier5: 'Tampilkan lebih awal (-5 dtk)',
+      LocaleKeys.menuSubtitleSyncLater5: 'Tampilkan lebih lambat (+5 dtk)',
+      LocaleKeys.menuSubtitleSyncEarlier50: 'Tampilkan lebih awal (-50 dtk)',
+      LocaleKeys.menuSubtitleSyncLater50: 'Tampilkan lebih lambat (+50 dtk)',
       LocaleKeys.menuSubtitleSyncReset: 'Atur ulang jeda subtitle',
+      LocaleKeys.menuCopyCurrentSubtitle: 'Salin subtitle saat ini',
       LocaleKeys.menuSubtitleSettings: 'Pengaturan Subtitle',
       LocaleKeys.navigatorFile: 'Penjelajah File',
       LocaleKeys.navigatorScenes: 'Adegan',
@@ -1240,5 +1268,14 @@ class IdTranslations {
       LocaleKeys.navigatorSettingsSaved: 'Pengaturan penjelajah disimpan.',
       LocaleKeys.navigatorSettingsSaveFailed:
           'Tidak dapat menyimpan pengaturan penjelajah: @error',
+      LocaleKeys.subtitleBold: 'Tebal',
+      LocaleKeys.subtitleItalic: 'Miring',
+      LocaleKeys.subtitleUnderline: 'Garis bawah',
+      LocaleKeys.subtitleStrikethrough: 'Coret',
+      LocaleKeys.subtitleLetterSpacing: 'Jarak antarhuruf',
+      LocaleKeys.subtitleLetterSpacingHelp:
+          'Atur jarak tambahan antarhuruf dalam piksel logis.',
+      LocaleKeys.subtitleStyleBackendHelp:
+          'Gaya berlaku untuk subtitle mpv dan teks langsung hasil transkripsi. Subtitle bawaan backend lain mungkin tidak menerapkan pengaturan ini.',
     });
 }

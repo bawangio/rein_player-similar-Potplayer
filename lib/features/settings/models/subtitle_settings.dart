@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
+import 'package:rein_player/utils/constants/subtitle_constants.dart';
 
 /// Model for subtitle customization settings
 class SubtitleSettings {
@@ -9,6 +10,21 @@ class SubtitleSettings {
 
   /// Font size in points
   double fontSize;
+
+  /// Whether subtitle text is bold
+  bool isBold;
+
+  /// Whether subtitle text is italic
+  bool isItalic;
+
+  /// Whether subtitle text is underlined
+  bool isUnderlined;
+
+  /// Whether subtitle text is struck through
+  bool isStrikethrough;
+
+  /// Additional spacing between characters, in logical pixels
+  double letterSpacing;
 
   /// Vertical position offset (negative = up, positive = down)
   double verticalPosition;
@@ -34,6 +50,11 @@ class SubtitleSettings {
   SubtitleSettings({
     this.fontFamily = 'Segoe UI',
     this.fontSize = 20.0,
+    this.isBold = false,
+    this.isItalic = false,
+    this.isUnderlined = false,
+    this.isStrikethrough = false,
+    this.letterSpacing = 0.0,
     this.verticalPosition = 0.0,
     this.horizontalPosition = 0.0,
     this.textColor = Colors.white,
@@ -51,6 +72,20 @@ class SubtitleSettings {
       fontSize:
           (json[RpKeysConstants.subtitleFontSizeKey] as num?)?.toDouble() ??
               20.0,
+      isBold: json[RpKeysConstants.subtitleBoldKey] as bool? ?? false,
+      isItalic: json[RpKeysConstants.subtitleItalicKey] as bool? ?? false,
+      isUnderlined:
+          json[RpKeysConstants.subtitleUnderlineKey] as bool? ?? false,
+      isStrikethrough:
+          json[RpKeysConstants.subtitleStrikethroughKey] as bool? ?? false,
+      letterSpacing: ((json[RpKeysConstants.subtitleLetterSpacingKey] as num?)
+                  ?.toDouble() ??
+              0.0)
+          .clamp(
+            SubtitleConstants.minLetterSpacing,
+            SubtitleConstants.maxLetterSpacing,
+          )
+          .toDouble(),
       verticalPosition:
           (json[RpKeysConstants.subtitleVerticalPositionKey] as num?)
                   ?.toDouble() ??
@@ -79,6 +114,11 @@ class SubtitleSettings {
     return {
       RpKeysConstants.subtitleFontFamilyKey: fontFamily,
       RpKeysConstants.subtitleFontSizeKey: fontSize,
+      RpKeysConstants.subtitleBoldKey: isBold,
+      RpKeysConstants.subtitleItalicKey: isItalic,
+      RpKeysConstants.subtitleUnderlineKey: isUnderlined,
+      RpKeysConstants.subtitleStrikethroughKey: isStrikethrough,
+      RpKeysConstants.subtitleLetterSpacingKey: letterSpacing,
       RpKeysConstants.subtitleVerticalPositionKey: verticalPosition,
       RpKeysConstants.subtitleHorizontalPositionKey: horizontalPosition,
       RpKeysConstants.subtitleTextColorKey: textColor.toARGB32(),
@@ -93,6 +133,11 @@ class SubtitleSettings {
   SubtitleSettings copyWith({
     String? fontFamily,
     double? fontSize,
+    bool? isBold,
+    bool? isItalic,
+    bool? isUnderlined,
+    bool? isStrikethrough,
+    double? letterSpacing,
     double? verticalPosition,
     double? horizontalPosition,
     Color? textColor,
@@ -104,6 +149,11 @@ class SubtitleSettings {
     return SubtitleSettings(
       fontFamily: fontFamily ?? this.fontFamily,
       fontSize: fontSize ?? this.fontSize,
+      isBold: isBold ?? this.isBold,
+      isItalic: isItalic ?? this.isItalic,
+      isUnderlined: isUnderlined ?? this.isUnderlined,
+      isStrikethrough: isStrikethrough ?? this.isStrikethrough,
+      letterSpacing: letterSpacing ?? this.letterSpacing,
       verticalPosition: verticalPosition ?? this.verticalPosition,
       horizontalPosition: horizontalPosition ?? this.horizontalPosition,
       textColor: textColor ?? this.textColor,
@@ -117,5 +167,48 @@ class SubtitleSettings {
   /// Reset to defaults
   static SubtitleSettings defaults() {
     return SubtitleSettings();
+  }
+
+  TextStyle toTextStyle() {
+    final decorations = <TextDecoration>[
+      if (isUnderlined) TextDecoration.underline,
+      if (isStrikethrough) TextDecoration.lineThrough,
+    ];
+    final decoration = decorations.isEmpty
+        ? TextDecoration.none
+        : TextDecoration.combine(decorations);
+
+    return TextStyle(
+      fontFamily: fontFamily,
+      fontSize: fontSize,
+      fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+      fontStyle: isItalic ? FontStyle.italic : FontStyle.normal,
+      decoration: decoration,
+      letterSpacing: letterSpacing,
+      color: textColor,
+      backgroundColor: backgroundColor,
+      shadows: [
+        Shadow(
+          offset: Offset(outlineWidth, outlineWidth),
+          color: outlineColor,
+          blurRadius: outlineWidth,
+        ),
+        Shadow(
+          offset: Offset(-outlineWidth, -outlineWidth),
+          color: outlineColor,
+          blurRadius: outlineWidth,
+        ),
+        Shadow(
+          offset: Offset(outlineWidth, -outlineWidth),
+          color: outlineColor,
+          blurRadius: outlineWidth,
+        ),
+        Shadow(
+          offset: Offset(-outlineWidth, outlineWidth),
+          color: outlineColor,
+          blurRadius: outlineWidth,
+        ),
+      ],
+    );
   }
 }

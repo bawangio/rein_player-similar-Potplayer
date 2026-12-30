@@ -84,6 +84,7 @@ class Settings {
   bool isSubtitleEnabled;
   SubtitleAutoLoadMode subtitleAutoLoadMode;
   String subtitlePreferredLanguages;
+  String subtitleCodepage;
   String discPreferredAudioLanguages;
   bool discSubtitlesEnabled;
   DiscResumeBehavior discResumeBehavior;
@@ -253,6 +254,7 @@ class Settings {
     this.isSubtitleEnabled = true,
     this.subtitleAutoLoadMode = SubtitleAutoLoadMode.fuzzy,
     this.subtitlePreferredLanguages = '',
+    this.subtitleCodepage = 'auto',
     this.discPreferredAudioLanguages = '',
     this.discSubtitlesEnabled = true,
     this.discResumeBehavior = DiscResumeBehavior.resumeAutomatically,
@@ -508,6 +510,8 @@ class Settings {
       ),
       subtitlePreferredLanguages:
           json[RpKeysConstants.subtitlePreferredLanguagesKey] as String? ?? '',
+      subtitleCodepage:
+          json[RpKeysConstants.subtitleCodepageKey] as String? ?? 'auto',
       discPreferredAudioLanguages:
           json[RpKeysConstants.discPreferredAudioLanguagesKey] as String? ?? '',
       discSubtitlesEnabled:
@@ -1042,6 +1046,7 @@ class Settings {
       RpKeysConstants.subtitleEnabledStorageKey: isSubtitleEnabled,
       RpKeysConstants.subtitleAutoLoadModeKey: subtitleAutoLoadMode.name,
       RpKeysConstants.subtitlePreferredLanguagesKey: subtitlePreferredLanguages,
+      RpKeysConstants.subtitleCodepageKey: subtitleCodepage,
       RpKeysConstants.discPreferredAudioLanguagesKey:
           discPreferredAudioLanguages,
       RpKeysConstants.discSubtitlesEnabledKey: discSubtitlesEnabled,

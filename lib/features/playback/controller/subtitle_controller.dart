@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:rein_player/core/playback_backend.dart';
@@ -185,6 +186,10 @@ class SubtitleController extends GetxController {
       'slang',
       settings.subtitlePreferredLanguages,
     );
+    await VideoPlayer.getInstance.setProperty(
+      'sub-codepage',
+      settings.subtitleCodepage,
+    );
     final mpv = VideoPlayer.getInstance;
     if (isOpticalDisc) {
       _mpvAudioLanguagesBeforeDisc ??= await mpv.getProperty('alang');
@@ -313,6 +318,14 @@ class SubtitleController extends GetxController {
 
   Future<void> showSubtitleLater() => _adjustSubtitleSync(0.5);
 
+  Future<void> showSubtitleEarlierByFiveSeconds() => _adjustSubtitleSync(-5);
+
+  Future<void> showSubtitleLaterByFiveSeconds() => _adjustSubtitleSync(5);
+
+  Future<void> showSubtitleEarlierByFiftySeconds() => _adjustSubtitleSync(-50);
+
+  Future<void> showSubtitleLaterByFiftySeconds() => _adjustSubtitleSync(50);
+
   Future<void> resetSubtitleSync() async {
     if (!_requireSubtitleControls()) return;
     try {
@@ -325,6 +338,30 @@ class SubtitleController extends GetxController {
       RpSnackbar.info(
         message: LocaleKeys.subtitleSyncUpdated.trParams({'delay': '0.0'}),
       );
+    } catch (error) {
+      _showSubtitleOperationError(error);
+    }
+  }
+
+  Future<void> copyCurrentSubtitleToClipboard() async {
+    final backend = SettingsController.to.settings.playbackBackend;
+    if (backend != PlaybackBackendKind.mpv) {
+      RpSnackbar.warning(
+        message: LocaleKeys.subtitleClipboardBackendRequired.tr,
+      );
+      return;
+    }
+    final text = player.state.subtitle
+        .map((line) => line.trim())
+        .where((line) => line.isNotEmpty)
+        .join('\n');
+    if (text.isEmpty) {
+      RpSnackbar.warning(message: LocaleKeys.subtitleClipboardNoText.tr);
+      return;
+    }
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+      RpSnackbar.success(message: LocaleKeys.subtitleClipboardCopied.tr);
     } catch (error) {
       _showSubtitleOperationError(error);
     }
@@ -387,13 +424,6 @@ class SubtitleController extends GetxController {
 
   /// load subtitle from file system
   Future<void> loadSubtitle() async {
-    if (SettingsController.to.settings.playbackBackend !=
-        PlaybackBackendKind.mpv) {
-      RpSnackbar.warning(
-        message: LocaleKeys.subtitleBackendRequired.tr,
-      );
-      return;
-    }
     FilePickerResult? result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['srt', 'vtt', 'ass', 'ssa'],
@@ -406,8 +436,34 @@ class SubtitleController extends GetxController {
   }
 
   Future<void> loadSubtitleFromPath(String filePath) async {
-    if (!_requireMpvBackend()) return;
-    await _loadSubtitleFile(filePath);
+    final extension = filePath.split('.').last.toLowerCase();
+    if (!const {'srt', 'vtt', 'ass', 'ssa'}.contains(extension)) {
+      RpSnackbar.error(message: LocaleKeys.snackSubtitleFormatError.tr);
+      return;
+    }
+    if (!_requireSubtitleControls()) return;
+    if (SettingsController.to.settings.playbackBackend ==
+        PlaybackBackendKind.mpv) {
+      await _loadSubtitleFile(filePath);
+      return;
+    }
+    try {
+      await NativePlaybackBackendController.to.loadExternalSubtitle(filePath);
+      _lastLoadedSubtitlePath = filePath;
+      _activeExternalSubtitlePaths = const [];
+      currentSubtitleContent = '';
+      isSubtitleEnabled.value = true;
+      RpSnackbar.success(
+        title: LocaleKeys.snackSubtitleLoaded.tr,
+        message: LocaleKeys.snackSubtitleLoadedMsg.tr,
+      );
+    } catch (error) {
+      RpSnackbar.error(
+        message: LocaleKeys.subtitleLoadFailed.trParams({
+          'error': error.toString(),
+        }),
+      );
+    }
   }
 
   Future<void> reloadSubtitle() async {
@@ -427,7 +483,12 @@ class SubtitleController extends GetxController {
       );
       return;
     }
-    await _loadSubtitleFile(_lastLoadedSubtitlePath!);
+    if (SettingsController.to.settings.playbackBackend ==
+        PlaybackBackendKind.mpv) {
+      await _loadSubtitleFile(_lastLoadedSubtitlePath!);
+    } else {
+      await loadSubtitleFromPath(_lastLoadedSubtitlePath!);
+    }
   }
 
   Future<void> combineSubtitles() async {
