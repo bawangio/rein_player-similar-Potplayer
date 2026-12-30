@@ -1,0 +1,6062 @@
+===== HALAMAN 001 =====
+PotPlayer ~
+
++p
+
+- |= X
+
+Playback
+
+> =
+
+|
+
+v Hide mouse cursor during playback
+
+Oo Oo Of
+
+Ci ————- 6
+
+—
+
+—
+
+2
+
+00:00:00 / 00:00:00
+
+=Q
+
+SG *
+
+wt
+
+12:00 PM
+
+a
+
+se
+
+“A Fe) Ye jor16/2026
+
+CI
+
+
+===== HALAMAN 002 =====
+PotPlayer ~
+
++p
+
+- |= X
+
+Oo Oo Of
+
+PT
+
+e
+
+—
+
+2
+
+00:00:00 / 00:00:00
+
+SG *
+
+wt
+
+“A © ds
+
+12:00 PM
+
+a
+
+se
+
+12/16/2026
+
+CI
+
+
+===== HALAMAN 003 =====
+PotPlayer ~
+
++p
+
+- |= X
+
+Oo Oo Of
+
+PT
+
+e
+
+—
+
+2
+
+00:00:00 / 00:00:00
+
+SG *
+
+wt
+
+“A © ds
+
+12:01 PM
+
+a
+
+se
+
+12/16/2026
+
+CI
+
+
+===== HALAMAN 004 =====
+PotPlayer
+
+Bookmark Editor
+
+Find: | |
+
+Filter:
+
+Add...
+
+Edit...
+
+Delete
+
+Batch change time
+
+Clear
+
+Down
+
+Check bookmark
+
+Up
+
+Edit Tire:
+
+Edit Title:
+
+Close
+
+=,
+
+00:00
+
+&
+
+a
+
+i
+
+a
+
+—
+
+a
+
+00;00;00
+
+=
+
+12:01 PM
+
+os
+
+p
+
+=!
+
+C47
+
+i)
+
+o
+
+A ©) de
+
+—E
+
+12/16/2026 a
+
+
+===== HALAMAN 005 =====
+PotPlayer
+
+Bookmark Editor
+
+Filter:
+
+Find: |
+
+ee
+
+List only files in current playlist
+
+List onl
+
+playing file
+
+Add...
+
+Edit...
+
+Delete
+
+Batch change time
+
+Clear
+
+Down
+
+Check bookmark
+
+Up
+
+Edit Tire:
+
+Edit Title:
+
+Close
+
+=,
+
+00:00
+
+|
+
+&
+
+a
+
+i
+
+a
+
+—
+
+a
+
+00;00;00
+
+=Q
+
+12:01 PM
+
+os
+
+p
+
+=!
+
+C47
+
+ma @
+
+A 2 de yon62006
+
+
+===== HALAMAN 006 =====
+PotPlayer
+
+Bookmark Editor
+
+Find: |
+
+Filter: v |
+
+Add...
+
+Edit...
+
+Delete
+
+Batch change time
+
+Clear
+
+Up
+
+Down
+
+Check bookmark
+
+Edit Tire:
+
+fi,
+
+Edit Title: ||
+
+Prologue
+
+Opening
+
+Ending
+
+Preview
+
+00:00
+
+|
+
+&
+
+a
+
+i
+
+a
+
+—
+
+a
+
+00;00;00
+
+=Q
+
+12:02 PM
+
+os
+
+p
+
+=!
+
+C47
+
+ma @
+
+A 2 de yon62006
+
+
+===== HALAMAN 007 =====
+i
+
+a
+
+Oo Oo Of
+
+UU ULE Ub
+
+UU UU
+
+UZ P
+
+=
+
+P|
+
+b/ ZU 20
+
+
+===== HALAMAN 008 =====
+Oo Oo Of
+
+UU ULE Ub
+
+UU UU
+
+UZ P
+
+=
+
+P|
+
+=
+
+b/ ZU 20
+
+
+===== HALAMAN 009 =====
+PotPlayer
+
+Time Jump
+
+Time jump settings
+
+Here you can set time jump intervals and frame step.
+
+¥
+
+~
+
+Sec
+
+Default
+
+Left/Right Arrow Keys: (5
+
+-
+
+Ctrl + Left/Right Arrow Keys:
+
+30
+
+=
+
+Sec
+
+Default
+
+~~
+
+Sec
+
+Default
+
+Shift + Left/Right Srrow Keys: 60
+
+*
+
+SEC
+
+=
+
+Default
+
+Ctrl + Alt + Left/Right Arrow Keys: 300 =
+
+M] Jump to keyframe
+
+With using keyframe search, time jurnmping can be done very fast but it is not
+
+possible to jurnp to the exact time interval,
+
+Cancel
+
+00:00
+
+|
+
+&
+
+a
+
+i
+
+a
+
+—
+
+a
+
+00:00:00
+
+=Q
+
+12:02 PM
+
+__
+
+om
+
+p
+
+=!
+
+C47
+
+se
+
+A 2 de yon62006
+
+
+===== HALAMAN 010 =====
+a
+
+Oo Oo Ob
+
+UU ULE Ub
+
+UU UU
+
+U3 P
+
+=
+
+Pic
+
+b/ ZU 26
+
+
+===== HALAMAN 011 =====
+PotPlayer ~
+
++p
+
+- |= X
+
+a
+
+Oo Oo Of
+
+PT
+
+e
+
+—
+
+2
+
+00:00:00 / 00:00:00
+
+SG *
+
+wt
+
+“A © ds
+
+12:03 PM
+
+a
+
+se
+
+12/16/2026
+
+CI
+
+
+===== HALAMAN 012 =====
+PotPlayer ~
+
++p
+
+- |= X
+
+Playback
+
+> =
+
+Skip
+
+ae
+
+Se FS
+
+Skip Setup...
+
+Ess
+
+= aS
+
+Oo Oo Of
+
+Ci ————- 6
+
+—
+
+—
+
+2
+
+00:00:00 / 00:00:00
+
+=Q
+
+SG *
+
+wt
+
+12:03 PM
+
+|
+
+se
+
+“A Fe) Ye jor16/2026
+
+CI
+
+
+===== HALAMAN 013 =====
+PotPlayer
+
+Skip Setup
+
+Skip Playback
+
+Skip feature allows you to set playback skip intervals.
+
+[_] Enable skip feature
+
+00;00;00
+
+Intro fat the start)
+
+Skip
+
+00;00;00
+
+Ending (at the end)
+
+Skip
+
+Chapter title(s)
+
+opening;begin;ending
+
+Start
+
+Length
+
+Interval
+
+Storage location
+
+Add...
+
+Edit...
+
+Delete
+
+OK
+
+Cancel
+
+00:00
+
+&
+
+a
+
+i
+
+a
+
+—
+
+a
+
+00:00:00
+
+Ts
+
+=
+
+12:03 PM
+
+os
+
+p
+
+=!
+
+C47
+
+i)
+
+o
+
+A ©) de
+
+CJ
+
+12/16/2026
+
+
+===== HALAMAN 014 =====
+PotPlayer
+
+Skip Setup
+
+Skip Playback
+
+Skip feature allows you to set playback skip intervals.
+
+Enable skip feature
+
+[| Intro (at the start)
+
+Skip | 00:00:00
+
+C] Ending (at the end)
+
+Skip 00;00;00
+
+[_] Chapter title(s)
+
+opening;begin;ending
+
+Start
+
+Length
+
+Interval
+
+Storage location
+
+Add...
+
+Edit...
+
+Delete
+
+OK
+
+Cancel
+
+00:00
+
+&
+
+a
+
+i
+
+a
+
+—
+
+a
+
+00;00;00
+
+=
+
+12:03 PM
+
+os
+
+p
+
+=!
+
+C47
+
+i)
+
+o
+
+A ©) de
+
+12/16/2026 a
+
+
+===== HALAMAN 015 =====
+PotPlayer
+
+Skip Setup
+
+Skip Playback
+
+Skip feature allows you to set playback skip intervals.
+
+Enable skip feature
+
+Skip Interval Setup
+
+Skip interval
+
+Start time
+
+o
+
+[_] Reverse playback time
+
+Sta
+
+End time
+
+: /00:00:00.000 2 OSec,
+
+Length
+
+: | 0,000 00:00:00 ~ 00;00;00
+
+Overall
+
+Storage location
+
+OK
+
+Cancel
+
+Add...
+
+Edit
+
+Delete
+
+OK
+
+Cancel
+
+00:00
+
+|
+
+&
+
+a
+
+i
+
+a
+
+—
+
+a
+
+00:00:00
+
+=Q
+
+12:03 PM
+
+os
+
+p
+
+=!
+
+C47
+
+a
+
+A 2 de yon62006
+
+
+===== HALAMAN 016 =====
+PotPlayer ~
+
++p
+
+- |= X
+
+Playback
+
+Playlist
+
+Oo Oo Of
+
+Ci ————- 6
+
+—
+
+—
+
+2
+
+00:00:00 / 00:00:00
+
+=Q
+
+SG *
+
+wt
+
+12:04 PM
+
+a
+
+se
+
+“Fel Ye jor16/2026
+
+CI
+
+
+===== HALAMAN 017 =====
+PotPlayer ~
+
++p
+
+- |= X
+
+Playback
+
+Album
+
+Oo Oo Of
+
+Ci ————- 6
+
+—
+
+—
+
+2
+
+00:00:00 / 00:00:00
+
+=Q
+
+SG *
+
+wt
+
+12:19 PM
+
+a
+
+se
+
+“A Fe) Ye jor16/2026
+
+CI
+
+
+===== HALAMAN 018 =====
+PotPlayer
+
+Add/Edit Album
+
+Alburn Settings
+
+@ Internal Playlist
+
+[_] Remember playback positions within playlist
+
+©) Local File Navigator
+
+View mode:
+
+Default (Navigate up the path tree)
+
+©) Remote File Navigator
+
+Auto
+
+Connect using: FIP
+
+Port:
+
+21
+
+~
+
+=
+
+Host/Root path:
+
+Username:
+
+UTF-8
+
+Password:
+
+Passive
+
+© External Playlist (read-only)
+
+Ok
+
+Cancel
+
+00:00
+
+——_-@
+
+&
+
+a
+
+i
+
+a
+
+—
+
+a
+
+00;00;00
+
+=Q
+
+12:20 PM
+
+os
+
+p
+
+el
+
+C47
+
+ms @
+
+A 2 de yon62006
+
+
+===== HALAMAN 019 =====
+PotPlayer
+
+Please select a folder!
+
+T
+
+taj
+
+This PC
+
+Search This P
+
+{
+
+{D
+
+Organize v
+
+—_- &
+
+¥ Folders ¢7)
+
+we Quick access
+
+MM Desktop
+
+3D Objects
+
+oe Downloads
+
+Ss
+
+=
+
+=
+
+Documents
+
+Desktop
+
+=
+
+——
+
+Pictures
+
+LD This PC
+
+A=
+
+Documents
+
+=
+
+jm | 3D Objects
+
+MM Desktop
+
+=| Documents
+
+Downloads
+
+v
+
+oe Downloads
+
+db Music
+
+Se Dian teene
+
+¥
+
+S Music
+
+Cancel
+
+00:00
+
+|
+
+&
+
+a
+
+i
+
+a
+
+—
+
+a
+
+00:00:00
+
+=Q
+
+12:20 PM
+
+os
+
+p
+
+=!
+
+C47
+
+a
+
+A 2 de yon62006
+
+
+===== HALAMAN 020 =====
+PotPlayer
+
+Add/Edit Album
+
+Alburn Settings
+
+Name:
+
+©) Internal Playlist
+
+Remember playback positions within playlist
+
+@ Local File Navigator
+
+—
+
+View mode
+
+fault (Navi
+
+gate up the path tr
+
+i
+
+D ‘
+
+tree)
+
+O Remote File Navig| List only supported forrnats in
+
+the path
+
+List only supported formats in the
+
+path tree
+
+Connect using:
+
+Port
+
+21
+
+Host/Root path:
+
+Username:
+
+UTF-8
+
+Password:
+
+Passive
+
+© External Playlist (read-only)
+
+Ok
+
+Cancel
+
+00:00
+
+|
+
+&
+
+a
+
+i
+
+a
+
+—
+
+a
+
+00:00:00
+
+=Q
+
+12:20 PM
+
+os
+
+p
+
+=!
+
+C47
+
+a
+
+A 2 de yon62006
+
+
+===== HALAMAN 021 =====
+PotPlayer
+
+Add/Edit Album
+
+Alburn Settings
+
+Name: PO
+
+©) Internal Playlist
+
+Remember playback positions within playlist
+
+©) Local File Navigator
+
+View mode:
+
+Default (Navigate up the path tree)
+
+@ Remote File Navigator
+
+FTP
+
+fi
+
+Auto
+
+Vv
+
+Connect using: i
+
+waseesssssssssseesesssssssssssses
+
+FT.
+
+Host/Root path: |yWebDAy
+
+HTTP
+
+_ a
+
+Username:
+
+] UTF-8
+
+Password:
+
+[_] Passive
+
+© External Playlist (read-only)
+
+Ok
+
+Cancel
+
+00:00
+
+——_-@
+
+&
+
+a
+
+i
+
+a
+
+—
+
+a
+
+00:00:00
+
+=Q
+
+12:20 PM
+
+os
+
+p
+
+el
+
+C47
+
+ms @
+
+A 2 de yon62006
+
+
+===== HALAMAN 022 =====
+PotPlayer
+
+Add/Edit Album
+
+Alburn Settings
+
+Name: PO
+
+©) Internal Playlist
+
+Remember playback positions within playlist
+
+©) Local File Navigator
+
+View mode:
+
+Default (Navigate up the path tree)
+
+@ Remote File Navigator
+
+Vv
+
+Auto
+
+i
+
+Connect using: | FTP
+
+ee |
+
+‘
+
+Host/Root path: |
+
+Username:
+
+] UTF-8
+
+Password:
+
+[_] Passive
+
+© External Playlist (read-only)
+
+Ok
+
+Cancel
+
+00:00
+
+——_-@
+
+&
+
+a
+
+i
+
+a
+
+—
+
+a
+
+00:00:00
+
+=Q
+
+12:20 PM
+
+os
+
+p
+
+el
+
+C47
+
+ms @
+
+A 2 de yon62006
+
+
+===== HALAMAN 023 =====
+PotPlayer
+
+Add/Edit Album
+
+Alburn Settings
+
+©) Internal Playlist
+
+Remember playback positions within playlist
+
+©) Local File Navigator
+
+View mode:
+
+Default (Navigate up the path tree)
+
+©) Remote File Navigator
+
+Auto
+
+Connect using: FIP
+
+Port:
+
+21
+
+~
+
+=
+
+Host/Root path:
+
+Username:
+
+UTF-8
+
+Password:
+
+Passive
+
+@ External Playlist (read-only)
+
+i
+
+|
+
+File selection
+
+Address input
+
+Played iterns
+
+Bookmarked iterns
+
+Ok
+
+Cancel
+
+00:00
+
+——_-@
+
+&
+
+a
+
+i
+
+a
+
+—
+
+a
+
+00;00;00
+
+=Q
+
+12:21 PM
+
+os
+
+p
+
+el
+
+C47
+
+ms @
+
+A 2 de yn62006
+
+
+===== HALAMAN 024 =====
+PotPlayer v
+
+~~ mB xX
+
+_——
+
+Ooo O88
+
+Co
+
+J
+
+>
+
+a
+
+Lo)
+
+=
+
+2
+
+00:00:00 / 00:00:00
+
+a *
+
+Pty
+
+12:22 PM
+
+_m
+
+2
+
+a
+
+Bs
+
+a
+
+Fal de 12/16/2026
+
+C
+
+
+===== HALAMAN 025 =====
+PotPlayer ~
+
+_
+
+¥
+
+Playlist
+
+yy
+
+Home
+
+Share
+
+T
+
+Search Playlist
+
+« AppData
+
+Roaming
+
+PotPlayerMini64
+
+Playlist
+
+Name
+
+Date modified
+
+Type
+
+Ize
+
+gk Quick access
+
+[> PotPlayerMini64
+
+2026 11:42
+
+PotPlayer Playlist
+
+1 KB
+
+(Desktop
+
+[> This PC
+
+12
+
+10:21...
+
+PotPlayer Play
+
+1 KB
+
+4b Downloads
+
+Documents
+
+=
+
+Pictures
+
+OS This Pc
+
+SB 3D Objects
+
+(Desktop
+
+cr
+
+=
+
+Documents
+
+gg Downloads
+
+}
+
+Music
+
+Low
+
+Pictures
+
+® videos
+
+S Windows Server (C!
+
+o> Network
+
+2 items
+
+00:00
+
+————_-
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:23 PM
+
+a
+
+je
+
+=!
+
+Cy
+
+0]
+
+a 2
+
+C1 ©) ds ,
+
+2/16/2026
+
+
+===== HALAMAN 026 =====
+PotPlayer v
+
+~~ mB xX
+
+- &
+
+Ooo O88
+
+Co
+
+J
+
+>
+
+a
+
+Lo)
+
+=
+
+2
+
+00:00:00 / 00:00:00
+
+a *
+
+Pty
+
+12:23 PM
+
+_m
+
+2
+
+a
+
+Bs
+
+“ 1 Ie 12/16/2026
+
+C
+
+
+===== HALAMAN 027 =====
+Open
+
+=
+
+Search Documents
+
+OD
+
+T
+
+This PC
+
+Documents
+
+Ne
+
+f
+
+er
+
+<= wv
+
+rganize
+
+Documents
+
+A
+
+Narne
+
+Dat
+
+modified
+
+ype
+
+=
+
+Pictures
+
+four
+
+ed
+
+No iterns match 4
+
+'
+
+This PC
+
+3D Objects
+
+Desktop
+
+Documents
+
+Downloads
+
+Music
+
+=
+
+Pictures
+
+8 Videos
+
+ke Windows Server
+
+vy <
+
+» Network
+
+File name: Playlist files
+
+All files")
+
+00:00
+
+—o |
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:23 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a fe
+
+“A Fl de jo16/2026
+
+
+===== HALAMAN 028 =====
+PotPlayer v
+
+~~ mB xX
+
+- &
+
+Pe
+
+Ooo O88
+
+Co
+
+J
+
+>
+
+a
+
+Lo)
+
+=
+
+2
+
+00:00:00 / 00:00:00
+
+a *
+
+Pty
+
+12:25 PM
+
+_m
+
+2
+
+a
+
+Bs
+
+“ Fl Ye 12/16/2026
+
+C
+
+
+===== HALAMAN 029 =====
+PotPlayer v
+
++
+
+- = x
+
+>
+
+Playback
+
+aa
+
+FS
+
+Playlist
+
+>
+
+Add & Edit
+
+Ooo O88
+
+Co —_——-@
+
+—
+
+>
+
+a
+
+Lo)
+
+=
+
+2
+
+00:00:00 / 00:00:00
+
+=Q
+
+a *
+
+12:26 PM
+
+Pty
+
+_m
+
+2
+
+a
+
+ss
+
+“ Fl Ye 12/16/2026
+
+C
+
+
+===== HALAMAN 030 =====
+PotPlayer v
+
+~~ mB xX
+
+Pe
+
+Ooo O88
+
+Co
+
+J
+
+>
+
+a
+
+Lo)
+
+=
+
+2
+
+00:00:00 / 00:00:00
+
+a *
+
+Pty
+
+12:26 PM
+
+_m
+
+2
+
+a
+
+Bs
+
+“ Fl Ye 12/16/2026
+
+C
+
+
+===== HALAMAN 031 =====
+Open
+
+=
+
+Search Documents
+
+OD
+
+T
+
+This PC
+
+Documents
+
+Ne
+
+f
+
+er
+
+<= wv
+
+rganize
+
+Documents
+
+A
+
+Narne
+
+Dat
+
+modified
+
+ype
+
+=
+
+Pictures
+
+four
+
+ed
+
+No iterns match 4
+
+'
+
+This PC
+
+3D Objects
+
+Desktop
+
+Documents
+
+Downloads
+
+Music
+
+=
+
+Pictures
+
+8 Videos
+
+ke Windows Server
+
+vy <
+
+» Network
+
+File name: All supported files
+
+Video files
+
+Audio files
+
+Playlist files
+
+All files (*")
+
+00:00
+
+—o |
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:26 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a fe
+
+“A Fl de so6/2026
+
+
+===== HALAMAN 032 =====
+PotPlayer v
+
+~~ mB xX
+
+Pe
+
+Ooo O88
+
+Co
+
+J
+
+>
+
+a
+
+Lo)
+
+=
+
+2
+
+00:00:00 / 00:00:00
+
+a *
+
+Pty
+
+12:27 PM
+
+_m
+
+2
+
+a
+
+Bs
+
+“ Fl Ye y2716/2026
+
+C
+
+
+===== HALAMAN 033 =====
+Please select a folder!
+
+T
+
+This PC
+
+Search This P
+
+OD
+
+ganize ¥
+
+A
+
+Documents
+
+=
+
+Pictures
+
+3D Objects
+
+This PC
+
+3D Objects
+
+Desktop
+
+Desktop
+
+Documents
+
+Downloads
+
+Documents
+
+Music
+
+=
+
+Pictures
+
+Downloads
+
+8 Videos
+
+ke Windows Server
+
+Music
+
+» Network
+
+¥
+
+Folder: |
+
+Select Folder
+
+Cancel
+
+00:00
+
+—o |
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:27 PM
+
+a
+
+Q
+
+Sl
+
+Cy
+
+0]
+
+a fe
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 034 =====
+PotPlayer v
+
++
+
+- = x
+
+ie
+
+Add URL...
+
+_—Addallfiesinthe playing folder
+
+>
+
+Playback
+
+aa
+
+FS
+
+Playlist
+
+>
+
+Add & Edit
+
+Ooo O88
+
+Co —_——-@
+
+—
+
+>
+
+a
+
+Lo)
+
+=
+
+2
+
+00:00:00 / 00:00:00
+
+=Q
+
+a *
+
+12:27 PM
+
+Pty
+
+_m
+
+2
+
+a
+
+ss
+
+“ Fl Ye y2716/2026
+
+C
+
+
+===== HALAMAN 035 =====
+PotPlayer ~
+
+Open URL
+
+Open URL
+
+Input the URL of the strearn or file to be played,
+
+For example, https:/Amnuw.kakao.com/test.mp3
+
+L_] Store only entered URLs
+
+(prevents storing URLs played in playlist)
+
+[_] Auto paste URLs from clipboard
+
+[_] Process subtitles
+
+L LIST
+
+adio
+
+Open file location
+
+Title
+
+URL
+
+ice
+
+00:00
+
+————_-
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:28 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+i
+
+0]
+
+“A Fle so16/2026
+
+
+===== HALAMAN 036 =====
+PotPlayer ~
+
+Open URL
+
+Open URL
+
+Input the URL of the strearn or file to be played,
+
+For example, https:/Amnuw.kakao.com/test.mp3
+
+L_] Store only entered URLs
+
+(prevents storing URLs played in playlist)
+
+[_] Auto paste URLs from clipboard
+
+[_] Process subtitles
+
+File
+
+WALL
+
+Clear all
+
+Delete selected
+
+Title
+
+URL
+
+ice
+
+00:00
+
+————_-
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:28 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+i
+
+0]
+
+“A Fle so16/2026
+
+
+===== HALAMAN 037 =====
+PotPlayer v
+
+~~ mB xX
+
+ce
+
+Ooo O88
+
+Co
+
+J
+
+>
+
+a
+
+Lo)
+
+=
+
+2
+
+00:00:00 / 00:00:00
+
+a *
+
+Pty
+
+12:30 PM
+
+_m
+
+2
+
+a
+
+Bs
+
+“ F) Ie 12/16/2026
+
+C
+
+
+===== HALAMAN 038 =====
+PotPlayer v
+
+~~ mB xX
+
+I
+
+Playback
+
+Playlist
+
+_
+
+Sort =a
+
+Boe
+
+Ooo O88
+
+Co —_——-@
+
+—
+
+>
+
+a
+
+Lo)
+
+=
+
+2
+
+00:00:00 / 00:00:00
+
+=Q
+
+a *
+
+Pty
+
+12:31 PM
+
+_m
+
+ot a
+
+“ F) Ie 12/16/2026
+
+C
+
+
+===== HALAMAN 039 =====
+PotPlayer v
+
+~~ mB xX
+
+aa
+
+movavi [nese
+
+Pe
+
+Ooo O88
+
+Co
+
+J
+
+>
+
+a
+
+Lo)
+
+=
+
+2
+
+00:00:00 / 00:00:00
+
+a *
+
+Pty
+
+12:31 PM
+
+_m
+
+2
+
+a
+
+Bs
+
+“ F) Ie 12/16/2026
+
+C
+
+
+===== HALAMAN 040 =====
+PotPlayer v
+
+~~ mB xX
+
+Pe
+
+=
+
+Ooo O88
+
+Co
+
+J
+
+>
+
+a
+
+Lo)
+
+=
+
+2
+
+00:00:00 / 00:00:00
+
+a *
+
+Pty
+
+12:31 PM
+
+_m
+
+2
+
+a
+
+Bs
+
+“ F) Ie 12/16/2026
+
+C
+
+
+===== HALAMAN 041 =====
+PotPlayer v
+
+~~ mB xX
+
+Pe
+
+Ooo O88
+
+Co
+
+J
+
+>
+
+a
+
+Lo)
+
+=
+
+2
+
+00:00:00 / 00:00:00
+
+a *
+
+Pty
+
+12:31 PM
+
+_m
+
+2
+
+a
+
+Bs
+
+“ F) Ie 12/16/2026
+
+C
+
+
+===== HALAMAN 042 =====
+PotPlayer ~
+
+Playlist
+
+Playlist Settings
+
+-
+
+View items as
+
+List (Recommended)
+
+v
+
+Thumbnail pos, (%):
+
+10
+
+Font Face
+
+oe
+
+9
+
+oe U
+
+Ul
+
+Font Size: |
+
+Show/Overlay icons
+
+Show numbers
+
+Show extensions
+
+(_] Override thumbs with icons
+
+Show durations
+
+Show tooltips
+
+Remember default playlist/recent URLs [_] Sort by folder
+
+[_] Auto add similar files in play folder
+
+[_] Detect durations after adding files to list
+
+(J Insert dragged files at the drop paint
+
+[_] Start instantly to play selected albums
+
+Open ext DPL files as a ternp album
+
+(_] Append files rather than clear playlist
+
+[_] Do not add duplicate files
+
+(_] Move focus to main win on manual play
+
+Sort dropped files before adding to list (_] Support FTP/WebDAY¥ file deletion func
+
+Process playlist search using filtering
+
+Hatkeys
+
+Hotkey
+
+Action
+
+6
+
+Delete
+
+Edit...
+
+u pP
+
+Down
+
+Cancel
+
+00:00
+
+————_-
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:31 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a fe
+
+“A Fl de jo16/2026
+
+
+===== HALAMAN 043 =====
+PotPlayer ~
+
+Playlist
+
+Playlist Settings
+
+-
+
+View items as
+
+Thumbnail pos, (%):
+
+10
+
+Font Face
+
+9
+
+Thumbnails
+
++ at least 2 lines of details
+
+Font Size: |
+
+Show/Overlay ico Thumbnails
+
++ at least 3 lines of details
+
+Show extensions
+
+Thumbnails
+
++ at least 4 lines of details
+
+L] Override thumbs |Thumbnails
+
++ atleast 5 lines of details
+
+Show tooltips
+
+Thumbnails
+
++ at least G lines of details
+
+Remember default) bails
+
++ atleast 7 lines of details
+
+[_] Auto add similar files in play folder
+
+|_|Detect durations after adding files to list
+
+(J Insert dragged files at the drop paint
+
+[_] Start instantly to play selected albums
+
+Open ext DPL files as a ternp album
+
+(_] Append files rather than clear playlist
+
+[_] Do not add duplicate files
+
+(_] Move focus to main win on manual play
+
+Sort dropped files before adding to list (_] Support FTP/WebDAY¥ file deletion func
+
+Process playlist search using filtering
+
+Hatkeys
+
+Hotkey
+
+Action
+
+6
+
+Delete
+
+Edit...
+
+u pP
+
+Down
+
+Cancel
+
+00:00
+
+————_-
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:32 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a fe
+
+A Fle jo6/2026
+
+
+===== HALAMAN 044 =====
+PotPlayer ~
+
+Playlist
+
+Pl
+
+Settings
+
+-
+
+View items as:
+
+List (Recommended)
+
+vl
+
+Thumbnail pos, (%):
+
+10
+
+e——
+
+Font
+
+Font:
+
+Font style:
+
+Size:
+
+Regular
+
+9
+
+OK
+
+Cancel
+
+10
+
+U
+
+Segoe Ul Emoji
+
+ftalte
+
+11
+
+Semibold
+
+12
+
+Segoe Ul Historic
+
+4
+
+Segoe Ul Symbol
+
+Semibold ttati:
+
+16
+
+¥
+
+SimSun
+
+Bold
+
+1
+
+inc
+
+Effects
+
+Sample
+
+[_] Strikeout
+
+Ha
+
+AaBbYyZz
+
+[_] Underline
+
+Color:
+
+Script
+
+Down
+
+OK
+
+Cancel
+
+00:00
+
+————_-
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:32 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+A Fle jo6/2026
+
+
+===== HALAMAN 045 =====
+PotPlayer ~
+
+Playlist
+
+Custom Hotkey (Keyboard Shortcut)
+
+Hotkey
+
+Hatkey: | |
+
+Do nothing
+
+Play
+
+Pp
+
+Play within a new instance
+
+Album
+
+Playlist
+
+Playback Queue
+
+Add & Edit
+
+Remove
+
+Sort by
+
+Select
+
+View as
+
+Detect file durations
+
+Fa
+
+File information...
+
+Ctrl+F1
+
+Create Thumbnail Image(s)...
+
+F5
+
+Playlist settings...
+
+Cancel
+
+~d
+
+00:00
+
+————_-
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:32 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a fe
+
+A Fle jo6/2026
+
+
+===== HALAMAN 046 =====
+PotPlayer ~
+
+Playlist
+
+Custom Hotkey (Keyboard Shortcut)
+
+Hotkey
+
+Hatkey: | |
+
+Play within a new instance
+
+Album
+
+Playlist
+
+Playback Queue
+
+Add & Edit
+
+Remove
+
+Sort by
+
+Select
+
+View as
+
+Detect file durations
+
+F4
+
+File information...
+
+Ctrl +F1
+
+Create Thumbnail Image(s)...
+
+FS
+
+Playlist settings...
+
+Close Playlist
+
+Fé
+
+Ok
+
+Cancel
+
+~ Ice
+
+00:00
+
+————_-
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:32 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a fe
+
+A Fle jo6/2026
+
+
+===== HALAMAN 047 =====
+PotPlayer ~
+
+Playlist
+
+Custom Hotkey (Keyboard Shortcut)
+
+Hotkey
+
+A
+
+Hatkey: | |
+
+Do nothing
+
+Tab
+
+Play
+
+Pp
+
+Shift + Tab
+
+Play within a new instancy Ctrl + Tab
+
+Album
+
+Shift + Ctrl + Tab
+
+Playlist
+
+Playback Queue
+
+Add & Edit
+
+Remove
+
+Sort by
+
+Select
+
+View as
+
+Detect file durations
+
+Fa
+
+File information...
+
+Ctrl+F1
+
+Create Thumbnail Image(s)...
+
+F5
+
+Playlist settings...
+
+Ok
+
+Cancel
+
+~ Ice
+
+00:00
+
+————_-
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:32 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a fe
+
+A Fle jo6/2026
+
+
+===== HALAMAN 048 =====
+PotPlayer ~
+
+Playlist
+
+Custom Hotkey (Keyboard Shortcut)
+
+Hotkey
+
+Hotkey:
+
+Play
+
+Pp
+
+Play within a new instance
+
+Album
+
+Add a new alburn...
+
+Ctrl+N
+
+Edit album...
+
+Ctrl+R
+
+Delete album
+
+Ctrl+D
+
+Default
+
+This PC
+
+Start instantly to play selected alburns from menus
+
+Open playlist storage folder
+
+Playlist
+
+Playback Queue
+
+Add & Edit
+
+Remove
+
+Ok
+
+Cancel
+
+~ Ice
+
+00:00
+
+————_-
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:33 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a fe
+
+“A Fl Ye 16/2026
+
+
+===== HALAMAN 049 =====
+PotPlayer ~
+
+Playlist
+
+Custom Hotkey (Keyboard Shortcut)
+
+Hotkey
+
+Hotkey:
+
+Play
+
+Pp
+
+Play within a new instance
+
+Album
+
+Playlist
+
+Open a playlist...
+
+F3
+
+Save playlist as...
+
+F2
+
+Remember default playlist/recent URL iterns
+
+Playback Queue
+
+Add & Edit
+
+Remove
+
+Sort by
+
+Select
+
+View as
+
+Detect file durations
+
+Fa
+
+Ok
+
+Cancel
+
+~ Ice
+
+00:00
+
+————_-
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:33 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a fe
+
+“A Fl Ye 16/2026
+
+
+===== HALAMAN 050 =====
+PotPlayer ~
+
+Playlist
+
+Custom Hotkey (Keyboard Shortcut)
+
+Hotkey
+
+Hotkey:
+
+Play
+
+Pp
+
+Play within a new instance
+
+Album
+
+Playlist
+
+Playback Queue
+
+Add to playback queue
+
+Q
+
+Ctrl+0
+
+Clear playback queue
+
+Add & Edit
+
+Remove
+
+Sort by
+
+Select
+
+View as
+
+Detect file durations
+
+F4
+
+File information...
+
+Ctrl+F1
+
+Ok
+
+Cancel
+
+~ Ice
+
+00:00
+
+————_-
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:33 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a fe
+
+“A Fl Ye 16/2026
+
+
+===== HALAMAN 051 =====
+PotPlayer ~
+
+Playlist
+
+Custom Hotkey (Keyboard Shortcut)
+
+Hotkey
+
+Hotkey:
+
+Add & Edit
+
+Add file(s)...
+
+Ctrl +1
+
+Add folder...
+
+Ctrl+O
+
+Add URL...
+
+Ctrl+U
+
+Add all files in the playing folder
+
+Edit title of selected iterns...
+
+Ctrl+E
+
+Open file location of selected item
+
+Ctrl +F
+
+Search title and filenames...
+
+Ctrl+S
+
+Rename filename of selected items...
+
+Ctrl+M
+
+Copy path of selected iterns to clipboard
+
+Ctrl +A4lt+C
+
+Copy
+
+Ctrl+C
+
+Paste
+
+Ctrl+V
+
+Paste below selected item
+
+Ctrl +Shift+¥
+
+Paste recent items list
+
+Ctrl +Alt+V
+
+Move files...
+
+Shift+M
+
+Cancel
+
+~d
+
+00:00
+
+————_-
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:33 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a fe
+
+“A Fl Ye 16/2026
+
+
+===== HALAMAN 052 =====
+PotPlayer ~
+
+Playlist
+
+Custom Hotkey (Keyboard Shortcut)
+
+Hotkey
+
+Hotkey:
+
+Paste below selected item
+
+Ctrl +Shift+¥
+
+Paste recent items list
+
+Ctrl +Alt+V
+
+Move files...
+
+Shift+M
+
+Ctrl +Shift+M
+
+Move files(e.g. subtitles/bookmarks)...
+
+Copy files...
+
+Shift+C
+
+Copy files(e.g. subtitles/bookmarks)...
+
+Ctrl+Shift+C
+
+Move selected iterns to top
+
+Ctrl+Home
+
+Move selected iterns up one page
+
+Ctrl+PgUp
+
+Move selected iterns up
+
+Ctrl+Up
+
+Move selected items down
+
+Ctrl+Down
+
+Move selected iterns down one page
+
+Ctrl+PgDn
+
+Move selected items to bottom
+
+Ctrl+End
+
+Move selected items below playing item
+
+Ctrl+Ins
+
+Remove
+
+Sort by
+
+Cancel
+
+~d
+
+00:00
+
+————_-
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:33 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a fe
+
+“A Fl Ye 16/2026
+
+
+===== HALAMAN 053 =====
+PotPlayer ~
+
+Playlist
+
+Custom Hotkey (Keyboard Shortcut)
+
+Hotkey
+
+Hotkey:
+
+Play within a new instance
+
+Album
+
+Playlist
+
+Playback Queue
+
+Add & Edit
+
+Remove
+
+Remove selected iterns
+
+Del
+
+Remove unselected iterns
+
+Ctrl+Del
+
+Remove all iterns
+
+Alt+Del
+
+Remove nonexistent items
+
+Ctrl+T
+
+Remove played iterns
+
+Remove duplicated iterns
+
+Delete files
+
+Shift+Del
+
+Delete files (e.g. subtitles/bookrmarks)
+
+Shift+Ctrl+Del
+
+Sort by
+
+Cancel
+
+~d
+
+00:00
+
+————_-
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:33 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a fe
+
+“A Fl Ye 16/2026
+
+
+===== HALAMAN 054 =====
+PotPlayer ~
+
+Playlist
+
+Custom Hotkey (Keyboard Shortcut)
+
+Hotkey
+
+Hotkey:
+
+Add & Edit
+
+Remove
+
+Sort by
+
+Ctrl +1
+
+Ascending order (4 to Z)
+
+Descending order @ to 4)
+
+Ctrl+2
+
+Title
+
+Ctrl+3
+
+Name
+
+Ctrl+4
+
+Extension
+
+Ctrl+5
+
+Size
+
+Ctrl+6
+
+Duration
+
+Ctrl+7
+
+Date
+
+Ctrl+8
+
+Ctrl+9
+
+Randomly
+
+By release date
+
+Sort by folder
+
+Ctrl+0
+
+Select
+
+Cancel
+
+~d
+
+00:00
+
+————_-
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:33 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a fe
+
+“A Fl Ye 16/2026
+
+
+===== HALAMAN 055 =====
+PotPlayer ~
+
+Playlist
+
+Custom Hotkey (Keyboard Shortcut)
+
+Hotkey
+
+Hotkey:
+
+Play within a new instance
+
+Album
+
+Playlist
+
+Playback Queue
+
+Add & Edit
+
+Remove
+
+Sort by
+
+Select
+
+Select All
+
+Ctrl +4,
+
+Invert Selection
+
+Ctrl +)
+
+View as
+
+Detect file durations
+
+Fa
+
+File information...
+
+Ctrl+F1
+
+Create Thumbnail Image(s)...
+
+F5
+
+Playlist settings...
+
+Cancel
+
+~d
+
+00:00
+
+————_-
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:33 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a fe
+
+“A Fl Ye 16/2026
+
+
+===== HALAMAN 056 =====
+PotPlayer ~
+
+Playlist
+
+Custom Hotkey (Keyboard Shortcut)
+
+Hotkey
+
+Hotkey:
+
+Add & Edit
+
+Remove
+
+Sort by
+
+Select
+
+View as
+
+List (Recommended)
+
+Thumbnails + at least 2 lines of details
+
+Thumbnails + at least 3 lines of details
+
+Thumbnails + at least 4 lines of details
+
+Thumbnails + at least 5 lines of details
+
+Thumbnails + at least 6 lines of details
+
+Thumbnails + at least 7 lines of details
+
+Reload Thumbnails + Details
+
+Use 16:9 Thumbnail Ratio
+
+Detect file durations
+
+Fa
+
+Cancel
+
+~d
+
+00:00
+
+————_-
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:33 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a fe
+
+“A Fl Ye 16/2026
+
+
+===== HALAMAN 057 =====
+PotPlayer v
+
++
+
+- = x
+
+Playback
+
+= sr; Hee =
+
+Poi
+
+Eg |
+
+A-B =
+
+Ooo O88
+
+Co —_——-@
+
+—
+
+>
+
+a
+
+Lo)
+
+=
+
+2
+
+00:00:00 / 00:00:00
+
+=Q
+
+a *
+
+12:34 PM
+
+Pty
+
+_m
+
+ot a
+
+“ F) Ye y2/16/2026
+
+C
+
+
+===== HALAMAN 058 =====
+PotPlayer v
+
++
+
+- = x
+
+Playback
+
+= sr; Hee =
+
+Poi
+
+Eg |
+
+A-B =
+
+Section Repeat Settings
+
+as
+
+| ArBRepentlistSetup Shite |
+
+| Playback Setingiog
+
+Ooo O88
+
+Co —_——-@
+
+—
+
+>
+
+a
+
+Lo)
+
+=
+
+2
+
+00:00:00 / 00:00:00
+
+=Q
+
+a *
+
+12:34 PM
+
+Pty
+
+_m
+
+ot a
+
+“ F) Ye y2/16/2026
+
+C
+
+
+===== HALAMAN 059 =====
+PotPlayer ~
+
+Section Repeat Settings
+
+Subtitle Section Repeat
+
+Nurnber of loop:
+
+(
+
+Start shift (rms)
+
+Repeat delay (ms): 0
+
+End shift (rms)
+
+_] Delay at the end of repeat
+
+(_] Repeat the next section when done
+
+Marked Section Repeat
+
+0
+
+0
+
+Number of loop: |
+
+Start shift (rms)
+
+Repeat delay (rms): Q
+
+End shift (ms) 0
+
+[_] Delay at the end of repeat
+
+CT] Repeat the next section when done
+
+General 4-B Section Repeat
+
++
+
+Quick repeat interval (rns):
+
+5000
+
+Number of loop: 0
+
+0
+
+Repeat delay (rms): |
+
+_] Delay at the end of repeat
+
+OK
+
+Cancel
+
+00:00
+
+————_-
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:34 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a fe
+
+“A Fl Ye so6/2026
+
+
+===== HALAMAN 060 =====
+PotPlayer v
+
+~~ mB xX
+
+Eis ~
+
+Ooo O88
+
+Co
+
+J
+
+>
+
+a
+
+Lo)
+
+=
+
+2
+
+00:00:00 / 00:00:00
+
+a *
+
+Pty
+
+12:35 PM
+
+_m
+
+2
+
+a
+
+Bs
+
+“ F) Ie 12/16/2026
+
+C
+
+
+===== HALAMAN 061 =====
+PotPlayer v
+
+~~ mB xX
+
+34
+
+Ooo O88
+
+Co
+
+J
+
+>
+
+a
+
+Lo)
+
+=
+
+2
+
+00:00:00 / 00:00:00
+
+a *
+
+Pty
+
+12:35 PM
+
+_m
+
+2
+
+a
+
+Bs
+
+“ F) Ie 12/16/2026
+
+C
+
+
+===== HALAMAN 062 =====
+PotPlayer v
+
+~~ mB xX
+
+Pie —
+
+Ooo O88
+
+Co
+
+J
+
+>
+
+a
+
+Lo)
+
+=
+
+2
+
+00:00:00 / 00:00:00
+
+a *
+
+Pty
+
+12:35 PM
+
+_m
+
+2
+
+a
+
+Bs
+
+“ F) Ie 12/16/2026
+
+C
+
+
+===== HALAMAN 063 =====
+PotPlayer ~
+
+Advanced
+
+Seamless Playback Mode
+
+This feature is intended to destroy silence between playback of each short files by
+
+preloading and playing multiple files as a single file. Please note that you may need to
+
+use the built-in filters if you've experienced instability while using this feature,
+
+Method:
+
+Disable (Recommended)
+
+V
+
+c
+
+~
+
+Max files to proc
+
+J
+
++
+
+_] Preload files before starting playback
+
+Playback of Streaming Media (mms, http, rtsp, rtrnp, etc.)
+
+Enable timeshift
+
+Time:
+
+10
+
++
+
+Min,
+
+Custom Audio Storage Locations
+
+PLY
+
+Delete
+
+U Pp
+
+Down
+
+(J Prioritize the specified folders
+
+Cancel
+
+00:00
+
+————_-
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:35 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a fe
+
+C1 ©) ds ,
+
+2/16/2026
+
+
+===== HALAMAN 064 =====
+PotPlayer ~
+
+Advanced
+
+Seamless Playback Mode
+
+This feature is intended to destroy silence between playback of each short files by
+
+preloading and playing multiple files as a single file. Please note that you may need to
+
+use the built-in filters if you've experienced instability while using this feature,
+
+Method:
+
+ble
+
+imendec
+
+Max files to proc
+
+Seamless Playback: Preload Files
+
+Seamless Playback: Preload and Combine Files
+
+Playback of Streaming Media (mms, http, rtsp, rtrnp, etc.)
+
+Enable timeshift
+
+Time:
+
+10
+
++
+
+Min,
+
+Custom Audio Storage Locations
+
+PLY
+
+Delete
+
+U Pp
+
+Down
+
+(J Prioritize the specified folders
+
+Cancel
+
+00:00
+
+————_-
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:35 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a fe
+
+C1 ©) ds ,
+
+2/16/2026
+
+
+===== HALAMAN 065 =====
+PotPlayer v
+
+~~ mB xX
+
+Playback
+
+> PlayPause Playback Space
+
+PotPlayer
+
+Playback Settings...
+
+Ooo O88
+
+Co —_——-@
+
+a
+
+Lo)
+
+=
+
+2
+
+—
+
+>
+
+00:00:00 / 00:00:00
+
+=Q
+
+a *
+
+Pty
+
+12:36 PM
+
+_m
+
+2
+
+a
+
+ss
+
+“ F) Ye 12/16/2026
+
+C
+
+
+===== HALAMAN 066 =====
+PotPlayer ~
+
+Playback
+
+Playback $
+
+ttings
+
+a
+
+Default window size
+
+1 . Ok
+
+deo output
+
+i
+
+320
+
+240
+
+[_] Operate only with the first playback at a runtime
+
+a
+
+Default window aspect ratio
+
+Do not us
+
+Rec or
+
+4
+
+aa
+
+Audio speed control
+
+Use FFmpeg audi:
+
+i
+
+Speed step:
+
+0.1
+
+When playback failed
+
+h
+
+Wy
+
+errorme
+
+geinb
+
+nd
+
+p auto
+
+ecor
+
+v
+
+Process priority
+
+Above Normal (Recommended)
+
+Repeat video playback
+
+Disable
+
+V
+
+_] Shuffle video playback
+
+Disable
+
+V
+
+Repeat audio playback
+
+_] Shuffle audio playback
+
+Open a file using worker thread
+
+[_] Rernember video playback positions
+
+[_] Auto load external audio files
+
+[_] Rernermber audio playback positions
+
+L] Load previous/next files in play folder
+
+M] Prevent screen saver during playback
+
+(_] Start playback in centered window
+
+Hide mouse cursor during playback
+
+[] Auto rotate files based on metadata
+
+L] Close playback when playlist ends
+
+Auto retitle items based on metadata
+
+L_] Send played files to Recycle Bin
+
+_] Display playback time in MS units
+
+_] Show thumbnail previews on nay, bar
+
+Show markers of bookrark/chapter
+
+Include title of bookmark/chapter
+
+[_] Show time info on tooltip
+
+Include time info
+
+[_] Pause when seeking with mouse
+
+Cancel
+
+00:00
+
+————_-
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:36 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 067 =====
+PotPlayer ~
+
+Playback
+
+Playback $
+
+ttings
+
+a
+
+Default window size
+
+1.0
+
+deo output
+
+i
+
+320
+
+240
+
+[Jo
+
+onl
+
+h the first playback at a runtime
+
+a
+
+Default window aspect ratio
+
+»nott
+
+(R
+
+4
+
+aa
+
+Audio speed control
+
+2
+
+Speed step:
+
+0.1
+
+16:9
+
+When playback failed
+
+id
+
+p auto
+
+ecor
+
+v
+
+16:10
+
+1,85:1
+
+Process priority
+
+2.35:1
+
+Pd)
+
+Repeat video playback
+
+Custom
+
+—
+
+video playback
+
+Disable
+
+V
+
+Repeat audio playback
+
+_] Shuffle audio playback
+
+Open a file using worker thread
+
+[_] Rernember video playback positions
+
+[_] Auto load external audio files
+
+[_] Rernermber audio playback positions
+
+L] Load previous/next files in play folder
+
+M] Prevent screen saver during playback
+
+(_] Start playback in centered window
+
+Hide mouse cursor during playback
+
+[] Auto rotate files based on metadata
+
+L] Close playback when playlist ends
+
+Auto retitle items based on metadata
+
+L_] Send played files to Recycle Bin
+
+_] Display playback time in MS units
+
+_] Show thumbnail previews on nay, bar
+
+Show markers of bookrark/chapter
+
+Include title of bookmark/chapter
+
+[_] Show time info on tooltip
+
+Include time info
+
+[_] Pause when seeking with mouse
+
+Cancel
+
+00:00
+
+————_-
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:36 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 068 =====
+PotPlayer ~
+
+Playback
+
+Playback $
+
+ttings
+
+a
+
+Default window size
+
+1 . Ok
+
+deo output
+
+i
+
+320
+
+240
+
+[_] Operate only with the first playback at a runtime
+
+a
+
+Default window aspect ratio
+
+Do not us
+
+Recor
+
+4
+
+aa
+
+Audio speed control
+
+FFrp
+
+aud
+
+Speed step:
+
+0.1
+
+se de
+
+ult quali
+
+audio time stretching
+
+When playback failed
+
+Use high quality audio time stretching (Recommended)
+
+Use audio pitch shifting
+
+Process priority
+
+Repeat video playback
+
+Disable
+
+V
+
+_] Shuffle video playback
+
+Disable
+
+V
+
+Repeat audio playback
+
+_] Shuffle audio playback
+
+Open a file using worker thread
+
+[_] Rernember video playback positions
+
+[_] Auto load external audio files
+
+[_] Rernermber audio playback positions
+
+L] Load previous/next files in play folder
+
+M] Prevent screen saver during playback
+
+(_] Start playback in centered window
+
+Hide mouse cursor during playback
+
+[] Auto rotate files based on metadata
+
+L] Close playback when playlist ends
+
+Auto retitle items based on metadata
+
+L_] Send played files to Recycle Bin
+
+_] Display playback time in MS units
+
+_] Show thumbnail previews on nay, bar
+
+Show markers of bookrark/chapter
+
+Include title of bookmark/chapter
+
+[_] Show time info on tooltip
+
+Include time info
+
+[_] Pause when seeking with mouse
+
+Cancel
+
+00:00
+
+————_-
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:36 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 069 =====
+PotPlayer ~
+
+Playback
+
+Playback Settings
+
+vl
+
+20
+
+a
+
+240
+
+Default window size
+
+oc
+
+putput
+
+[_] Operate only with the first playback at a runtime
+
+Do not us
+
+ecor
+
+ec
+
+Vv
+
+4
+
+a
+
+Default window aspect ratio
+
+aa
+
+Audio speed control
+
+Use FFmpeg audi v
+
+Speed step:
+
+0.1
+
+When playback failed
+
+fy
+
+Process priority
+
+Show error message in OSD and continue autoplay
+
+Show error mess
+
+vrIuoTS
+
+OSD and stop autoplay
+
+Repeat video playback
+
+age in
+
+DITATITS TAC PTaFoUCK
+
+Disable
+
+V
+
+Repeat audio playback
+
+_] Shuffle audio playback
+
+Open a file using worker thread
+
+[_] Rernember video playback positions
+
+[_] Auto load external audio files
+
+[_] Rernermber audio playback positions
+
+L] Load previous/next files in play folder
+
+Prevent screen saver during playback
+
+(_] Start playback in centered window
+
+Hide mouse cursor during playback
+
+[] Auto rotate files based on metadata
+
+L] Close playback when playlist ends
+
+Auto retitle items based on metadata
+
+O
+
+end played files to Recycle Bin
+
+[_] Display playba
+
+time in MS units
+
+_] Show thumbnail previews on nay, bar
+
+Show markers of bookrark/chapter
+
+Include
+
+tl
+
+e of bookmark/chapter
+
+[_] Show time info on tooltip
+
+Include t
+
+udev
+
+Ime
+
+nfo
+
+[_] Pause when seeking with mouse
+
+Cancel
+
+00:00
+
+————_-
+
+a
+
+>
+
+a
+
+K
+
+»
+
+00:00:00
+
+=Q
+
+=n
+
+12:36 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 070 =====
+PotPlayer ~
+
+Playback
+
+Playback Settings
+
+a
+
+Default window size
+
+1 . Ok
+
+deo output
+
+v
+
+320
+
+240
+
+[_] Operate only with the first playback at a runtime
+
+Vv
+
+4
+
+a
+
+Default window aspect ratio
+
+Do not us
+
+cor
+
+aa
+
+0.1
+
+Audio speed control
+
+Use FFmpeg audi v
+
+Speed step:
+
+When playback failed
+
+how
+
+errorme
+
+geinb
+
+ne
+
+1p
+
+autoplay (Recor
+
+V
+
+- 5
+
+fy
+
+Process priori
+
+10
+
+No
+
+rmial ¢
+
+ef
+
+o
+
+mmended)
+
+Low
+
+Repeat video playback
+
+Below Normal
+
+Normal
+
+Repeat audio playback:
+
+h
+
+Open a file using worker th ng
+
+Itime (Not recommended)
+
+[_] Auto load external audio files
+
+L_|Rernember audio playback positions
+
+L] Load previous/next files in play folder
+
+Prevent screen saver during playback
+
+(_] Start playback in centered window
+
+ide mouse cursor during playback
+
+[] Auto rotate files based on metadata
+
+L] Close playback when playlist ends
+
+Auto retitle items based on metadata
+
+L_] Send played files to Recycle Bin
+
+_] Display playback time in MS units
+
+_] Show thumbnail previews on nay, bar
+
+Show markers of bookrark/chapter
+
+Include title of bookmark/chapter
+
+[_] Show time info on tooltip
+
+Include
+
+udev
+
+Ime
+
+nfo
+
+[_] Pause when seeking with mouse
+
+ce
+
+00:00
+
+————_-
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+=n
+
+12:37 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 071 =====
+PotPlayer ~
+
+Playback
+
+Playback Settings
+
+a
+
+Default window size
+
+1 . Ok
+
+deo output
+
+v
+
+320
+
+240
+
+[_] Operate only with the first playback at a runtime
+
+Vv
+
+4
+
+a
+
+Default window aspect ratio
+
+Do not us
+
+cor
+
+aa
+
+0.1
+
+Audio speed control
+
+Use FFmpeg audi v
+
+Speed step:
+
+- 5
+
+When playback failed
+
+Show
+
+errorme
+
+ge in bo»
+
+yp autoplay (Recor
+
+V
+
+V
+
+Process priority
+
+ove
+
+Normal (Recommended)
+
+Di
+
+bl
+
+Repeat video playbac
+
+_] Shuffle video playback
+
+Repeat audio playback
+
++ audio playback
+
+Enable: Repeat p
+
+laylist
+
+Enable: Repeat
+
+laying iter
+
+Open a file using worker thread
+
+LyRemember video playback positions
+
+[_] Auto load external audio files
+
+[_] Rernermber audio playback positions
+
+L] Load previous/next files in play folder
+
+Prevent screen saver during playback
+
+(_] Start playback in centered window
+
+ide mouse cursor during playback
+
+[] Auto rotate files based on metadata
+
+L] Close playback when playlist ends
+
+Auto retitle items based on metadata
+
+L_] Send played files to Recycle Bin
+
+_] Display playback time in MS units
+
+_] Show thumbnail previews on nay, bar
+
+Show markers of bookrark/chapter
+
+Include title of bookmark/chapter
+
+[_] Show time info on tooltip
+
+Include
+
+udev
+
+Ime
+
+nfo
+
+[_] Pause when seeking with mouse
+
+ce
+
+00:00
+
+————_-
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+=n
+
+12:37 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 072 =====
+PotPlayer ~
+
+Playback
+
+Playback $
+
+ttings
+
+a
+
+Default window size
+
+1 . Ok
+
+deo output
+
+i
+
+320
+
+240
+
+[_] Operate only with the first playback at a runtime
+
+a
+
+Default window aspect ratio
+
+Do not us
+
+Rec or
+
+4
+
+aa
+
+Audio speed control
+
+Use FFmpeg audi:
+
+i
+
+Speed step:
+
+0.1
+
+When playback failed
+
+h
+
+Wy
+
+errorme
+
+geinb
+
+nd
+
+p auto
+
+ecor
+
+v
+
+Process priority
+
+Above Normal (Recommended)
+
+Repeat video playback
+
+Di
+
+bl
+
+v
+
+_] Shuffle video playback
+
+bl
+
+Repeat audio playba
+
+_] Shuffle audio playback
+
+Open a file using worker th Enable: Repeat playlist
+
+er video playback positions
+
+[_] Auto load external audio fijEnable: Repeat p
+
+laying item br audio playback positions
+
+L] Load previous/next files in play folder
+
+Prevent screen saver during playback
+
+(_] Start playback in centered window
+
+Hide mouse cursor during playback
+
+[] Auto rotate files based on metadata
+
+L] Close playback when playlist ends
+
+Auto retitle items based on metadata
+
+L_] Send played files to Recycle Bin
+
+_] Display playback time in MS units
+
+_] Show thumbnail previews on nay, bar
+
+Show markers of bookrark/chapter
+
+Include title of bookmark/chapter
+
+[_] Show time info on tooltip
+
+Include time info
+
+[_] Pause when seeking with mouse
+
+Cancel
+
+00:00
+
+————_-
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+12:37 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 073 =====
+PotPlayer ~
+
+Playback
+
+Playback Settings
+
+320
+
+a
+
+240
+
+Default window siz
+
+deo output
+
+Do not use
+
+ck ata runtime
+
+0.5
+
+video output size
+
+Default window aspect ratio
+
+15
+
+J
+
+video output size
+
+Audio speed control
+
+d step
+
+0.1
+
+2,0 video output
+
+Fullscreen (Keep AR)
+
+- 5
+
+When playback failed
+
+) autoplay
+
+ecor
+
+V
+
+Fullscreen (Stretch)
+
+Fullscreen (Stretch by Keeping AR)
+
+Process priority
+
+Custom
+
+V
+
+Fit to video aspect ratio
+
+Repeat video playback
+
+Maximize (to De
+
+playback
+
+p)
+
+Disable
+
+v
+
+Repeat audio playback
+
+_] Shuffle audio playback
+
+Open a file using worker thread
+
+[_] Rernember video playback positions
+
+[_] Auto load external audio files
+
+[_] Rernermber audio playback positions
+
+L] Load previous/next files in play folder
+
+Prevent screen saver during playback
+
+(_] Start playback in centered window
+
+Hide mouse cursor during playback
+
+[] Auto rotate files based on metadata
+
+L] Close playback when playlist ends
+
+Auto retitle items based on metadata
+
+O
+
+end played files to Recycle Bin
+
+[_] Display playba
+
+time in MS units
+
+_] Show thumbnail previews on nay, bar
+
+Show markers of bookrark/chapter
+
+Include title of bookmark/chapter
+
+[_] Show time info on tooltip
+
+Include time
+
+udev
+
+nfo
+
+[_] Pause when seeking with mouse
+
+Cancel
+
+00:00
+
+————_-
+
+a
+
+>
+
+a
+
+K
+
+»
+
+00:00:00
+
+=Q
+
+=n
+
+12:37 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+

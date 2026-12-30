@@ -1,0 +1,27296 @@
+===== HALAMAN 001 =====
+PotPlayer v
+
+oe = es
+
+Filters
+
+te
+
+oO PotPlayer
+
+o-0 OO
+
+“@
+
+Lo)
+
+—
+
+00:00:00 / 00:00:00
+
+=Q
+
+B *
+
+4:52 PM
+
+a
+
+Lol
+
+5
+
+—_
+
+Bs
+
+A 2 sope2026
+
+
+===== HALAMAN 002 =====
+PotPlayer v
+
+oe = es
+
+Filters
+
+>
+
+Use Built-in DXVA Video Decoder
+
+o-0 OO
+
+x
+
+—
+
+>
+
+a
+
+Lo)
+
+00:00:00 / 00:00:00
+
+=Q
+
+B *
+
+4:52 PM
+
+on
+
+A 2 sope2026
+
+
+===== HALAMAN 003 =====
+PotPlayer v
+
+oe = es
+
+Filters
+
+/_
+
+Manage Filters...
+
+Ctrl +F
+
+oO PotPlayer
+
+o-0 OO
+
+“@
+
+Lo)
+
+—
+
+00:00:00 / 00:00:00
+
+=Q
+
+B *
+
+4:52 PM
+
+a
+
+Lol
+
+5
+
+—_
+
+Bs
+
+A 2 sope2026
+
+
+===== HALAMAN 004 =====
+PotPlayer ~
+
+Filter Management
+
+Ar
+
+litter
+
+Video Decoder
+
+Audio Decoder
+
+Filter Priority
+
+Built-in Video/Audio Transform Filter Information
+
+PotPlayer Video and Audio features use the Built-in Transform Filter.By default the
+
+Built-in Transform Filter is enabled when the Built-in V/A Codecs a
+
+used, The settings
+
+mentioned below can only be applied when ext. codecs or uncompr
+
+d file playback
+
+are used,So disabling the Built-in Transform Filte
+
+ll make PotPlayer not use most of
+
+the program's features (such as V/A effecting,resizing, capturing, etc.) with ext, codecs,
+
+Built-in Video Transform Filter Settings
+
+o
+
+~
+
+mmended)
+
+vl
+
+Video Transform Filter Usage:
+
+lf FourCC matches with
+
+MPG1 MPG2
+
+H
+
+C1
+
+If file extension matche
+
+with
+
+a
+
+If FPS is greater than
+
+40
+
+~
+
+If input size is greater than
+
+800
+
+600
+
+OR
+
+If subtitle
+
+cles ao
+
+don't exist
+
+Use Built-in Video Strearn Switcher
+
+Built-in Audio Transform Filter Settings
+
+Use Built-in Audio Transform Filter (Recommended)
+
+Use Built-in Audio Stream Switcher
+
+Use Built-in Audio
+
+eam Switcher (Alternative)
+
+Cancel
+
+00:00
+
+“«e@
+
+a
+
+>
+
+a
+
+K
+
+»
+
+00:00:00
+
+=Q
+
+=n
+
+4:52 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a fe
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 005 =====
+PotPlayer ~
+
+Filter Management
+
+Ar
+
+litter
+
+Video Decoder
+
+Audio Decoder
+
+Filter Priority
+
+Built-in Video/Audio Transform Filter Information
+
+PotPlayer Video and Audio features use the Built-in Transform Filter.By default the
+
+Built-in Transform Filter is enabled when the Built-in V/A Codecs a
+
+used, The settings
+
+mentioned below can only be applied when ext. codecs or uncompr
+
+d file playback
+
+are used,So disabling the Built-in Transform Filte
+
+ll make PotPlayer not use most of
+
+the program's features (such as V/A effecting,resizing, capturing, etc.) with ext, codecs,
+
+Built-in Video Transform Filter Settine
+
+=
+
+mmended)
+
+Video Transform Filter Usage:
+
+lf FourCC matches with
+
+Disable with the following conditions
+
+Disable
+
+If file extension matche
+
+with
+
+a
+
+If FPS is greater than
+
+40
+
+~
+
+If input size is greater than
+
+800
+
+600
+
+OR
+
+If subtitle
+
+cles ao
+
+don't exist
+
+Use Built-in Video Strearn Switcher
+
+Built-in Audio Transform Filter Settings
+
+Use Built-in Audio Transform Filter (Recommended)
+
+Use Built-in Audio Stream Switcher
+
+Use Built-in Audio
+
+eam Switcher (Alternative)
+
+Cancel
+
+00:00
+
+“«e@
+
+a
+
+>
+
+a
+
+K
+
+»
+
+00:00:00
+
+=Q
+
+=n
+
+4:52 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+i
+
+0]
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 006 =====
+PotPlayer ~
+
+Filter Management
+
+Sour’
+
+itter
+
+Video Decoder
+
+Audio Decoder
+
+Filter Priority
+
+Built-in Video/Audio Transform Filter Information
+
+PotPlayer Video and Audio features use the Built-in Transform Filter.By default the
+
+Built-in Transform Filter is enabled when the Built-in V/A Codecs are used. The settings
+
+mentioned below can only be applied when ext. codecs or uncompressed file playback
+
+are used,So disabling the Built-in Transform Filter, will make PotPlayer not use most of
+
+the program's features (such as V/A effecting,resizing, capturing, etc.) with ext, codecs,
+
+Built-in Video Transform Filter Settine
+
+Video Transform Filter Usage:
+
+vl
+
+If FourCC matches with
+
+G2 WMV2 WM
+
+64 AVC1 W
+
+[_]If file extension matches with Po
+
+~
+
+(lf FPS is greater than
+
+40
+
+¥
+
+~
+
+-
+
+(_] If input size is greater than
+
+800
+
+* |
+
+600
+
+OR
+
+[_] If subtitles don't exist
+
+Use Built-in Video Strearn Switcher
+
+Built-in Audio Transform Filter Settings
+
+Use Built-in Audio Transform Filter (Recommended)
+
+Use Built-in Audio Stream Switcher
+
+Use Built-in Audio Stream Switcher (4lternative)
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:53 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a fe
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 007 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+fl
+
+deo Decoder
+
+Audio Decoder
+
+Filter Priority
+
+Source/Splitter Filter
+
+Normal AVI
+
+Built-
+
+in
+
+ur
+
+itter (Recommended)
+
+Vv
+
+Built-
+
+in AN
+
+our
+
+Damaged Av
+
+itter (Recommended)
+
+Normal ASF
+
+Built-
+
+in
+
+litter
+
+nended)
+
+vl
+
+Damaged ASF
+
+Built-
+
+in
+
+oure
+
+litter (Recommended)
+
+Matroska
+
+Built-
+
+in
+
+tter (Recommended)
+
+vl
+
+MPEG1
+
+Built-
+
+in MPEG1
+
+ource
+
+ce
+
+itter (Recommended)
+
+vl
+
+MPEG2 PS
+
+Built-
+
+in MPEG
+
+ourc
+
+litter |
+
+commended)
+
+MPEG2 TS
+
+Built-
+
+in MPEG
+
+—
+
+LUPE
+
+tter |
+
+commended)
+
+MP4/MOV
+
+Built-
+
+in M
+
+Are
+
+p
+
+litter (Recommended)
+
+vl
+
+oC
+
+IGM
+
+Built-
+
+in
+
+rc
+
+mimende
+
+FLV’
+
+Built-
+
+in FL
+
+yurce
+
+litter (Recommended)
+
+vl
+
+Real
+
+Built-
+
+in REA
+
+sour
+
+itter (Recommended)
+
+Built-ir
+
+ther
+
+ng
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:53 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 008 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+e
+
+e
+
+Video Decoder
+
+Audio Decoder
+
+Filter Priority
+
+Source/Splitter Filter
+
+Normal AVI
+
+Damaged Av
+
+MS At
+
+FFmpeg AV | Source/Splitter
+
+litter
+
+Normal ASF
+
+Cae ITS
+
+UT
+
+C7 SPICE) TNE COTTE
+
+Damaged ASF
+
+Built-in
+
+oure
+
+litter (Recommended)
+
+Matroska
+
+Built-
+
+in
+
+tter (Recommended)
+
+vl
+
+MPEG1
+
+Built-
+
+in MPEG1
+
+ource
+
+ce
+
+itter (Recommended)
+
+vl
+
+MPEG2 PS
+
+Built-
+
+in MPEG
+
+ourc
+
+litter |
+
+commended)
+
+MPEG2 TS
+
+Built-
+
+in MPEG
+
+—
+
+LUPE
+
+tter |
+
+commended)
+
+MP4/MOV
+
+Built-
+
+in M
+
+Are
+
+p
+
+litter (Recommended)
+
+vl
+
+oC
+
+IGM
+
+Built-
+
+in
+
+rc
+
+mimende
+
+FLV’
+
+Built-
+
+in FL
+
+yurce
+
+litter (Recommended)
+
+vl
+
+Real
+
+Built-
+
+in REA
+
+sour
+
+itter (Recommended)
+
+Built-ir
+
+ther
+
+ng
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:53 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 009 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+e
+
+e
+
+Video Decoder
+
+Audio Decoder
+
+Filter Priority
+
+Source/Splitter Filter
+
+Normal AVI
+
+Built-in
+
+ure
+
+plitter (Recommended)
+
+Vv
+
+uilt-in
+
+ur
+
+itt
+
+mmended
+
+Damaged Av
+
+Normal ASF
+
+FFmpeg AVI Source/Splitter
+
+Damaged ASF
+
+Built-in
+
+oure
+
+litter (Recommended)
+
+Matroska
+
+Built-
+
+in
+
+tter (Recommended)
+
+vl
+
+MPEG1
+
+Built-
+
+in MPEG1
+
+ource
+
+ce
+
+itter (Recommended)
+
+vl
+
+MPEG2 PS
+
+Built-
+
+in MPEG
+
+ourc
+
+litter |
+
+commended)
+
+MPEG2 TS
+
+Built-
+
+in MPEG
+
+—
+
+LUPE
+
+tter |
+
+commended)
+
+MP4/MOV
+
+Built-
+
+in M
+
+Are
+
+p
+
+litter (Recommended)
+
+vl
+
+oC
+
+IGM
+
+Built-
+
+in
+
+rc
+
+mimende
+
+FLV’
+
+Built-
+
+in FL
+
+yurce
+
+litter (Recommended)
+
+vl
+
+Real
+
+Built-
+
+in REA
+
+sour
+
+itter (Recommended)
+
+Built-ir
+
+ther
+
+ng
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:53 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 010 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+e
+
+e
+
+Video Decoder
+
+Audio Decoder
+
+Filter Priority
+
+Source/Splitter Filter
+
+Normal AVI
+
+Built-in
+
+ur
+
+itter (Recommended)
+
+Vv
+
+Built-in AX
+
+our
+
+Damaged Av
+
+itter (Recommended)
+
+Normal ASF
+
+fy
+
+Damaged ASF
+
+FFmpeg ASF Source/Splitter
+
+Matroska
+
+WMI Source Filter
+
+WIM ASF Reader
+
+MPEG1
+
+Built-in MPEG1
+
+ource
+
+itter (Recommended)
+
+vl
+
+MPEG2 PS
+
+Built-
+
+in MPEG
+
+ourc
+
+litter |
+
+commended)
+
+MPEG2 TS
+
+Built-
+
+in MPEG
+
+—
+
+LUPE
+
+tter |
+
+commended)
+
+MP4/MOV
+
+Built-
+
+in M
+
+Are
+
+p
+
+litter (Recommended)
+
+vl
+
+oC
+
+IGM
+
+Built-
+
+in
+
+rc
+
+mimende
+
+FLV’
+
+Built-
+
+in FL
+
+yurce
+
+litter (Recommended)
+
+vl
+
+Real
+
+Built-
+
+in REA
+
+sour
+
+itter (Recommended)
+
+Built-ir
+
+ther
+
+ng
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:53 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 011 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+e
+
+e
+
+Video Decoder
+
+Audio Decoder
+
+Filter Priority
+
+Source/Splitter Filter
+
+Normal AVI
+
+Built-in
+
+ur
+
+itter (Recommended)
+
+Vv
+
+Built-in AX
+
+our
+
+Damaged Av
+
+itter (Recommended)
+
+Normal ASF
+
+sil
+
+fn
+
+ourc
+
+litter |
+
+mended
+
+vl
+
+Damaged ASF
+
+4ilt-in
+
+oure
+
+litter (Re
+
+co
+
+mmended)
+
+Matroska
+
+FFrnpeg ASF
+
+ource/ Splitter
+
+MPEG1
+
+Built-in MPEG
+
+1
+
+ource
+
+ce
+
+itter (Recommended)
+
+vl
+
+MPEG2 PS
+
+Built-
+
+in MPEG
+
+ourc
+
+litter |
+
+commended)
+
+MPEG2 TS
+
+Built-
+
+in MPEG
+
+—
+
+LUPE
+
+tter |
+
+commended)
+
+MP4/MOV
+
+Built-
+
+in M
+
+Are
+
+p
+
+litter (Recommended)
+
+vl
+
+oC
+
+IGM
+
+Built-
+
+in
+
+rc
+
+mimende
+
+FLV’
+
+Built-
+
+in FL
+
+yurce
+
+litter (Recommended)
+
+vl
+
+Real
+
+Built-
+
+in REA
+
+sour
+
+itter (Recommended)
+
+Built-ir
+
+ther
+
+ng
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:53 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 012 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+e
+
+e
+
+Video Decoder
+
+Audio Decoder
+
+Filter Priority
+
+Source/Splitter Filter
+
+Normal AVI
+
+Built-in
+
+ur
+
+itter (Recommended)
+
+Vv
+
+Built-in AX
+
+our
+
+Damaged Av
+
+itter (Recommended)
+
+Normal ASF
+
+Built-in
+
+litter |
+
+nended)
+
+vl
+
+Damaged ASF
+
+Built-in
+
+oure
+
+e;
+
+Splitter (Recommended)
+
+Matroska
+
+ailt-in
+
+Are
+
+nmende
+
+fy,
+
+plitter
+
+Built-in MKV Source;
+
+plitter (Recommende
+
+MPEG1
+
+vl
+
+MPEG2 PS
+
+Built-in MPEG
+
+ourc
+
+litter |
+
+commended)
+
+MPEG2 TS
+
+Built-in MPEG
+
+—
+
+LUPE
+
+tter |
+
+commended)
+
+MP4/MOV
+
+Built-in M
+
+Are
+
+p
+
+litter (Recommended)
+
+vl
+
+oC
+
+IGM
+
+Built-in
+
+=
+
+rc
+
+mimende
+
+FLV’
+
+Built-in FL’
+
+yurce
+
+litter (Recommended)
+
+vl
+
+Real
+
+Built-in REA
+
+sour
+
+itter (Recommended)
+
+Built-ir
+
+ther
+
+ng
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:53 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 013 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+e
+
+e
+
+Video Decoder
+
+Audio Decoder
+
+Filter Priority
+
+Source/Splitter Filter
+
+Normal AVI
+
+Built-
+
+in
+
+ur
+
+itter (Recommended)
+
+Vv
+
+Built-
+
+in AN
+
+our
+
+Damaged Av
+
+itter (Recommended)
+
+Normal ASF
+
+Built-
+
+in
+
+litter
+
+nended)
+
+vl
+
+Damaged ASF
+
+Built-
+
+in
+
+oure
+
+litter (Recommended)
+
+Matroska
+
+Built-
+
+in
+
+tter (Recommended)
+
+vl
+
+MPEG1
+
+MPEG2 PS
+
+FFmpeg MPEG1 Source/Splitter
+
+MPEG2 TS
+
+Built-in MPEG
+
+—
+
+LUPE
+
+tter |
+
+commended)
+
+MP4/MOV
+
+Built-in M
+
+Are
+
+p
+
+litter (Recommended)
+
+vl
+
+oC
+
+IGM
+
+Built-in
+
+=
+
+rc
+
+mimende
+
+FLV’
+
+Built-in FL’
+
+yurce
+
+litter (Recommended)
+
+vl
+
+Real
+
+Built-in REA
+
+sour
+
+itter (Recommended)
+
+Built-ir
+
+ther
+
+ng
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:53 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 014 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+e
+
+e
+
+Video Decoder
+
+Audio Decoder
+
+Filter Priority
+
+Source/Splitter Filter
+
+Normal AVI
+
+Built
+
+-in
+
+ur
+
+itter (Recommended)
+
+Vv
+
+Built
+
+“In
+
+fi
+
+our
+
+Damaged Av
+
+itter (Recommended)
+
+Normal ASF
+
+Built
+
+-in
+
+litter
+
+nended)
+
+vl
+
+Damaged ASF
+
+Built
+
+“1h
+
+oure
+
+litter (Recommended)
+
+Matroska
+
+Built
+
+“In
+
+tter (Recommended)
+
+vl
+
+MPEG1
+
+uil
+
+n
+
+PEG
+
+urce
+
+Pp
+
+litter (Recommended)
+
+ce
+
+fy,
+
+MPEG2 PS
+
+silt
+
+in
+
+PEG
+
+Ure
+
+litter |
+
+ommend
+
+ed)
+
+MPEG2 TS
+
+FFmpeg MPEG2 PS Source/Splitter
+
+MP4/MOV
+
+Built-in M
+
+Are
+
+p litter (Recommended)
+
+vl
+
+oC
+
+IGM
+
+Built-in
+
+rc
+
+mimende
+
+FLV’
+
+Built-in FL’
+
+yurce
+
+litter (Recommended)
+
+vl
+
+Real
+
+Built-in REA
+
+sour
+
+itter (Recommended)
+
+Built-ir
+
+ther
+
+ng
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:53 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 015 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+e
+
+e
+
+Video Decoder
+
+Audio Decoder
+
+Filter Priority
+
+Source/Splitter Filter
+
+Normal AVI
+
+Built-
+
+in
+
+ur
+
+itter (Recommended)
+
+Vv
+
+Built-
+
+in AN
+
+our
+
+Damaged Av
+
+itter (Recommended)
+
+Normal ASF
+
+Built-
+
+in
+
+litter
+
+nended)
+
+vl
+
+Damaged ASF
+
+Built-
+
+in
+
+oure
+
+litter (Recommended)
+
+Matroska
+
+Built-
+
+in
+
+tter (Recommended)
+
+vl
+
+MPEG1
+
+Built-
+
+in MPEG1
+
+ource
+
+ce
+
+itter (Recommended)
+
+vl
+
+MPEG2 PS
+
+Built-
+
+in MPEG
+
+ourc
+
+litter |
+
+commended)
+
+MPEG2 TS
+
+uilt-in
+
+PE
+
+ourc
+
+ili
+
+ommendec
+
+MP4/MOV
+
+FFmpeg MPEG2
+
+$ Source/Splitter
+
+oC
+
+IGM
+
+Built-in
+
+mimende
+
+FLV’
+
+Built-in FL’
+
+yurce
+
+litter (Recommended)
+
+vl
+
+Real
+
+Built-
+
+in REA
+
+sour
+
+itter (Recommended)
+
+Built-ir
+
+ther
+
+ng
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:53 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 016 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+e
+
+e
+
+Video Decoder
+
+Audio Decoder
+
+Filter Priority
+
+Source/Splitter Filter
+
+Normal AVI
+
+Built-
+
+in
+
+ur
+
+itter (Recommended)
+
+Vv
+
+Built-
+
+in AN
+
+our
+
+Damaged Av
+
+itter (Recommended)
+
+Normal ASF
+
+Built-
+
+in
+
+litter
+
+nended)
+
+vl
+
+Damaged ASF
+
+Built-
+
+in
+
+oure
+
+litter (Recommended)
+
+Matroska
+
+Built-
+
+in
+
+tter (Recommended)
+
+vl
+
+MPEG1
+
+Built-
+
+in MPEG1
+
+ource
+
+ce
+
+itter (Recommended)
+
+vl
+
+MPEG2 PS
+
+Built-
+
+in MPEG
+
+ourc
+
+litter |
+
+commended)
+
+MPEG2 TS
+
+Built-
+
+in MPEG
+
+—
+
+LUPE
+
+tter |
+
+commended)
+
+MP4/MOV
+
+fy,
+
+oC
+
+IGM
+
+FFmpeg MP4§
+
+Source
+
+it
+
+plitter
+
+FLV’
+
+Built-in FL’
+
+yurce
+
+litter (Recommended)
+
+vl
+
+Real
+
+Built-in REA
+
+sour
+
+itter (Recommended)
+
+Built-ir
+
+ther
+
+ng
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:53 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 017 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+e
+
+e
+
+Video Decoder
+
+Audio Decoder
+
+Filter Priority
+
+Source/Splitter Filter
+
+Normal AVI
+
+Built-
+
+in
+
+ur
+
+itter (Recommended)
+
+Vv
+
+Built-
+
+in AN
+
+our
+
+Damaged Av
+
+itter (Recommended)
+
+Normal ASF
+
+Built-
+
+in
+
+litter
+
+nended)
+
+vl
+
+Damaged ASF
+
+Built-
+
+in
+
+oure
+
+litter (Recommended)
+
+Matroska
+
+Built-
+
+in
+
+tter (Recommended)
+
+vl
+
+MPEG1
+
+Built-
+
+in MPEG1
+
+ource
+
+ce
+
+itter (Recommended)
+
+vl
+
+MPEG2 PS
+
+Built-
+
+in MPEG
+
+ourc
+
+litter |
+
+commended)
+
+MPEG2 TS
+
+Built-
+
+in MPEG
+
+—
+
+LUPE
+
+tter |
+
+commended)
+
+MP4/MOV
+
+Built
+
+in MP
+
+oOure
+
+p
+
+litter (Recommended)
+
+vl
+
+oc
+
+IG M
+
+ailt-in
+
+urc
+
+ili
+
+mimend
+
+FLV’
+
+FFmpeg OGG/OGM/OGYV Source/Splitter
+
+Real
+
+Built-in REA
+
+sour
+
+itter (Recommended)
+
+Built-ir
+
+ther
+
+ng
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:53 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 018 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+e
+
+e
+
+Video Decoder
+
+Audio Decoder
+
+Filter Priority
+
+Source/Splitter Filter
+
+Normal AVI
+
+Built-
+
+in
+
+ur
+
+itter (Recommended)
+
+Vv
+
+Built-
+
+in AN
+
+our
+
+Damaged Av
+
+itter (Recommended)
+
+Normal ASF
+
+Built-
+
+in
+
+litter
+
+nended)
+
+vl
+
+Damaged ASF
+
+Built-
+
+in
+
+oure
+
+litter (Recommended)
+
+Matroska
+
+Built-
+
+in
+
+tter (Recommended)
+
+vl
+
+MPEG1
+
+Built-
+
+in MPEG1
+
+ource
+
+ce
+
+itter (Recommended)
+
+vl
+
+MPEG2 PS
+
+Built-
+
+in MPEG
+
+ourc
+
+litter |
+
+commended)
+
+MPEG2 TS
+
+Built-
+
+in MPEG
+
+—
+
+LUPE
+
+tter |
+
+commended)
+
+MP4/MOV
+
+Built-
+
+in M
+
+Are
+
+p
+
+litter (Recommended)
+
+vl
+
+oc
+
+IG M
+
+Built-
+
+in
+
+Sourc
+
+mimende
+
+FLV’
+
+silt
+
+in FL
+
+ur
+
+litter {
+
+mimended)
+
+fy
+
+Real
+
+FFmpeg FLV Source/Splitter
+
+Built-ir
+
+ther
+
+ng
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:53 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 019 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+e
+
+e
+
+Video Decoder
+
+Audio Decoder
+
+Filter Priority
+
+Source/Splitter Filter
+
+Normal AVI
+
+Built-
+
+in
+
+ur
+
+itter (Recommended)
+
+Vv
+
+Built-
+
+in AN
+
+our
+
+Damaged Av
+
+itter (Recommended)
+
+Normal ASF
+
+Built-
+
+in
+
+litter
+
+nended)
+
+vl
+
+Damaged ASF
+
+Built-
+
+in
+
+oure
+
+litter (Recommended)
+
+Matroska
+
+Built-
+
+in
+
+tter (Recommended)
+
+vl
+
+MPEG1
+
+Built-
+
+in MPEG1
+
+ource
+
+ce
+
+itter (Recommended)
+
+vl
+
+MPEG2 PS
+
+Built-
+
+in MPEG
+
+ourc
+
+litter |
+
+commended)
+
+MPEG2 TS
+
+Built-
+
+in MPEG
+
+—
+
+LUPE
+
+tter |
+
+commended)
+
+MP4/MOV
+
+Built-
+
+in M
+
+Are
+
+p
+
+litter (Recommended)
+
+vl
+
+oC
+
+IGM
+
+Built-
+
+in
+
+rc
+
+mimende
+
+FLV’
+
+Built-
+
+in FL
+
+yurce
+
+litter (Recommended)
+
+vl
+
+Real:
+
+FFrnpeg REA
+
+urc
+
+Splitt
+
+Built-r
+
+plete
+
+Ting
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:53 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 020 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+e
+
+e
+
+Video Decoder
+
+Audio Decoder
+
+Filter Priority
+
+Source/Splitter Filter
+
+OGG/OGM:
+
+Built-in
+
+rc
+
+tte
+
+imende
+
+FLV’
+
+Built-in FL’
+
+yurce
+
+litter (Recommended)
+
+Real
+
+Built-in REA
+
+ur
+
+itter (Recommended)
+
+MP3
+
+fy,
+
+AAC
+
+FFmpeg MP3 Source/Splitter
+
+FLAC
+
+BASS MP3 Source/Splitter
+
+DOT rT Tos
+
+SOUTCE WTeecoriinmre;nueuy
+
+APE
+
+Built-in APE Sourc
+
+litter (Recommended)
+
+Vv
+
+MPC
+
+Built-in M
+
+itter
+
+mimen
+
+WavPack
+
+Built-in
+
+P
+
+ur
+
+itter
+
+ommended)
+
+vl
+
+i
+
+TTA
+
+Built-in TTA,
+
+ourc
+
+litter (Recommended)
+
+TAK
+
+Built-in
+
+ourc
+
+vl
+
+tter (Recommended)
+
+Wave
+
+Built-in VW
+
+Sour
+
+litter (Recommended)
+
+Built-ir
+
+ther
+
+ng
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:54 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 021 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+e
+
+e
+
+Video Decoder
+
+Audio Decoder
+
+Filter Priority
+
+Source/Splitter Filter
+
+OGG/OGM:
+
+Built-
+
+in
+
+rc
+
+tte
+
+imende
+
+'
+
+FLV’
+
+Built-
+
+in FL
+
+yurce
+
+litter (Recommended)
+
+Real
+
+Built-
+
+in REA
+
+ur
+
+itter (Recommended)
+
+MP3
+
+Buil
+
+n
+
+P3
+
+Ol
+
+irce/ Splitter
+
+ecommenst
+
+AAC
+
+silt
+
+in
+
+ili
+
+ome
+
+nde
+
+FLAC
+
+FF rr
+
+AAC Sour
+
+Splitter
+
+ourc
+
+litter
+
+APE
+
+cua
+
+TSP SUUTC ey SPICceyn Tec OTTITTenae Uy
+
+MPC
+
+Built-
+
+in M
+
+itter
+
+mimen
+
+WavPack
+
+Built-
+
+in
+
+P
+
+ur
+
+itter
+
+ommended)
+
+vl
+
+i
+
+TTA
+
+Built-
+
+in TT
+
+ourc
+
+litter (Recommended)
+
+TAK
+
+Built-
+
+in
+
+ourc
+
+vl
+
+tter (Recommended)
+
+Wave
+
+Built-
+
+in Wy
+
+Sour
+
+litter (Recommended)
+
+Built-ir
+
+ther
+
+ng
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:54 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 022 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+e
+
+e
+
+Video Decoder
+
+Audio Decoder
+
+Filter Priority
+
+Source/Splitter Filter
+
+OGG/OGM:
+
+Built-
+
+in
+
+rc
+
+tte
+
+imende
+
+'
+
+FLV’
+
+Built-
+
+in FL
+
+yurce
+
+litter (Recommended)
+
+Real
+
+Built-
+
+in REA
+
+ur
+
+itter (Recommended)
+
+MP3
+
+Built-
+
+in MP3
+
+Art
+
+Pp
+
+litter (Recommended)
+
+tte
+
+vl
+
+AAC
+
+Built-
+
+in
+
+ommended)
+
+FLAC
+
+ailt
+
+in FL
+
+ur
+
+ymimended)
+
+fy,
+
+APE
+
+FFmpeg FLAC Source/Splitter
+
+BASS FLAC
+
+/Splitter
+
+MPC
+
+ounre
+
+TIT T9T
+
+SPITCCET TRECOTMIITTeNTae ay
+
+WavPack
+
+Built-in
+
+P
+
+ur
+
+itter
+
+ommended)
+
+vl
+
+i
+
+TTA
+
+Built-in TTA,
+
+ourc
+
+litter (Recommended)
+
+TAK
+
+Built-in
+
+ourc
+
+vl
+
+tter (Recommended)
+
+Wave
+
+Built-in VW
+
+Sour
+
+litter (Recommended)
+
+Built-ir
+
+ther
+
+ng
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:54 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 023 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+e
+
+e
+
+Video Decoder
+
+Audio Decoder
+
+Filter Priority
+
+Source/Splitter Filter
+
+OGG/OGM:
+
+Built-in
+
+rc
+
+tte
+
+imende
+
+'
+
+FLV’
+
+Built-in FL’
+
+yurce
+
+litter (Recommended)
+
+Real
+
+Built-in REA
+
+ur
+
+itter (Recommended)
+
+MP3
+
+Built-in MP3
+
+Art
+
+Pp
+
+litter (Recommended)
+
+tte
+
+vl
+
+AAC
+
+Built-in
+
+ommended)
+
+FLAC
+
+Built-in FLAC
+
+urce (Recommended)
+
+APE
+
+MPC
+
+FFrnpeg APE S
+
+ic
+
+plitter
+
+3
+
+APE
+
+WavPack
+
+DOUITC*TIT
+
+rat
+
+UTCET SPICE TNE COTTE
+
+i
+
+TTA
+
+Built-in TTA,
+
+ourc
+
+litter (Recommended)
+
+TAK
+
+Built-in
+
+ourc
+
+vl
+
+tter (Recommended)
+
+Wave
+
+Built-in VW
+
+Sour
+
+litter (Recommended)
+
+Built-ir
+
+ther
+
+ng
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:54 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 024 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+e
+
+e
+
+Video Decoder
+
+Audio Decoder
+
+Filter Priority
+
+Source/Splitter Filter
+
+OGG/OGM:
+
+Built-
+
+in
+
+rc
+
+tte
+
+imende
+
+'
+
+FLV’
+
+Built-
+
+in FL
+
+yurce
+
+litter (Recommended)
+
+Real
+
+Built-
+
+in REA
+
+ur
+
+itter (Recommended)
+
+MP3
+
+Built-
+
+in MP3
+
+Art
+
+Pp
+
+litter (Recommended)
+
+tte
+
+vl
+
+AAC
+
+Built-
+
+in
+
+ommended)
+
+FLAC
+
+Built-
+
+in FLAC
+
+urce (Recommended)
+
+Pp
+
+Built
+
+in
+
+PE
+
+ourc
+
+litter (Recommended
+
+Vv
+
+fy,
+
+MPC
+
+silt
+
+in
+
+ure
+
+plitter
+
+mmended)
+
+WavPack
+
+FFmpeg kh
+
+plitter
+
+BASS M
+
+MIPC Source/S
+
+oOurce;
+
+ter
+
+TTA
+
+DUTT TT SUUTCey Sprccen (Neco Tenmaeuy
+
+TAK
+
+Built-in
+
+ourc
+
+vl
+
+tter (Recommended)
+
+Wave
+
+Built-in VW
+
+Sour
+
+litter (Recommended)
+
+Built-ir
+
+ther
+
+ng
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:54 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 025 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+e
+
+e
+
+Video Decoder
+
+Audio Decoder
+
+Filter Priority
+
+Source/Splitter Filter
+
+OGG/OGM:
+
+Built-
+
+in
+
+rc
+
+tte
+
+imende
+
+'
+
+FLV’
+
+Built-
+
+in FL
+
+yurce
+
+litter (Recommended)
+
+Real
+
+Built-
+
+in REA
+
+ur
+
+itter (Recommended)
+
+MP3
+
+Built-
+
+in MP3
+
+Art
+
+Pp
+
+litter (Recommended)
+
+tte
+
+vl
+
+AAC
+
+Built-
+
+in
+
+ommended)
+
+FLAC
+
+Built-
+
+in FLAC
+
+urce (Recommended)
+
+APE
+
+Built-
+
+in APE Sourc
+
+litter (Recommended)
+
+Vv
+
+MPC
+
+Built-
+
+in M
+
+itter
+
+ommen
+
+WavPack
+
+4ilt-in
+
+ae
+
+at
+
+ur
+
+plitter
+
+mmended)
+
+TTA
+
+FFmpeg WavPack Sour
+
+e/Spli
+
+tter
+
+TAK
+
+BASS WavPack Source
+
+COTO TT TT
+
+rT
+
+Splitte
+
+r
+
+SOUTCey
+
+COTMMNITTeTaeUy
+
+Wave
+
+Built-in VW
+
+Sour
+
+litter (Recommended)
+
+Built-ir
+
+ther
+
+ng
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:54 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 026 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+e
+
+e
+
+Video Decoder
+
+Audio Decoder
+
+Filter Priority
+
+Source/Splitter Filter
+
+OGG/OGM:
+
+Built-
+
+in
+
+rc
+
+tte
+
+imende
+
+'
+
+FLV’
+
+Built-
+
+in FL
+
+yurce
+
+litter (Recommended)
+
+Real
+
+Built-
+
+in REA
+
+ur
+
+itter (Recommended)
+
+MP3
+
+Built-
+
+in MP3
+
+Art
+
+Pp
+
+litter (Recommended)
+
+tte
+
+vl
+
+AAC
+
+Built-
+
+in
+
+ommended)
+
+FLAC
+
+Built-
+
+in FLAC
+
+urce (Recommended)
+
+APE
+
+Built-
+
+in APE Sourc
+
+litter (Recommended)
+
+Vv
+
+MPC
+
+Built-
+
+in M
+
+itter
+
+mimen
+
+WavPack
+
+Built-
+
+in
+
+P
+
+ur
+
+itter
+
+ommended)
+
+vl
+
+TTA
+
+TAK
+
+FFmpeg TTA Sour
+
+A,
+
+S
+
+ic
+
+plitter
+
+BASS TTA Source?
+
+litter
+
+Wave
+
+DUTTC"TTT
+
+Fave SUUICey SpIIcceyn TReconniiiienueay
+
+Built-ir
+
+ther
+
+ng
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:54 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 027 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+e
+
+e
+
+Video Decoder
+
+Audio Decoder
+
+Filter Priority
+
+Source/Splitter Filter
+
+OGG/OGM:
+
+Built-
+
+in
+
+rc
+
+tte
+
+imende
+
+'
+
+FLV’
+
+Built-
+
+in FL
+
+yurce
+
+litter (Recommended)
+
+Real
+
+Built-
+
+in REA
+
+ur
+
+itter (Recommended)
+
+MP3
+
+Built-
+
+in MP3
+
+Art
+
+Pp
+
+litter (Recommended)
+
+tte
+
+vl
+
+AAC
+
+Built-
+
+in
+
+ommended)
+
+FLAC
+
+Built-
+
+in FLAC
+
+urce (Recommended)
+
+APE
+
+Built-
+
+in APE Sourc
+
+litter (Recommended)
+
+Vv
+
+MPC
+
+Built-
+
+in M
+
+itter
+
+mimen
+
+WavPack
+
+Built-
+
+in
+
+P
+
+ur
+
+itter
+
+ommended)
+
+vl
+
+i
+
+TTA
+
+Built
+
+in TT
+
+ources
+
+litter (Recommended
+
+TAK
+
+silt
+
+in
+
+ourc
+
+ili
+
+rt
+
+ommendec
+
+Wave
+
+FFmpeg TAK Source/Splitter
+
+Built-ir
+
+ther
+
+ng
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:54 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 028 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+e
+
+e
+
+Video Decoder
+
+Audio Decoder
+
+Filter Priority
+
+Source/Splitter Filter
+
+OGG/OGM:
+
+Built-
+
+in
+
+rc
+
+tte
+
+imende
+
+'
+
+FLV’
+
+Built-
+
+in FL
+
+yurce
+
+litter (Recommended)
+
+Real
+
+Built-
+
+in REA
+
+ur
+
+itter (Recommended)
+
+MP3
+
+Built-
+
+in MP3
+
+Art
+
+Pp
+
+litter (Recommended)
+
+tte
+
+vl
+
+AAC
+
+Built-
+
+in
+
+ommended)
+
+FLAC
+
+Built-
+
+in FLAC
+
+urce (Recommended)
+
+APE
+
+Built-
+
+in APE Sourc
+
+litter (Recommended)
+
+Vv
+
+MPC
+
+Built-
+
+in M
+
+itter
+
+mimen
+
+WavPack
+
+Built-
+
+in
+
+P
+
+ur
+
+itter
+
+ommended)
+
+vl
+
+i
+
+TTA
+
+Built-
+
+in TT
+
+ourc
+
+litter (Recommended)
+
+TAK
+
+Built-
+
+in
+
+ourc
+
+vl
+
+tter (Recommended)
+
+Wave
+
+Built-in FFrnpeg Wave Source/Splitter
+
+ment
+
+MS Wave Parser
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:54 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 029 =====
+PotPlayer ~
+
+Fi
+
+Built-in Source/Splitter Configuration
+
+General settings
+
+Image format playtime:
+
+(
+
+*
+
+Sec,
+
+Produce one output pin for multiple video streams (Recormmended)
+
+Produce one output pin for multiple audio streams (Recommended)
+
+Load embedded fonts
+
+Process Ordered Chapters & Segment Linking in MKV files
+
+as TrueHD
+
+Process TrueHD + A4C3 stre
+
+[_] Download and play when playing on a network drive
+
+HLS
+
+SH
+
+Splitter: Auto Select (Recommended)
+
+iTS
+
+MPEG 1/P
+
+[_] Produce one output pin for multiple subtitle strearns
+
+Produce empty subtitle output pin
+
+[_] Process H264 as AVC1
+
+Enable A/V interleaving mode with non-interleaved files
+
+Parse TrueHD data packets
+
+Parse HOM LPCM data packets
+
+Parse AC3 data packets
+
+L_] Parse DIRAC data packets
+
+Parse DTS data packets
+
+Parse DVD Subpicture data packets
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:55 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+A Fl de so16/2026
+
+
+===== HALAMAN 030 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+rce
+
+p
+
+Built-in Source/Splitter Configuration
+
+Source/Splitter
+
+General settings
+
+OGG/OG
+
+Image format playtime: 10 > Sec.
+
+FL
+
+Produce one output pin for multiple video streams (Recommended)
+
+Produce one output pin for multiple audio streams (Recommended)
+
+Re
+
+Load embedded fonts
+
+MP
+
+Process Ordered Chapters & S
+
+e
+
+gment Linking in MKY¥ files
+
+Process TrueHD + AC3 strearns as TrueHD
+
+And
+
+[| Download and play when playing on a network drive
+
+FLAG
+
+HLS/DASH
+
+AP
+
+Splitter:
+
+Auto Select (Recommended)
+
+MPq
+
+iTS
+
+MPEG 1/
+
+PS
+
+FFmpeg
+
+WavPac
+
+[J Produc
+
+one output pint
+
+Bui
+
+co
+
+—
+
+Produce empty subtitle output pin
+
+TT
+
+[_] Process H264 as AVC1
+
+TA
+
+Enable A/V interleaving mode with non-interleaved files
+
+Wav
+
+Parse TrueHD data packets
+
+Parse HDMYV LPCM data packets
+
+Parse AC3 data packets
+
+_] Parse DIRAC data packets
+
+Parse DTS data packets
+
+Parse DVD Subpicture data packets
+
+Ok
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:55 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a fe
+
+A Fl de so16/2026
+
+
+===== HALAMAN 031 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+Audio Decoder
+
+Filter Priority
+
+Video Decoder
+
+MPEG;
+
+Built-in Decoder (Recommended)
+
+Vv
+
+MPEG2
+
+Built-in Decoder (Recommended)
+
+XVID
+
+Built-in Decoder
+
+ommen
+
+d)
+
+vl
+
+Built-in Decoder (R,
+
+ecommended)
+
+H.264:
+
+Built-in Decoder (Recommended)
+
+vl
+
+Built-in Decoder (Recommended)
+
+vl
+
+H.265
+
+Built-in Decoder (Recommended)
+
+HEVC
+
+Built-in Decoder (Recommended)
+
+WMV
+
+Built-in Decoder (Recommended)
+
+vl
+
+WMV
+
+Built-in De
+
+id
+
+ommen
+
+d)
+
+WMV3
+
+Built-in Decoder (Recommended)
+
+vl
+
+VC-1
+
+Built-in Decoder (Recommended)
+
+Built-in Video Cod
+
+ting
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:55 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+A Fl de so16/2026
+
+
+===== HALAMAN 032 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+e
+
+e
+
+Audio Decoder
+
+Filter Priority
+
+Video Decoder
+
+MPEG
+
+MPEG2
+
+System Default
+
+XVID
+
+Built-in Decoder
+
+ommen
+
+d)
+
+vl
+
+Built-in Decoder (R,
+
+ecommended)
+
+H.264:
+
+Built-in Decoder (Recommended)
+
+vl
+
+Built-in Decoder (Recommended)
+
+vl
+
+H.265
+
+Built-in Decoder (Recommended)
+
+HEVC
+
+Built-
+
+in Decoder (Recommended)
+
+WMV
+
+Built-
+
+in Decoder (Recommended)
+
+vl
+
+WMV
+
+Built-
+
+in De
+
+id
+
+ommen
+
+d)
+
+WMV3
+
+Built-
+
+in Decoder (Recommended)
+
+vl
+
+VC-1
+
+Built-
+
+in Decoder (Recommended)
+
+Built-in Video Cod
+
+ting
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:55 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+A Fl de so16/2026
+
+
+===== HALAMAN 033 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+e
+
+e
+
+Audio Decoder
+
+Filter Priority
+
+Video Decoder
+
+MPEG;
+
+Built-in Decoder (Recommended)
+
+Vv
+
+MPEG
+
+Built-in
+
+ider
+
+mmended)
+
+Built
+
+i De
+
+(R
+
+omrn
+
+ded)
+
+XVID
+
+Built-in Decoder (R,
+
+ecommended)
+
+H.264:
+
+Built-in Decoder (Recommended)
+
+vl
+
+Built-in Decoder (Recommended)
+
+vl
+
+H.265
+
+Built-in Decoder (Recommended)
+
+HEVC
+
+Built-
+
+in Decoder (Recommended)
+
+WMV
+
+Built-
+
+in Decoder (Recommended)
+
+vl
+
+WMV
+
+Built-
+
+in De
+
+id
+
+ommen
+
+d)
+
+WMV3
+
+Built-
+
+in Decoder (Recommended)
+
+vl
+
+VC-1
+
+Built-
+
+in Decoder (Recommended)
+
+Built-in Video Cod
+
+ting
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:55 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+A Fl de so16/2026
+
+
+===== HALAMAN 034 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+e
+
+e
+
+Audio Decoder
+
+Filter Priority
+
+Video Decoder
+
+MPEG;
+
+Built-in Decoder (Recommended)
+
+Vv
+
+MPEG2
+
+Built-in Decoder (Recommended)
+
+XVID
+
+fy
+
+System Default
+
+H.264:
+
+Built-in Decoder (Recommended)
+
+vl
+
+Built-in Decoder (Recommended)
+
+vl
+
+H.265
+
+Built-in Decoder (Recommended)
+
+HEVC
+
+Built-in Decoder (Recommended)
+
+WMV
+
+Built-in Decoder (Recommended)
+
+vl
+
+WMV
+
+Built-in De
+
+id
+
+ommen
+
+d)
+
+WMV3
+
+Built-in Decoder (Recommended)
+
+vl
+
+VC-1
+
+Built-in Decoder (Recommended)
+
+Built-in Video Cod
+
+ting
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:55 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+A Fl de so16/2026
+
+
+===== HALAMAN 035 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+e
+
+e
+
+Audio Decoder
+
+Filter Priority
+
+Video Decoder
+
+MPEG;
+
+Built-in Decoder (Recommended)
+
+Vv
+
+MPEG2
+
+Built-in Decoder (Recommended)
+
+XVID
+
+silt-in De
+
+er
+
+nmen
+
+vl
+
+uilt
+
+in Des
+
+oc
+
+der
+
+eco
+
+mmended)
+
+H.264:
+
+em Default
+
+Built-in Decoder (Recommended)
+
+vl
+
+H.265
+
+Built-in Decoder (Recommended)
+
+HEVC
+
+Built-in Decoder (Recommended)
+
+WMV
+
+Built-in Decoder (Recommended)
+
+vl
+
+WMV
+
+Built-in De
+
+id
+
+ommen
+
+d)
+
+WMV3
+
+Built-in Decoder (Recommended)
+
+vl
+
+VC-1
+
+Built-in Decoder (Recommended)
+
+Built-in Video Cod
+
+ting
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:55 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+A Fl de so16/2026
+
+
+===== HALAMAN 036 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+e
+
+e
+
+Audio Decoder
+
+Filter Priority
+
+Video Decoder
+
+MPEG;
+
+Built-in Decoder (Recommended)
+
+Vv
+
+MPEG2
+
+Built-in Decoder (Recommended)
+
+XVID
+
+Built-in Decoder
+
+ommen
+
+d)
+
+vl
+
+Built-in Decoder (Recommended)
+
+H.264:
+
+Built-in De
+
+er
+
+mmen
+
+fy,
+
+Systern Default
+
+vl
+
+H.265
+
+Built-in Decoder (Recommended)
+
+HEVC
+
+Built-in Decoder (Recommended)
+
+WMV
+
+Built-in Decoder (Recommended)
+
+vl
+
+WMV
+
+Built-in De
+
+id
+
+ommen
+
+d)
+
+WMV3
+
+Built-in Decoder (Recommended)
+
+vl
+
+VC-1
+
+Built-in Decoder (Recommended)
+
+Built-in Video Cod
+
+ting
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:55 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+A Fl de so16/2026
+
+
+===== HALAMAN 037 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+e
+
+e
+
+Audio Decoder
+
+Filter Priority
+
+Video Decoder
+
+MPEG;
+
+Built-in Decoder (Recommended)
+
+Vv
+
+MPEG2
+
+Built-in Decoder (Recommended)
+
+XVID
+
+Built-in Decoder
+
+ommen
+
+d)
+
+vl
+
+Built-in Decoder (R,
+
+ecommended)
+
+H.264:
+
+Built-in Decoder (Recommended)
+
+vl
+
+H.265
+
+em Default
+
+HEVC
+
+Built-in Decoder (Recommended)
+
+WMV
+
+Built-in Decoder (Recommended)
+
+vl
+
+WMV
+
+Built-in De
+
+id
+
+ommen
+
+d)
+
+WMV3
+
+Built-in Decoder (Recommended)
+
+vl
+
+VC-1
+
+Built-in Decoder (Recommended)
+
+Built-in Video Cod
+
+ting
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:55 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+A Fl de so16/2026
+
+
+===== HALAMAN 038 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+e
+
+e
+
+Audio Decoder
+
+Filter Priority
+
+Video Decoder
+
+MPEG;
+
+Built-in Decoder (Recommended)
+
+Vv
+
+MPEG2
+
+Built-in Decoder (Recommended)
+
+XVID
+
+Built-in Decoder
+
+ommen
+
+d)
+
+vl
+
+Built-in Decoder (R,
+
+ecommended)
+
+H.264:
+
+Built-in Decoder (Recommended)
+
+vl
+
+4ilt-in Decoder
+
+tecommended)
+
+fy,
+
+H.2
+
+Built-in Decoder
+
+ecommended)
+
+HEVC
+
+System Default
+
+WMV
+
+Built-in Decoder (Recommended)
+
+vl
+
+WMV
+
+Built-in De
+
+id
+
+ommen
+
+d)
+
+WMV3
+
+Built-in Decoder (Recommended)
+
+vl
+
+VC-1
+
+Built-in Decoder (Recommended)
+
+Built-in Video Cod
+
+ting
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:55 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+A Fl de so16/2026
+
+
+===== HALAMAN 039 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+e
+
+e
+
+Audio Decoder
+
+Filter Priority
+
+Video Decoder
+
+MPEG;
+
+Built-in Decoder (Recommended)
+
+Vv
+
+MPEG2
+
+Built-in Decoder (Recommended)
+
+XVID
+
+Built-in Decoder
+
+ommen
+
+d)
+
+vl
+
+Built-in Decoder (R,
+
+ecommended)
+
+H.264:
+
+Built-in Decoder (Recommended)
+
+vl
+
+Built-in Decoder (Recommended)
+
+vl
+
+H.265
+
+Built-in Dec
+
+oder (Recommended)
+
+HEV
+
+Built-in
+
+er
+
+mimended)
+
+WMV
+
+System Default
+
+WMV
+
+Built-in De
+
+id
+
+ommen
+
+d)
+
+WMV3
+
+Built-in Decoder (Recommended)
+
+vl
+
+VC-1
+
+Built-in Decoder (Recommended)
+
+Built-in Video Cod
+
+ting
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:55 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+A Fl de so16/2026
+
+
+===== HALAMAN 040 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+e
+
+e
+
+Audio Decoder
+
+Filter Priority
+
+Video Decoder
+
+MPEG;
+
+Built-in Decoder (Recommended)
+
+Vv
+
+MPEG2
+
+Built-in Decoder (Recommended)
+
+XVID
+
+Built-in Decoder
+
+ommen
+
+d)
+
+vl
+
+Built-in Decoder (R,
+
+ecommended)
+
+H.264:
+
+Built-in Decoder (Recommended)
+
+vl
+
+Built-in Decoder (Recommended)
+
+vl
+
+H.265
+
+Built-in Decoder (Recommended)
+
+HEVC
+
+Built-in Decoder (Recommended)
+
+WMV
+
+fy,
+
+WMV
+
+System Default
+
+WMV3
+
+Built-in Decoder (Recommended)
+
+vl
+
+VC-1
+
+Built-in Decoder (Recommended)
+
+Built-in Video Cod
+
+ting
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:55 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+A Fl de so16/2026
+
+
+===== HALAMAN 041 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+e
+
+e
+
+Audio Decoder
+
+Filter Priority
+
+Video Decoder
+
+MPEG;
+
+Built-in Decoder (Recommended)
+
+Vv
+
+MPEG2
+
+Built-in Decoder (Recommended)
+
+XVID
+
+Built-in Decoder
+
+ommen
+
+d)
+
+vl
+
+Built-in Decoder (R,
+
+ecommended)
+
+H.264:
+
+Built-in Decoder (Recommended)
+
+vl
+
+Built-in Decoder (Recommended)
+
+vl
+
+H.265
+
+Built-in Decoder (Recommended)
+
+HEVC
+
+Built-in Decoder (Recommended)
+
+WMV
+
+Built-in Decoder (Recommended)
+
+vl
+
+WM,
+
+Built-in
+
+er
+
+mmended)
+
+WMV3
+
+Systern Default
+
+VC-1
+
+Built-in Decoder (Recommended)
+
+Built-in Video Cod
+
+ting
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:55 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+A Fl de so16/2026
+
+
+===== HALAMAN 042 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+e
+
+e
+
+Audio Decoder
+
+Filter Priority
+
+Video Decoder
+
+MPEG;
+
+Built-in Decoder (Recommended)
+
+Vv
+
+MPEG2
+
+Built-in Decoder (Recommended)
+
+XVID
+
+Built-in Decoder
+
+ommen
+
+d)
+
+vl
+
+Built-in Decoder (R,
+
+ecommended)
+
+H.264:
+
+Built-in Decoder (Recommended)
+
+vl
+
+Built-in Decoder (Recommended)
+
+vl
+
+H.265
+
+Built-in Decoder (Recommended)
+
+HEVC
+
+Built-in Decoder (Recommended)
+
+WMV
+
+Built-in Decoder (Recommended)
+
+vl
+
+WMV
+
+Built-in De
+
+id
+
+ommen
+
+d)
+
+WMV
+
+Built-in
+
+er
+
+nmen
+
+fy
+
+vie
+
+uv
+
+System Default
+
+Built-in Video Cod
+
+ting
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:56 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fel Ye jo16/2026
+
+
+===== HALAMAN 043 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+e
+
+e
+
+Audio Decoder
+
+Filter Priority
+
+Video Decoder
+
+MPEG;
+
+Built-in Decoder (Recommended)
+
+Vv
+
+MPEG2
+
+Built-in Decoder (Recommended)
+
+XVID
+
+Built-in Decoder
+
+ommen
+
+d)
+
+vl
+
+Built-in Decoder (R,
+
+ecommended)
+
+H.264:
+
+Built-in Decoder (Recommended)
+
+vl
+
+Built-in Decoder (Recommended)
+
+vl
+
+H.265
+
+Built-in Decoder (Recommended)
+
+HEVC
+
+Built-in Decoder (Recommended)
+
+WMV
+
+Built-in Decoder (Recommended)
+
+vl
+
+WMV
+
+Built-in De
+
+id
+
+ommen
+
+d)
+
+WMV3
+
+Built-in Decoder (Recommended)
+
+vl
+
+vc
+
+Systern Default
+
+Built-in Video Code
+
+Ting
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:56 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fel Ye jo16/2026
+
+
+===== HALAMAN 044 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+e
+
+e
+
+Audio Decoder
+
+Filter Priority
+
+Video Decoder
+
+WMV
+
+Built-
+
+in Decoder
+
+ommended)
+
+WMV2
+
+Built-
+
+in Decoder (Recommended)
+
+WMV
+
+Built-
+
+in Decoder (Recommended)
+
+Vit
+
+“1
+
+silt
+
+in Decoder ¢
+
+tecommended)
+
+VP
+
+Built-
+
+in
+
+der
+
+mmended)
+
+VP9
+
+Systern Default
+
+Wh
+
+ie)
+
+vo
+
+Image
+
+Built-in Decoder (Recommended)
+
+Vv
+
+VC-1 Image
+
+Built-in De
+
+id
+
+ommen
+
+MS Screen V1
+
+Built-in Decoder (R
+
+ommended)
+
+vl
+
+MS Screen V2
+
+Built-in Decoder (Recommended)
+
+MS Screen V3
+
+vl
+
+Built-in Decoder (Recommended)
+
+MS Screen V4
+
+Built-in Decoder (R,
+
+ommended)
+
+Built-in Video Cod
+
+ttir
+
+1g
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:56 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fel Ye jo16/2026
+
+
+===== HALAMAN 045 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+e
+
+e
+
+Audio Decoder
+
+Filter Priority
+
+Video Decoder
+
+WMV
+
+Built-
+
+in Decoder
+
+ommended)
+
+WMV2
+
+Built-
+
+in Decoder (Recommended)
+
+WMV
+
+Built-
+
+in Decoder (Recommended)
+
+Vit
+
+“1
+
+Built-
+
+in Decoder (Recommended)
+
+vl
+
+VP
+
+Built-
+
+in Decoder
+
+ommer
+
+d)
+
+VP
+
+Built
+
+in
+
+er
+
+mmended)
+
+fy,
+
+Wh
+
+ie)
+
+vo
+
+Image
+
+System Default
+
+VC-1 Image
+
+Built-in De
+
+id
+
+ommen
+
+MS Screen V1
+
+Built-in Decoder (R
+
+ommended)
+
+vl
+
+MS Screen V2
+
+Built-in Decoder (Recommended)
+
+MS Screen V3
+
+vl
+
+Built-in Decoder (Recommended)
+
+MS Screen V4
+
+Built-in Decoder (R,
+
+ommended)
+
+Built-in Video Cod
+
+ting
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:56 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fel Ye jo16/2026
+
+
+===== HALAMAN 046 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+e
+
+e
+
+Audio Decoder
+
+Filter Priority
+
+Video Decoder
+
+WMV
+
+Built-
+
+in Decoder
+
+ommended)
+
+WMV2
+
+Built-
+
+in Decoder (Recommended)
+
+WMV
+
+Built-
+
+in Decoder (Recommended)
+
+Vit
+
+“1
+
+Built-
+
+in Decoder (Recommended)
+
+vl
+
+VP
+
+Built-
+
+in Decoder
+
+ommer
+
+d)
+
+¥P9
+
+Built-
+
+in Decoder (Recommended)
+
+Wh
+
+ie)
+
+vo
+
+Imag
+
+VC-1 Image
+
+System Default
+
+MS Screen V1
+
+Built-in Decoder (R
+
+ommended)
+
+vl
+
+MS Screen V2
+
+Built-in Decoder (Recommended)
+
+MS Screen V3
+
+vl
+
+Built-in Decoder (Recommended)
+
+MS Screen V4
+
+Built-in Decoder (R,
+
+ommended)
+
+Built-in Video Cod
+
+ting
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:56 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fel Ye jo16/2026
+
+
+===== HALAMAN 047 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+e
+
+e
+
+Audio Decoder
+
+Filter Priority
+
+Video Decoder
+
+WMV
+
+Built-
+
+in Decoder
+
+ommended)
+
+WMV2
+
+Built-
+
+in Decoder (Recommended)
+
+WMV
+
+Built-
+
+in Decoder (Recommended)
+
+Vit
+
+“1
+
+Built-
+
+in Decoder (Recommended)
+
+vl
+
+VP
+
+Built-
+
+in Decoder
+
+ommer
+
+d)
+
+¥P9
+
+Built-
+
+in Decoder (Recommended)
+
+Wh
+
+ie)
+
+vo
+
+Image
+
+B
+
+silt-in Decoder (Recommended)
+
+Vv
+
+fy,
+
+VC-1 Imag
+
+Built-in
+
+er
+
+mmended)
+
+MS Screen V1
+
+System Default
+
+MS Screen V2
+
+Built-in Decoder (Recommended)
+
+MS Screen V3
+
+vl
+
+Built-in Decoder (Recommended)
+
+MS Screen V4
+
+Built-in Decoder (R,
+
+ommended)
+
+Built-in Video Cod
+
+ting
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:56 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fel Ye jo16/2026
+
+
+===== HALAMAN 048 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+e
+
+e
+
+Audio Decoder
+
+Filter Priority
+
+Video Decoder
+
+WMV
+
+Built-
+
+in Decoder
+
+ommended)
+
+WMV2
+
+Built-
+
+in Decoder (Recommended)
+
+WMV
+
+Built-
+
+in Decoder (Recommended)
+
+Vit
+
+“1
+
+Built-
+
+in Decoder (Recommended)
+
+vl
+
+VP
+
+Built-
+
+in Decoder
+
+ommer
+
+d)
+
+VP9
+
+Built-
+
+in Decoder (Recommended)
+
+Wh
+
+ie)
+
+vo
+
+Image
+
+Built-
+
+in Decoder (Recommended)
+
+Vv
+
+VC-1 Image
+
+Built-in De
+
+id
+
+ommen
+
+MS Screen V1
+
+B
+
+uilt-in
+
+er
+
+mmended)
+
+MS Screen V2
+
+System Default
+
+MS Screen V3
+
+vl
+
+Built-in Decoder (Recommended)
+
+MS Screen V4
+
+Built-in Decoder (R,
+
+ommended)
+
+Built-in Video Cod
+
+ting
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:56 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fel Ye jo16/2026
+
+
+===== HALAMAN 049 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+e
+
+e
+
+Audio Decoder
+
+Filter Priority
+
+Video Decoder
+
+WMV
+
+Built-
+
+in Decoder
+
+ommended)
+
+WMV2
+
+Built-
+
+in Decoder (Recommended)
+
+WMV
+
+Built-
+
+in Decoder (Recommended)
+
+Vit
+
+“1
+
+Built-
+
+in Decoder (Recommended)
+
+vl
+
+VP
+
+Built-
+
+in Decoder
+
+ommer
+
+d)
+
+VP9
+
+Built-
+
+in Decoder (Recommended)
+
+Wh
+
+ie)
+
+vo
+
+Image
+
+Built-
+
+in Decoder (Recommended)
+
+Vv
+
+VC-1 Image
+
+Built-in De
+
+id
+
+ommen
+
+MS Screen V1
+
+Built-in Decoder (R
+
+ommended)
+
+vl
+
+MS Screen V2
+
+MS Screen V3
+
+ster Default
+
+MS Screen V4
+
+Built-in Decoder (R,
+
+ommended)
+
+Built-in Video Cod
+
+ting
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:56 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fel Ye jo16/2026
+
+
+===== HALAMAN 050 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+e
+
+e
+
+Audio Decoder
+
+Filter Priority
+
+Video Decoder
+
+WMV
+
+Built-in Decoder
+
+ommended)
+
+WMV2
+
+Built-in Decoder (Recommended)
+
+WMV
+
+Built-in Decoder (Recommended)
+
+Vit
+
+“1
+
+Built-in Decoder (Recommended)
+
+vl
+
+VP
+
+Built-in Decoder
+
+ommer
+
+d)
+
+VP9
+
+Built-in Decoder (Recommended)
+
+Wh
+
+ie)
+
+vo
+
+Image
+
+Built-in Decoder (Recommended)
+
+Vv
+
+VC-1 Image
+
+Built-in De
+
+id
+
+ommen
+
+MS Screen V1
+
+Built-in Decoder (R
+
+ommended)
+
+vl
+
+MS Screen V2
+
+Built-in Decoder (Recommended)
+
+MS Screen V3
+
+Built-in
+
+er
+
+mmen
+
+MS Screen V4
+
+System Default
+
+Built-in Video Cod
+
+ting
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:56 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fel Ye jo16/2026
+
+
+===== HALAMAN 051 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+e
+
+e
+
+Audio Decoder
+
+Filter Priority
+
+Video Decoder
+
+WMV
+
+Built-
+
+in Decoder
+
+ommended)
+
+WMV2
+
+Built-
+
+in Decoder (Recommended)
+
+WMV
+
+Built-
+
+in Decoder (Recommended)
+
+Vit
+
+“1
+
+Built-
+
+in Decoder (Recommended)
+
+vl
+
+VP
+
+Built-
+
+in Decoder
+
+ommer
+
+d)
+
+VP9
+
+Built-
+
+in Decoder (Recommended)
+
+Wh
+
+ie)
+
+vo
+
+Image
+
+Built-
+
+in Decoder (Recommended)
+
+Vv
+
+VC-1 Image
+
+Built-in De
+
+id
+
+ommen
+
+MS Screen V1
+
+Built-in Decoder (R
+
+ommended)
+
+vl
+
+MS Screen V2
+
+Built-in Decoder (Recommended)
+
+MS Screen V3
+
+vl
+
+Built-in Decoder (Recommended)
+
+MS Screen V4
+
+em Default
+
+OUTIC-ITT VIGEU CODECS
+
+onl SETUITIYS
+
+Pricer rarraqement
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:56 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fel Ye jo16/2026
+
+
+===== HALAMAN 052 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+de
+
+De
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+[_] Use DCA,
+
+(_] Reduce video frame rate to adapt the receiver
+
+Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit:
+
+Auto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+1920
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility: Skip
+
+Level inspection (Re
+
+VPS
+
+Built-
+
+in De
+
+id
+
+MPEG1
+
+v
+
+L]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG2
+
+Built-in FFrmpeg Decoder (Re
+
+WMV\V3 Image
+
+Built-in Decod
+
+MPEG1
+
+VLD (Bitstream Decoding)
+
+MPEG4
+
+Built-in FFmpeg Decoder (Re
+
+Vv
+
+MPEG2
+
+VLD (Bitstrearn Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+H.264/4VC1
+
+MS Screen V1
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG4:
+
+Disable
+
+H.265/HEVC
+
+Built-in FFrnpeg Decoder (Re
+
+vl
+
+WMV3
+
+MS Screen V2
+
+Built-in Decod
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V3
+
+Built-in Decod
+
+fis
+
+Built-in FFrnpeg Decoder (Re
+
+VC-1; VLD (Bitstream Decoding)
+
+WMV
+
+em Dh
+
+Jec oder (Ret o
+
+v
+
+MS Screen V4
+
+Built-in Decod
+
+H.264/AVC1; VLD (Bitstream Decoding)
+
+a
+
+WMVv2
+
+em Db
+
+O Decoder (Reco
+
+DXVA2 Copy-Back: Do not use (Recommended)
+
+Built-in Video
+
+Vv
+
+WMV3
+
+Built-in FFrmpeg Decoder (Re
+
+VC-1
+
+Built-in FFrnpeq Decoder (Re
+
+vl
+
+00:00
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+—
+
+4:57 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+3)
+
+°
+
+“A ©) de
+
+0]
+
+12/16/2026
+
+
+===== HALAMAN 053 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+[_] Use DCA,
+
+(_] Reduce video frame rate to adapt the receiver
+
+Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit:
+
+Auto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filte
+
+1920
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+Default (Recommended)
+
+H.264 compatibility: Skip
+
+Level inspection (Re
+
+VPS
+
+Built-
+
+in De
+
+id
+
+MPEG1
+
+Built-in FFrn
+
+Non reference frames
+
+_]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+Bidirectional frames
+
+Non intra frames
+
+MPEG2
+
+Built-in FFrn
+
+WMV\V3 Image
+
+Built-in Decod
+
+Non key frames
+
+MPEG1
+
+VLD (Bitstream Decoding)
+
+MPEG4
+
+Built-in FFrn\“tll frames
+
+3
+
+=
+
+MPEG2
+
+VLD (Bitstrearn Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+H.264/4VC1
+
+MS Screen V1
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG4:
+
+Disable
+
+H.265/HEVC
+
+Built-in FFrnpeg Decoder (Re
+
+vl
+
+WMV3
+
+MS Screen V2
+
+Built-in Decod
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V3
+
+Built-in Decod
+
+fis
+
+Built-in FFrnpeg Decoder (Re
+
+V¥C-1
+
+VLD (Bitstream Decoding)
+
+WMV
+
+em Dh
+
+Jec oder (Ret o
+
+v
+
+MS Screen V4
+
+Built-in Decod
+
+H.264/4VC1
+
+VLD (Bitstrearn Decoding)
+
+a
+
+WMVv2
+
+em Db
+
+O Decoder (Reco
+
+DXVA2 Copy-Back: Do not use (Recommended)
+
+Built-in Video
+
+Vv
+
+WMV3
+
+Built-in FFrmpeg Decoder (Re
+
+VC-1
+
+Built-in FFrnpeq Decoder (Re
+
+vl
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:57 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fl Ye so6/2026
+
+
+===== HALAMAN 054 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+[_] Use DCA,
+
+(_] Reduce video frame rate to adapt the receiver
+
+Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit:
+
+Auto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+v
+
+1920
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility: Skip
+
+Level inspection (Re
+
+VPS
+
+Built-
+
+in De
+
+id
+
+MPEG1
+
+er
+
+fy
+
+L]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+uilt-in FFrnpeg D
+
+uilt
+
+FF He
+
+D
+
+mmended)
+
+MPEG2
+
+WMV\V3 Image
+
+Built-in Decod
+
+OpenCodec
+
+yO4.dll
+
+APEG2)
+
+MPEG1
+
+VLD (Bitstream Decoding)
+
+MPEG4
+
+FFm eq 64.dll
+
+MPEG2
+
+VLD (Bitstrearn Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+H.264/4VC1
+
+MS Screen V1
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG4:
+
+Disable
+
+H.265/HEVC
+
+Built-in FFrnpeg Decoder (Re
+
+vl
+
+WMV3
+
+MS Screen V2
+
+Built-in Decod
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V3
+
+Built-in Decod
+
+fis
+
+Built-in FFrnpeg Decoder (Re
+
+VC-1; VLD (Bitstream Decoding)
+
+WMV
+
+em Dh
+
+Jec oder (Ret o
+
+v
+
+MS Screen V4
+
+Built-in Decod
+
+H.264/AVC1; VLD (Bitstream Decoding)
+
+a
+
+WMVv2
+
+em Db
+
+O Decoder (Reco
+
+DXVA2 Copy-Back: Do not use (Recommended)
+
+Built-in Video
+
+Vv
+
+WMV3
+
+Built-in FFrmpeg Decoder (Re
+
+VC-1
+
+Built-in FFrnpeq Decoder (Re
+
+vl
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:57 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fl Ye so6/2026
+
+
+===== HALAMAN 055 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+[_] Use DCA,
+
+(_] Reduce video frame rate to adapt the receiver
+
+Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit:
+
+Auto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+1920
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility: Skip
+
+Level inspection (Re
+
+VPS
+
+Built-
+
+in De
+
+id
+
+v
+
+L]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+MPEG1; | Built-in FFrnpeg Decoder (Re
+
+MPEG2
+
+WMV\V3 Image
+
+Built-in Decod
+
+MPEG1
+
+VLD (Bitstream Decoding)
+
+ailt-in
+
+mpeg
+
+Be
+
+a3
+
+ended)
+
+MPEG4
+
+decUn
+
+4. dil(libhP
+
+MPEG2
+
+VLD (Bitstrearn Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+Ope
+
+H.264/4VC1
+
+FF
+
+64.dll
+
+ecour
+
+MS Screen V1
+
+Built-in Decod
+
+MPEG4:
+
+Disable
+
+H.265/HEVC
+
+Built-in FFrnpeg Decoder (Re
+
+vl
+
+WMV3
+
+MS Screen V2
+
+Built-in Decod
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V3
+
+Built-in Decod
+
+fis
+
+Built-in FFrnpeg Decoder (Re
+
+VC-1; VLD (Bitstream Decoding)
+
+WMV
+
+em Dh
+
+Jec oder (Ret o
+
+v
+
+MS Screen V4
+
+Built-in Decod
+
+H.264/AVC1; VLD (Bitstream Decoding)
+
+a
+
+WMVv2
+
+em Db
+
+O Decoder (Reco
+
+DXVA2 Copy-Back: Do not use (Recommended)
+
+Built-in Video
+
+Vv
+
+WMV3
+
+Built-in FFrmpeg Decoder (Re
+
+VC-1
+
+Built-in FFrnpeq Decoder (Re
+
+vl
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:57 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fl Ye so6/2026
+
+
+===== HALAMAN 056 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+[_] Use DCA,
+
+(_] Reduce video frame rate to adapt the receiver
+
+Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit:
+
+Auto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+1920
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility: Skip
+
+Level inspection (Re
+
+VPS
+
+Built-
+
+in De
+
+id
+
+MPEG1
+
+Vv
+
+L]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG2
+
+Buil
+
+n FF
+
+8)
+
+der |
+
+WMV\V3 Image
+
+Built-in Decod
+
+MPEG1
+
+VLD (Bitstream Decoding)
+
+fy,
+
+MPEG4
+
+MPEG2
+
+VLD (Bitstrearn Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+H.264/4VC1
+
+uil
+
+n FFm
+
+D0
+
+mer
+
+ed)
+
+MS Screen V1
+
+Built-in Decod
+
+OpenCodecUnity64.dilili
+
+D)
+
+MPEG4:
+
+Disable
+
+FFrmpeg64.dll
+
+H.265/HEVC
+
+ecour
+
+WMV3
+
+MS Screen V2
+
+Built-in Decod
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V3
+
+Built-in Decod
+
+fis
+
+Built-in FFrnpeg Decoder (Re
+
+VC-1; VLD (Bitstream Decoding)
+
+WMV
+
+em Dh
+
+Jec oder (Ret o
+
+v
+
+MS Screen V4
+
+Built-in Decod
+
+H.264/AVC1; VLD (Bitstream Decoding)
+
+WMVv2
+
+em Db
+
+O Decoder (Reco
+
+DXVA2 Copy-Back: Do not use (Recommended)
+
+Built-in Video
+
+Vv
+
+WMV3
+
+Built-in FFrmpeg Decoder (Re
+
+VC-1
+
+Built-in FFrnpeq Decoder (Re
+
+vl
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:57 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fl Ye so6/2026
+
+
+===== HALAMAN 057 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+[_] Use DCA,
+
+(_] Reduce video frame rate to adapt the receiver
+
+Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit:
+
+Auto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+1920
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility: Skip
+
+Level inspection (Re
+
+VPS
+
+Built-
+
+in De
+
+id
+
+MPEG1
+
+Vv
+
+L]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG2
+
+Built-in FFrmpeg Decoder (Re
+
+WMV\V3 Image
+
+Built-in Decod
+
+MPEG1
+
+VLD (Bitstream Decoding)
+
+MPEG4
+
+Built-in FFrnpee Decoder (Re
+
+Vv
+
+MPEG2
+
+VLD (Bitstrearn Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+H,264/
+
+=,
+
+py
+
+ui
+
+v
+
+C1
+
+er
+
+MS Screen V1
+
+Built-in Decod
+
+uilt-in FFrnpeg D
+
+MPEG4:
+
+Disable
+
+Built-in FFrnpeg Decoder
+
+ommended)
+
+H.265/HEVC
+
+WMV3
+
+MS Screen V2
+
+Built-in Decod
+
+Systern MFT De
+
+der
+
+VLD (Bitstrearn Decoding)
+
+FF
+
+eg4.dll
+
+MS Screen V3
+
+Built-in Decod
+
+fis
+
+ecour
+
+VC-1; VLD (Bitstream Decoding)
+
+WMV
+
+em Dh
+
+Jec oder {Rec o
+
+v
+
+MS Screen V4
+
+Built-in Decod
+
+H.264/AVC1; VLD (Bitstream Decoding)
+
+WMVv2
+
+em Db
+
+O Decoder (Reco
+
+\
+
+DXVA2 Copy-Back: Do not use (Recommended)
+
+Built-in Video
+
+Vv
+
+WMV3
+
+Built-in FFrmpeg Decoder (Re
+
+VC-1
+
+Built-in FFrnpeq Decoder (Re
+
+vl
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:57 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fl Ye so6/2026
+
+
+===== HALAMAN 058 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+[_] Use DCA,
+
+(_] Reduce video frame rate to adapt the receiver
+
+Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit:
+
+Auto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+v
+
+1920
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility: Skip
+
+Level inspection (Re
+
+VPS
+
+Built-
+
+in De
+
+id
+
+MPEG1
+
+v
+
+L]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG2
+
+Built-in FFrmpeg Decoder (Re
+
+WMV\V3 Image
+
+Built-in Decod
+
+MPEG1
+
+VLD (Bitstream Decoding)
+
+MPEG4
+
+Built-in FFmpeg Decoder (Re
+
+Vv
+
+MPEG2
+
+VLD (Bitstrearn Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+H.264/4VC1
+
+MS Screen V1
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG4:
+
+Disable
+
+H.265/HEVC
+
+fy,
+
+WMV3
+
+MS Screen V2
+
+Built-in Decod
+
+VLD (Bitstrearn Decoding)
+
+sil
+
+FF
+
+D
+
+m
+
+MS Screen V3
+
+Built-in Decod
+
+fis
+
+VC-1; VLD (Bitstream Decoding)
+
+WMV
+
+ia)
+
+Jec od
+
+eco
+
+v
+
+MS Screen V4
+
+Built-in Decod
+
+H.264/AVC1; VLD (Bitstream Decoding)
+
+WMVv2
+
+em Db
+
+O Decoder (Reco
+
+DXVA2 Copy-Back: Do not use (Recommended)
+
+Built-in Video
+
+Vv
+
+WMV3
+
+Built-in FFrmpeg Decoder (Re
+
+VC-1
+
+Built-in FFrnpeq Decoder (Re
+
+vl
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:57 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fl Ye so6/2026
+
+
+===== HALAMAN 059 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+[_] Use DCA,
+
+(_] Reduce video frame rate to adapt the receiver
+
+Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit:
+
+Auto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+1920
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility: Skip
+
+Level inspection (Re
+
+VPS
+
+Built-
+
+in De
+
+id
+
+MPEG1
+
+v
+
+L]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG2
+
+Built-in FFrmpeg Decoder (Re
+
+WMV\V3 Image
+
+Built-in Decod
+
+MPEG1
+
+VLD (Bitstream Decoding)
+
+MPEG4
+
+Built-in FFmpeg Decoder (Re
+
+Vv
+
+MPEG2
+
+VLD (Bitstrearn Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+H.264/4VC1
+
+MS Screen V1
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG4:
+
+Disable
+
+H.265/HEVC
+
+sil
+
+n FFrnp
+
+io)
+
+er
+
+vl
+
+WMV3
+
+MS Screen V2
+
+Built-in Decod
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V3
+
+Built-in Decod
+
+fis
+
+4ilt-in FFrnpeg
+
+Der oder {
+
+VC-1; VLD (Bitstream Decoding)
+
+Buil
+
+oder (Re
+
+mende
+
+WMV
+
+n FFmpeg D
+
+d)
+
+MS Screen V4
+
+Built-in Decod
+
+H.264/AVC1; VLD (Bitstream Decoding)
+
+WMVv2
+
+em Db
+
+© Decoder { Reco
+
+DXVA2 Copy-Back: Do not use (Recommended)
+
+Built-in Video
+
+Vv
+
+WMV3
+
+Built-in FFrmpeg Decoder (Re
+
+VC-1
+
+Built-in FFrnpeq Decoder (Re
+
+vl
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:57 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fl Ye so6/2026
+
+
+===== HALAMAN 060 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+[_] Use DCA,
+
+(_] Reduce video frame rate to adapt the receiver
+
+Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit:
+
+Auto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+1920
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility: Skip
+
+Level inspection (Re
+
+VPS
+
+Built-
+
+in De
+
+id
+
+MPEG1
+
+v
+
+L]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG2
+
+Built-in FFrmpeg Decoder (Re
+
+WMV\V3 Image
+
+Built-in Decod
+
+MPEG1
+
+VLD (Bitstream Decoding)
+
+MPEG4
+
+Built-in FFmpeg Decoder (Re
+
+Vv
+
+MPEG2
+
+VLD (Bitstrearn Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+H.264/4VC1
+
+MS Screen V1
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG4:
+
+Disable
+
+H.265/HEVC
+
+Built-in FFrnpeg Decoder (Re
+
+vl
+
+WMV3
+
+MS Screen V2
+
+Built-in Decod
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V3
+
+Built-in Decod
+
+fis
+
+Built-in FFrnpeg Decoder (Re
+
+VC-1; VLD (Bitstream Decoding)
+
+WMV
+
+ia)
+
+ider
+
+fy
+
+MS Screen V4
+
+Built-in Decod
+
+H.264/AVC1; VLD (Bitstream Decoding)
+
+WMVv2
+
+em DMO Decoder (Recommended)
+
+DXVA2 Copy-Back: Do not use (Recommended)
+
+Built-in Video
+
+Systern MFT Decoder
+
+WMV3
+
+FFrmpeg64.dll
+
+VC-1
+
+Built-in FFrnpeq Decoder (Re
+
+v
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:57 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fl Ye so6/2026
+
+
+===== HALAMAN 061 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+[_] Use DCA,
+
+(_] Reduce video frame rate to adapt the receiver
+
+Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit:
+
+Auto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+1920
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility: Skip
+
+Level inspection (Re
+
+VPS
+
+Built-
+
+in De
+
+id
+
+MPEG1
+
+v
+
+L]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG2
+
+Built-in FFrmpeg Decoder (Re
+
+WMV\V3 Image
+
+Built-in Decod
+
+MPEG1
+
+VLD (Bitstream Decoding)
+
+MPEG4
+
+Built-in FFmpeg Decoder (Re
+
+Vv
+
+MPEG2
+
+VLD (Bitstrearn Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+H.264/4VC1
+
+MS Screen V1
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG4:
+
+Disable
+
+H.265/HEVC
+
+Built-in FFrnpeg Decoder (Re
+
+vl
+
+WMV3
+
+MS Screen V2
+
+Built-in Decod
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V3
+
+Built-in Decod
+
+fis
+
+Built-in FFrnpeg Decoder (Re
+
+VC-1; VLD (Bitstream Decoding)
+
+WMV
+
+em Dh
+
+Jec oder (Ret o
+
+v
+
+MS Screen V4
+
+Built-in Decod
+
+H.264/AVC1; VLD (Bitstream Decoding)
+
+WMVv2
+
+DXVA2 Copy-Back: Do not use (Recommended)
+
+Built-in Video
+
+uilt-in FF
+
+De
+
+oder
+
+WMV3
+
+(Recommended)
+
+VC-1
+
+n MFT D
+
+FFmpeg64.dll
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:57 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fl Ye so6/2026
+
+
+===== HALAMAN 062 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+[_] Use DCA,
+
+(_] Reduce video frame rate to adapt the receiver
+
+Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit:
+
+Auto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+rs
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
++
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+1920
+
+a
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility: Skip
+
+Level inspection (Re
+
+VPS
+
+Built-
+
+in De
+
+id
+
+MPEG1
+
+v
+
+L]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG2
+
+Built-in FFrmpeg Decoder (Re
+
+WMV\V3 Image
+
+Built-in Decod
+
+MPEG1
+
+VLD (Bitstream Decoding)
+
+MPEG4
+
+Built-in FFmpeg Decoder (Re
+
+Vv
+
+MPEG2
+
+VLD (Bitstrearn Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+H.264/4VC1
+
+MS Screen V1
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG4:
+
+Disable
+
+H.265/HEVC
+
+Built-in FFrnpeg Decoder (Re
+
+vl
+
+WMV3
+
+MS Screen V2
+
+Built-in Decod
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V3
+
+Built-in Decod
+
+fis
+
+Built-in FFrnpeg Decoder (Re
+
+VC-1; VLD (Bitstream Decoding)
+
+WMV
+
+em Dh
+
+Jec oder (Ret o
+
+v
+
+MS Screen V4
+
+Built-in Decod
+
+H.264/AVC1; VLD (Bitstream Decoding)
+
+WMVv2
+
+em Db
+
+O Decoder (Reco
+
+DXVA2 Copy-Back: Do not use (Recommended)
+
+Built-in Video
+
+fy
+
+WMV3
+
+Al
+
+It-in FFrnpeg De
+
+co d
+
+er {|
+
+Built-in FF
+
+er {
+
+VC-1
+
+gD
+
+mmended)
+
+Systern DMO Decoder
+
+Systern MFT Decoder
+
+FFrn
+
+egh4.dll
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:57 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fl Ye so6/2026
+
+
+===== HALAMAN 063 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+[_] Use DCA,
+
+(_] Reduce video frame rate to adapt the receiver
+
+Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit:
+
+Auto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+1920
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility: Skip
+
+Level inspection (Re
+
+VPS
+
+Built-
+
+in De
+
+id
+
+MPEG1
+
+v
+
+L]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG2
+
+Built-in FFrmpeg Decoder (Re
+
+WMV\V3 Image
+
+Built-in Decod
+
+MPEG1
+
+VLD (Bitstream Decoding)
+
+MPEG4
+
+Built-in FFmpeg Decoder (Re
+
+Vv
+
+MPEG2
+
+VLD (Bitstrearn Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+H.264/4VC1
+
+MS Screen V1
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG4:
+
+Disable
+
+H.265/HEVC
+
+Built-in FFrnpeg Decoder (Re
+
+vl
+
+WMV3
+
+MS Screen V2
+
+Built-in Decod
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V3
+
+Built-in Decod
+
+fis
+
+Built-in FFrnpeg Decoder (Re
+
+VC-1; VLD (Bitstream Decoding)
+
+WMV
+
+em Dh
+
+Jec oder (Ret o
+
+v
+
+MS Screen V4
+
+Built-in Decod
+
+H.264/AVC1; VLD (Bitstream Decoding)
+
+WMVv2
+
+em Db
+
+O Decoder (Reco
+
+DXVA2 Copy-Back: Do not use (Recommended)
+
+Built-in Video
+
+Vv
+
+WMV3
+
+Built-in FFmpeg De
+
+coder ( Re
+
+VC-1
+
+sil
+
+n FF
+
+er
+
+Built-in FFrmpec
+
+Decoder (Recommended)
+
+Systern DMO Decoder
+
+Systern MFT Decoder
+
+FFrnpeg64.dll
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:57 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fl Ye so6/2026
+
+
+===== HALAMAN 064 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+[_] Use DCA,
+
+(_] Reduce video frame rate to adapt the receiver
+
+Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit:
+
+Auto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+v
+
+1920
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility: Skip
+
+Level inspection (Re
+
+VPS
+
+Built-
+
+in De
+
+id
+
+L]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+VC-1
+
+Built-in FFrmpeg Decoder (Re
+
+VPS
+
+0
+
+er
+
+fy
+
+WMV\V3 Image
+
+Built-in Decod
+
+uilt-in FFrnipe
+
+MPEG1
+
+VLD (Bitstream Decoding)
+
+Built-in FFim
+
+D0
+
+mmended)
+
+7
+
+x De
+
+MPEG2
+
+VLD (Bitstrearn Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+FFrn
+
+eg64.dll
+
+MS Screen V1
+
+Built-in Decod
+
+WMVV3 Image
+
+MPEG4:
+
+Disable
+
+VC-1 Image
+
+Built-in FFrnpeg Decoder (Re
+
+WMV3
+
+MS Screen V2
+
+Built-in Decod
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V3
+
+Built-in Decod
+
+MS Screen V1;
+
+Built-in FFrmpeg Decoder (Re
+
+v
+
+VC-1; VLD (Bitstream Decoding)
+
+MS Screen V2:
+
+MS Screen V4
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+H.264/AVC1; VLD (Bitstream Decoding)
+
+MS Screen V3;
+
+Built-in FFmpeg Decoder (Re
+
+Vv
+
+DXVA2 Copy-Back: Do not use (Recommended)
+
+Built-in Video
+
+MS Screen V4:
+
+Built-in FFrnpeg Decoder (Re
+
+Vv
+
+MIPFG
+
+Ruilt-in FFrinea Decoder (Re
+
+v
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:58 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 065 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+[_] Use DCA,
+
+(_] Reduce video frame rate to adapt the receiver
+
+Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit:
+
+Auto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+1920
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility: Skip
+
+Level inspection (Re
+
+VPS
+
+Built-
+
+in De
+
+id
+
+L]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+VC-1
+
+Built-in FFrmpeg Decoder (Re
+
+VPS
+
+v
+
+WMV\V3 Image
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG1
+
+VLD (Bitstream Decoding)
+
+YPO
+
+MPEG2
+
+VLD (Bitstrearn Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+Built-in FFmpeg Decoder (Re
+
+mmended)
+
+MS Screen V1
+
+Built-in Decod
+
+WMVV3 Image
+
+LibV
+
+oder
+
+MPEG4:
+
+Disable
+
+FF
+
+64.dll
+
+VC-1 Image
+
+ecour
+
+WMV3
+
+MS Screen V2
+
+Built-in Decod
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V3
+
+Built-in Decod
+
+MS Screen V1;
+
+Built-in FFrmpeg Decoder (Re
+
+v
+
+VC-1; VLD (Bitstream Decoding)
+
+MS Screen V2:
+
+MS Screen V4
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+H.264/AVC1; VLD (Bitstream Decoding)
+
+MS Screen V3;
+
+Built-in FFmpeg Decoder (Re
+
+Vv
+
+DXVA2 Copy-Back: Do not use (Recommended)
+
+Built-in Video
+
+MS Screen V4:
+
+Built-in FFrnpeg Decoder (Re
+
+Vv
+
+MIPFG
+
+Ruilt-in FFrinea Decoder (Re
+
+v
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:58 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 066 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+[_] Use DCA,
+
+(_] Reduce video frame rate to adapt the receiver
+
+Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit:
+
+Auto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+v
+
+1920
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility: Skip
+
+Level inspection (Re
+
+VPS
+
+Built-
+
+in De
+
+id
+
+L]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+VC-1
+
+Built-in FFrmpeg Decoder (Re
+
+VPS
+
+v
+
+WMV\V3 Image
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG1
+
+VLD (Bitstream Decoding)
+
+VP9
+
+Built-in FFrnpe
+
+Decoder (R
+
+MPEG2
+
+VLD (Bitstrearn Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+fy
+
+MS Screen V1
+
+Built-in Decod
+
+WMVV3 Image
+
+silt-in FFrnpeg D
+
+er
+
+MPEG4:
+
+Disable
+
+Built-in FF
+
+gD
+
+er
+
+VC-1 Image
+
+mmended)
+
+WMV3
+
+MS Screen V2
+
+Built-in Decod
+
+Systern DMO De coder
+
+VLD (Bitstrearn Decoding)
+
+Systern MFT Decoder
+
+MS Screen V3
+
+Built-in Decod
+
+MS Screen V1
+
+VC-1; VLD (Bitstream Decoding)
+
+FFrmpeg64.dll
+
+MS Screen V2:
+
+MS Screen V4
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+H.264/AVC1; VLD (Bitstream Decoding)
+
+MS Screen V3;
+
+Built-in FFmpeg Decoder (Re
+
+Vv
+
+DXVA2 Copy-Back: Do not use (Recommended)
+
+Built-in Video
+
+MS Screen V4:
+
+Built-in FFrnpeg Decoder (Re
+
+Vv
+
+MIPFG
+
+Ruilt-in FFrinea Decoder (Re
+
+v
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:58 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 067 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+[_] Use DCA,
+
+(_] Reduce video frame rate to adapt the receiver
+
+Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit:
+
+Auto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+1920
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility: Skip
+
+Level inspection (Re
+
+VPS
+
+Built-
+
+in De
+
+id
+
+L]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+VC-1
+
+Built-in FFrmpeg Decoder (Re
+
+VPS
+
+Vv
+
+WMV\V3 Image
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG1
+
+VLD (Bitstream Decoding)
+
+VP9
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG2
+
+VLD (Bitstrearn Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+Vv
+
+MS Screen V1
+
+Built-in Decod
+
+WMVV3 Image
+
+Built-in FFmpeg Dec
+
+Re
+
+MPEG4:
+
+Disable
+
+VC-1 Image
+
+uilt-in FFrnpe
+
+8)
+
+er |
+
+WMV3
+
+MS Screen V2
+
+Built-in Decod
+
+VLD (Bitstrearn Decoding)
+
+Built-in FFmpeg D
+
+oder
+
+fecommended)
+
+MS Screen V3
+
+Built-in Decod
+
+MS Screen V1
+
+VC-1; VLD (Bitstream Decoding)
+
+Systern DMO Decoder
+
+MS Screen V2:
+
+Systerm MFT Decoder
+
+MS Screen V4
+
+Built-in Decod
+
+FFimpe
+
+qo4.dll
+
+H.264/AVC1; VLD (Bitstream Decoding)
+
+MS Screen V3;
+
+Built-in FFmpeg Decoder (Re
+
+Vv
+
+DXVA2 Copy-Back: Do not use (Recommended)
+
+Built-in Video
+
+MS Screen V4:
+
+Built-in FFrnpeg Decoder (Re
+
+Vv
+
+MIPFG
+
+Ruilt-in FFrinea Decoder (Re
+
+Vv
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:58 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 068 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+[_] Use DCA,
+
+(_] Reduce video frame rate to adapt the receiver
+
+Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit:
+
+Auto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+v
+
+1920
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility: Skip
+
+Level inspection (Re
+
+VPS
+
+Built-
+
+in De
+
+id
+
+L]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+VC-1
+
+Built-in FFrmpeg Decoder (Re
+
+VPS
+
+v
+
+WMV\V3 Image
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG1
+
+VLD (Bitstream Decoding)
+
+VP9
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG2
+
+VLD (Bitstrearn Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+Vv
+
+MS Screen V1
+
+Built-in Decod
+
+WMVV3 Image
+
+Built-in FFmpeg Dec
+
+Re
+
+MPEG4:
+
+Disable
+
+VC-1 Image
+
+Built-in FFrnpeg Decoder (Re
+
+WMV3
+
+MS Screen V2
+
+Built-in Decod
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V3
+
+Built-in Decod
+
+MS Screen V1
+
+fy,
+
+VC-1; VLD (Bitstream Decoding)
+
+MS Screen V2:
+
+Built-in FF
+
+seg Dec
+
+er (Re
+
+ommended)
+
+MS Screen V4
+
+Built-in Decod
+
+Systern DMO Decoder
+
+H.264/AVC1; VLD (Bitstream Decoding)
+
+MS Screen V3;
+
+Systern MFT Decoder
+
+FFrn
+
+eg64.dll
+
+DXVA2 Copy-Back: Do not use (Recommended)
+
+Built-in Video
+
+MS Screen V4:
+
+Built-in FFrnpeg Decoder (Re
+
+Vv
+
+MIPFG
+
+Ruilt-in FFrinea Decoder (Re
+
+v
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:58 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 069 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+[_] Use DCA,
+
+(_] Reduce video frame rate to adapt the receiver
+
+Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit:
+
+Auto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+rs
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
++
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+1920
+
+a
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility: Skip
+
+Level inspection (Re
+
+VPS
+
+Built-
+
+in De
+
+id
+
+L]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+VC-1
+
+Built-in FFrmpeg Decoder (Re
+
+VPS
+
+v
+
+WMV\V3 Image
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG1
+
+VLD (Bitstream Decoding)
+
+VP9
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG2
+
+VLD (Bitstrearn Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+Vv
+
+MS Screen V1
+
+Built-in Decod
+
+WMVV3 Image
+
+Built-in FFmpeg Dec
+
+Re
+
+MPEG4:
+
+Disable
+
+VC-1 Image
+
+Built-in FFrnpeg Decoder (Re
+
+\
+
+WMV3
+
+MS Screen V2
+
+Built-in Decod
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V3
+
+Built-in Decod
+
+MS Screen V1;
+
+Built-in FFrmp
+
+e
+
+Decoder (R
+
+v
+
+VC-1; VLD (Bitstream Decoding)
+
+MS Screen V2
+
+er
+
+MS Screen V4
+
+Built-in Decod
+
+uilt-in FFmpeg D
+
+H.264/AVC1; VLD (Bitstream Decoding)
+
+Built-in FFrmpec
+
+Decoder (Recommended)
+
+MS Screen V3;
+
+Systern DMO Decoder
+
+DXVA2 Copy-Back: Do not use (Recommended)
+
+Built-in Video
+
+Systern MFT Decoder
+
+MS Screen V4:
+
+FFmpeg64.dll
+
+MIPFG
+
+Ruilt-in FFrinea Decoder (Re
+
+v
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:58 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 070 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+[_] Use DCA,
+
+(_] Reduce video frame rate to adapt the receiver
+
+Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit:
+
+Auto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+rs
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
++
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+1920
+
+a
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility: Skip
+
+Level inspection (Re
+
+VPS
+
+Built-
+
+in De
+
+id
+
+L]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+VC-1
+
+Built-in FFrmpeg Decoder (Re
+
+VPS
+
+v
+
+WMV\V3 Image
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG1
+
+VLD (Bitstream Decoding)
+
+VP9
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG2
+
+VLD (Bitstrearn Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+Vv
+
+MS Screen V1
+
+Built-in Decod
+
+WMVV3 Image
+
+Built-in FFmpeg Dec
+
+Re
+
+MPEG4:
+
+Disable
+
+VC-1 Image
+
+Built-in FFrnpeg Decoder (Re
+
+WMV3
+
+MS Screen V2
+
+Built-in Decod
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V3
+
+Built-in Decod
+
+MS Screen V1;
+
+Built-in FFrmpeg Decoder (Re
+
+v
+
+VC-1; VLD (Bitstream Decoding)
+
+MS Screen V2:
+
+MS Screen V4
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+H.264/AVC1; VLD (Bitstream Decoding)
+
+MS Screen V3
+
+fy
+
+DXVA2 Copy-Back: Do not use (Recommended)
+
+Built-in Video
+
+sil
+
+n FFm
+
+Der
+
+er
+
+commended)
+
+MS Screen V4:
+
+Systern DMO De coder
+
+MIPFG
+
+Systern MFT Decoder
+
+FFrn
+
+eg64.dll
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:58 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 071 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+[_] Use DCA,
+
+(_] Reduce video frame rate to adapt the receiver
+
+Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit:
+
+Auto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+rs
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
++
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+1920
+
+a
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility: Skip
+
+Level inspection (Re
+
+VPS
+
+Built-
+
+in De
+
+id
+
+L]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+VC-1
+
+Built-in FFrmpeg Decoder (Re
+
+VPS
+
+v
+
+WMV\V3 Image
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG1
+
+VLD (Bitstream Decoding)
+
+VP9
+
+Built-in FFrnpeg Decoder (Re
+
+MPEG2
+
+VLD (Bitstrearn Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+Vv
+
+MS Screen V1
+
+Built-in Decod
+
+WMVV3 Image
+
+Built-in FFmpeg Dec
+
+Re
+
+MPEG4:
+
+Disable
+
+VC-1 Image
+
+Built-in FFrnpeg Decoder (Re
+
+WMV3
+
+MS Screen V2
+
+Built-in Decod
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V3
+
+Built-in Decod
+
+MS Screen V1;
+
+Built-in FFrmpeg Decoder (Re
+
+v
+
+VC-1; VLD (Bitstream Decoding)
+
+MS Screen V2:
+
+MS Screen V4
+
+Built-in Decod
+
+Built-in FFrnpeg Decoder (Re
+
+H.264/AVC1; VLD (Bitstream Decoding)
+
+MS Screen V3;
+
+Built-in FFrnpe
+
+8)
+
+Vv
+
+DXVA2 Copy-Back: Do not use (Recommended)
+
+Built-in Video
+
+MS Screen V4
+
+MIPFG
+
+Buil
+
+n FFrmpec
+
+Decoder (Recommended)
+
+System DMO Decoder
+
+Systern MFT Decoder
+
+FFrpeg64.dll
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:58 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 072 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+[_] Use DCA,
+
+(_] Reduce video frame rate to adapt the receiver
+
+Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit:
+
+Auto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+rs
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
++
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+1920
+
+a
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility: Skip
+
+Level inspection (Re
+
+VPS
+
+Built-
+
+in De
+
+id
+
+ur,
+
+VUNLTHE EE ipey ewer qine
+
+_]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+VPS:
+
+Built-in FFrmpeg Decoder (Re
+
+WMV\V3 Image
+
+Built-in Decod
+
+v
+
+MPEG1
+
+VLD (Bitstream Decoding)
+
+WMVV3 Image:
+
+Built-in FFmpeg Decoder (R
+
+£
+
+MPEG2
+
+VLD (Bitstrearn Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+VC-1 Image:
+
+Built-in FFrmpeg Decoder (Re
+
+MS Screen V1
+
+Built-in Decod
+
+MPEG4:
+
+Disable
+
+MS Screen V1:
+
+Built-in FFrnpeg Decoder (Re
+
+vl
+
+WMV3
+
+MS Screen V2
+
+Built-in Decod
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V2:
+
+Built-in FFrmpeg Dec
+
+er (Re
+
+MS Screen V3
+
+Built-in Decod
+
+V¥C-1
+
+VLD (Bitstream Decoding)
+
+MS Screen V3:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+MS Screen V4
+
+Built-in Decod
+
+H.264/4VC1
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V4:
+
+Built-in FFrnpe
+
+Decoder (R
+
+er
+
+fy
+
+DXVA2 Copy-Back: Do not use (Recommended)
+
+Built-in Video
+
+MJPEG
+
+uilt-in FFrnpeg D
+
+uil
+
+FF
+
+D
+
+JPEG 2000;
+
+mmended)
+
+Systern MFT Decoder
+
+FFrn
+
+eg64.dll
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:58 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 073 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+[_] Use DCA,
+
+(_] Reduce video frame rate to adapt the receiver
+
+Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit:
+
+Auto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+1920
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility: Skip
+
+Level inspection (Re
+
+VPS
+
+Built-
+
+in De
+
+id
+
+ur,
+
+VUNLTHE EE ipey ewer qine
+
+_]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+VPS:
+
+Built-in FFrmpeg Decoder (Re
+
+WMV\V3 Image
+
+Built-in Decod
+
+v
+
+MPEG1
+
+VLD (Bitstream Decoding)
+
+WMVV3 Image:
+
+Built-in FFmpeg Decoder (R
+
+£
+
+MPEG2
+
+VLD (Bitstrearn Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+VC-1 Image:
+
+Built-in FFrmpeg Decoder (Re
+
+MS Screen V1
+
+Built-in Decod
+
+MPEG4:
+
+Disable
+
+MS Screen V1:
+
+Built-in FFrnpeg Decoder (Re
+
+vl
+
+WMV3
+
+MS Screen V2
+
+Built-in Decod
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V2:
+
+Built-in FFrmpeg Dec
+
+er (Re
+
+MS Screen V3
+
+Built-in Decod
+
+V¥C-1
+
+VLD (Bitstream Decoding)
+
+MS Screen V3:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+MS Screen V4
+
+Built-in Decod
+
+H.264/4VC1
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V4:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+DXVA2 Copy-Back: Do not use (Recommended)
+
+Built-in Video
+
+MJPEG
+
+Built-in FFrnpeg Decoder (Re
+
+JPEG 2000
+
+penJPEG D
+
+orr
+
+ilt-in FF
+
+Dec
+
+er
+
+nJPEG Decode
+
+(Recommended)
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:58 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 074 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+Use DXVA
+
+(_] Reduce video frame rate to adapt the receiver
+
+[m) Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit:
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+Auto (Recommended)
+
+WMV
+
+Built-
+
+in Decod
+
+Full HD (192
+
+Ox 080) o : less
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+Any resolution (Serious problems may oc
+
+VC-1
+
+Built-
+
+in Decod
+
+Custom limit range
+
+Available Video Decoders
+
+H.264 compatibility:
+
+vel inspection (R
+
+VPS
+
+Built-
+
+in De
+
+id
+
+ur,
+
+VUNLTHE EE ipey ewer qine
+
+L]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+VPS:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+WMV\V3 Image
+
+Built-in Decod
+
+v
+
+MPEG1: | VLD (Bitst
+
+am Decoding)
+
+WMVV3 Image:
+
+Built-in FFmpeg Decoder (R
+
+£
+
+MPEG2
+
+VLD ¢
+
+tstream Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+VC-1 Image:
+
+Built-in FFrmpeg Decoder (Re
+
+MS Screen V1
+
+Built-in Decod
+
+MPEG4:
+
+Disable
+
+vl
+
+MS Screen V1:
+
+Built-in FFrnpeg Decoder (Re
+
+vl
+
+WMV3
+
+MS Screen V2
+
+Built-in Decod
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V2:
+
+Built-in FFrmpeg Dec
+
+er (Re
+
+MS Screen V3
+
+Built-in Decod
+
+VC-1:
+
+VLD (Bitstream Decoding)
+
+vl
+
+MS Screen V3:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+MS Screen V4
+
+Built-in Decod
+
+H.264/AVC1; | VLD (Bitstream Decoding)
+
+MS Screen V4:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+DXVA2 Copy-Back: | Do not us
+
+R
+
+ecommended)
+
+Built-in Video
+
+MJPEG
+
+Built-in FFrnpeg Decoder (Re
+
+Avk.a, DXVA Renderless Mode which requires at least
+
+JPEG 2000; | OpenJPEG Decor
+
+r (Recormr
+
+Windows Vista, its a little slower than the native DXVA
+
+but all video processing can be used with it.
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:58 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 075 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+Use DXVA
+
+(_] Reduce video frame rate to adapt the receiver
+
+[m) Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit: | Suto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+Al
+
+IC
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+970
+
+x
+
+1080
+
+a
+
+Al
+
+IC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility:
+
+VPS
+
+Built-
+
+in De
+
+id
+
+ur,
+
+VUNLTHE EE ipey ewer qine
+
+[Full inspection 0
+
+VP9:
+
+Built-in Decod
+
+l inspe
+
+fon
+
+VPS:
+
+Built-in FFrmpeg Decoder (Re
+
+RP
+
+Ju
+
+tion
+
+ommen de
+
+WMV\V3 Image
+
+Built-in Decod
+
+v
+
+MPEG1
+
+VLD (Bij Disable inspection
+
+WMVV3 Image:
+
+Built-in FFmpeg Decoder (R
+
+£
+
+MPEG2
+
+VLD ¢
+
+tstream Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+VC-1 Image:
+
+Built-in FFrmpeg Decoder (Re
+
+MS Screen V1
+
+Built-in Decod
+
+MPEG4:
+
+Disable
+
+vl
+
+MS Screen V1:
+
+Built-in FFrnpeg Decoder (Re
+
+vl
+
+WMV3
+
+MS Screen V2
+
+Built-in Decod
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V2:
+
+Built-in FFrmpeg Dec
+
+er (Re
+
+MS Screen V3
+
+Built-in Decod
+
+V¥C-1
+
+VLD (Bitstream Decoding)
+
+vl
+
+MS Screen V3:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+MS Screen V4
+
+Built-in Decod
+
+H.264/4VC1
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V4:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+DXVA2 Copy-Back: | Do not us
+
+R
+
+ecommended)
+
+Built-in Video
+
+MJPEG
+
+Built-in FFrnpeg Decoder (Re
+
+Avk.a, DXVA Renderless Mode which requires at least
+
+JPEG 2000; | OpenJPEG Decor
+
+r (Recormr
+
+Windows Vista, its a little slower than the native DXVA
+
+but all video processing can be used with it.
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:59 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fle jo16/2026
+
+
+===== HALAMAN 076 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+Use DXVA
+
+(_] Reduce video frame rate to adapt the receiver
+
+[m) Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit: | Suto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+1920
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility:
+
+vel inspection (R
+
+VPS
+
+Built-
+
+in De
+
+id
+
+ur,
+
+VUNLTHE EE ipey ewer qine
+
+_]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+VPS:
+
+Built-in FFrmpeg Decoder (Re
+
+WMV\V3 Image
+
+Built-in Decod
+
+v
+
+MPEG1
+
+LD (Bit
+
+am
+
+rc
+
+WMVV3 Image:
+
+Built-in FFmpeg Decoder (R
+
+£
+
+Disable
+
+MPEG2
+
+VC-1 Image
+
+Built-in De
+
+id
+
+IDCT (Inverse Discrete Cosine Transform)
+
+VC-1 Image:
+
+Built-in FFrmpeg Decoder (Re
+
+Moc
+
+m
+
+(Motion Com
+
+ensation)
+
+MS Screen V1
+
+Built-in Decod
+
+MPEG4:
+
+MS Screen V1:
+
+Built-in FFrnpeg Decoder (Re
+
+vl
+
+VLD (Bitstream Decoding)
+
+WMV3
+
+MS Screen V2
+
+Built-in Decod
+
+VLD ¢
+
+tstrearm Decoding)
+
+MS Screen V2:
+
+Built-in FFrmpeg Dec
+
+er (Re
+
+MS Screen V3
+
+Built-in Decod
+
+V¥C-1
+
+VLD (Bitstrearm Decoding)
+
+vl
+
+MS Screen V3:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+MS Screen V4
+
+Built-in Decod
+
+H.264/4VC1
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V4:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+DXVA2 Copy-Back: | Do not us
+
+R
+
+ecommended)
+
+Built-in Video
+
+MJPEG
+
+Built-in FFrnpeg Decoder (Re
+
+Avk.a, DXVA Renderless Mode which requires at least
+
+JPEG 2000; | OpenJPEG Decor
+
+r (Recormr
+
+Windows Vista, its a little slower than the native DXVA
+
+but all video processing can be used with it.
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:59 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fle jo16/2026
+
+
+===== HALAMAN 077 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+Use DXVA
+
+(_] Reduce video frame rate to adapt the receiver
+
+[m) Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit: | Suto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+1920
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility:
+
+vel inspection (R
+
+VPS
+
+Built-
+
+in De
+
+id
+
+ur,
+
+VUNLTHE EE ipey ewer qine
+
+_]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+VPS:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+WMV\V3 Image
+
+Built-in Decod
+
+v
+
+MPEG:
+
+VLD (Bitst
+
+am Decoding)
+
+WMVV3 Image:
+
+Built-in FFmpeg Decoder (R
+
+£
+
+MPEG2
+
+LD (Bi
+
+ream
+
+dint
+
+fy,
+
+VC-1 Image
+
+Built-in De
+
+id
+
+VC-1 Image:
+
+Built-in FFrmpeg Decoder (Re
+
+Disable
+
+MS Screen V1
+
+Built-in Decod
+
+MPEG4:
+
+MS Screen V1:
+
+Built-in FFrnpeg Decoder (Re
+
+vl
+
+IDCT (Inverse Discrete Cosine Transform)
+
+WMV3
+
+MoComp
+
+(Motion Compensation)
+
+MS Screen V2
+
+Built-in Decod
+
+i
+
+Vv
+
+LD ¢
+
+trearm Decoding)
+
+MS Screen V2:
+
+Built-in FFrmpeg Dec
+
+er (Re
+
+MS Screen V3
+
+Built-in Decod
+
+V¥C-1
+
+VLD (Bitstrearm Decoding)
+
+vl
+
+MS Screen V3:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+MS Screen V4
+
+Built-in Decod
+
+H.264/4VC1
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V4:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+DXVA2 Copy-Back: | Do not us
+
+R
+
+ecommended)
+
+Built-in Video
+
+MJPEG
+
+Built-in FFrnpeg Decoder (Re
+
+Avk.a, DXVA Renderless Mode which requires at least
+
+JPEG 2000; | OpenJPEG Decor
+
+r (Recormr
+
+Windows Vista, its a little slower than the native DXVA
+
+but all video processing can be used with it.
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:59 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fle jo16/2026
+
+
+===== HALAMAN 078 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+Use DXVA
+
+(_] Reduce video frame rate to adapt the receiver
+
+[m) Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit: | Suto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+1920
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility:
+
+vel inspection (R
+
+VPS
+
+Built-
+
+in De
+
+id
+
+ur,
+
+VUNLTHE EE ipey ewer qine
+
+_]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+VPS:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+WMV\V3 Image
+
+Built-in Decod
+
+v
+
+MPEG1: | VLD (Bitst
+
+am Decoding)
+
+WMVV3 Image:
+
+Built-in FFmpeg Decoder (R
+
+£
+
+MPEG2:
+
+VLD ¢
+
+tstream Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+VC-1 Image:
+
+Built-in FFrmpeg Decoder (Re
+
+MS Screen V1
+
+Built-in Decod
+
+MPEG4:
+
+MS Screen V1:
+
+Built-in FFrnpeg Decoder (Re
+
+vl
+
+WMv'3:
+
+D
+
+able
+
+MS Screen V2
+
+Built-in Decod
+
+MS Screen V2:
+
+Built-in FFrmpeg Dec
+
+er (Re
+
+MS Screen V3
+
+Built-in Decod
+
+VC-1:
+
+VLD (Bitstrearm Decoding)
+
+vl
+
+MS Screen V3:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+MS Screen V4
+
+Built-in Decod
+
+H.264/4VC1:
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V4:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+DXVA2 Copy-Back: | Do not us
+
+R
+
+ecommended)
+
+Built-in Video
+
+MJPEG
+
+Built-in FFrnpeg Decoder (Re
+
+Avk.a, DXVA Renderless Mode which requires at least
+
+JPEG 2000; | OpenJPEG Decor
+
+r (Recormr
+
+Windows Vista, its a little slower than the native DXVA
+
+but all video processing can be used with it.
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:59 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fle jo16/2026
+
+
+===== HALAMAN 079 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+Use DXVA
+
+(_] Reduce video frame rate to adapt the receiver
+
+[m) Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit: | Suto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+1920
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility:
+
+vel inspection (R
+
+VPS
+
+Built-
+
+in De
+
+id
+
+ur,
+
+VUNLTHE EE ipey ewer qine
+
+_]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+VPS:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+WMV\V3 Image
+
+Built-in Decod
+
+v
+
+MPEG1: | VLD (Bitst
+
+am Decoding)
+
+WMVV3 Image:
+
+Built-in FFmpeg Decoder (R
+
+£
+
+MPEG2
+
+VLD ¢
+
+tstream Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+VC-1 Image:
+
+Built-in FFrmpeg Decoder (Re
+
+MS Screen V1
+
+Built-in Decod
+
+MPEG4:
+
+D
+
+bl
+
+vl
+
+MS Screen V1:
+
+Built-in FFrnpeg Decoder (Re
+
+vl
+
+WMV3
+
+LD (Bitstrearn C
+
+ne
+
+fy
+
+MS Screen V2
+
+Built-in Decod
+
+MS Screen V2:
+
+Built-in FFrmpeg Dec
+
+er (Re
+
+D
+
+ble
+
+MS Screen V3
+
+Built-in Decod
+
+V¥C-1
+
+MS Screen V3:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+IDCT (Inverse Discrete Cosine Transform)
+
+MoComp
+
+(Motion Compensation)
+
+MS Screen V4
+
+Built-in Decod
+
+H.264/4VC1
+
+MS Screen V4:
+
+Built-in FFrmpeg Decoder (Re
+
+VLD (Bitstrearn Decoding)
+
+vl
+
+DXVA2 Copy-Back: | Do not us
+
+ecommended)
+
+Built-in Video
+
+MJPEG
+
+Built-in FFrnpeg Decoder (Re
+
+Avk.a, DXVA Renderless Mode which requires at least
+
+JPEG 2000; | OpenJPEG Decor
+
+r (Recormr
+
+Windows Vista, its a little slower than the native DXVA
+
+but all video processing can be used with it.
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:59 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fle jo16/2026
+
+
+===== HALAMAN 080 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+Use DXVA
+
+(_] Reduce video frame rate to adapt the receiver
+
+[m) Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit: | Suto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+1920
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility:
+
+vel inspection (R
+
+VPS
+
+Built-
+
+in De
+
+id
+
+ur,
+
+VUNLTHE EE ipey ewer qine
+
+_]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+VPS:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+WMV\V3 Image
+
+Built-in Decod
+
+v
+
+MPEG1: | VLD (Bitst
+
+am Decoding)
+
+WMVV3 Image:
+
+Built-in FFmpeg Decoder (R
+
+£
+
+MPEG2
+
+VLD ¢
+
+tstream Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+VC-1 Image:
+
+Built-in FFrmpeg Decoder (Re
+
+MS Screen V1
+
+Built-in Decod
+
+MPEG4:
+
+Disable
+
+vl
+
+MS Screen V1:
+
+Built-in FFrnpeg Decoder (Re
+
+vl
+
+WMV3
+
+MS Screen V2
+
+Built-in Decod
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V2:
+
+Built-in FFrmpeg Dec
+
+er (Re
+
+MS Screen V3
+
+Built-in Decod
+
+V¥C-1
+
+MS Screen V3:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+Disable
+
+MS Screen V4
+
+Built-in Decod
+
+H.264/4VC1
+
+IDCT (Inverse Discrete Cosine Transform)
+
+MS Screen V4:
+
+Built-in FFrmpeg Decoder (Re
+
+M
+
+m
+
+(Motion Com
+
+ensation)
+
+vl
+
+DXVA2 Cop
+
+VLD (B
+
+itstream Decoding)
+
+Built-in Video
+
+MJPEG
+
+Built-in FFrnpeg Decoder (Re
+
+Avk.a, DXVA Renderless Mode which requires at least
+
+JPEG 2000; | OpenJPEG Decor
+
+r (Recormr
+
+Windows Vista, its a little slower than the native DXVA
+
+but all video processing can be used with it.
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:59 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fle jo16/2026
+
+
+===== HALAMAN 081 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+Use DXVA
+
+(_] Reduce video frame rate to adapt the receiver
+
+[m) Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit: | Suto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+1920
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility:
+
+vel inspection (R
+
+VPS
+
+Built-
+
+in De
+
+id
+
+ur,
+
+VUNLTHE EE ipey ewer qine
+
+L]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+VPS:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+WMV\V3 Image
+
+Built-in Decod
+
+v
+
+MPEG1
+
+VLD ( Bitst
+
+am Decoding)
+
+WMVV3 Image:
+
+Built-in FFmpeg Decoder (R
+
+£
+
+MPEG2
+
+VLD ¢
+
+tstream Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+VC-1 Image:
+
+Built-in FFrmpeg Decoder (Re
+
+MS Screen V1
+
+Built-in Decod
+
+MPEG4:
+
+Disable
+
+vl
+
+MS Screen V1:
+
+Built-in FFrnpeg Decoder (Re
+
+vl
+
+WMV3
+
+MS Screen V2
+
+Built-in Decod
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V2:
+
+Built-in FFrmpeg Dec
+
+er (Re
+
+MS Screen V3
+
+Built-in Decod
+
+V¥C-1
+
+LD (Bitstre
+
+nD
+
+dine
+
+vl
+
+MS Screen V3:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+MS Screen V4
+
+Built-in Decod
+
+H.264/4VC1:
+
+I]
+
+ream
+
+ecoaine
+
+MS Screen V4:
+
+Built-in FFrmpeg Decoder (Re
+
+i
+
+vl
+
+DV
+
+‘2 Coptmrey
+
+3
+
+am Decoding)
+
+Built-in Video
+
+MJPEG
+
+Built-in FFrnpeg Decoder (Re
+
+Avk.a, DXVA Renderless Mode which requires at least
+
+JPEG 2000; | OpenJPEG Decor
+
+r (Recormr
+
+Windows Vista, its a little slower than the native DXVA
+
+but all video processing can be used with it.
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:59 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fle jo16/2026
+
+
+===== HALAMAN 082 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+Use DXVA
+
+(_] Reduce video frame rate to adapt the receiver
+
+[m) Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit: | Suto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+1920
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility:
+
+vel inspection (R
+
+VPS
+
+Built-
+
+in De
+
+id
+
+ur,
+
+VUNLTHE EE ipey ewer qine
+
+_]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+VPS:
+
+Built-in FFrmpeg Decoder (Re
+
+WMS
+
+VLU (bitstream Vecoding)
+
+WMV\V3 Image
+
+Built-in Decod
+
+v
+
+WMVV3 Image:
+
+Built-in FFmpeg Decoder (R
+
+£
+
+VC-1
+
+Vv
+
+VLD (Bitstream Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+VC-1 Image:
+
+Built-in FFrmpeg Decoder (Re
+
+H.264/4VC1
+
+VLD (Bit
+
+am De
+
+dint
+
+MS Screen V1
+
+Built-in Decod
+
+MS Screen V1:
+
+Built-in FFrnpeg Decoder (Re
+
+vl
+
+fy,
+
+H.265/HEVC
+
+LD (B
+
+re
+
+am De
+
+coding)
+
+MS Screen V2
+
+Built-in Decod
+
+MS Screen V2:
+
+Built-in FFrmpeg Dec
+
+er (Re
+
+vy Pp {
+
+MS Screen V3
+
+Built-in Decod
+
+am Decoding)
+
+MS Screen V3:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+AN
+
+LD (Bitstrearm Decoding)
+
+a
+
+vl
+
+MS Screen V4
+
+Built-in Decod
+
+MS Screen V4:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+DXVA2 Copy-Back: | Do not us
+
+R
+
+ecommended)
+
+Built-in Video
+
+MJPEG
+
+Built-in FFrnpeg Decoder (Re
+
+Avk.a, DXVA Renderless Mode which requires at least
+
+JPEG 2000; | OpenJPEG Decor
+
+r (Recormr
+
+Windows Vista, its a little slower than the native DXVA
+
+but all video processing can be used with it.
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:59 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fle jo16/2026
+
+
+===== HALAMAN 083 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+Use DXVA
+
+(_] Reduce video frame rate to adapt the receiver
+
+[m) Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit: | Suto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+1920
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility:
+
+vel inspection (R
+
+VPS
+
+Built-
+
+in De
+
+id
+
+ur,
+
+VUNLTHE EE ipey ewer qine
+
+_]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+VPS:
+
+Built-in FFrmpeg Decoder (Re
+
+WMS
+
+VLU (bitstream Vecoding)
+
+WMV\V3 Image
+
+Built-in Decod
+
+v
+
+WMVV3 Image:
+
+Built-in FFmpeg Decoder (R
+
+£
+
+VC-1
+
+Vv
+
+VLD (Bitstream Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+VC-1 Image:
+
+Built-in FFrmpeg Decoder (Re
+
+H.264/4VC1
+
+VLD (Bitst
+
+am Decoding)
+
+MS Screen V1
+
+Built-in Decod
+
+MS Screen V1:
+
+Built-in FFrnpeg Decoder (Re
+
+vl
+
+Ty
+
+H.265/HEVC
+
+LD ¢
+
+strearn Decoding)
+
+MS Screen V2
+
+Built-in Decod
+
+MS Screen V2:
+
+Built-in FFrmpeg Dec
+
+er (Re
+
+YPO
+
+LD (Bit
+
+am
+
+MS Screen V3
+
+Built-in Decod
+
+MS Screen V3:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+o
+
+ble
+
+AN
+
+VLD
+
+MS Screen V4
+
+Built-in Decod
+
+trearmn Decoding)
+
+MS Screen V4:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+DXVA2 Copy-Back: | Do not us
+
+R
+
+ecommended)
+
+Built-in Video
+
+MJPEG
+
+Built-in FFrnpeg Decoder (Re
+
+Avk.a, DXVA Renderless Mode which requires at least
+
+JPEG 2000; | OpenJPEG Decor
+
+r (Recormr
+
+Windows Vista, its a little slower than the native DXVA
+
+but all video processing can be used with it.
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+4:59 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fle jo16/2026
+
+
+===== HALAMAN 084 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+Use DXVA
+
+(_] Reduce video frame rate to adapt the receiver
+
+[m) Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit: | Suto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+1920
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility:
+
+vel inspection (R
+
+VPS
+
+Built-
+
+in De
+
+id
+
+ur,
+
+VUNLTHE EE ipey ewer qine
+
+_]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+VPS:
+
+Built-in FFrmpeg Decoder (Re
+
+WMS
+
+VLU (bitstream Vecoding)
+
+WMV\V3 Image
+
+Built-in Decod
+
+v
+
+WMVV3 Image:
+
+Built-in FFmpeg Decoder (R
+
+£
+
+VC-1
+
+Vv
+
+VLD (Bitstream Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+VC-1 Image:
+
+Built-in FFrmpeg Decoder (Re
+
+H.264/4VC1
+
+VLD (Bitst
+
+am Decoding)
+
+MS Screen V1
+
+Built-in Decod
+
+MS Screen V1:
+
+Built-in FFrnpeg Decoder (Re
+
+vl
+
+Ty
+
+H.265/HEVC
+
+VLD ¢
+
+tstrearm Decoding)
+
+MS Screen V2
+
+Built-in Decod
+
+MS Screen V2:
+
+Built-in FFrmpeg Dec
+
+er (Re
+
+YPO
+
+MS Screen V3
+
+Built-in Decod
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V3:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+Ay
+
+fy
+
+MS Screen V4
+
+Built-in Decod
+
+MS Screen V4:
+
+Built-in FFrmpeg Decoder (Re
+
+Disable
+
+i
+
+LD
+
+iC
+
+vl
+
+DV
+
+?
+
+ay
+
+2 Copy
+
+Built-in Video
+
+MJPEG
+
+Built-in FFrnpeg Decoder (Re
+
+Avk.a, DXVA Renderless Mode which requires at least
+
+JPEG 2000; | OpenJPEG Decor
+
+r (Recormr
+
+Windows Vista, its a little slower than the native DXVA
+
+but all video processing can be used with it.
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:00 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 085 =====
+PotPlayer ~
+
+Filter Management
+
+Built-in Video Decoder Configuration
+
+Filter
+
+Sour’
+
+itter
+
+Video Dece
+
+General Settings
+
+Hardware acceleration (DXVA) settings
+
+Video Decoder
+
+Use output queue
+
+Use DXVA
+
+(_] Reduce video frame rate to adapt the receiver
+
+[m) Prioritize D3D11 DXVA
+
+WMV
+
+Built-
+
+in Decod
+
+[] Recognition TV and movie interlacing
+
+[M] Use stream aspect ratio
+
+Resolution limit: | Suto (Recommended)
+
+WMV2
+
+Built-
+
+in Decod
+
+[_] Enable Closed Captioning
+
+-
+
+WMV
+
+Built-
+
+in Decod
+
+0
+
+x
+
+0
+
+=
+
+ANC
+
+H.264 skip loop filter: | Default (Recormmie
+
+vl
+
+1920
+
+x
+
+1080
+
+a
+
+ANC
+
+VC-1
+
+Built-
+
+in Decod
+
+Available Video Decoders
+
+H.264 compatibility:
+
+vel inspection (R
+
+VPS
+
+Built-
+
+in De
+
+id
+
+ur,
+
+VUNLTHE EE ipey ewer qine
+
+L]Prioritize FFmpeg DXVA Deco.
+
+VP9:
+
+Built-in Decod
+
+VPS:
+
+Built-in FFrmpeg Decoder (Re
+
+WMS
+
+VLU (bitstream Vecoding)
+
+WMV\V3 Image
+
+Built-in Decod
+
+v
+
+WMVV3 Image:
+
+Built-in FFmpeg Decoder (R
+
+£
+
+VC-1
+
+Vv
+
+VLD (Bitstream Decoding)
+
+VC-1 Image
+
+Built-in De
+
+id
+
+VC-1 Image:
+
+Built-in FFrmpeg Decoder (Re
+
+H.264/4VC1
+
+VLD (Bitst
+
+am Decoding)
+
+MS Screen V1
+
+Built-in Decod
+
+MS Screen V1:
+
+Built-in FFrnpeg Decoder (Re
+
+vl
+
+Ty
+
+H.265/HEVC
+
+VLD ¢
+
+tstrearm Decoding)
+
+MS Screen V2
+
+Built-in Decod
+
+MS Screen V2:
+
+Built-in FFrmpeg Dec
+
+er (Re
+
+YPO
+
+MS Screen V3
+
+Built-in Decod
+
+VLD (Bitstrearn Decoding)
+
+MS Screen V3:
+
+Built-in FFrmpeg Decoder (Re
+
+vl
+
+Ay
+
+VLD (Bitstrearm Decoding)
+
+vl
+
+MS Screen V4
+
+Built-in Decod
+
+MS Screen V4:
+
+Built-in FFrmpeg Decoder (Re
+
+e (rec
+
+o
+
+vl
+
+DXVA2 Copy-Back
+
+onott
+
+mmended)
+
+Built-in Video
+
+MJPEG
+
+Built-in FFrnpeg Decoder (Re
+
+Do not.
+
+ec
+
+Aka, DCVA Renderles
+
+e (Recomme
+
+JPEG 2000; | OpenJPEG Decor
+
+r (Recormr
+
+Windows Vista, its a li
+
+D3D9; Auto
+
+but all video processir,D3D9: Microsoft Basic Render DriverQ\AL
+
+D3D11; Auto
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:00 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 086 =====
+PotPlayer ~
+
+Filter Management
+
+Information
+
+PotPlayer Built-in Codecs are just fine to play anything you need in the best way possible.So we do not recommend that you use
+
+external codecs unless absolutely necessary.in addition, external codecs can lead to various problems such as instability, quality loss
+
+etc,
+
+DirectShow: Filter List
+
+Source/ Splitter
+
+Video Decoder
+
+Audio Decoder
+
+CL] Avil
+
+[_] MPEG1
+
+L_] MP1
+
+L] ASF
+
+L_] MPEG2
+
+L_] MP2
+
+L] Mkv
+
+L] xvID
+
+L] MP3
+
+L_] MPEG
+
+L] Divx
+
+L] AAC
+
+(_] MPEG2 PS
+
+0 H264
+
+C7 LATM AAC
+
+C] MPEG2 TS
+
+C] aver
+
+CO ac3
+
+C] mpaymov
+
+L] H265
+
+L] EAC3(DD +)
+
+L] oGc/ocm
+
+[_] HEVC
+
+[_] TrueHD
+
+CFL
+
+OC wmv
+
+C] MLPp
+
+L_] MP3
+
+C] weve
+
+L_] DTS
+
+LJ Aac
+
+L] wMv3
+
+L] DVD LPCM
+
+L] FLAC
+
+L] vc-1
+
+L_] Blu-ray LPCM
+
+L] WAVE
+
+L] vP8
+
+[_] Vorbis
+
+L] vP9
+
+L_] FLAC
+
+[_] WavPack
+
+OW WMV3 Image
+
+1
+
+Mm nr
+
+an
+
+Add external filter...
+
+Add registered filter...
+
+Delete
+
+Filter information
+
+Ok
+
+Cancel
+
+00:00
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+—
+
+5:00 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+3)
+
+°
+
+“A ©) de
+
+0]
+
+12/16/2026
+
+
+===== HALAMAN 087 =====
+PotPlayer ~
+
+Filter Management
+
+Information
+
+PotPlayer Built-in Codecs are just fine to play anything you need in the best way possible.So we do not recommend that you use
+
+external codecs unless absolutely necessary.In addition, external codecs can lead to various problems such as instability, quality loss
+
+etc,
+
+DirectShow Filter List
+
+Source/Splitter
+
+Video Decoder
+
+Audio Decoder
+
+MP3 Decoder DMO
+
+L] Avi
+
+L_] MPEG
+
+LJ MP1
+
+MPEG Audio Decoder
+
+_] ASF
+
+L_] MPEG2
+
+L] MP2
+
+MPEG Video Decoder
+
+L] Mkv
+
+L] XvID
+
+MP3
+
+Microsoft DTV-DVD Video Dec...
+
+L] MPEG
+
+L] Divx
+
+L] AAC
+
+Mpeg4s Decoder DMO
+
+[_] MPEG2 PS
+
+L] H264
+
+L] LATM AAC
+
+WMVideo Decoder DMO
+
+[_] MPEG2 TS
+
+CL] avct
+
+LJ Ac3
+
+ANI Splitter
+
+L] MP4amMov
+
+L] H265
+
+C7] EAC3DD+)
+
+MPEG-I Strearn Splitter
+
+C] os6focm
+
+C] HEVC
+
+[] TrueHD
+
+MPEG-2 Demultiplexer
+
+C] Flv
+
+C1 wevi
+
+C] MLP
+
+MPEG-2 Splitter
+
+C] mp3
+
+C1 weve
+
+C] ors
+
+WMAudio Decoder DMO
+
+1 aac
+
+CL] wMv3
+
+L] DVD LPCM
+
+WMAPro over S/PDIF DMO
+
+C] FLAC
+
+L] vc-1
+
+LJ Blu-ray LPCM
+
+WMV Screen decoder DMO
+
+_] WAVE
+
+L] vP8
+
+L_] Vorbis
+
+WMSpeech Decoder DMO
+
+L] vP9
+
+L] FLAC
+
+Wave Parser
+
+L_] WavPack
+
+UW WMV3 Image
+
+im 4
+
+m1 annen
+
+Ly
+
+i
+
+PLY
+
+i
+
+n
+
+—
+
+rnal filter...
+
+regi
+
+d filter...
+
+Delete
+
+Filter information
+
+OK
+
+Cancel
+
+00:00
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+—
+
+5:00 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+3)
+
+°
+
+“A ©) de
+
+0]
+
+12/16/2026
+
+
+===== HALAMAN 088 =====
+PotPlayer
+
+a
+
+Open
+
+DAUM
+
+earch PotPlayer
+
+O
+
+a
+
+T
+
+PotPlayer
+
+=- v
+
+nd that you use
+
+Organize v
+
+New folder
+
+m @
+
+ability, quality loss
+
+Documents
+
+A
+
+Name
+
+Date modified
+
+=}
+
+Type
+
+Pictures
+
+decoder
+
+Yl
+
+th
+
+14
+
+6 10:47
+
+Fil
+
+fal
+
+Extension
+
+14
+
+6 10:4
+
+Fil
+
+fol
+
+Thi
+
+PC
+
+History
+
+14
+
+6 10:47
+
+Fil
+
+fal
+
+Object
+
+Html
+
+14
+
+6 10:4
+
+File fol
+
+7 Desk
+
+1p
+
+IconPack
+
+14,
+
+6 10:47
+
+File
+
+fal
+
+M
+
+fy oh
+
+Documents
+
+=}
+
+Language
+
+14
+
+6 10:4
+
+File fol
+
+sy Downloads
+
+Logos
+
+14,
+
+6 10:47
+
+File
+
+fol
+
+3(DD +)
+
+S
+
+Music
+
+Menus
+
+14
+
+026 10:4
+
+Fil
+
+fal
+
+HD
+
+=
+
+Pictures
+
+Module
+
+14,
+
+6 10
+
+Fil
+
+fol
+
+Videos
+
+PxShader
+
+14
+
+6 10:4
+
+Fil
+
+fal
+
+LPCM
+
+Skins
+
+14
+
+6 10:4
+
+Fil
+
+fol
+
+Windows Server
+
+ray LPCM
+
+UrlList
+
+14/2026 10:47
+
+File
+
+folv
+
+¥
+
+<
+
+15
+
+o> Network
+
+Cc
+
+File name
+
+Pack
+
+[|
+
+Direct$ Show Filters
+
+registered filter...
+
+Delete
+
+Filter information
+
+ce
+
+ce
+
+00:00
+
+x
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+=n
+
+5:01 PM
+
+|
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a @
+
+“A Fl Ye jo16/2026
+
+
+===== HALAMAN 089 =====
+PotPlayer ~
+
+Filter Management
+
+Information
+
+PotPlayer Built-in Codecs are just fine to play anything you need in the best way possible.So we do not recommend that you use
+
+external codecs unless absolutely necessary.In addition, external codecs can lead to various problems such as instability, quality loss
+
+etc,
+
+DirectShow Filter List
+
+Source/Splitter
+
+Video Decoder
+
+Audio Decoder
+
+MP3 Decoder DMO
+
+L] Avi
+
+L] aver
+
+LJ MP1
+
+MPEG Audio Decoder
+
+_] ASF
+
+L] H265
+
+L] MP2
+
+MPEG Video Decoder
+
+L] Mkv
+
+[J HEVC
+
+L] MP3
+
+Microsoft DTV-DVD Video Dec...
+
+L] MPEG
+
+LJ wv
+
+L] AAC
+
+Mpeg4s Decoder DMO
+
+[_] MPEG2 PS
+
+LL] weve
+
+L] LATM AAC
+
+WMVideo Decoder DMO
+
+[_] MPEG2 TS
+
+CL] weyv3
+
+LJ Ac3
+
+ANI Splitter
+
+L] MP4amMov
+
+LJ ve-1
+
+C7] EAC3DD+)
+
+MPEG-I Strearn Splitter
+
+C] os6focm
+
+C] vps
+
+[] TrueHD
+
+MPEG-2 Demultiplexer
+
+C] Flv
+
+C] vps
+
+C] MLP
+
+MPEG-2 Splitter
+
+C] mp3
+
+L] WMV3 Image
+
+C] ors
+
+WMAudio Decoder DMO
+
+1 aac
+
+L] VC-1 Image
+
+L] DVD LPCM
+
+WMAPro over S/PDIF DMO
+
+C] FLAC
+
+[_] MS Screen V1
+
+LJ Blu-ray LPCM
+
+WMV Screen decoder DMO
+
+_] WAVE
+
+[_] MS Screen V2
+
+L_] Vorbis
+
+WMSpeech Decoder DMO
+
+[_] MS Screen V3
+
+L] FLAC
+
+Wave Parser
+
+[_] MS Screen V4
+
+L_] WavPack
+
+m1 annen
+
+Ly
+
+i
+
+PLY
+
+i
+
+Scan
+
+rnal filter...
+
+regi
+
+d filter...
+
+Delete
+
+Filter information
+
+OK
+
+Cancel
+
+00:00
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+—
+
+5:01 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+3)
+
+°
+
+“A ©) de
+
+0]
+
+12/16/2026
+
+
+===== HALAMAN 090 =====
+PotPlayer ~
+
+Filter Management
+
+Information
+
+PotPlayer Built-in Codecs are just fine to play anything you need in the best way possible.So we do not recommend that you use
+
+external codecs unless absolutely necessary.In addition, external codecs can lead to various problems such as instability, quality loss
+
+etc,
+
+DirectShow Filter List
+
+Source/Splitter
+
+Video Decoder
+
+Audio Decoder
+
+MP3 Decoder DMO
+
+L] Avi
+
+L] aver
+
+L] EAC3(DD +)
+
+MPEG Audio Decoder
+
+_] ASF
+
+L] H265
+
+[_] TrueHD
+
+MPEG Video Decoder
+
+L] Mkv
+
+[J HEVC
+
+L_] MLP
+
+Microsoft DTV-DVD Video Dec...
+
+L] MPEG
+
+LJ wv
+
+[_] DTS
+
+Mpeg4s Decoder DMO
+
+[_] MPEG2 PS
+
+LL] weve
+
+L] DvD LPCM
+
+WMVideo Decoder DMO
+
+[_] MPEG2 TS
+
+CL] weyv3
+
+L] Blu-ray LPCM
+
+ANI Splitter
+
+L] MP4amMov
+
+LJ ve-1
+
+_] Vorbis
+
+MPEG-I Strearn Splitter
+
+C] os6focm
+
+C] vps
+
+C] FLAC
+
+MPEG-2 Demultiplexer
+
+C] Flv
+
+C] vps
+
+L] WavPack
+
+MPEG-2 Splitter
+
+C] mp3
+
+L] WMV3 Image
+
+C] opus
+
+WMAudio Decoder DMO
+
+1 aac
+
+L] VC-1 Image
+
+Cwm v1
+
+WMAPro over S/PDIF DMO
+
+C] FLAC
+
+[_] MS Screen V1
+
+C1 wea v2
+
+WMV Screen decoder DMO
+
+_] WAVE
+
+[_] MS Screen V2
+
+L] WMA, Pro
+
+WMSpeech Decoder DMO
+
+[_] MS Screen V3
+
+[_] WMA Lossless
+
+Wave Parser
+
+[_] MS Screen V4
+
+L] WMA, Voice
+
+Ly
+
+i
+
+PLY
+
+i
+
+Scan
+
+rnal filter...
+
+regi
+
+d filter...
+
+Delete
+
+Filter information
+
+OK
+
+Cancel
+
+00:00
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+—
+
+5:01 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+3)
+
+°
+
+“A ©) de
+
+0]
+
+12/16/2026
+
+
+===== HALAMAN 091 =====
+PotPlayer ~
+
+Filter Management
+
+Information
+
+Add Filter
+
+PotPlayer Built-
+
+at you use
+
+external codecs#AC3 Parser Filter
+
+File Source (URL)
+
+quality loss
+
+etc,
+
+MPEG-2 Splitte®
+
+ACM Wrapper
+
+File stream renderer
+
+MPEG-2 Video
+
+AEC
+
+File writer
+
+Mpeg4 Decode
+
+DirectShow: Filt
+
+AM Decompressor
+
+Flanger
+
+Mpeg4 Decode
+
+MP3 Decog
+
+rat
+
+iy
+
+‘| Draw
+
+Frame Rate Converter
+
+Mpeg43 Decod
+
++)
+
+MPEG Aud
+
+Ml Mux
+
+Gargle
+
+Mpeg43 Decod
+
+ANI Splitter
+
+I3DL2Reverb
+
+Mpeg4s Decod
+
+MPEG Vid
+
+Infinite Pin Tee Filter
+
+Microsoft |
+
+AVIAWAY File Source
+
+Mpeg4s Decod
+
+BDA, MPEG2 Transport Information Filter
+
+Internal Script Cormmand Renderer
+
+MPEG-I Stream
+
+Mpeg4s D
+
+Chorus
+
+Line 21 Decoder
+
+Multi-file Parse
+
+WMVideo
+
+Closed Captions Analysis Filter
+
+Line 21 Decoder 2
+
+Null Renderer
+
+PCM
+
+Color Control
+
+Microsoft DTV-DVD Video Decoder
+
+a
+
+MI Splitte
+
+Overlay Mixer
+
+MPEG-
+
+1 St
+
+Color Converter DMO
+
+Micro
+
+ft MPEG-2 Audio Encoder
+
+Overlay Mixer2
+
+Microsoft MPEG-2 Encoder
+
+MPEG-2 D
+
+Color Space Converter
+
+ParamEq
+
+Compressor
+
+Microsoft MPEG-2 Video Encoder
+
+Resampler DM
+
+MPEG-2 Sq
+
+Distortion
+
+MIDI Parser
+
+Resizer DMO
+
+WMAudio
+
+DV Muxer
+
+MJPEG Decompressor
+
+SAMI (CC
+
+) Pars
+
+WMAPro a
+
+DV Splitter
+
+MP3 Decoder DMO
+
+SarmpleGrabbe
+
+WMV Scre
+
+DV Video Decoder
+
+MP3 Decoder DMO
+
+SBE2FileScan
+
+DVD Navigator
+
+MPEG Audio Decoder
+
+SBE2MediaTyp
+
+WMSpee
+
+Echo
+
+MPEG Video Decoder
+
+Smart Tee
+
+sless
+
+Wave Pars
+
+ce
+
+Enhanced Video Renderer
+
+MPEG-2 Demultiplexer
+
+StreamBufferSi
+
+MPEG-2 Sections and Tables
+
+StreamBufferSi
+
+File Source (Async.)
+
+red filter...
+
+OK
+
+Cancel
+
+OK
+
+Cancel
+
+00:00
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+—
+
+5:01 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+3)
+
+°
+
+“A ©) de
+
+0]
+
+12/16/2026
+
+
+===== HALAMAN 092 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+Video Decoder
+
+Filter Priority
+
+Audio Decoder
+
+MP1
+
+Built-in Decoder (Recommended)
+
+Vv
+
+MP2
+
+Built-in Decoder (Recommended)
+
+MP3
+
+Built-in Decoder
+
+i
+
+ommended)
+
+vl
+
+FAY
+
+Built-in Decoder (Recommended)
+
+AAC LATM
+
+Built-in Decoder (Recommended)
+
+vl
+
+ACI
+
+Built-in Decoder (Recommended)
+
+vl
+
+EAC
+
+Built-in Decoder (Recommended)
+
+TrueHD
+
+Built-in Decoder (Recommended)
+
+MLP
+
+Built-in Decoder (Recommended)
+
+vl
+
+D
+
+Built-in Dec
+
+commended)
+
+DVD LPCM:
+
+Built-in Decoder (Recommended)
+
+vl
+
+Blu-ray LPCM:
+
+Built-in Decoder (Recommended)
+
+Built-in Audio Car
+
+through Settings
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:02 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+A Fl de on6/2026
+
+
+===== HALAMAN 093 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+Video Decoder
+
+e
+
+e
+
+Filter Priority
+
+Audio Decoder
+
+MP1
+
+MP2
+
+System Default
+
+MP3
+
+Built-in Decoder
+
+i
+
+ommended)
+
+vl
+
+FAY
+
+Built-in Decoder (Recommended)
+
+AAC LATM
+
+Built-in Decoder (Recommended)
+
+vl
+
+ACI
+
+Built-in Decoder (Recommended)
+
+vl
+
+EAC
+
+Built-in Decoder (Recommended)
+
+TrueHD
+
+Built-in Decoder (Recommended)
+
+MLP
+
+Built-in Decoder (Recommended)
+
+vl
+
+D
+
+Built-in Dec
+
+commended)
+
+DVD LPCM:
+
+Built-in Decoder (Recommended)
+
+vl
+
+Blu-ray LPCM:
+
+Built-in Decoder (Recommended)
+
+Built-in Audio Car
+
+through Settings
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:02 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+A Fl de on6/2026
+
+
+===== HALAMAN 094 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+Video Decoder
+
+e
+
+e
+
+Filter Priority
+
+Audio Decoder
+
+MP1
+
+Built-in Decoder (Recommended)
+
+Vv
+
+MP2
+
+uilt-in D
+
+er
+
+mimended
+
+MP3
+
+Systern Default
+
+Built-in Decoder (Recommended)
+
+AAC LATM
+
+Built-in Decoder (Recommended)
+
+vl
+
+ACI
+
+Built-in Decoder (Recommended)
+
+vl
+
+EAC
+
+Built-in Decoder (Recommended)
+
+TrueHD
+
+Built-in Decoder (Recommended)
+
+MLP
+
+Built-in Decoder (Recommended)
+
+vl
+
+D
+
+Built-in Dec
+
+commended)
+
+DVD LPCM:
+
+Built-in Decoder (Recommended)
+
+vl
+
+Blu-ray LPCM:
+
+Built-in Decoder (Recommended)
+
+Built-in Audio Car
+
+through Settings
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:02 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+A Fl de on6/2026
+
+
+===== HALAMAN 095 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+Video Decoder
+
+e
+
+e
+
+Filter Priority
+
+Audio Decoder
+
+MP1
+
+Built-in Decoder (Recommended)
+
+Vv
+
+MP2
+
+Built-in Decoder (Recommended)
+
+MP
+
+fy
+
+ystern Default
+
+AAC LATM
+
+Built-in Decoder (Recommended)
+
+vl
+
+ACI
+
+Built-in Decoder (Recommended)
+
+vl
+
+EAC
+
+Built-in Decoder (Recommended)
+
+TrueHD
+
+Built-in Decoder (Recommended)
+
+MLP
+
+Built-in Decoder (Recommended)
+
+vl
+
+D
+
+Built-in Dec
+
+commended)
+
+DVD LPCM:
+
+Built-in Decoder (Recommended)
+
+vl
+
+Blu-ray LPCM:
+
+Built-in Decoder (Recommended)
+
+Built-in Audio Car
+
+through Settings
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:02 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+A Fl de on6/2026
+
+
+===== HALAMAN 096 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+Video Decoder
+
+e
+
+e
+
+Filter Priority
+
+Audio Decoder
+
+MP1
+
+Built-in Decoder (Recommended)
+
+Vv
+
+MP2
+
+Built-in Decoder (Recommended)
+
+MP3
+
+uil
+
+inD
+
+ert
+
+immended
+
+vl
+
+FAY
+
+uilt-in Dec
+
+oc
+
+der (R
+
+eco
+
+mmended)
+
+AAC LATM
+
+Systern Default
+
+ACI
+
+Built-in Decoder (Recommended)
+
+vl
+
+EAC
+
+Built-in Decoder (Recommended)
+
+TrueHD
+
+Built-in Decoder (Recommended)
+
+MLP
+
+Built-in Decoder (Recommended)
+
+vl
+
+D
+
+Built-in Dec
+
+commended)
+
+DVD LPCM:
+
+Built-in Decoder (Recommended)
+
+vl
+
+Blu-ray LPCM:
+
+Built-in Decoder (Recommended)
+
+Built-in Audio Car
+
+through Settings
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:02 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+A Fl de on6/2026
+
+
+===== HALAMAN 097 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+Video Decoder
+
+e
+
+e
+
+Filter Priority
+
+Audio Decoder
+
+MP1
+
+Built-in Decoder (Recommended)
+
+Vv
+
+MP2
+
+Built-in Decoder (Recommended)
+
+MP3
+
+Built-in Decoder
+
+i
+
+ommended)
+
+vl
+
+FAY
+
+Built-in Decoder (Recommended)
+
+AAC LATM
+
+uilt-in D
+
+er
+
+mmended
+
+fy,
+
+ACI
+
+System Default
+
+vl
+
+EAC
+
+Built-in Decoder (Recommended)
+
+TrueHD
+
+Built-in Decoder (Recommended)
+
+MLP
+
+Built-in Decoder (Recommended)
+
+vl
+
+D
+
+Built-in Dec
+
+commended)
+
+DVD LPCM:
+
+Built-in Decoder (Recommended)
+
+vl
+
+Blu-ray LPCM:
+
+Built-in Decoder (Recommended)
+
+Built-in Audio Car
+
+through Settings
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:02 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+A Fl de on6/2026
+
+
+===== HALAMAN 098 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+Video Decoder
+
+e
+
+e
+
+Filter Priority
+
+Audio Decoder
+
+MP1
+
+Built-in Decoder (Recommended)
+
+Vv
+
+MP2
+
+Built-in Decoder (Recommended)
+
+MP3
+
+Built-in Decoder
+
+i
+
+ommended)
+
+vl
+
+FAY
+
+Built-in Decoder (Recommended)
+
+AAC LATM
+
+Built-in Decoder (Recommended)
+
+vl
+
+on
+
+rat
+
+C3
+
+EAC
+
+System Default
+
+TrueHD
+
+Built-in Decoder (Recommended)
+
+MLP
+
+Built-in Decoder (Recommended)
+
+vl
+
+D
+
+Built-in Dec
+
+commended)
+
+DVD LPCM:
+
+Built-in Decoder (Recommended)
+
+vl
+
+Blu-ray LPCM:
+
+Built-in Decoder (Recommended)
+
+Built-in Audio Car
+
+through Settings
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:02 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+A Fl de on6/2026
+
+
+===== HALAMAN 099 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+Video Decoder
+
+e
+
+e
+
+Filter Priority
+
+Audio Decoder
+
+MP1
+
+Built-in Decoder (Recommended)
+
+Vv
+
+MP2
+
+Built-in Decoder (Recommended)
+
+MP3
+
+Built-in Decoder
+
+i
+
+ommended)
+
+vl
+
+FAY
+
+Built-in Decoder (Recommended)
+
+AAC LATM
+
+Built-in Decoder (Recommended)
+
+vl
+
+ACI
+
+uil
+
+in Decoder (Recommend
+
+fy,
+
+EAC
+
+uilt-in Dec
+
+oder ({R
+
+ecommended)
+
+TrueHD
+
+System Default
+
+MLP
+
+Built-in Decoder (Recommended)
+
+vl
+
+D
+
+Built-in Dec
+
+commended)
+
+DVD LPCM:
+
+Built-in Decoder (Recommended)
+
+vl
+
+Blu-ray LPCM:
+
+Built-in Decoder (Recommended)
+
+Built-in Audio Car
+
+through Settings
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:02 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+A Fl de on6/2026
+
+
+===== HALAMAN 100 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+Video Decoder
+
+e
+
+e
+
+Filter Priority
+
+Audio Decoder
+
+MP1
+
+Built-in Decoder (Recommended)
+
+Vv
+
+MP2
+
+Built-in Decoder (Recommended)
+
+MP3
+
+Built-in Decoder
+
+i
+
+ommended)
+
+vl
+
+FAY
+
+Built-in Decoder (Recommended)
+
+AAC LATM
+
+Built-in Decoder (Recommended)
+
+vl
+
+on
+
+rat
+
+C3
+
+Built-in Decoder (Recommended)
+
+vl
+
+EAC
+
+Built-in Decoder (Recommended)
+
+TrueHD
+
+uilt-in D
+
+er
+
+mimended
+
+MLP
+
+Systern Default
+
+Built-in Dec
+
+commended)
+
+DVD LPCM:
+
+Built-in Decoder (Recommended)
+
+vl
+
+Blu-ray LPCM:
+
+Built-in Decoder (Recommended)
+
+Built-in Audio Car
+
+through Settings
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:02 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+A Fl de on6/2026
+
+
+===== HALAMAN 101 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+Video Decoder
+
+e
+
+e
+
+Filter Priority
+
+Audio Decoder
+
+MP1
+
+Built-in Decoder (Recommended)
+
+Vv
+
+MP2
+
+Built-in Decoder (Recommended)
+
+MP3
+
+Built-in Decoder
+
+i
+
+ommended)
+
+vl
+
+FAY
+
+Built-in Decoder (Recommended)
+
+AAC LATM
+
+Built-in Decoder (Recommended)
+
+vl
+
+ACI
+
+Built-in Decoder (Recommended)
+
+vl
+
+EAC
+
+Built-in Decoder (Recommended)
+
+TrueHD
+
+Built-in Decoder (Recommended)
+
+MLP
+
+fy,
+
+D
+
+System Default
+
+DVD LPCM:
+
+Built-in Decoder (Recommended)
+
+vl
+
+Blu-ray LPCM:
+
+Built-in Decoder (Recommended)
+
+Built-in Audio Car
+
+through Settings
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:02 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+A Fl de on6/2026
+
+
+===== HALAMAN 102 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+Video Decoder
+
+e
+
+e
+
+Filter Priority
+
+Audio Decoder
+
+MP1
+
+Built-in Decoder (Recommended)
+
+Vv
+
+MP2
+
+Built-in Decoder (Recommended)
+
+MP3
+
+Built-in Decoder
+
+i
+
+ommended)
+
+vl
+
+FAY
+
+Built-in Decoder (Recommended)
+
+AAC LATM
+
+Built-in Decoder (Recommended)
+
+vl
+
+ACI
+
+Built-in Decoder (Recommended)
+
+vl
+
+EAC
+
+Built-in Decoder (Recommended)
+
+TrueHD
+
+Built-in Decoder (Recommended)
+
+MLP
+
+Built-in Decoder (Recommended)
+
+vl
+
+D
+
+uilt-in D
+
+er
+
+mimended)
+
+DVD LPCM:
+
+Systern Default
+
+Blu-ray LPCM:
+
+Built-in Decoder (Recommended)
+
+Built-in Audio Car
+
+through Settings
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:02 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+A Fl de on6/2026
+
+
+===== HALAMAN 103 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+Video Decoder
+
+e
+
+e
+
+Filter Priority
+
+Audio Decoder
+
+MP1
+
+Built-in Decoder (Recommended)
+
+Vv
+
+MP2
+
+Built-in Decoder (Recommended)
+
+MP3
+
+Built-in Decoder
+
+i
+
+ommended)
+
+vl
+
+FAY
+
+Built-in Decoder (Recommended)
+
+AAC LATM
+
+Built-in Decoder (Recommended)
+
+vl
+
+ACI
+
+Built-in Decoder (Recommended)
+
+vl
+
+EAC
+
+Built-in Decoder (Recommended)
+
+TrueHD
+
+Built-in Decoder (Recommended)
+
+MLP
+
+Built-in Decoder (Recommended)
+
+vl
+
+D
+
+Built-in Dec
+
+commended)
+
+DVD LPCM
+
+uilt-in D
+
+ert
+
+rmimended)
+
+fy
+
+Blu-ray LPCM:
+
+System Default
+
+Built-in Audio Car
+
+through Settings
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:02 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+A Fl de on6/2026
+
+
+===== HALAMAN 104 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+Video Decoder
+
+e
+
+e
+
+Filter Priority
+
+Audio Decoder
+
+MP1
+
+Built-in Decoder (Recommended)
+
+Vv
+
+MP2
+
+Built-in Decoder (Recommended)
+
+MP3
+
+Built-in Decoder
+
+i
+
+ommended)
+
+vl
+
+FAY
+
+Built-in Decoder (Recommended)
+
+AAC LATM
+
+Built-in Decoder (Recommended)
+
+vl
+
+ACI
+
+Built-in Decoder (Recommended)
+
+vl
+
+EAC
+
+Built-in Decoder (Recommended)
+
+TrueHD
+
+Built-in Decoder (Recommended)
+
+MLP
+
+Built-in Decoder (Recommended)
+
+vl
+
+D
+
+Built-in Dec
+
+commended)
+
+DVD LPCM:
+
+Built-in Decoder (Recommended)
+
+vl
+
+Blu-ray LPCM:
+
+Tr
+
+faul
+
+Built-in
+
+dio Codec/
+
+through settings
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:02 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+A Fl de on6/2026
+
+
+===== HALAMAN 105 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+Video Decoder
+
+e
+
+e
+
+Filter Priority
+
+Audio Decoder
+
+DTS
+
+Built-in Decoder ¢
+
+commended)
+
+DVD LPCM
+
+Built-in Decoder (Recommended)
+
+Built-in Decoder (Recommended)
+
+Blu-ray LPCM
+
+Vorbis
+
+fy,
+
+FLAC
+
+System Default
+
+WavPack
+
+Built-in Decoder (Recommended)
+
+OPUS:
+
+Built-in Decoder (Recommended)
+
+Vv
+
+WMA V1
+
+Built-in Dec
+
+commended)
+
+WMA, V2
+
+Built-in Decoder (Recommended)
+
+vl
+
+WMA, Pro
+
+Built-in Decoder (Recommended)
+
+WMA, Lossless
+
+vl
+
+Built-in Decoder (Recommended)
+
+WMA, Voice
+
+Built-in Decoder (Recommended)
+
+Built-in Audio Car
+
+through Settings
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:02 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+A Fl de on6/2026
+
+
+===== HALAMAN 106 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+Video Decoder
+
+e
+
+e
+
+Filter Priority
+
+Audio Decoder
+
+DTS
+
+Built-in Decoder ¢
+
+commended)
+
+DVD LPCM
+
+Built-in Decoder (Recommended)
+
+Built-in Decoder (Recommended)
+
+Blu-ray LPCM
+
+Vorbis
+
+Bull
+
+in Decoder (Recommen
+
+ed
+
+FLAC
+
+uilt-in D
+
+oder {
+
+mimended)
+
+WavPack
+
+Systern Default
+
+OPUS:
+
+Built-in Decoder (Recommended)
+
+Vv
+
+WMA V1
+
+Built-in Dec
+
+commended)
+
+WMA, V2
+
+Built-in Decoder (Recommended)
+
+vl
+
+WMA, Pro
+
+Built-in Decoder (Recommended)
+
+WMA, Lossless
+
+vl
+
+Built-in Decoder (Recommended)
+
+WMA, Voice
+
+Built-in Decoder (Recommended)
+
+Built-in Audio Car
+
+through Settings
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:03 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 107 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+Video Decoder
+
+e
+
+e
+
+Filter Priority
+
+Audio Decoder
+
+DTS
+
+Built-in Decoder ¢
+
+commended)
+
+DVD LPCM
+
+Built-in Decoder (Recommended)
+
+Built-in Decoder (Recommended)
+
+Blu-ray LPCM
+
+Vorbis
+
+Built-in Decoder (Recommended)
+
+vl
+
+FLAC
+
+Built-in Decoder ¢
+
+commended)
+
+WavPack
+
+uilt-in D
+
+er
+
+mimended)
+
+fy,
+
+OPUS:
+
+System Default
+
+WMA V1
+
+Built-in Dec
+
+commended)
+
+WMA, V2
+
+Built-in Decoder (Recommended)
+
+vl
+
+WMA, Pro
+
+Built-in Decoder (Recommended)
+
+WMA, Lossless
+
+vl
+
+Built-in Decoder (Recommended)
+
+WMA, Voice
+
+Built-in Decoder (Recommended)
+
+Built-in Audio Car
+
+through Settings
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:03 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 108 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+Video Decoder
+
+e
+
+e
+
+Filter Priority
+
+Audio Decoder
+
+DTS
+
+Built-in Decoder ¢
+
+commended)
+
+DVD LPCM
+
+Built-in Decoder (Recommended)
+
+Built-in Decoder (Recommended)
+
+Blu-ray LPCM
+
+Vorbis
+
+Built-in Decoder (Recommended)
+
+vl
+
+FLAC
+
+Built-in Decoder ¢
+
+commended)
+
+WavPack
+
+Built-in Decoder (Recommended)
+
+OPUS:
+
+WMA V1
+
+System Default
+
+WMA, V2
+
+Built-in Decoder (Recommended)
+
+vl
+
+WMA, Pro
+
+Built-in Decoder (Recommended)
+
+WMA, Lossless
+
+vl
+
+Built-in Decoder (Recommended)
+
+WMA, Voice
+
+Built-in Decoder (Recommended)
+
+Built-in Audio Car
+
+through Settings
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:03 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 109 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+Video Decoder
+
+e
+
+e
+
+Filter Priority
+
+Audio Decoder
+
+DTS
+
+Built-in Decoder ¢
+
+commended)
+
+DVD LPCM
+
+Built-in Decoder (Recommended)
+
+Built-in Decoder (Recommended)
+
+Blu-ray LPCM
+
+Vorbis
+
+Built-in Decoder (Recommended)
+
+vl
+
+FLAC
+
+Built-in Decoder ¢
+
+commended)
+
+WavPack
+
+Built-in Decoder (Recommended)
+
+OPUS:
+
+Built-in Decoder (Recommended
+
+Vv
+
+fy,
+
+WMA V1
+
+uilt-in D
+
+er
+
+rmimended)
+
+WMA, V2
+
+System Default
+
+WMA, Pro
+
+Built-in Decoder (Recommended)
+
+WMA, Lossless
+
+vl
+
+Built-in Decoder (Recommended)
+
+WMA, Voice
+
+Built-in Decoder (Recommended)
+
+Built-in Audio Car
+
+through Settings
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:03 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 110 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+Video Decoder
+
+e
+
+e
+
+Filter Priority
+
+Audio Decoder
+
+DTS
+
+Built-in Decoder ¢
+
+commended)
+
+DVD LPCM
+
+Built-in Decoder (Recommended)
+
+Built-in Decoder (Recommended)
+
+Blu-ray LPCM
+
+Vorbis
+
+Built-in Decoder (Recommended)
+
+vl
+
+FLAC
+
+Built-in Decoder ¢
+
+commended)
+
+WavPack
+
+Built-in Decoder (Recommended)
+
+OPUS:
+
+Built-in Decoder (Recommended)
+
+Vv
+
+WMA V1
+
+Built-in Dec
+
+ecommended)
+
+WMA, V2
+
+uilt-in D
+
+er
+
+mimended)
+
+WMA, Pro
+
+System Default
+
+WMA, Lossless
+
+vl
+
+Built-in Decoder (Recommended)
+
+WMA, Voice
+
+Built-in Decoder (Recommended)
+
+Built-in Audio Car
+
+through Settings
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:03 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 111 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+Video Decoder
+
+e
+
+e
+
+Filter Priority
+
+Audio Decoder
+
+DTS
+
+Built-in Decoder ¢
+
+commended)
+
+DVD LPCM
+
+Built-in Decoder (Recommended)
+
+Built-in Decoder (Recommended)
+
+Blu-ray LPCM
+
+Vorbis
+
+Built-in Decoder (Recommended)
+
+vl
+
+FLAC
+
+Built-in Decoder ¢
+
+commended)
+
+WavPack
+
+Built-in Decoder (Recommended)
+
+OPUS:
+
+Built-in Decoder (Recommended)
+
+Vv
+
+WMA V1
+
+Built-in Dec
+
+commended)
+
+WMA, V2
+
+Built-in Decoder (Recommended)
+
+vl
+
+WMA, Pro
+
+WMA, Lossless
+
+System Default
+
+WMA, Voice
+
+Built-in Decoder (Recommended)
+
+Built-in Audio Car
+
+through Settings
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:03 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 112 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+Video Decoder
+
+e
+
+e
+
+Filter Priority
+
+Audio Decoder
+
+DTS
+
+Built-in Decoder ¢
+
+commended)
+
+DVD LPCM
+
+Built-in Decoder (Recommended)
+
+Built-in Decoder (Recommended)
+
+Blu-ray LPCM
+
+Vorbis
+
+Built-in Decoder (Recommended)
+
+vl
+
+FLAC
+
+Built-in Decoder ¢
+
+commended)
+
+WavPack
+
+Built-in Decoder (Recommended)
+
+OPUS:
+
+Built-in Decoder (Recommended)
+
+Vv
+
+WMA V1
+
+Built-in Dec
+
+commended)
+
+WMA, V2
+
+Built-in Decoder (Recommended)
+
+vl
+
+WMA, Pro
+
+Built-in D
+
+coder (Recommended
+
+WMA, Lossless
+
+uilt-in D
+
+er
+
+mmimended)
+
+WMA, Voice
+
+System Default
+
+Built-in Audio Car
+
+through Settings
+
+Filter Management
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:03 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 113 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Sour’
+
+itter
+
+Video Decoder
+
+e
+
+e
+
+Filter Priority
+
+Audio Decoder
+
+DTS
+
+Built-in Decoder ¢
+
+commended)
+
+DVD LPCM
+
+Built-in Decoder (Recommended)
+
+Built-in Decoder (Recommended)
+
+Blu-ray LPCM
+
+Vorbis
+
+Built-in Decoder (Recommended)
+
+vl
+
+FLAC
+
+Built-in Decoder ¢
+
+commended)
+
+WavPack
+
+Built-in Decoder (Recommended)
+
+OPUS:
+
+Built-in Decoder (Recommended)
+
+Vv
+
+WMA V1
+
+Built-in Dec
+
+commended)
+
+WMA, V2
+
+Built-in Decoder (Recommended)
+
+vl
+
+WMA, Pro
+
+Built-in Decoder (Recommended)
+
+WMA, Lossless
+
+vl
+
+Built-in Decoder (Recommended)
+
+WMA, Voice
+
+em Default
+
+Built-in’
+
+ATT CUES Pdd5-Urirouyri SETLITIYS
+
+Pricer rarraqement
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:03 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 114 =====
+PotPlayer ~
+
+Built-in Audio Decoder Configuration
+
+Available Audio Decoders
+
+FFmpeg settings
+
+MP
+
+uilt-in FFrmpeg De
+
+er
+
+(J Apply DRC for AC3, E-4C3 Decoders
+
+MP2
+
+Built-in FFmpeg Decoder (Recom
+
+Prioritize FFrnpeg Float Decoder
+
+MP3
+
+Ty
+
+Built-in FFrnpeg Decoder (Recom
+
+Pass-through (S/PDIF, HDMI}
+
+AAC
+
+Built-in FFmpeg Decoder
+
+om
+
+=
+
+Enable (Pass-through/Bitstreaming)
+
+=
+
+AAC LATM
+
+Built-in FFrnpeg Decoder
+
+om
+
+vl
+
+Ty
+
+AC3
+
+om
+
+=
+
+AC3
+
+Di
+
+able
+
+Built-in FFrmpeg Decoder (R
+
+EAC
+
+Di
+
+able
+
+EAC
+
+Built-in FFrnpeg Decoder (R
+
+om
+
+=
+
+vi
+
+TrueHD
+
+Di
+
+able
+
+TrueHD
+
+FFrnpegMininumé4.dll (Recormm
+
+DTS
+
+Di
+
+able
+
+vl
+
+MLP
+
+vi
+
+FFrmpegMininum®4.dll (Recomm
+
+DTS-HD
+
+Di
+
+able
+
+vl
+
+DTS.
+
+FFrnpegMininum®4.dll (R
+
+omm
+
+vl
+
+Compatible connection
+
+DVD LPCM
+
+Default Decoder (Recommended
+
+[_]1EC61937 format
+
+Default Decoder (Recommended?
+
+Blu-ray LPCM
+
+Use only 48000Hz for DTS/AC3
+
+Vorbis
+
+Default Decoder (Recommended?
+
+Vv
+
+(_] Also consider 48000Hz for time c
+
+FLAC
+
+Default Decoder (Recommended?
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:03 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 115 =====
+PotPlayer ~
+
+Built-in Audio Decoder Configuration
+
+Available Audio Decoders
+
+FFmpeg settings
+
+MP
+
+uilt-in FFrnp
+
+o
+
+er
+
+mr
+
+(J Apply DRC for AC3, E-4C3 Decoders
+
+MP2
+
+Built-in MPA Decoder
+
+Prioritize FFrnpeg Float Decoder
+
+MP3
+
+term MFT Decoder
+
+OpenCodecUnity64. dil(libMAD)
+
+Pp
+
+-through (S/PDIF, HDMI)
+
+AAC
+
+FFrmpeg64.dll
+
+CAT TT TIT pey Ve coMaer re connr
+
+Enable (Pass-through/Bitstreaming)
+
+AAC LATM
+
+vl
+
+Built-in FFrnpeg Decoder (Recom
+
+AC3
+
+Disable
+
+Ty
+
+AC3
+
+Built-in FFrmpeg Decoder (Recom
+
+arn
+
+vi
+
+EAC
+
+Disable
+
+EAC
+
+Built-in FFrnpeg Decoder (R
+
+ecom
+
+TrueHD
+
+Di
+
+able
+
+TrueHD
+
+FFrnpegMininumé4.dll (Recormm
+
+DTS
+
+Di
+
+able
+
+vl
+
+MLP
+
+FFrmpegMininum®4.dll (Recomm
+
+vi
+
+DTS-HD
+
+Di
+
+able
+
+vl
+
+DTS.
+
+FFrnpegMininum®4.dll (Recormm
+
+DVD LPCM
+
+Default Decoder (Recommended:
+
+vl
+
+Compatible connection
+
+[_]1EC61937 format
+
+Blu-ray LPCM
+
+Default Decoder (Recommended?
+
+Use only 48000Hz for DTS/AC3
+
+Vorbis
+
+Default Decoder
+
+mmen d e d
+
+Vv
+
+(_] Also consider 48000Hz for time c
+
+FLAC
+
+Default Decoder
+
+ommen
+
+d
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:03 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 116 =====
+PotPlayer ~
+
+Built-in Audio Decoder Configuration
+
+Available Audio Decoders
+
+FFmpeg settings
+
+MP1: | Built-in FFrnpeg Decoder
+
+om
+
+(J Apply DRC for AC3, E-4C3 Decoders
+
+MP2
+
+A,
+
+Prioritize FFrnpeg Float Decoder
+
+MP3
+
+Built-in MPA Decoder
+
+Pass-through (S/PDIF, HDMI}
+
+AAC
+
+Systern MFT Decoder
+
+OpenCodecUnity64. dil(libMAD)
+
+Enable (Pass-through/Bitstreaming)
+
+F
+
+64.dll
+
+AAC LATM
+
+Tropes
+
+Ty
+
+AC3
+
+om
+
+AC3
+
+Di
+
+able
+
+Built-in FFrmpeg Decoder (R
+
+EAC
+
+Di
+
+able
+
+EAC
+
+Built-in FFrnpeg Decoder (R
+
+om
+
+vi
+
+TrueHD
+
+Di
+
+able
+
+TrueHD
+
+FFrnpegMininumé4.dll (Recormm
+
+DTS
+
+Di
+
+able
+
+vl
+
+MLP
+
+vi
+
+FFrmpegMininum®4.dll (Recomm
+
+DTS-HD
+
+Di
+
+able
+
+vl
+
+DTS.
+
+FFrnpegMininum®4.dll (R
+
+omm
+
+vl
+
+Compatible connection
+
+DVD LPCM
+
+Default Decoder (Recommended
+
+[_]1EC61937 format
+
+Default Decoder (Recommended?
+
+Blu-ray LPCM
+
+Use only 48000Hz for DTS/AC3
+
+Vorbis
+
+Default Decoder (Recommended?
+
+Vv
+
+(_] Also consider 48000Hz for time c
+
+FLAC
+
+Default Decoder (Recommended?
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:03 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 117 =====
+PotPlayer ~
+
+Built-in Audio Decoder Configuration
+
+Available Audio Decoders
+
+FFmpeg settings
+
+MP1
+
+Built-in FFrnpeg Decoder (Recom
+
+(J Apply DRC for AC3, E-4C3 Decoders
+
+MP2
+
+Built-in FFmpeg Decoder (Recom
+
+Prioritize FFrnpeg Float Decoder
+
+MP
+
+er
+
+mr
+
+uilt-in FFrnpeg D
+
+Pp
+
+-through (S/PDIF, HDMI)
+
+AAC
+
+Built-in MPA Decoder
+
+al
+
+Enable (Pass-through/Bitstreaming)
+
+AAC LATM
+
+term DMO Decoder
+
+tem MFT Decoder
+
+AC3
+
+Disable
+
+Ty
+
+AC3
+
+OpenCodecUnity&4. dll(libMAD)
+
+FFrpeg64.dll
+
+arn
+
+vi
+
+EAC
+
+Disable
+
+EAC3
+
+Built-in FFrnpeg Decoder (R
+
+ecom
+
+TrueHD
+
+Di
+
+able
+
+TrueHD
+
+FFrnpegMininumé4.dll (Recormm
+
+DTS
+
+Di
+
+able
+
+vl
+
+MLP
+
+FFrmpegMininum®4.dll (Recomm
+
+vi
+
+DTS-HD
+
+Di
+
+able
+
+vl
+
+DTS.
+
+FFrnpegMininum®4.dll (Recormm
+
+DVD LPCM
+
+Default Decoder (Recommended:
+
+vl
+
+Compatible connection
+
+[_]1EC61937 format
+
+Blu-ray LPCM
+
+Default Decoder (Recommended?
+
+Use only 48000Hz for DTS/AC3
+
+Vorbis
+
+Default Decoder
+
+mmen d e d
+
+Vv
+
+(_] Also consider 48000Hz for time c
+
+FLAC
+
+Default Decoder
+
+ommen
+
+d
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:03 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 118 =====
+PotPlayer ~
+
+Built-in Audio Decoder Configuration
+
+Available Audio Decoders
+
+FFmpeg settings
+
+MP1:
+
+Built-in FFrnpeg Decoder (Recom
+
+(J Apply DRC for AC3, E-4C3 Decoders
+
+MP2
+
+Built-in FFmpeg Decoder (Recom
+
+Prioritize FFrnpeg Float Decoder
+
+MP3
+
+Ty
+
+Built-in FFrnpeg Decoder (Recom
+
+Pp
+
+-through (S/PDIF, HDMI)
+
+AA
+
+A,
+
+Enable (Pass-through/Bitstreaming)
+
+AAC LATM
+
+FFrmpegMininum64.dll
+
+AC3
+
+Disable
+
+Ty
+
+AC3
+
+Systern MFT Decoder
+
+OpenCodecUnityO4. dil(libFAAD2)
+
+OpenCodecUnity64.dil(FDK Decoder)
+
+EAC
+
+Disable
+
+EAC
+
+FFrpeg&4.dll
+
+TrueHD
+
+Di
+
+able
+
+TrueHD
+
+FFrnpegMininumé4.dll (Recormm
+
+DTS
+
+Di
+
+able
+
+vl
+
+MLP
+
+FFrmpegMininum®4.dll (Recomm
+
+vi
+
+DTS-HD
+
+Di
+
+able
+
+vl
+
+DTS.
+
+FFrnpegMininum®4.dll (Recormm
+
+DVD LPCM
+
+Default Decoder (Recommended?
+
+vl
+
+Compatible connection
+
+[_]1EC61937 format
+
+Blu-ray LPCM
+
+Default Decoder (Recommended?
+
+Use only 48000Hz for DTS/AC3
+
+Vorbis
+
+Default Decoder
+
+mmen d e d
+
+Vv
+
+(_] Also consider 48000Hz for time c
+
+FLAC
+
+Default Decoder
+
+ommen
+
+d
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:03 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 119 =====
+PotPlayer ~
+
+Built-in Audio Decoder Configuration
+
+Available Audio Decoders
+
+FFmpeg settings
+
+MP1:
+
+Built-in FFrnpeg Decoder (Recom
+
+(J Apply DRC for AC3, E-4C3 Decoders
+
+MP2
+
+Built-in FFmpeg Decoder (Recom
+
+Prioritize FFrnpeg Float Decoder
+
+MP3
+
+Ty
+
+Built-in FFrnpeg Decoder (Recom
+
+Pp
+
+-through (S/PDIF, HDMI)
+
+AAC
+
+It-in FFrnp
+
+iB)
+
+oder fRe
+
+om
+
+Enable (Pass-through/Bitstreaming)
+
+AAC LATM
+
+er
+
+mr
+
+uilt-in FFrnpeg D
+
+AC3
+
+Disable
+
+Ty
+
+AC3
+
+FFrmpegMininum64.dll
+
+stem MFT Decoder
+
+EAC
+
+Disable
+
+EAC
+
+FF
+
+mpeg64.dll
+
+TrueHD
+
+Di
+
+able
+
+TrueHD
+
+FFrnpegMininumé4.dll (Recormm
+
+DTS
+
+Di
+
+able
+
+vl
+
+MLP
+
+FFrmpegMininum®4.dll (Recomm
+
+vi
+
+DTS-HD
+
+Di
+
+able
+
+vl
+
+DTS.
+
+FFrnpegMininum®4.dll (Recormm
+
+DVD LPCM
+
+Default Decoder (Recommended:
+
+vl
+
+Compatible connection
+
+[_]1EC61937 format
+
+Blu-ray LPCM
+
+Default Decoder (Recommended?
+
+Use only 48000Hz for DTS/AC3
+
+Vorbis
+
+Default Decoder
+
+mmen d e d
+
+Vv
+
+(_] Also consider 48000Hz for time c
+
+FLAC
+
+Default Decoder
+
+ommen
+
+d
+
+OK
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:03 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 120 =====
+PotPlayer ~
+
+Built-in Audio Decoder Configuration
+
+Available Audio Decoders
+
+FFmpeg settings
+
+MP1:
+
+Built-in FFrnpeg Decoder
+
+om
+
+(J Apply DRC for AC3, E-4C3 Decoders
+
+MP2
+
+Built-in FFmpeg Decoder (Recom
+
+Prioritize FFrnpeg Float Decoder
+
+MP3
+
+Ty
+
+Built-in FFrnpeg Decoder (Recom
+
+Pass-through (S/PDIF, HDMI}
+
+AAC
+
+Built-in FFmpeg Decoder
+
+om
+
+Enable (Pass-through/Bitstreaming)
+
+AAC LATM
+
+Built-in FFrnpeg Decoder
+
+om
+
+vl
+
+Ty
+
+AC
+
+er
+
+A,
+
+AC3
+
+Di
+
+able
+
+Built-in FFrnpeg
+
+EAC
+
+Di
+
+able
+
+EAC3
+
+System MFT Decoder
+
+OpenCodecUnityO4. dil(libA52)
+
+TrueHD
+
+Di
+
+able
+
+TrueHD
+
+FFrnpeg&.dll
+
+DTS
+
+Di
+
+able
+
+vl
+
+MLP
+
+vi
+
+FFrmpegMininum®4.dll (Recomm
+
+DTS-HD
+
+Di
+
+able
+
+vl
+
+DTS.
+
+FFrnpegMininum®4.dll (R
+
+omm
+
+vl
+
+Compatible connection
+
+DVD LPCM
+
+Default Decoder (Recommended
+
+[_]1EC61937 format
+
+Default Decoder (Recommended?
+
+Blu-ray LPCM
+
+Use only 48000Hz for DTS/AC3
+
+Vorbis
+
+Default Decoder (Recommended?
+
+Vv
+
+(_] Also consider 48000Hz for time c
+
+FLAC
+
+Default Decoder (Recommended?
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:03 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 121 =====
+PotPlayer ~
+
+Built-in Audio Decoder Configuration
+
+Available Audio Decoders
+
+FFmpeg settings
+
+MP1:
+
+Built-in FFrnpeg Decoder
+
+om
+
+(J Apply DRC for AC3, E-4C3 Decoders
+
+MP2
+
+Built-in FFrmpeg Decoder (Rec
+
+om
+
+Prioritize FFrnpeg Float Decoder
+
+MP3
+
+om
+
+Ty
+
+Built-in FFmpeg Decoder (Rec
+
+Pass-through (S/PDIF, HDMI}
+
+AAC
+
+Built-in FFmpeg Decoder
+
+om
+
+Enable (Pass-through/Bitstreaming)
+
+AAC LATM
+
+Built-in FFrnpeg Decoder
+
+om
+
+vl
+
+Ty
+
+AC3
+
+om
+
+AC3
+
+Di
+
+able
+
+Built-in FFrmpeg Decoder (R
+
+EAC
+
+Di
+
+able
+
+EAC
+
+TrueHD
+
+Di
+
+able
+
+TrueHD
+
+Systern MFT Decoder
+
+DTS
+
+Di
+
+able
+
+vl
+
+MLP
+
+FFrmpeg&.dll
+
+TT THI Pe Qreninnnn rant aT Texecom
+
+DTS-HD
+
+Di
+
+able
+
+vl
+
+DTS.
+
+FFrnpegMininum®4.dll (R
+
+omm
+
+vl
+
+Compatible connection
+
+DVD LPCM
+
+Default Decoder (Recommended
+
+[_]1EC61937 format
+
+Default Decoder (Recommended?
+
+Blu-ray LPCM
+
+Use only 48000Hz for DTS/AC3
+
+Vorbis
+
+Default Decoder (Recommended?
+
+Vv
+
+(_] Also consider 48000Hz for time c
+
+FLAC
+
+Default Decoder (Recommended?
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:03 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 122 =====
+PotPlayer ~
+
+Built-in Audio Decoder Configuration
+
+Available Audio Decoders
+
+FFmpeg settings
+
+MP1:
+
+Built-in FFrnpeg Decoder
+
+om
+
+(J Apply DRC for AC3, E-4C3 Decoders
+
+MP2
+
+Built-in FFrmpeg Decoder (Rec
+
+om
+
+Prioritize FFrnpeg Float Decoder
+
+MP3
+
+om
+
+Ty
+
+Built-in FFmpeg Decoder (Rec
+
+Pass-through (S/PDIF, HDMI}
+
+AAC
+
+Built-in FFmpeg Decoder
+
+om
+
+Enable (Pass-through/Bitstreaming)
+
+AAC LATM
+
+Built-in FFrnpeg Decoder
+
+om
+
+vl
+
+Ty
+
+AC3
+
+om
+
+AC3
+
+Di
+
+able
+
+Built-in FFrmpeg Decoder (R
+
+EAC
+
+Di
+
+able
+
+EAC
+
+Built
+
+1 FFr
+
+De
+
+er
+
+vi
+
+A,
+
+TrueHD
+
+Di
+
+able
+
+TrueHD
+
+DTS
+
+Di
+
+able
+
+vl
+
+MLP
+
+FFrpeg64.dll
+
+DTS-HD
+
+Di
+
+able
+
+vl
+
+DTS.
+
+FFrnpegMininum®4.dll (R
+
+omm
+
+vl
+
+Compatible connection
+
+DVD LPCM
+
+Default Decoder (Recommended
+
+[_]1EC61937 format
+
+Default Decoder (Recommended?
+
+Blu-ray LPCM
+
+Use only 48000Hz for DTS/AC3
+
+Vorbis
+
+Default Decoder (Recommended?
+
+Vv
+
+(_] Also consider 48000Hz for time c
+
+FLAC
+
+Default Decoder (Recommended?
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:04 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de jo6/2026
+
+
+===== HALAMAN 123 =====
+PotPlayer ~
+
+Built-in Audio Decoder Configuration
+
+Available Audio Decoders
+
+FFmpeg settings
+
+MP1:
+
+Built-in FFrnpeg Decoder
+
+om
+
+(J Apply DRC for AC3, E-4C3 Decoders
+
+MP2
+
+Built-in FFrmpeg Decoder (Rec
+
+om
+
+Prioritize FFrnpeg Float Decoder
+
+MP3
+
+om
+
+Ty
+
+Built-in FFmpeg Decoder (Rec
+
+Pass-through (S/PDIF, HDMI}
+
+AAC
+
+Built-in FFmpeg Decoder
+
+om
+
+Enable (Pass-through/Bitstreaming)
+
+AAC LATM
+
+Built-in FFrnpeg Decoder
+
+om
+
+vl
+
+Ty
+
+AC3
+
+om
+
+AC3
+
+Di
+
+able
+
+Built-in FFrmpeg Decoder (R
+
+EAC
+
+Di
+
+able
+
+EAC
+
+Built-in FFrnpeg Decoder (R
+
+om
+
+vi
+
+TrueHD
+
+Di
+
+able
+
+TrueHD
+
+FFrnpes Mininurm 64.
+
+dil (Recomm
+
+DTS
+
+Di
+
+able
+
+vl
+
+MLP
+
+ninurmn
+
+II
+
+rie
+
+FFrmpegh
+
+DTS-HD
+
+Di
+
+able
+
+vl
+
+DTS
+
+FFrpeg&.dll
+
+vl
+
+Compatible connection
+
+DVD LPCM
+
+Default Decoder (Recommended
+
+[_]1EC61937 format
+
+Default Decoder (Recommended?
+
+Blu-ray LPCM
+
+Use only 48000Hz for DTS/AC3
+
+Vorbis
+
+Default Decoder (Recommended?
+
+Vv
+
+(_] Also consider 48000Hz for time c
+
+FLAC
+
+Default Decoder (Recommended?
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:04 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de jo6/2026
+
+
+===== HALAMAN 124 =====
+PotPlayer ~
+
+Built-in Audio Decoder Configuration
+
+Available Audio Decoders
+
+FFmpeg settings
+
+MP1:
+
+Built-in FFrnpeg Decoder
+
+om
+
+(J Apply DRC for AC3, E-4C3 Decoders
+
+MP2
+
+Built-in FFrmpeg Decoder (Rec
+
+om
+
+Prioritize FFrnpeg Float Decoder
+
+MP3
+
+om
+
+Ty
+
+Built-in FFmpeg Decoder (Rec
+
+Pass-through (S/PDIF, HDMI}
+
+AAC
+
+Built-in FFmpeg Decoder
+
+om
+
+Enable (Pass-through/Bitstreaming)
+
+AAC LATM
+
+Built-in FFrnpeg Decoder
+
+om
+
+vl
+
+Ty
+
+AC3
+
+om
+
+AC3
+
+Di
+
+able
+
+Built-in FFrmpeg Decoder (R
+
+EAC
+
+Di
+
+able
+
+EAC
+
+Built-in FFrnpeg Decoder (R
+
+om
+
+=
+
+vi
+
+TrueHD
+
+Di
+
+able
+
+TrueHD
+
+FFrnpegMininumé4.dll (Recormm
+
+DTS
+
+Di
+
+able
+
+vl
+
+MLP
+
+vi
+
+FFrmpegMininum®4.dll (Recomm
+
+DTS-HD
+
+Di
+
+able
+
+vl
+
+DTS.
+
+A,
+
+Compatible connection
+
+DVD LPCM
+
+OpenCodecUnity64.dll(libDCA)
+
+[_]1EC61937 format
+
+FFrmpeg64.dll
+
+DEragre VECUUer Teecorniirrenmaen,
+
+Blu-ray LPCM
+
+Use only 48000Hz for DTS/AC3
+
+Vorbis
+
+Default Decoder (Recommended?
+
+Vv
+
+(_] Also consider 48000Hz for time c
+
+FLAC
+
+Default Decoder (Recommended?
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:04 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de jo6/2026
+
+
+===== HALAMAN 125 =====
+PotPlayer ~
+
+Built-in Audio Decoder Configuration
+
+Available Audio Decoders
+
+FFmpeg settings
+
+MP1:
+
+Built-in FFrnpeg Decoder
+
+om
+
+(J Apply DRC for AC3, E-4C3 Decoders
+
+MP2
+
+Built-in FFrmpeg Decoder (Rec
+
+om
+
+Prioritize FFrnpeg Float Decoder
+
+MP3
+
+om
+
+Ty
+
+Built-in FFmpeg Decoder (Rec
+
+Pass-through (S/PDIF, HDMI}
+
+AAC
+
+Built-in FFmpeg Decoder
+
+om
+
+Enable (Pass-through/Bitstreaming)
+
+AAC LATM
+
+Built-in FFrnpeg Decoder
+
+om
+
+vl
+
+Ty
+
+AC3
+
+om
+
+AC3
+
+Di
+
+able
+
+Built-in FFrmpeg Decoder (R
+
+EAC
+
+Di
+
+able
+
+EAC
+
+Built-in FFrnpeg Decoder (R
+
+om
+
+=
+
+vi
+
+TrueHD
+
+Di
+
+able
+
+TrueHD
+
+FFrnpegMininumé4.dll (Recormm
+
+DTS
+
+Di
+
+able
+
+vl
+
+MLP
+
+vi
+
+FFrmpegMininum®4.dll (Recomm
+
+DTS-HD
+
+Di
+
+able
+
+vl
+
+DTS
+
+FFrnp
+
+nl
+
+am 64. dI|
+
+ne
+
+Compatible connection
+
+DVD LPCK
+
+Default Dec
+
+oder (Rec
+
+mimende
+
+Bu
+
+[_]1EC61937 format
+
+1 FFmpeg Decoder
+
+Blu-ray LPCM
+
+Use only 48000Hz for DTS/AC3
+
+Vorbis
+
+Default Decoder (Recommended?
+
+Vv
+
+(_] Also consider 48000Hz for time c
+
+FLAC
+
+Default Decoder (Recommended?
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:04 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de jo6/2026
+
+
+===== HALAMAN 126 =====
+PotPlayer ~
+
+Built-in Audio Decoder Configuration
+
+Available Audio Decoders
+
+FFmpeg settings
+
+MP1:
+
+Built-in FFrnpeg Decoder
+
+om
+
+(J Apply DRC for AC3, E-4C3 Decoders
+
+MP2
+
+Built-in FFrmpeg Decoder (Rec
+
+om
+
+Prioritize FFrnpeg Float Decoder
+
+MP3
+
+om
+
+Ty
+
+Built-in FFmpeg Decoder (Rec
+
+Pass-through (S/PDIF, HDMI}
+
+AAC
+
+Built-in FFmpeg Decoder
+
+om
+
+Enable (Pass-through/Bitstreaming)
+
+AAC LATM
+
+Built-in FFrnpeg Decoder
+
+om
+
+vl
+
+Ty
+
+AC3
+
+om
+
+AC3
+
+Di
+
+able
+
+Built-in FFrmpeg Decoder (R
+
+EAC
+
+Di
+
+able
+
+EAC
+
+Built-in FFrnpeg Decoder (R
+
+om
+
+=
+
+vi
+
+TrueHD
+
+Di
+
+able
+
+TrueHD
+
+FFrnpegMininumé4.dll (Recormm
+
+DTS
+
+Di
+
+able
+
+vl
+
+MLP
+
+vi
+
+FFrmpegMininum®4.dll (Recomm
+
+DTS-HD
+
+Di
+
+able
+
+vl
+
+DTS.
+
+FFrnpegMininum®4.dll (R
+
+omm
+
+vl
+
+Compatible connection
+
+DVD LPCM
+
+Default Decoder (R
+
+ecommended:
+
+[_]1EC61937 format
+
+ult C
+
+der {
+
+omer
+
+nde
+
+A,
+
+Blu-ray LPCM
+
+Use only 48000Hz for DTS/AC3
+
+Built-in FFr
+
+eg Decoder
+
+Vorbis
+
+(_] Also consider 48000Hz for time c
+
+FLAC
+
+Default Decoder (Recommended?
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:04 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de jo6/2026
+
+
+===== HALAMAN 127 =====
+PotPlayer ~
+
+Built-in Audio Decoder Configuration
+
+Available Audio Decoders
+
+FFmpeg settings
+
+MP1:
+
+Built-in FFrnpeg Decoder
+
+om
+
+(J Apply DRC for AC3, E-4C3 Decoders
+
+MP2
+
+Built-in FFrmpeg Decoder (Rec
+
+om
+
+Prioritize FFrnpeg Float Decoder
+
+MP3
+
+om
+
+Ty
+
+Built-in FFmpeg Decoder (Rec
+
+Pass-through (S/PDIF, HDMI}
+
+AAC
+
+Built-in FFmpeg Decoder
+
+om
+
+Enable (Pass-through/Bitstreaming)
+
+AAC LATM
+
+Built-in FFrnpeg Decoder
+
+om
+
+vl
+
+Ty
+
+AC3
+
+om
+
+AC3
+
+Di
+
+able
+
+Built-in FFrmpeg Decoder (R
+
+EAC
+
+Di
+
+able
+
+EAC
+
+Built-in FFrnpeg Decoder (R
+
+om
+
+=
+
+vi
+
+TrueHD
+
+Di
+
+able
+
+TrueHD
+
+FFrnpegMininumé4.dll (Recormm
+
+DTS
+
+Di
+
+able
+
+vl
+
+MLP
+
+vi
+
+FFrmpegMininum®4.dll (Recomm
+
+DTS-HD
+
+Di
+
+able
+
+vl
+
+DTS.
+
+FFrnpegMininum®4.dll (R
+
+omm
+
+vl
+
+Compatible connection
+
+DVD LPCM
+
+Default Decoder (Recommended
+
+[_]1EC61937 format
+
+Default Decoder (Recommended?
+
+Blu-ray LPCM
+
+Use only 48000Hz for DTS/AC3
+
+Vorb
+
+(_] Also consider 48000Hz for time c
+
+Built-in FFmpeg Decoder
+
+FLAC
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:04 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de jo6/2026
+
+
+===== HALAMAN 128 =====
+PotPlayer ~
+
+Built-in Audio Decoder Configuration
+
+Available Audio Decoders
+
+FFmpeg settings
+
+MP1:
+
+Built-in FFrnpeg Decoder
+
+om
+
+(J Apply DRC for AC3, E-4C3 Decoders
+
+MP2
+
+Built-in FFrmpeg Decoder (Rec
+
+om
+
+Prioritize FFrnpeg Float Decoder
+
+MP3
+
+om
+
+Ty
+
+Built-in FFmpeg Decoder (Rec
+
+Pass-through (S/PDIF, HDMI}
+
+AAC
+
+Built-in FFmpeg Decoder
+
+om
+
+Enable (Pass-through/Bitstreaming)
+
+AAC LATM
+
+Built-in FFrnpeg Decoder
+
+om
+
+vl
+
+Ty
+
+AC3
+
+om
+
+AC3
+
+Di
+
+able
+
+Built-in FFrmpeg Decoder (R
+
+EAC
+
+Di
+
+able
+
+EAC
+
+Built-in FFrnpeg Decoder (R
+
+om
+
+=
+
+vi
+
+TrueHD
+
+Di
+
+able
+
+TrueHD
+
+FFrnpegMininumé4.dll (Recormm
+
+DTS
+
+Di
+
+able
+
+vl
+
+MLP
+
+vi
+
+FFrmpegMininum®4.dll (Recomm
+
+DTS-HD
+
+Di
+
+able
+
+vl
+
+DTS.
+
+FFrnpegMininum®4.dll (R
+
+omm
+
+vl
+
+Compatible connection
+
+DVD LPCM
+
+Default Decoder (Recommended
+
+[_]1EC61937 format
+
+Default Decoder (Recommended?
+
+Blu-ray LPCM
+
+Use only 48000Hz for DTS/AC3
+
+Vorbis
+
+ult B
+
+coder {
+
+ecommende
+
+Vv
+
+(_] Also consider 48000Hz for time c
+
+ih,
+
+oc
+
+o
+
+A,
+
+FL
+
+Default Dec
+
+der nec
+
+mmende
+
+Bu
+
+1 FFrnpeg Decoder
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:04 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de jo6/2026
+
+
+===== HALAMAN 129 =====
+PotPlayer ~
+
+Built-in Audio Decoder Configuration
+
+Available Audio Decoders
+
+FFmpeg settings
+
+Ty
+
+(J Apply DRC for AC3, E-4C3 Decoders
+
+EAC3
+
+Built-in FFrnpeg Decoder
+
+om
+
+TrueHD
+
+FFrnpegMininum®4.dll (Recomm
+
+Prioritize FFrnpeg Float Decoder
+
+MLP
+
+FFrn peg Mininumét. dll (Recomm
+
+vl
+
+Pass-through (S/PDIF, HDMI}
+
+DTS.
+
+FFrnpe
+
+Jininumé4. dll (R
+
+omm
+
+Enable (Pass-through/Bitstreaming)
+
+DVD LPCM
+
+Default Decoder (Recommended?
+
+Vv
+
+Ty
+
+AC3
+
+Di
+
+able
+
+Blu-ray LPCM
+
+Default Decoder (Recommended?
+
+EAC
+
+Di
+
+able
+
+vi
+
+Vorbis
+
+Default Decoder (Recommended?
+
+TrueHD
+
+Di
+
+able
+
+FLAC
+
+Default Decoder (Recommended?
+
+DTS
+
+Di
+
+able
+
+vl
+
+WMA V1
+
+A,
+
+DTS-HD
+
+Di
+
+able
+
+vl
+
+WMA, V2
+
+Built-in FFrnpeg Decoder
+
+Compatible connection
+
+WMA, Pro
+
+Systern MFT Decoder
+
+FFrpeg64.dll
+
+[_]1EC61937 format
+
+WMA, Lossless
+
+em D
+
+Decoder (
+
+ecomme
+
+vl
+
+Use only 48000Hz for DTS/AC3
+
+WMA, Voice
+
+em DMO Decode
+
+ecomme
+
+(_] Also consider 48000Hz for time c
+
+EVRC
+
+Default Decoder (Recommended:
+
+Vv
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:04 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de jo6/2026
+
+
+===== HALAMAN 130 =====
+PotPlayer ~
+
+Built-in Audio Decoder Configuration
+
+Available Audio Decoders
+
+FFmpeg settings
+
+Ty
+
+(J Apply DRC for AC3, E-4C3 Decoders
+
+EAC3
+
+Built-in FFrnpeg Decoder
+
+om
+
+TrueHD
+
+FFrnpegMininum®4.dll (Recomm
+
+Prioritize FFrnpeg Float Decoder
+
+MLP
+
+FFrn peg Mininumét. dll (Recomm
+
+vl
+
+Pass-through (S/PDIF, HDMI}
+
+DTS.
+
+FFrnpe
+
+Jininumé4. dll (R
+
+omm
+
+Enable (Pass-through/Bitstreaming)
+
+DVD LPCM
+
+Default Decoder (Recommended?
+
+Vv
+
+Ty
+
+AC3
+
+Di
+
+able
+
+Blu-ray LPCM
+
+Default Decoder (Recommended?
+
+EAC
+
+Di
+
+able
+
+vi
+
+Vorbis
+
+Default Decoder (Recommended?
+
+TrueHD
+
+Di
+
+able
+
+FLAC
+
+Default Decoder (Recommended?
+
+DTS
+
+Di
+
+able
+
+vl
+
+WMA V1
+
+em DMO D
+
+coder (Recomme
+
+vi
+
+DTS-HD
+
+Di
+
+able
+
+vl
+
+WMA V
+
+iC
+
+D
+
+Mtr
+
+Compatible connection
+
+WMA, Pro
+
+c,
+
+stern DMO Decoder (Recommended)
+
+[_]1EC61937 format
+
+1 MFT Decoder
+
+WMA, Lossless
+
+Use only 48000Hz for DTS/AC3
+
+FFmpegéA.dll
+
+WMA, Voice
+
+em DMO Decode
+
+ecomme
+
+i
+
+(_] Also consider 48000Hz for time c
+
+EVRC
+
+Default Decoder (Recommended:
+
+Vv
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:04 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de jo6/2026
+
+
+===== HALAMAN 131 =====
+PotPlayer ~
+
+Built-in Audio Decoder Configuration
+
+Available Audio Decoders
+
+FFmpeg settings
+
+Ty
+
+(J Apply DRC for AC3, E-4C3 Decoders
+
+EAC3
+
+Built-in FFrnpeg Decoder
+
+om
+
+TrueHD
+
+FFrnpegMininum®4.dll (Recomm
+
+Prioritize FFrnpeg Float Decoder
+
+MLP
+
+FFrn peg Mininumét. dll (Recomm
+
+vl
+
+Pass-through (S/PDIF, HDMI}
+
+DTS.
+
+FFrnpe
+
+Jininumé4. dll (R
+
+omm
+
+Enable (Pass-through/Bitstreaming)
+
+DVD LPCM
+
+Default Decoder (Recommended?
+
+Vv
+
+Ty
+
+AC3
+
+Di
+
+able
+
+Blu-ray LPCM
+
+Default Decoder (Recommended?
+
+EAC
+
+Di
+
+able
+
+vi
+
+Vorbis
+
+Default Decoder (Recommended?
+
+TrueHD
+
+Di
+
+able
+
+FLAC
+
+Default Decoder (Recommended)
+
+DTS
+
+Di
+
+able
+
+vl
+
+WMA V1
+
+em Dh
+
+Decoder (Recomme
+
+vi
+
+DTS-HD
+
+Di
+
+able
+
+vl
+
+WMA, V2
+
+ecomime
+
+em DMO Decoder ¢
+
+Compatible connection
+
+WMA, Pr
+
+A,
+
+[_]1EC61937 format
+
+Built-in FFmpeg Decoder
+
+WMA, Lossless
+
+Use only 48000Hz for DTS/AC3
+
+WMA, Voice
+
+Systern MFT Decoder
+
+(_] Also consider 48000Hz for time c
+
+FFrmpeg64.dll
+
+EVRC
+
+Default Decoder (Recommended:
+
+vl
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:04 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de jo6/2026
+
+
+===== HALAMAN 132 =====
+PotPlayer ~
+
+Built-in Audio Decoder Configuration
+
+Available Audio Decoders
+
+FFmpeg settings
+
+Ty
+
+(J Apply DRC for AC3, E-4C3 Decoders
+
+EAC3
+
+Built-in FFrnpeg Decoder
+
+om
+
+TrueHD
+
+FFrnpegMininum®4.dll (Recomm
+
+Prioritize FFrnpeg Float Decoder
+
+MLP
+
+FFrn peg Mininumét. dll (Recomm
+
+vl
+
+Pass-through (S/PDIF, HDMI}
+
+DTS.
+
+FFrnpe
+
+Jininumé4. dll (R
+
+omm
+
+Enable (Pass-through/Bitstreaming)
+
+DVD LPCM
+
+Default Decoder (Recommended?
+
+Vv
+
+Ty
+
+AC3
+
+Di
+
+able
+
+Blu-ray LPCM
+
+Default Decoder (Recommended?
+
+EAC
+
+Di
+
+able
+
+vi
+
+Vorbis
+
+Default Decoder (Recommended?
+
+TrueHD
+
+Di
+
+able
+
+FLAC
+
+Default Decoder (Recommended?
+
+DTS
+
+Di
+
+able
+
+vl
+
+WMA V1
+
+em Dh
+
+Decoder (Recomme
+
+vi
+
+DTS-HD
+
+Di
+
+able
+
+vl
+
+WMA, V2
+
+ecomime
+
+em DMO Decoder ¢
+
+Compatible connection
+
+WMA, Pro
+
+iC
+
+1D
+
+orr
+
+[_]1EC61937 format
+
+WMA, Lossless
+
+Use only 48000Hz for DTS/AC3
+
+WMA, Voice
+
+Built
+
+1 FFmpeg Decoder
+
+(_] Also consider 48000Hz for time c
+
+EVRC
+
+System MFT Decoder
+
+FFrmpeg64.dll
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:04 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de jo6/2026
+
+
+===== HALAMAN 133 =====
+PotPlayer ~
+
+Built-in Audio Decoder Configuration
+
+Available Audio Decoders
+
+FFmpeg settings
+
+Ty
+
+(J Apply DRC for AC3, E-4C3 Decoders
+
+EAC3
+
+Built-in FFrnpeg Decoder
+
+om
+
+TrueHD
+
+FFrnpegMininum®4.dll (Recomm
+
+Prioritize FFrnpeg Float Decoder
+
+MLP
+
+FFrn peg Mininumét. dll (Recomm
+
+vl
+
+Pass-through (S/PDIF, HDMI}
+
+DTS.
+
+FFrnpe
+
+Jininumé4. dll (R
+
+omm
+
+Enable (Pass-through/Bitstreaming)
+
+DVD LPCM
+
+Default Decoder (Recommended?
+
+Vv
+
+Ty
+
+AC3
+
+Di
+
+able
+
+Blu-ray LPCM
+
+Default Decoder (Recommended?
+
+EAC
+
+Di
+
+able
+
+vi
+
+Vorbis
+
+Default Decoder (Recommended?
+
+TrueHD
+
+Di
+
+able
+
+FLAC
+
+Default Decoder (Recommended?
+
+DTS
+
+Di
+
+able
+
+vl
+
+WMA V1
+
+em Dh
+
+Decoder (Recomme
+
+vi
+
+DTS-HD
+
+Di
+
+able
+
+vl
+
+WMA, V2
+
+ecomime
+
+em DMO Decoder ¢
+
+Compatible connection
+
+WMA, Pro
+
+em DMO Decode
+
+ecomme
+
+[_]1EC61937 format
+
+WMA, Lossless
+
+erm Dh
+
+O Decoder (Recomme
+
+vl
+
+Use only 48000Hz for DTS/AC3
+
+WMA, Voice
+
+iC
+
+D
+
+de
+
+om(rr
+
+A,
+
+(_] Also consider 48000Hz for time c
+
+EVRC
+
+Built-in FFrnpeg Decoder
+
+Systern MFT Decoder
+
+FFrpeg&.dll
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:04 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de jo6/2026
+
+
+===== HALAMAN 134 =====
+PotPlayer ~
+
+Built-in Audio Decoder Configuration
+
+Available Audio Decoders
+
+FFmpeg settings
+
+Ty
+
+(J Apply DRC for AC3, E-4C3 Decoders
+
+EAC3
+
+Built-in FFrnpeg Decoder
+
+om
+
+TrueHD
+
+FFrnpegMininum®4.dll (Recomm
+
+Prioritize FFrnpeg Float Decoder
+
+MLP
+
+FFrn peg Mininumét. dll (Recomm
+
+vl
+
+Pass-through (S/PDIF, HDMI}
+
+DTS.
+
+FFrnpe
+
+Jininumé4. dll (R
+
+omm
+
+Enable (Pass-through/Bitstreaming)
+
+DVD LPCM
+
+Default Decoder (Recommended?
+
+Vv
+
+Ty
+
+AC3
+
+Di
+
+able
+
+Blu-ray LPCM
+
+Default Decoder (Recommended?
+
+EAC
+
+Di
+
+able
+
+vi
+
+Vorbis
+
+Default Decoder (Recommended?
+
+TrueHD
+
+Di
+
+able
+
+FLAC
+
+Default Decoder (Recommended?
+
+DTS
+
+Di
+
+able
+
+vl
+
+WMA V1
+
+em Dh
+
+Decoder (Recomme
+
+vi
+
+DTS-HD
+
+Di
+
+able
+
+vl
+
+WMA, V2
+
+ecomime
+
+em DMO Decoder ¢
+
+Compatible connection
+
+WMA, Pro
+
+em DMO Decode
+
+ecomme
+
+[_]1EC61937 format
+
+WMA, Lossless
+
+erm Dh
+
+Decoder (
+
+ecomme
+
+vl
+
+Use only 48000Hz for DTS/AC3
+
+WMA, Voice
+
+em DMO Decode
+
+ecomme
+
+(_] Also consider 48000Hz for time c
+
+EVR:
+
+Built-in FFmpeg Decoder
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:04 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de jo6/2026
+
+
+===== HALAMAN 135 =====
+PotPlayer ~
+
+Built-in Audio Decoder Configuration
+
+Available Audio Decoders
+
+FFmpeg settings
+
+Ty
+
+(J Apply DRC for AC3, E-4C3 Decoders
+
+EAC3
+
+Built-in FFrnpeg Decoder
+
+om
+
+TrueHD
+
+FFrnpegMininum®4.dll (Recomm
+
+Prioritize FFrnpeg Float Decoder
+
+MLP
+
+FFrn peg Mininumét. dll (Recomm
+
+vl
+
+Pass-through (S/PDIF, HDMI}
+
+DTS.
+
+FFrnpe
+
+Jininumé4. dll (R
+
+omm
+
+Enable (Pass-through/Bitstreaming)
+
+DVD LPCM
+
+Default Decoder (Recommended?
+
+Vv
+
+AC
+
+ble
+
+Blu-ray LPCM
+
+Default Decoder (Recommended?
+
+EAC
+
+~3
+
+vi
+
+Default Pass-through Muxer
+
+Vorbis
+
+Default Decoder (Recommended?
+
+TrueHD
+
+Alternative Pass-through Muxer
+
+FLAC
+
+Default Decoder (Recommended?
+
+FFmpeg Pass-through Muxer
+
+DTS
+
+Disable
+
+v
+
+WMA V1
+
+em Dh
+
+Decoder (Recomme
+
+vi
+
+DTS-HD
+
+Disable
+
+vl
+
+WMA, V2
+
+ecomime
+
+em DMO Decoder ¢
+
+Compatible connection
+
+WMA, Pro
+
+em DMO Decode
+
+ecomme
+
+[_]1EC61937 format
+
+WMA, Lossless
+
+erm Dh
+
+Decoder (
+
+ecomme
+
+vl
+
+Use only 48000Hz for DTS/AC3
+
+WMA, Voice
+
+em DMO Decode
+
+ecomme
+
+(_] Also consider 48000Hz for time c
+
+EVRC
+
+Default Decoder (Recommended:
+
+Vv
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:04 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de jo6/2026
+
+
+===== HALAMAN 136 =====
+PotPlayer ~
+
+Built-in Audio Decoder Configuration
+
+Available Audio Decoders
+
+FFmpeg settings
+
+Ty
+
+(J Apply DRC for AC3, E-4C3 Decoders
+
+EAC3
+
+Built-in FFrnpeg Decoder
+
+om
+
+TrueHD
+
+FFrnpegMininum®4.dll (Recomm
+
+Prioritize FFrnpeg Float Decoder
+
+MLP
+
+FFrn peg Mininumét. dll (Recomm
+
+vl
+
+Pass-through (S/PDIF, HDMI}
+
+DTS.
+
+FFrnpe
+
+Jininumé4. dll (R
+
+omm
+
+Enable (Pass-through/Bitstreaming)
+
+DVD LPCM
+
+Default Decoder (Recommended?
+
+Vv
+
+Ty
+
+AC3
+
+Disable
+
+Blu-ray LPCM
+
+Default Decoder (Recommended?
+
+EACS
+
+able
+
+vi
+
+Vorbis
+
+Default Decoder (Recommended?
+
+TrueHD
+
+FLAC
+
+Default Decoder (Recommended?
+
+Default Pass-through Muxer
+
+DTS Alternative Pass-through Muxer
+
+FFrnpeg Pass-through Muxer
+
+WMA V1
+
+em Dh
+
+Decoder (Recomme
+
+vi
+
+DTS-HD
+
+Disable
+
+v
+
+WMA, V2
+
+ecomime
+
+em DMO Decoder ¢
+
+Compatible connection
+
+WMA, Pro
+
+em DMO Decode
+
+ecomme
+
+[_]1EC61937 format
+
+WMA, Lossless
+
+erm Dh
+
+Decoder (
+
+ecomme
+
+vl
+
+Use only 48000Hz for DTS/AC3
+
+WMA, Voice
+
+em DMO Decode
+
+ecomme
+
+(_] Also consider 48000Hz for time c..,
+
+EVRC
+
+Default Decoder (Recommended:
+
+Vv
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:04 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de jo6/2026
+
+
+===== HALAMAN 137 =====
+PotPlayer ~
+
+Built-in Audio Decoder Configuration
+
+Available Audio Decoders
+
+FFmpeg settings
+
+Ty
+
+(J Apply DRC for AC3, E-4C3 Decoders
+
+EAC3
+
+Built-in FFrnpeg Decoder
+
+om
+
+TrueHD
+
+FFrnpegMininum®4.dll (Recomm
+
+Prioritize FFrnpeg Float Decoder
+
+MLP
+
+FFrn peg Mininumét. dll (Recomm
+
+vl
+
+Pass-through (S/PDIF, HDMI}
+
+DTS.
+
+FFrnpe
+
+Jininumé4. dll (R
+
+omm
+
+Enable (Pass-through/Bitstreaming)
+
+DVD LPCM
+
+Default Decoder (Recommended?
+
+Vv
+
+Ty
+
+AC3
+
+Disable
+
+Blu-ray LPCM
+
+Default Decoder (Recommended?
+
+EAC
+
+vi
+
+Vorbis
+
+Default Decoder (Recommended?
+
+TrueHD
+
+FLAC
+
+Default Decoder (Recommended?
+
+DTS
+
+Default Pass-through Muxer
+
+WMA V1
+
+em Dh
+
+Decoder (Recomme
+
+vi
+
+Alternative Pa
+
+DTS-HD
+
+-through Muxer
+
+WMA, V2
+
+ecomime
+
+FFrnpeg Pass-
+
+rough Muxer
+
+em DMO Decoder ¢
+
+Compatible connection
+
+WMA, Pro
+
+em DMO Decode
+
+ecomme
+
+[_]1EC61937 format
+
+WMA, Lossless
+
+erm Dh
+
+Decoder (
+
+ecomme
+
+vl
+
+Use only 48000Hz for DTS/AC3
+
+WMA, Voice
+
+em DMO Decode
+
+ecomme
+
+(_] Also consider 48000Hz for time c..,
+
+EVRC
+
+Default Decoder (Recommended:
+
+Vv
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:04 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de jo6/2026
+
+
+===== HALAMAN 138 =====
+PotPlayer ~
+
+Built-in Audio Decoder Configuration
+
+Available Audio Decoders
+
+FFmpeg settings
+
+Ty
+
+(J Apply DRC for AC3, E-4C3 Decoders
+
+EAC3
+
+Built-in FFrnpeg Decoder
+
+om
+
+TrueHD
+
+FFrnpegMininum®4.dll (Recomm
+
+Prioritize FFrnpeg Float Decoder
+
+MLP
+
+FFrn peg Mininumét. dll (Recomm
+
+vl
+
+Pass-through (S/PDIF, HDMI}
+
+DTS.
+
+FFrnpe
+
+Jininumé4. dll (R
+
+omm
+
+Enable (Pass-through/Bitstreaming)
+
+DVD LPCM
+
+Default Decoder (Recommended?
+
+Vv
+
+Ty
+
+AC3
+
+Dis
+
+able
+
+Blu-ray LPCM
+
+Default Decoder (Recommended?
+
+EAC
+
+Dis
+
+able
+
+vi
+
+Vorbis
+
+Default Decoder (Recommended?
+
+TrueHD
+
+Dis
+
+abl
+
+FLAC
+
+Default Decoder (Recommended?
+
+DT:
+
+able
+
+fy,
+
+WMA V1
+
+em Dh
+
+Decoder (Recomme
+
+vi
+
+DTS-HD
+
+WMA, V2
+
+ecomime
+
+Default Pass-through Muxer
+
+em DMO Decoder ¢
+
+Alternative Pass
+
+-through Muxer
+
+WMA, Pro
+
+em DMO Decode
+
+ecomme
+
+Compatibl| FFmpeg Pass-through Muxer
+
+[_]1EC61937 format
+
+WMA, Lossless
+
+erm Dh
+
+Decoder (
+
+ecomme
+
+vl
+
+Use only 48000Hz for DTS/AC3
+
+WMA, Voice
+
+em DMO Decode
+
+ecomme
+
+(_] Also consider 48000Hz for time c..,
+
+EVRC
+
+Default Decoder (Recommended:
+
+Vv
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:04 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de jo6/2026
+
+
+===== HALAMAN 139 =====
+PotPlayer ~
+
+Built-in Audio Decoder Configuration
+
+Available Audio Decoders
+
+FFmpeg settings
+
+Ty
+
+(J Apply DRC for AC3, E-4C3 Decoders
+
+EAC3
+
+Built-in FFrnpeg Decoder
+
+om
+
+TrueHD
+
+FFrnpegMininum®4.dll (Recomm
+
+Prioritize FFrnpeg Float Decoder
+
+MLP
+
+FFrn peg Mininumét. dll (Recomm
+
+vl
+
+Pass-through (S/PDIF, HDMI}
+
+DTS.
+
+FFrnpe
+
+Jininumé4. dll (R
+
+omm
+
+Enable (Pass-through/Bitstreaming)
+
+DVD LPCM
+
+Default Decoder (Recommended?
+
+Vv
+
+Ty
+
+AC3
+
+Di
+
+able
+
+Blu-ray LPCM
+
+Default Decoder (Recommended?
+
+EAC
+
+Di
+
+able
+
+vi
+
+Vorbis
+
+Default Decoder (Recommended?
+
+TrueHD
+
+Di
+
+able
+
+FLAC
+
+Default Decoder (Recommended?
+
+DTS
+
+Di
+
+able
+
+vl
+
+WMA V1
+
+em Dh
+
+Decoder (Recomme
+
+vi
+
+DTS-HD
+
+fy,
+
+WMA, V2
+
+ecomime
+
+em DMO Decoder ¢
+
+Compatibl] Default Pass-through Muxer
+
+WMA, Pro
+
+em DMO Decode
+
+ecomme
+
+Cllece1937 Fe Alternative Pass-through Muxer
+
+FFmpeg Pass-through Muxer
+
+WMA, Lossless
+
+erm Dh
+
+Decoder (
+
+ecomme
+
+vl
+
+Use only 4Q00HZ Tor DT sacs
+
+WMA, Voice
+
+em DMO Decode
+
+ecomme
+
+(_] Also consider 48000Hz for time c..,
+
+EVRC
+
+Default Decoder (Recommended:
+
+Vv
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:04 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de jo6/2026
+
+
+===== HALAMAN 140 =====
+PotPlayer ~
+
+Filter Management
+
+Information
+
+PotPlayer Built-in Codecs are just fine to play anything you need in the best way possible.So we do not recommend that you use
+
+external codecs unless absolutely necessary.in addition, external codecs can lead to various problems such as instability, quality loss
+
+etc,
+
+DirectShow: Filter List
+
+Source/ Splitter
+
+Video Decoder
+
+Audio Decoder
+
+MP3 Decoder DMO
+
+CL] Avil
+
+(_] MPEG1
+
+L_] MP1
+
+MPEG Audio Decoder
+
+C1 ASF
+
+L_] MPEG2
+
+L_] MP2
+
+MPEG Video Decoder
+
+L] Mkv
+
+L] XviD
+
+MP3
+
+Microsoft DTV-DVD Video Dec...
+
+L] MPEG
+
+L] Divx
+
+Mpegds Decoder DMO
+
+(_] MPEG2 PS
+
+L] H264
+
+L] LATM AAC
+
+WM\Video Decoder DMO
+
+C] MPEG2 TS
+
+C] aver
+
+CO] ac3
+
+ANI Splitter
+
+C] mpaymov
+
+C] H265
+
+C] EAC3DD +)
+
+MPEG-I Stream Splitter
+
+L] oGG/oGmM
+
+L_] HEVC
+
+[] TrueHD
+
+MPEG-2 Derultiplexer
+
+CT FLV
+
+C1 wey
+
+[_] MLP
+
+MPEG-2 Splitter
+
+L] MP3
+
+OC weve
+
+L_] DTS
+
+WMAudio Decoder DMO
+
+L] AAC
+
+L] WMVv3
+
+L] DVD LPCM
+
+WMAPro over S/PDIF DMO
+
+L] FLAC
+
+[J] vc-1
+
+_] Blu-ray LPCM
+
+WMV Screen decoder DMO
+
+L] WAVE
+
+[_] vP8
+
+[_] Vorbis
+
+WMSpeech Decoder DMO
+
+[_] vP9
+
+[_] FLAC
+
+Wave Parser
+
+L] WMV3 Image
+
+[_] WavPack
+
+—
+
+——
+
+miar
+
+a
+
+Add external filter...
+
+Add registered filter...
+
+Delete
+
+Filter information
+
+Ok
+
+Cancel
+
+00:00
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+—
+
+5:05 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+3)
+
+°
+
+“A ©) de
+
+0]
+
+12/16/2026
+
+
+===== HALAMAN 141 =====
+PotPlayer ~
+
+Filter Management
+
+Information
+
+Add Filter
+
+at you use
+
+PotPlayer Built-
+
+external codecsfac
+
+3 Parser Filter
+
+File Source (URL)
+
+MP
+
+EG-2 Splittegy. quality loss
+
+etc,
+
+File stream renderer
+
+MPEG-2 Video
+
+ACM Wrapper
+
+AEC
+
+File writer
+
+Mpeg4 Decode
+
+DirectShow: Filt AVI Decompre
+
+$sor
+
+Flanger
+
+Mpeg4 Decode
+
+MP3 Decog
+
+Av Draw
+
+Frame Rate Converter
+
+Mpeg43 Decod
+
+MPEG Aud
+
+AV] Mux
+
+Gargle
+
+Mpeg43 Decod
+
+I3DL2Reverb
+
+MPEG Vid
+
+Ml Splitter
+
+Mpegds Decod
+
+AVIVA File Source
+
+Infinite Pin Tee Filter
+
+Mpegd4s Decod
+
+Microsoft |
+
+BDA, MPEG2 Transport Information Filter
+
+Internal Script Cormmand Renderer
+
+MPEG-I Stream
+
+Mpeg4s D@ Chorus
+
+Line 21 Decoder
+
+Multi-file Parse
+
+WMVideo
+
+Closed Captions Analysis Filter
+
+Line 21 Decoder 2
+
+Null Renderer
+
+Microsoft DTV-DVD Video Decoder
+
+ANI Splitte Color Control
+
+Overlay Mixer
+
++)
+
+MPEG-I St
+
+Color Converter DMO
+
+Microsoft MPEG-2 Audio Encoder
+
+Overlay Mixer2
+
+Microsoft MPEG-2 Encoder
+
+MPEG-2 D
+
+Color Space Converter
+
+ParamEg
+
+Compressor
+
+Microsoft MPEG-2 Video Encoder
+
+Resampler DM
+
+MPEG-2 §
+
+Distortion
+
+MIDI Parser
+
+Resizer DMO
+
+WMAudio
+
+DV Muxer
+
+MJPEG Decompressor
+
+S4MI (CC) Pars
+
+WMA&Pro af DV Splitter
+
+MP3 Decoder DMO
+
+SampleGrabbe
+
+PCM
+
+DY Video Decoder
+
+MP3 Decoder DMO
+
+SBE2FileScan
+
+WMV Scre
+
+DVD Navigator
+
+MPEG Audio Decoder
+
+SBE2MediaTyp
+
+WMSpeec
+
+Echo
+
+MPEG Video Decoder
+
+Smart Tee
+
+Wave Pars
+
+Enhanced Video Renderer
+
+MPEG-2 Demultiplexer
+
+StreamBufferSi
+
+File Source (4sync.)
+
+MPEG-2 Sections and Tables
+
+StreamBufferSi
+
+red filter...
+
+OK
+
+Canc
+
+Ok
+
+Cancel
+
+00:00
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+—
+
+5:05 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+3)
+
+°
+
+“A ©) de
+
+0]
+
+12/16/2026
+
+
+===== HALAMAN 142 =====
+PotPlayer ~
+
+Open
+
+DAUM
+
+PotPlayer
+
+Search PotPlayer
+
+p
+
+=
+
+nd that you use
+
+New folder
+
+== >
+
+Organize ¥
+
+m @
+
+ability, quality loss
+
+A
+
+A
+
+Documents
+
+Name
+
+Date modified
+
+Type
+
+=
+
+Pictures
+
+ecoder
+
+AyiSynth
+
+14/2026 10:47
+
+File fol
+
+(This Pc
+
+Extension
+
+12;
+
+4/2026 1
+
+0:47
+
+File fol
+
+2
+
+History
+
+12
+
+4/2026 10:47
+
+File fol
+
+2
+
+= 3D Objects
+
+Html
+
+4/2026 10:47
+
+File fol
+
+(Desktop
+
+IconPack
+
+12
+
+4/2026 10:47
+
+File fol
+
+M AAC
+
+=| Documents
+
+Language
+
+4/2026 10:
+
+File fol
+
+gg Downloads
+
+Logos
+
+2610
+
+File fol
+
+(DD +)
+
+HD
+
+d Music
+
+Menus
+
+2610
+
+File fol
+
+=| Pictures
+
+Module
+
+26 10:48
+
+File fol
+
+@ videos
+
+PxShader
+
+2610
+
+File fol
+
+DLPCM
+
+Skins
+
+2610
+
+File fol
+
+— Windows Server
+
+ray LPCM
+
+UrlList
+
+2610
+
+File fol v
+
+WS
+
+¥v
+
+<
+
+>
+
+o> Network
+
+ck
+
+File name: DirectShow: Filters (*.dll,*.ax) v
+
+Cancel
+
+regi
+
+ed filter...
+
+Delete
+
+Filter information
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+=n
+
+5:05 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a @
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 143 =====
+PotPlayer ~
+
+Filter Management
+
+Filter
+
+Ar
+
+litter
+
+Video Decoder
+
+Audio Decode
+
+oO
+
+Information
+
+PotPlayer Built-in Codecs are just fine to play anything you need in the best way
+
+possible.So we do not recommend that you use external codecs unless absolutely
+
+necessary.ln addition, external codecs can lead to various problems such as instability,
+
+quality loss etc,
+
+Custom Filter Manager
+
+The filters that are specified here are considered on all presets,
+
+Ade
+
+tered filter
+
+Ad
+
+rnal filter...
+
+Delete
+
+Filter information
+
+u p
+
+Down
+
+Priority
+
+Block
+
+Prefer
+
+Set merit!
+
+Cancel
+
+00:00
+
+“«e@
+
+a
+
+>
+
+a
+
+K
+
+»
+
+00:00:00
+
+=Q
+
+=n
+
+5:05 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a fe
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 144 =====
+PotPlayer ~
+
+Filter Management
+
+Add Filter
+
+AC3 Parser Filter
+
+File Source (URL)
+
+MPEG-2 Splitte
+
+File stream renderer
+
+MPEG-2 Video
+
+ACM Wrapper
+
+AEC
+
+File writer
+
+Mpeg4 Decode
+
+AVI Decompressor
+
+Flanger
+
+Mpeg4 Decode
+
+Av Draw
+
+Frame Rate Converter
+
+Mpeg43 Decod
+
+AVI Mux
+
+Gargle
+
+Mpeg43 Decod
+
+I3DL2Reverb
+
+Ml Splitter
+
+Mpegds Decod
+
+AVIVA File Source
+
+Infinite Pin Tee Filter
+
+Mpegd4s Decod
+
+BDA, MPEG2 Transport Information Filter
+
+Internal Script Cormmand Renderer
+
+MPEG-I Stream
+
+Chorus
+
+Line 21 Decoder
+
+Multi-file Parse
+
+Closed Captions Analysis Filter
+
+Line 21 Decoder 2
+
+Null Renderer
+
+Color Control
+
+Microsoft DTV-DVD Video Decoder
+
+Overlay Mixer
+
+Color Converter DMO
+
+Microsoft MPEG-2 Audio Encoder
+
+Overlay Mixer2
+
+Microsoft MPEG-2 Encoder
+
+Color Space Converter
+
+ParamEg
+
+Compressor
+
+Microsoft MPEG-2 Video Encoder
+
+Resampler DMQ
+
+Distortion
+
+MIDI Parser
+
+Resizer DMO
+
+DV Muxer
+
+MJPEG Decompressor
+
+SAMI (CC) Pars
+
+DV Splitter
+
+MP3 Decoder DMO
+
+SampleGrabbe
+
+DY Video Decoder
+
+MP3 Decoder DMO
+
+SBE2FileScan
+
+DVD Navigator
+
+MPEG Audio Decoder
+
+SBE2MediaTyp
+
+Echo
+
+MPEG Video Decoder
+
+Smart Tee
+
+Enhanced Video Renderer
+
+MPEG-2 Demultiplexer
+
+StreamBufferSi
+
+File Source (4sync.)
+
+MPEG-2 Sections and Tables
+
+StreamBufferSi
+
+Ok
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+5:05 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl Ye so16/2026
+
+
+===== HALAMAN 145 =====
+PotPlayer ~
+
+Open
+
+2
+
+a
+
+T
+
+DAUM
+
+PotPlayer
+
+Search PotPlayer
+
+Organize v
+
+New folder
+
+-- v
+
+m @
+
+z=)
+
+rt
+
+Documents
+
+A
+
+Name
+
+Date modified
+
+Type
+
+|
+
+Pictures
+
+2/14;
+
+1 10:47
+
+File fol
+
+AyiSynth
+
+Extension
+
+12/14
+
+26 10:4
+
+File fol
+
+OS This Pc
+
+12/14;
+
+26 10:4
+
+File fol
+
+SB 3D Objects
+
+History
+
+Htrnl
+
+12/14
+
+26 10:4
+
+File fol
+
+(Desktop
+
+IconPack
+
+12/14;
+
+26 10:47
+
+File fol
+
+Documents
+
+12
+
+26 10:47
+
+File fol
+
+Language
+
+4b Downloads
+
+Logos
+
+12
+
+1 10:4
+
+File fol
+
+}
+
+Music
+
+Menus
+
+12/14
+
+1 10:47
+
+File fol
+
+=
+
+Pictures
+
+Module
+
+12
+
+1 10:4
+
+File fol
+
+PxShader
+
+12
+
+1 10:4
+
+File fol
+
+Bg Videos
+
+Skins
+
+12
+
+1 10:47
+
+File fol
+
+Windows Server
+
+UrlList
+
+12;
+
+4;
+
+26 10:47...
+
+File fol v
+
+o® Network
+
+sd
+
+<
+
+>
+
+File name: DirectShow Filters (*.dll,".ax)
+
+Cancel
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+=n
+
+5:05 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a @
+
+“A Fl Ye so16/2026
+
+

@@ -1,0 +1,202 @@
+===== HALAMAN 001 =====
+PotPlayer v
+
+~~ mB xX
+
+4
+
+5
+
+Ooo O88
+
+=
+
+-
+
+00:00:00 / 00:00:00
+
+a *
+
+Pty
+
+6:31PM
+
+_m
+
+(ss
+
+A 2 de sope2026
+
+
+===== HALAMAN 002 =====
+PotPlayer v
+
+~~ mB xX
+
+a
+
+S32
+
+Ooo O88
+
+=
+
+-
+
+00:00:00 / 00:00:00
+
+a *
+
+Pty
+
+6:31PM
+
+_m
+
+(ss
+
+A 2 de sope2026
+
+
+===== HALAMAN 003 =====
+PotPlayer v
+
+~~ mB xX
+
+a
+
+_i
+
+Ooo O88
+
+=
+
+-
+
+00:00:00 / 00:00:00
+
+a *
+
+Pty
+
+6:31PM
+
+_m
+
+(ss
+
+A 2 de sope2026
+
+
+===== HALAMAN 004 =====
+PotPlayer ~
+
+Window Size Control
+
+Window Size Definition (Relative to De
+
+top size)
+
+%
+
+Default
+
+Alt+1; | 30 :
+
+~
+
+of
+
+Altea: | 45
+
+45
+
+te
+
+Default
+
+60
+
+~
+
+%
+
+Alt+3: |
+
+Default
+
+~
+
+%
+
+Default
+
+Alt+4: | 75
+
+Window Size Limitation
+
+This feature makes it possible to auto adjust the window size compared to the desktop
+
+size to prevent from too large or small window sizes on playback start, Please note that
+
+the default window size setting affects the working of this feature.
+
+On playback start, when 2x window width
+
+O
+
+40
+
+% - is smaller than # of desktop width
+
+O
+
+90
+
+% - is larger than # of desktop width
+
+Change to 2% Size:
+
+90
+
+Y(desktop size)
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+6:31 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a fe
+
+A Fl de so6/2026
+
+

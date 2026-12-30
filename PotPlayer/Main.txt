@@ -1,0 +1,8022 @@
+===== HALAMAN 001 =====
+sos xX
+
+oO PotPlayer
+
+—
+
+a
+
+——
+
+———
+
+ee
+
+——
+
+————e
+
+OS GE
+
+are
+
+are
+
+=
+
++ ——=4
+
+2
+
+00:00:00 | oo:0000
+
+=Q
+
+=
+
+10:11 AM
+
+= 2
+
+Bi
+
+se
+
+=.
+
+A 2 Ye pney200
+
+
+===== HALAMAN 002 =====
+PotPlayer ~
+
+~~ Ss xX
+
+Navigate
+
+F3
+
+© PotPlayer
+
+Oo Oo Of
+
+Ci ————- 6
+
+—
+
+2
+
+—
+
+00:00:00 / 00:00:00
+
+=Q
+
+SG *
+
+om
+
+10:25 AM
+
+|
+
+cj
+
+se
+
+A 2 48 yon6y2008
+
+
+===== HALAMAN 003 =====
+PotPlayer ~
+
+MV
+
+At.
+
+it
+
+—
+
+fal
+
+1
+
+[Erai-raws] Black Clover 2nd Season - 11 [1080p CR WEBRip HEVC AAC)[MultiSub][78166B93],mky
+
+; =
+
+Do not use
+
+Load Subtitle..,
+
+Alt+0
+
+Always use
+
+Add Subtitle...
+
+Use when source subs are in specified lang{s}
+
+Combine Subtitle...
+
+Use when source subs are in English language
+
+Alt+L
+
+Use when source subs are notin specified lang{s)
+
+Cycle Subtitle
+
+Off
+
+Show translation only
+
+“ASS - English, CR_English <Default>
+
+Show translation at the top of source subs
+
+“ASS - Portuguese, CR_Portuquese(Brazil}
+
+Show translation at the bottom of source subs
+
+“ASS - Spanish, CR_Spanish(Latin_America)
+
+Bing translate
+
+*ASS - Spanish, CR_Spanish
+
+Deepl translate
+
+*ASS - Arabic, CR-Arabic
+
+Google translate
+
+“ASS - French, CR_French
+
+Libre Translate
+
+*ASS - German, CR_German
+
+rv
+
+LM Studio translate
+
+*ASS - Italian, CR_Italian
+
+»,
+
+>
+
+?
+
+Y,
+
+Ou
+
+an
+
+Naver papago translate(NMT)
+
+“ASS - Russian, CR_Russian
+
+\
+
+a
+
+~\
+
+»
+
+4
+
+es
+
+-
+
+VYandex translate
+
+“ASS - Polish, CR_Polish
+
+Source Language
+
+2nd Subtitle
+
+Translation Language
+
+Swap primary and secondary subtitles
+
+Online Subtitle Translation Settings
+
+Subtitle Translation
+
+—s-
+
+Charset
+
+>
+
+>
+
+a
+
+i
+
+>
+
+=
+
+a”
+
+j
+
+tJ
+
+3
+
+=
+
+00:06:40 / O0;23:4
+
+a
+
+a
+
+Tr
+
+12:28 AM
+
+2s
+
+fe)
+
+oy
+
+e
+
+i
+
+“~ Fel Ye 19/19/2026
+
+
+===== HALAMAN 004 =====
+PotPlayer ~
+
+4}
+
+i
+
+—
+
+.
+
+[Erai-raws] Black Clover 2nd Season - 11 [1080p CR WEBRip HEVC AAC)[MultiSub][78166B93],mky
+
+Load Subtitle..,
+
+Alt+0
+
+Add Subtitle...
+
+Combine Subtitle...
+
+Load Subtitle...
+
+Alt+L
+
+Cycle Subtitle
+
+Off
+
+Cycle 2nd Subtitle
+
+Ctrl +Alt+L
+
+“ASS - English, CR_English <Default>
+
+Off
+
+“ASS - Portuguese, CR_Portuquese(Brazil)
+
+“ASS - English, CR_English <Default>
+
+“ASS - Spanish, CR_Spanish(Latin_America)
+
+“ASS - Portuguese, CR_Portuguese(Brazil)
+
+*ASS - Spanish, CR_Spanish
+
+“ASS - Spanish, CR_Spanish(Latin America)
+
+|
+
+*ASS - Spanish, CR_Spanish
+
+*ASS - Arabic, CR-Arabic
+
+“ASS - Arabic, CR_4Srabic
+
+“ASS - French, CR_French
+
+*ASS - French, CR_French
+
+*ASS - German, CR_German
+
+f
+
+ee
+
+*ASS - Italian, CR_Italian
+
+“ASS - German, CR_German
+
+OU}
+
+anno
+
+“ASS - Russian, CR_Russian
+
+‘\
+
+>. os
+
+“ASS - Italian, CR_Italian
+
+“ASS - Polish, CR_Polish
+
+“ASS - Russian, CR_Russian
+
+*
+
+A
+
+- Polish, CR_Polish
+
+2nd Subtitle
+
+Swap primary and secondary subtitles
+
+Subtitle Translation
+
+vs
+
+—o
+
+Charset
+
+>
+
+>
+
+a
+
+i
+
+>
+
+=
+
+a”
+
+4
+
+=
+
+00:06:40 |
+
+re
+
+>
+
+—
+
+a
+
+Tr
+
+12:29 AM
+
+2s
+
+fe)
+
+=|
+
+oy
+
+e
+
+rs
+
+“ Fel Se y2/19/2026
+
+
+===== HALAMAN 005 =====
+4}
+
+es
+
+PotPlayer ~
+
+i
+
+[Erai-raws] Black Clover 2nd Season - 11 [1080p CR WEBRip HEVC AAC)[MultiSub][78166B93],mky
+
+—
+
+=
+
+—-
+
+o
+
+Default (Recommended) - Latin | (1252)
+
+Latin | (1252)
+
+Korean (949)
+
+Korean - Johab (1361)
+
+Simplified Chinese GBK (936)
+
+Traditional Chinese Big5 (950)
+
+Japanese Shift-JIS (932)
+
+Thai (874)
+
+Central Europe (1250)
+
+Cyrillic (1251)
+
+Greek (1253)
+
+1
+
+Turkish (1254)
+
+Hebrew (1255)
+
+-~
+
+=<
+
+Arabic (1256)
+
+Baltic (1257)
+
+YU
+
+Ou
+
+Fannoy
+
+me:
+
+flashback italics
+
+Leese
+
+4
+
+a
+
+Ou —
+
+Default
+
+2nd Subtitle
+
+Ep Title
+
+flashback
+
+Swap primary and secondary subtitles
+
+main
+
+Subtitle Translation
+
+vs
+
+—o
+
+italics
+
+Charset
+
+an
+
+=
+
+>
+
+a
+
+i
+
+>
+
+=
+
+00:06:40
+
+tJ
+
+a
+
++o
+
+a «
+
+Tr
+
+12:29 AM
+
+2s
+
+fe)
+
+=|
+
+oy
+
+e
+
+rs
+
+“ Fel Se y2/19/2026
+
+
+===== HALAMAN 006 =====
+4}
+
+es
+
+PotPlayer ~
+
+i
+
+[Erai-raws] Black Clover 2nd Season - 11 [1080p CR WEBRip HEVC AAC)[MultiSub][78166B93],mky
+
+—
+
+=
+
+—-
+
+® Default (Recommended)
+
+Latin
+
+|
+
+|
+
+(1
+
+é
+
+252 }
+
+Latin | (1252)
+
+Korean (949)
+
+Korean - Johab (1367)
+
+Simplified Chinese GBK (936)
+
+Traditional Chinese Big5 (950)
+
+Japanese Shift-JIS (932)
+
+Thai (874)
+
+Central Europe (1250)
+
+Cyrillic 1251}
+
+1
+
+Greek (1253)
+
+Turkish (1254)
+
+-~
+
+=<
+
+Hebrew (1255)
+
+Arabic (1256)
+
+YU
+
+Ou
+
+Fannoy
+
+me:
+
+flashback italics
+
+Baltic (1257)
+
+Ou ——
+
+Default
+
+Viet Nam (1258)
+
+znd Subtitle
+
+Ep Title
+
+flashback
+
+Swap primary and secondary subtitles
+
+main
+
+Subtitle Translation
+
+vs
+
+—o
+
+italics
+
+Charset
+
+an
+
+=
+
+>
+
+a
+
+i
+
+>
+
+=
+
+00:06:40
+
+tJ
+
+a
+
++o
+
+a «
+
+Tr
+
+12:29 AM
+
+2s
+
+fe)
+
+=|
+
+oy
+
+e
+
+rs
+
+“ Fel Se y2/19/2026
+
+
+===== HALAMAN 007 =====
+4}
+
+es
+
+PotPlayer ~
+
+i
+
+[Erai-raws] Black Clover 2nd Season - 11 [1080p CR WEBRip HEVC AAC)[MultiSub][78166B93],mky
+
+—
+
+=
+
+—-
+
+Load Subtitle..,
+
+Alt+O
+
+Default (Recomm
+
+1
+
+vend
+
+ended)
+
+ed) -
+
+Latin | (1252)
+
+Latin | (1252)
+
+Korean (949)
+
+Korean - Johab (1361)
+
+Simplified Chinese GBK (936)
+
+Traditional Chinese Big (950)
+
+Japanese Shift-IIS (932)
+
+Thai (874)
+
+Central Europe (1250)
+
+1
+
+Cyrillic (1251)
+
+Greek (1253)
+
+-~
+
+=<
+
+Turkish (1254)
+
+Hebrew (1255)
+
+YU
+
+Ou
+
+Fannoy
+
+me:
+
+flashback italics
+
+Arabic (1256)
+
+Ou ——
+
+Default
+
+Baltic (1257)
+
+Ep Title
+
+Viet Nam (1258)
+
+flashback
+
+Swap -pnmary and secondary subtitles
+
+main
+
+Subtitle Translation
+
+vs
+
+—o
+
+italics
+
+Charset
+
+an
+
+=
+
+>
+
+a
+
+i
+
+>
+
+=
+
+00:06:40
+
+tJ
+
+a
+
++o
+
+a «
+
+Tr
+
+12:29 AM
+
+2s
+
+fe)
+
+=|
+
+oy
+
+e
+
+rs
+
+“ Fel Se y2/19/2026
+
+
+===== HALAMAN 008 =====
+4}
+
+es
+
+PotPlayer ~
+
+i
+
+[Erai-raws] Black Clover 2nd Season - 11 [1080p CR WEBRip HEVC AAC)[MultiSub][78166B93],mky
+
+—
+
+=
+
+—-
+
+Load Subtitle..,
+
+Alt+0
+
+Add Subtitle...
+
+Default (Recommended) - Latin
+
+1252)
+
+Latin | (1252)
+
+Korean (949)
+
+Korean - Johab (1361)
+
+Simplified Chinese GBK (936)
+
+Traditional Chinese BigS (950)
+
+Japanese Shift-JIS (932)
+
+Thai (874)
+
+1
+
+Central Europe (1250)
+
+Cyrillic (1251)
+
+-~
+
+=<
+
+Greek (1253)
+
+Turkish (1254)
+
+YU
+
+Ou
+
+Fannoy
+
+me:
+
+flashback italics
+
+Hebrew (1255)
+
+Ou ——
+
+Default
+
+Arabic (1256)
+
+Ep Title
+
+Baltic (1257)
+
+flashback
+
+Viet Nam (1258)
+
+main
+
+Subtitle Translation
+
+vs
+
+—o
+
+italics
+
+Charset
+
+an
+
+=
+
+>
+
+a
+
+i
+
+>
+
+=
+
+00:06:40
+
+tJ
+
+a
+
++o
+
+a «
+
+Tr
+
+12:29 AM
+
+2s
+
+fe)
+
+=|
+
+oy
+
+e
+
+rs
+
+“ Fel Se y2/19/2026
+
+
+===== HALAMAN 009 =====
+4}
+
+es
+
+PotPlayer ~
+
+i
+
+[Erai-raws] Black Clover 2nd Season - 11 [1080p CR WEBRip HEVC AAC)[MultiSub][78166B93],mky
+
+—
+
+=
+
+—-
+
+Load Subtitle..,
+
+Alt+0
+
+Add Subtitle...
+
+Combine Subtitle...
+
+Default (Recommended) - Latin | (1252)
+
+Latin | (12523
+
+Korean (949)
+
+Korean - Johab (1361)
+
+Simplified Chinese GBK (936)
+
+Traditional Chinese Big5 (950)
+
+Japanese Shift-JIS (932)
+
+Thai (874)
+
+Central Europe (1250)
+
+-~
+
+=<
+
+Cyrillic (1251)
+
+Greek (1253)
+
+YU
+
+Ou
+
+Fannoy
+
+me:
+
+flashback italics
+
+Turkish (1254)
+
+Ou ——
+
+Default
+
+Hebrew (1255)
+
+Ep Title
+
+Arabic (1256)
+
+flashback
+
+Baltic (1257)
+
+main
+
+Viet Narn (1258)
+
+me
+
+—o
+
+italics
+
+Charset
+
+an
+
+=
+
+>
+
+a
+
+i
+
+>
+
+=
+
+00:06:40
+
+tJ
+
+a
+
++o
+
+a «
+
+Tr
+
+12:29 AM
+
+2s
+
+fe)
+
+=|
+
+oy
+
+e
+
+rs
+
+“ Fel Se y2/19/2026
+
+
+===== HALAMAN 010 =====
+4}
+
+es
+
+PotPlayer ~
+
+i
+
+[Erai-raws] Black Clover 2nd Season - 11 [1080p CR WEBRip HEVC AAC)[MultiSub][78166B93],mky
+
+—
+
+=
+
+—-
+
+Load Subtitle..,
+
+Alt+0
+
+Add Subtitle...
+
+Combine Subtitle...
+
+o
+
+iat. Chea
+
+wit
+
+Default (Recormmended) - Latin | (1252)
+
+Latin | (1252)
+
+Korean (949)
+
+Korean - Johab (1367)
+
+Simplified Chinese GBK (936)
+
+Traditional Chinese Big5 (950)
+
+Japanese Shift-JIS (932)
+
+Thai (874)
+
+-~
+
+=<
+
+Central Europe (1250)
+
+Cyrillic 1251}
+
+YU
+
+Ou
+
+Fannoy
+
+me:
+
+flashback italics
+
+Greek (1253)
+
+Ou ——
+
+Default
+
+Turkish (1254)
+
+Ep Title
+
+Hebrew: (1255)
+
+flashback
+
+Arabic (1256)
+
+main
+
+Baltic (1257)
+
+me
+
+—o
+
+italics
+
+Wiet Narn (1258)
+
+an
+
+=
+
+>
+
+a
+
+i
+
+>
+
+=
+
+00:06:40
+
+tJ
+
+a
+
++o
+
+as
+
+Tr
+
+12:29 AM
+
+2s
+
+fe)
+
+=|
+
+oy
+
+e
+
+rs
+
+“ Fel Se y2/19/2026
+
+
+===== HALAMAN 011 =====
+4}
+
+es
+
+PotPlayer ~
+
+i
+
+[Erai-raws] Black Clover 2nd Season - 11 [1080p CR WEBRip HEVC AAC)[MultiSub][78166B93],mky
+
+—
+
+ey
+
+=
+
+bi
+
+Disable 360° Video Mode
+
+.
+
+Always Enable 360° Video Mode
+
+Auto enable 360° Video Mode
+
+Vi _
+
+Auto-select
+
+Equirectangular
+
+You
+
+Fannoy
+
+me:
+
+US tt
+
+Dual Fisheye
+
+— |
+
+Cubemap
+
+Equi-Angular Cubemap 3x2 (Mono 2D)
+
+Equi-Angular Cubemap 2x3 (Stereo 3D)
+
+—o
+
+Display 4x90" camera angles (front/left/right/rear)
+
+Limit to 180°
+
+a”
+
+>
+
+a
+
+i
+
+>
+
+=
+
+00:06:40
+
+Treat 18y
+
+Tr
+
+12:30 AM
+
+7m
+
+fe)
+
+=|
+
+oy
+
+e
+
+rs
+
+“ Fel Se jo/19/2026
+
+
+===== HALAMAN 012 =====
+At:
+
+.
+
+PotPlayer ~
+
+MV
+
+it
+
+[Erai-raws] Black Clover 2nd Season - 11 [1080p CR WEBRip HEVC AAC)[MultiSub][78166B93],mky
+
+—
+
+; ed
+
+Use Built-in H.264 MVC 3D Video Decoder
+
+n
+
+— ee
+
+Individual
+
+te
+
+(Sid
+
+e by
+
+Side)
+
+MVC 3D Transfer Mode
+
+Synthesized View: TAB at full resolution
+
+Disable 3D Video Mode
+
+Synthesized View; TAB at half resolution
+
+Enable 3D Video Mode
+
+Synthesized Views SBS at full resolution
+
+Auto enable 3D Video Mode
+
+Synthesized Views SBS at half resolution
+
+3D Video Input (Source) : SBS (Side by Side)
+
+3D Video Input (Source); TAB (Top and Bottom)
+
+3D Video Input (Source) ; Original Image
+
+Full resolution
+
+Swap left/right images
+
+Flip the left or right image horizontally
+
+Auto detect 3D input format
+
+a
+
+,
+
+7, =
+
+a
+
+3D Video Output (Screen)
+
+\
+
+—
+
+~
+
+OU}
+
+ann
+
+e
+
+Oy
+
+me:
+
+Stereo 3D Subtitle Mode
+
+\
+
+Ss
+
+Default Right/Bottom Image Position
+
+Move Right/Bottorn Image Up
+
+Move Right/Bottom Image Down
+
+Move Right/Bottom Image Left
+
+—e
+
+Move Right/Bottom Image Right
+
+a”
+
+>
+
+a
+
+i
+
+>
+
+=
+
+00:06:40 / 00:23:
+
+3D Video Mode Settings...
+
+Tr
+
+12:30 AM
+
+2s
+
+fe)
+
+=|
+
+oy
+
+e
+
+rs
+
+“ Fel Se jo/19/2026
+
+
+===== HALAMAN 013 =====
+es}
+
+=|
+
+PotPlayer ~
+
+MKY¥
+
+[Erai-raws] Black Clover 2nd Season - 11 [1080p CR WEBRip HEVC AAC)[MultiSub][78166B93],mky
+
+co]
+
+—_
+
+x
+
+SBS (Side by Side)
+
+TAB (Top and Bottom)
+
+3D to 2D (Left or Top Image)
+
+3D to 2D (Right or Bottom Image)
+
+Row Interleave
+
+Column Interleave
+
+Anaglyph Red/Cyan Gray
+
+Anaglyph Red/Cyan Half Colored
+
+‘ =
+
+Anaglyph Red/Cyan Colored
+
+Use Built-in H.264 MVC 3D Video Decoder
+
+Anaglyph Red/Cyan Dubois
+
+MVC 3D Transfer Mode
+
+Anaglyph Green/Magenta Gray
+
+Anaglyph Green/Magenta Half colored
+
+Disable 3D Video Mode
+
+Anaglyph Green/Magenta Colored
+
+Enable 3D Video Mode
+
+Anaglyph Green/Magenta Dubois
+
+Auto enable 3D Video Mode
+
+Anaglyph Yellow/Blue Gray
+
+3D Video Input (Source) ; SBS (Side by Side}
+
+Anaglyph Yellow/Blue Half Colored
+
+3D Video Input (Source); TAB (Top and Bottom)
+
+Anaglyph Yellow/Blue Colored
+
+3D Video Input (Source) ; Original Image
+
+Anaglyph Yellow/Blue Dubois
+
+Full resolution
+
+Anaglyph Red/Blue Gray
+
+Swap left/right images
+
+Anaglyph Red/Green Gray
+
+Flip the left or right image horizontally
+
+Shutter Glasses (Page Flipping)
+
+NVIDIA 3D Vision
+
+Auto detect 3D input format
+
+Stereoscopic 3D (Windows 8 Native 3D)
+
+3D Video Output (Screen)
+
+Yo
+
+Hive
+
+Stereo 3D Subtitle Mode
+
+FANN y
+
+—
+
+=!
+
+Default Right/Bottom Image Position
+
+Move Right/Bottorn Image Up
+
+Move Right/Bottom Image Down
+
+Move Right/Bottom Image Left
+
+eB
+
+=)
+
+Move Right/Bottom Image Right
+
+a”
+
+j
+
+>
+
+a
+
+i
+
+>
+
+=
+
+00:06:40 | 00;23:49
+
+H
+
+“5
+
+3D Video Mode Settings...
+
+ar)
+
+12:31 AM
+
+2s
+
+fe)
+
+oy
+
+od
+
+i
+
+“Fl te 19/19/2026
+
+
+===== HALAMAN 014 =====
+PotPlayer ~
+
+4}
+
+i
+
+—
+
+.
+
+[Erai-raws] Black Clover 2nd Season - 11 [1080p CR WEBRip HEVC AAC)[MultiSub][78166B93],mky
+
+Use Built-in H.264 MVC 3D Video Decoder
+
+MVC 3D Transfer Mode
+
+Disable
+
+Disable 3D Video Mode
+
+Enable ; SBS (Side by Side}
+
+Enable 3D Video Mode
+
+Enable ; TAB (Top and Bottorn)
+
+Auto enable 3D Video Mode
+
+Scale subtitles after output
+
+3D Video Input (Source) : SBS (Side by Side)
+
+Scale subtitles before output
+
+3D Video Input (Source); TAB (Top and Bottom)
+
+I
+
+Up
+
+3D Video Input (Source) ; Original Image
+
+Full resolution
+
+|
+
+Swap left/right images
+
+Right
+
+Flip the left or right image horizontally
+
+Default P
+
+Hor
+
+Auto detect 3D input format
+
+f
+
+ee
+
+Auto det
+
+et
+
+e
+
+3
+
+rmine 3D subtitle mod
+
+{
+
+18
+
+3D Video Output (Screen)
+
+OU}
+
+anno
+
+‘\
+
+>. os
+
+3D Subtitle Settings...
+
+Stereo 3D Subtitle Mode
+
+Default Right/Bottom Image Position
+
+lr
+
+Move Right/Bottom Image Up
+
+Move Right/Baottom Image Down
+
+Move Right/Bottom Image Left
+
+—o
+
+Move Right/Bottom Image Right
+
+>
+
+a
+
+i
+
+>
+
+=
+
+a”
+
+00:06:40 |
+
+3D Video Mode Settings...
+
+Tr
+
+12:31 AM
+
+2s
+
+fe)
+
+=|
+
+oy
+
+e
+
+rs
+
+“ Fel Se jo719/2026
+
+
+===== HALAMAN 015 =====
+PotPlayer ~
+
+hAl
+
+¥il
+
+v
+
+—
+
+taal
+
+[Erai-raws] Black Clover 2nd Season - 11 [1080p CR WEBRip HEVC AAC)[MultiSub][78166B93],mky
+
+; ed
+
+ee
+
+Control Panel
+
+=
+
+=
+
+x
+
+o
+
+Audio
+
+ubtitle
+
+Playba
+
+Techno
+
+¥
+
+Preset
+
+¥OL
+
+a
+
+7, =
+
+a
+
+Equalizer
+
+,
+
+OU}
+
+ann
+
+me:
+
+60
+
+To
+
+3
+
+600
+
+K
+
+3K
+
+6K
+
+jek
+
+HK
+
+16K
+
+MST Wet
+
+\
+
+\
+
+—
+
+~
+
+Ss
+
+4
+
+e
+
+Oy
+
+Tt
+
+—e
+
+t
+
+s- i -
+
+>
+
+a
+
+i
+
+>
+
+=
+
+a”
+
+3
+
+00:06:40 / 00:23:
+
+re
+
+>
+
+=
+
+Tr
+
+12:32 AM
+
+2s
+
+fe)
+
+=|
+
+oy
+
+“
+
+rs
+
+“ Fel Se yo719/2026
+
+
+===== HALAMAN 016 =====
+taal
+
+PotPlayer ~
+
+Mk
+
+¥
+
+[Erai-raws] Black Clover 2nd Season - 11 [1080p CR WEBRip HEVC AAC)[MultiSub][78166B93],mky
+
+—
+
+; ed
+
+ee
+
+Control Panel
+
+=
+
+x
+
+oc
+
+Video
+
+ubtitle
+
+Pidyba
+
+wh
+
+a
+
+7, =
+
+Brightness 6)
+
+Default
+
+,
+
+a
+
+Contrast nn
+
+Default
+
+\
+
+\
+
+—
+
+~
+
+OU}
+
+ann
+
+e
+
+Oy
+
+me:
+
+Ss
+
+Saturation ee
+
+Default
+
+Color ne
+
+Default
+
+Soften
+
+® Sharpen
+
+Deblock
+
+t
+
+—e
+
+s- i -
+
+>
+
+a
+
+i
+
+>
+
+=
+
+a”
+
+00:06:40 / 00:23:
+
+re
+
+3
+
+>
+
+Tr
+
+12:32 AM
+
+2s
+
+fe)
+
+=|
+
+oy
+
+rs
+
+“
+
+“ Fel Se yo719/2026
+
+
+===== HALAMAN 017 =====
+PotPlayer ~
+
+hAl
+
+¥il
+
+v
+
+—
+
+taal
+
+[Erai-raws] Black Clover 2nd Season - 11 [1080p CR WEBRip HEVC AAC)[MultiSub][78166B93],mky
+
+; ed
+
+ee
+
+Control Panel
+
+=
+
+=
+
+x
+
+o
+
+oc
+
+Subtitle
+
+Playba
+
+vr
+
+-
+
+a
+
+7, =
+
+a
+
+Font
+
+Segoe Ul
+
+18
+
+~
+
+,
+
+OU}
+
+ann
+
+me:
+
+\
+
+\
+
+—
+
+~
+
+Ss
+
+4
+
+e
+
+Oy
+
+Position
+
+AUp
+
+¥FDown Weft — Right
+
+Sync
+
+Slower
+
+Faster
+
+Default
+
+—e
+
+t
+
+s- i -
+
+>
+
+a
+
+i
+
+>
+
+=
+
+a”
+
+3
+
+00:06:40 / 00:23:
+
+re
+
+>
+
+=
+
+Tr
+
+12:32 AM
+
+2s
+
+fe)
+
+=|
+
+oy
+
+“
+
+rs
+
+“ Fel Se yo719/2026
+
+
+===== HALAMAN 018 =====
+PotPlayer ~
+
+hAl
+
+¥il
+
+v
+
+—
+
+taal
+
+[Erai-raws] Black Clover 2nd Season - 11 [1080p CR WEBRip HEVC AAC)[MultiSub][78166B93],mky
+
+; ed
+
+ee
+
+Control Panel
+
+=
+
+=
+
+bea
+
+oc
+
+ubtitle
+
+Playback
+
+.
+
+Seek
+
+“4
+
+4
+
+>
+
+»
+
+a
+
+7, =
+
+a
+
+,
+
+OU}
+
+ann
+
+me:
+
+\
+
+\
+
+—
+
+~
+
+Ss
+
+4
+
+e
+
+Oy
+
+-
+
+Speed
+
+Slower
+
+Faster
+
+Default
+
+&-B 00:00:00 4
+
+~ 0000.00 B
+
+Undo
+
+—®
+
+t
+
+s- i -
+
+>
+
+a
+
+i
+
+>
+
+=
+
+a”
+
+3
+
+00:06:40 / 00:23:
+
+re
+
+>
+
+=
+
+Tr
+
+12:32 AM
+
+2s
+
+fe)
+
+=|
+
+oy
+
+“
+
+rs
+
+“ Fel Se yo719/2026
+
+
+===== HALAMAN 019 =====
+PS .
+
+hans
+
+) G WedDec 16, 03:14
+
+SS secant. Wes System eB EN
+
+Tai
+
+en
+
+EE eeeeeeeeeeeEeeeeeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeeee—e——e——eeeeeeeeeee
+
+oO PotPlayer
+
+SSS SS SSS
+
+ses off
+
+00:00:00 / 90;00,00
+
+2 B
+
+raat
+
+10:14 AM
+
+oy
+
+TT
+
+~ Fl Ie sa16/2026
+
+-
+
+a |
+
+un Menu @ MENDERITASAMPE... BB [plaintext2222.txt (BO... @ [Remmina Remote De... @ Quick Connect
+
+rz: |
+
+
+===== HALAMAN 020 =====
+., =. —-- nn of
+
+MN
+
+ee
+
+i
+
+) G WedDec 16, 03:14
+
+SS secant. Wes System eB EN
+
+Tai
+
+en
+
+EE eeeeeeeeeeeEeeeeeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeeee—e——e——eeeeeeeeeee
+
+oO PotPlayer
+
+nee Mx
+
+00:00:00 / 90;00,00
+
+2 B
+
+raat
+
+10:14 AM
+
+oy
+
+-
+
+TT
+
+~ Fl Ie sa16/2026
+
+a |
+
+un Menu @ MENDERITASAMPE... BB [plaintext2222.txt (BO... @ [Remmina Remote De... @ Quick Connect
+
+rz: |
+
+
+===== HALAMAN 021 =====
+( Applications Places System i a EB J
+
+il
+
+CD) a WS Wed Dec 16, 03:14
+
+eee
+
+Quick Connect
+
+e
+
+.
+
+® Quick Connect x
+
+fi
+
+na
+
+LJ
+
+Pr.
+
+Ld
+
+—
+
+—
+
+—
+
+ee |
+
+LYJ
+
+ra
+
+gu
+
+—
+
+—
+
+—
+
+Cs
+
+&,
+
+oO
+
+00:00
+
+kbps
+
+khe
+
+00:00
+
+a ae
+
+>
+
+a
+
+i
+
+>
+
+2
+
+00:00:00 / o0;00;00
+
+a GB
+
+10:14 AM
+
+os
+
+p
+
+Bi
+
+as @
+
+A 2 de sope206
+
+c. Menu
+
+@ MENDERITASAMPE ...
+
+EB ([plaintext2222.txt (BO... @ [Remmina Remote De... @ Quick Connect
+
+ia
+
+
+===== HALAMAN 022 =====
+( Applications Places System i je EB J
+
+dls |
+
+CD) a {Wed Dec 16, 03:14
+
+eee
+
+Quick Connect
+
+e
+
+.
+
+® Quick Connect x
+
+fi
+
+nn
+
+LJ
+
+Pr.
+
+Ld
+
+—
+
+—
+
+—
+
+ee |
+
+LYJ
+
+ra
+
+gu
+
+—
+
+—
+
+—
+
+CS
+
+2,
+
+ao
+
+00:00
+
+kbps
+
+khz
+
+00:00
+
+eee
+
+>
+
+a
+
+i
+
+>
+
+2
+
+00:00:00 / 90;00;00
+
+a =
+
+10:14 AM
+
+cs
+
+p
+
+Bi
+
+a fe
+
+|
+
+“Fe de so6/2026
+
+c. Menu
+
+@ MENDERITASAMPE ...
+
+EB ([plaintext2222.txt (BO... @ [Remmina Remote De... @ Quick Connect
+
+ia
+
+
+===== HALAMAN 023 =====
+( Applications Places System i a EB J
+
+a
+
+CD) a WS Wed Dec 16, 03:14
+
+eee
+
+Quick Connect
+
+e
+
+.
+
+® Quick Connect x
+
+fi
+
+na
+
+LJ
+
+Pr.
+
+Ld
+
+—
+
+—
+
+—
+
+ee |
+
+LYJ
+
+ra
+
+gu
+
+—
+
+—
+
+—
+
+Cs
+
+&,
+
+oO
+
+00:00
+
+kbps
+
+khe
+
+00:00
+
+=
+
+>
+
+a
+
+i
+
+>
+
+2
+
+00:00:00 / o0;00;00
+
+a GB
+
+10:14 AM
+
+os
+
+p
+
+Bi
+
+as @
+
+A 2 de sope206
+
+c. Menu
+
+@ MENDERITASAMPE ...
+
+EB ([plaintext2222.txt (BO... @ [Remmina Remote De... @ Quick Connect
+
+ia
+
+
+===== HALAMAN 024 =====
+( Applications Places System i a EB J
+
+inks
+
+CD) a WS Wed Dec 16, 03:14
+
+eee
+
+Quick Connect
+
+e
+
+.
+
+® Quick Connect x
+
+fi
+
+na
+
+LJ
+
+Pr.
+
+Ld
+
+—
+
+—
+
+—
+
+ee |
+
+LYJ
+
+ra
+
+gu
+
+—
+
+—
+
+—
+
+Cs
+
+&,
+
+oO
+
+00:00
+
+kbps
+
+khz
+
+=
+
++
+
+00:00
+
+—————— |
+
+>
+
+a
+
+i
+
+>
+
+2
+
+00:00:00 / o0;00;00
+
+10:14 AM
+
+os
+
+p
+
+Bi
+
+as @
+
+A 2 de sope206
+
+c. Menu
+
+@ MENDERITASAMPE ...
+
+EB ([plaintext2222.txt (BO... @ [Remmina Remote De... @ Quick Connect
+
+ia
+
+
+===== HALAMAN 025 =====
+az a
+
+OnE
+
+w O WedDec'6,
+
+ene eee eee eee eee eee eee eee eee ee eee ee ee
+
+oO PotPlayer
+
+Control Panel
+
+—s os x
+
+b
+
+Video
+
+Subtitle
+
+Playback
+
+a
+
+La
+
+Lae
+
+2
+
+ALLEL
+
+!
+
+fated
+
+>
+
+“00:00:00 | 99:00:00)
+
+Ly
+
+=
+
+p
+
+Bi
+
+10:15 AM
+
+a Bf
+
+WF oe son6y2026
+
+a |
+
+an
+
+an
+
+(@ MENDERITASAMPE... MB [plaintext222
+
+(BO... @ [Remmina
+
+De... @ Quick Connect
+
+rz]: |
+
+
+===== HALAMAN 026 =====
+QP Applications Places System @ Hl] BX
+
+tp
+
+@ © WedDec 16, 03:15
+
+EE eeeeeeeeeeeEeeeeeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeeee—e——e——eeeeeeeeeee — —— ——
+
+© (Default)
+
+oO PotPlayer
+
+Control Panel
+
+Lead
+
+back
+
+un
+
+LILI
+
+LETT
+
+I |
+
+>
+
+a
+
+a)
+
+Lal
+
+2
+
+00:00:00 / o0;00;00
+
+Ln
+
+=
+
+10:15 AM
+
+Ly
+
+p
+
+5
+
+a
+
+~ Fl Ye an6/2026
+
+S|
+
+ne Menu
+
+@ MENDERITASAMPE ..
+
+EB [plaintext2222. txt (BO... @ [Remmina Remote De... @ Quick Connect
+
+rz: |
+
+
+===== HALAMAN 027 =====
+we ek LS OO ——-t—~—~—~—
+
+OnE”
+
+w O WedDec'6,
+
+ene eee eee eee eee eee eee eee eee ee eee ee ee
+
+oO PotPlayer
+
+Video
+
+Subtitle
+
+Playback
+
+>
+
+a
+
+La
+
+Lae
+
+2
+
+HLULLLLL
+
+fated
+
+I
+
+00:00:00 / 09/00:00
+
+Ly
+
+=
+
+p
+
+Bi
+
+10:15 AM
+
+a Bf
+
+WF oe son6y2026
+
+a |
+
+an
+
+an
+
+(@ MENDERITASAMPE... MB [plaintext222
+
+(BO... @ [Remmina
+
+De... @ Quick Connect
+
+rz]: |
+
+
+===== HALAMAN 028 =====
+ae
+
+ST
+
+Q Applications Places System @ El BX
+
+wel
+
+tp
+
+@ © WedDec 16, 03:15
+
+eee eee eee eee eee eee eee ee nee
+
+oO PotPlayer
+
+Control Panel
+
+—ae «=
+
+Video
+
+Subtitle
+
+Playback
+
+7
+
+rit
+
+i
+
+>
+
+a
+
+a)
+
+Lal
+
+2
+
+00:00:00 / 90)00;00
+
+MI
+
+ee
+
+Ly
+
+=
+
+p
+
+oy
+
+a Bf
+
+WF oe son6y2026
+
+10:15 AM
+
+a |
+
+ne Menu
+
+@ MENDERITA SAMPE
+
+EB [plaintext2222. txt (BO... @ [Remmina Remote De... @ Quick Connect
+
+rz: |
+
+
+===== HALAMAN 029 =====
+Q Applications Places System @ El BX
+
+=
+
+tp
+
+@ © WedDec 16, 03:15
+
+eee eee eee eee eee eee eee ee nee
+
+oO PotPlayer
+
+Control Panel
+
+—ae «=
+
+Video
+
+Subtitle
+
+Playback
+
+lt |
+
+| LI
+
+"I
+
+>
+
+a
+
+a)
+
+Lal
+
+2
+
+00:00:00 / 90)00;00
+
+HT
+
+ay 7" TY
+
+ee
+
+10:15 AM
+
+Ly
+
+=
+
+p
+
+oy
+
+a Bf
+
+WF oe son6y2026
+
+a |
+
+ne Menu
+
+@ MENDERITA SAMPE
+
+EB [plaintext2222. txt (BO... @ [Remmina Remote De... @ Quick Connect
+
+rz: |
+
+
+===== HALAMAN 030 =====
+ST
+
+Q Applications Places System @ El BX
+
+a.
+
+tp
+
+@ © WedDec 16, 03:15
+
+eee eee eee eee eee eee eee ee nee
+
+oO PotPlayer
+
+Control Panel
+
+—ae «=
+
+Video
+
+Subtitle
+
+Playback
+
+1
+
+|
+
+>
+
+a
+
+a)
+
+Lal
+
+2
+
+TH
+
+rat
+
+if
+
+eo
+
+00:00:00 / 90)00;00
+
+=
+
+10:15 AM
+
+Ly
+
+p
+
+oy
+
+a Bf
+
+A) de op62006
+
+ne Menu
+
+@ MENDERITA SAMPE
+
+EB [plaintext2222. txt (BO... @ [Remmina Remote De... @ Quick Connect
+
+rz: |
+
+
+===== HALAMAN 031 =====
+=
+
+Q Applications Places System @ El BX
+
+\ |
+
+tp
+
+@ © WedDec 16, 03:15
+
+eee eee eee eee eee eee eee ee nee
+
+oO PotPlayer
+
+Control Panel
+
+—ae «=
+
+Video
+
+Subtitle
+
+Playback
+
+MILL!
+
+"Wt
+
+rT |
+
+IT
+
+o ee
+
+il
+
+>
+
+a
+
+a)
+
+Lal
+
+2
+
+00:00:00 / 90)00;00
+
+10:15 AM
+
+Ly
+
+=
+
+p
+
+oy
+
+a Bf
+
+A) de op62006
+
+ne Menu
+
+@ MENDERITA SAMPE
+
+EB [plaintext2222. txt (BO... @ [Remmina Remote De... @ Quick Connect
+
+rz: |
+
+
+===== HALAMAN 032 =====
+—RrEEg——_E  —————_ ee
+
+}
+
+Q Applications Places System @ El BX
+
+& & WedDec 16, 03:16
+
+e
+
+eee eee eee eee eee eee eee ee nee
+
+oO PotPlayer
+
+Control Panel
+
+—ae «=
+
+Video
+
+Subtitle
+
+Playback
+
+6
+
+i)
+
+a
+
+a)
+
+Lal
+
+2
+
+TT
+
+il
+
+o ee
+
+‘ll
+
+>
+
+00:00:00 / 90)00;00
+
+=
+
+10:16 AM
+
+Ly
+
+p
+
+oy
+
+a Bf
+
+A) de op62006
+
+ne Menu
+
+@ MENDERITA SAMPE
+
+EB [plaintext2222. txt (BO... @ [Remmina Remote De... @ Quick Connect
+
+rz: |
+
+
+===== HALAMAN 033 =====
+Ss a —— e-t—w™—”— ne
+
+=
+
+Q Applications Places System @ El BX
+
+= |
+
+& & WedDec 16, 03:16
+
+eee eee eee eee eee eee eee ee nee
+
+oO PotPlayer
+
+Control Panel
+
+—ae «=
+
+Video
+
+Subtitle
+
+Playback
+
++]
+
+a
+
+[|
+
+|| 1
+
+o ee
+
+im
+
+>
+
+a
+
+a)
+
+Lal
+
+2
+
+00:00:00 / 90)00;00
+
+10:16 AM
+
+Ly
+
+=
+
+p
+
+oy
+
+a Bf
+
+A) de op62006
+
+ne Menu
+
+@ MENDERITA SAMPE
+
+EB [plaintext2222. txt (BO... @ [Remmina Remote De... @ Quick Connect
+
+rz: |
+
+
+===== HALAMAN 034 =====
+OBBN
+
+=
+
+& O& WedDec 16, 03:16
+
+ene eee eee eee eee eee eee eee eee ee eee ee ee
+
+oO PotPlayer
+
+Video
+
+Subtitle
+
+Playback
+
+>
+
+a
+
+La
+
+Lae
+
+2
+
+LLL LLL
+
+fated
+
+|
+
+00:00:00 / 09/00:00
+
+Ly
+
+=
+
+p
+
+Bi
+
+10:16 AM
+
+a Bf
+
+© Foe son6y2026
+
+a |
+
+an
+
+an
+
+(@ MENDERITASAMPE ... —& [plaintext222
+
+(BO... @ [Remmina
+
+De... @ Quick Connect
+
+rz]: |
+
+
+===== HALAMAN 035 =====
+a
+
+Q Applications Places System @ El BX
+
+wie
+
+=
+
+& & WedDec 16, 03:16
+
+eee eee eee eee eee eee eee ee nee
+
+oO PotPlayer
+
+Control Panel
+
+—ae «=
+
+Video
+
+Subtitle
+
+Playback
+
+|
+
+a
+
+a)
+
+Lal
+
+2
+
+im
+
+Lie
+
+ee
+
+l |
+
+>
+
+00:00:00 / 90)00;00
+
+Ly
+
+=
+
+p
+
+oy
+
+10:16 AM
+
+a Bf
+
+© Foe son6y2026
+
+a |
+
+ne Menu
+
+@ MENDERITA SAMPE
+
+EB [plaintext2222. txt (BO... @ [Remmina Remote De... @ Quick Connect
+
+rz: |
+
+
+===== HALAMAN 036 =====
+“Tray
+
+ET
+
+Q Applications Places System @ El BX
+
+& & WedDec 16, 03:16
+
+eee eee eee eee eee eee eee ee nee
+
+oO PotPlayer
+
+Control Panel
+
+—ae «=
+
+Video
+
+Subtitle
+
+Playback
+
+6
+
+it
+
+a]
+
+o ee
+
+|
+
+>
+
+a
+
+a)
+
+Lal
+
+2
+
+00:00:00 / 90)00;00
+
+10:16 AM
+
+Ly
+
+=
+
+p
+
+oy
+
+a Bf
+
+A) de op62006
+
+ne Menu
+
+@ MENDERITA SAMPE
+
+EB [plaintext2222. txt (BO... @ [Remmina Remote De... @ Quick Connect
+
+rz: |
+
+
+===== HALAMAN 037 =====
+ST
+
+Q Applications Places System @ El BX
+
+Li
+
+& & WedDec 16, 03:16
+
+eee eee eee eee eee eee eee ee nee
+
+oO PotPlayer
+
+Control Panel
+
+—ae «=
+
+Video
+
+Subtitle
+
+Playback
+
+none
+
+main
+
+I
+
+>
+
+a
+
+a)
+
+Lal
+
+2
+
+00:00:00 / 90)00;00
+
+HITT
+
+TTT I]
+
+ee
+
+10:16 AM
+
+Ly
+
+=
+
+p
+
+oy
+
+a Bf
+
+© Foe son6y2026
+
+a |
+
+ne Menu
+
+@ MENDERITA SAMPE
+
+EB [plaintext2222. txt (BO... @ [Remmina Remote De... @ Quick Connect
+
+rz: |
+
+
+===== HALAMAN 038 =====
+eh ~~”
+
+;
+
+Q Applications Places System @ El BX
+
+iid
+
+zz,
+
+tp
+
+@ © WedDec 16, 03:17
+
+eee eee eee eee eee eee eee ee nee
+
+oO PotPlayer
+
+Control Panel
+
+—~e = X
+
+Video
+
+Subtitle
+
+Playback
+
+|
+
+I | |
+
+MTN
+
+ment
+
+o ee
+
+il
+
+>
+
+a
+
+a)
+
+Lal
+
+2
+
+00:00:00 / 90)00;00
+
+10:17 AM
+
+Ly
+
+=
+
+p
+
+oy
+
+a Bf
+
+A) de p60
+
+ne Menu
+
+@ MENDERITA SAMPE
+
+EB [plaintext2222. txt (BO... @ [Remmina Remote De... @ Quick Connect
+
+rz: |
+
+
+===== HALAMAN 039 =====
+Q Applications Places System @ El BX
+
+tp
+
+@ © WedDec 16, 03:17
+
+eee eee eee eee eee eee eee ee nee
+
+oO PotPlayer
+
+Control Panel
+
+—ae «=
+
+Video
+
+Subtitle
+
+Playback
+
+I
+
+vitint
+
+a
+
+a)
+
+Lal
+
+2
+
+LITT
+
+ee
+
+’ |
+
+>
+
+00:00:00 / 90)00;00
+
+Ly
+
+=
+
+p
+
+oy
+
+10:17 AM
+
+a Bf
+
+© Foe sone y2026
+
+a |
+
+ne Menu
+
+@ MENDERITA SAMPE
+
+EB [plaintext2222. txt (BO... @ [Remmina Remote De... @ Quick Connect
+
+rz: |
+
+
+===== HALAMAN 040 =====
+ST
+
+—_
+
+Q Applications Places System @ El BX
+
+|
+
+tp
+
+@ © WedDec 16, 03:17
+
+eee eee eee eee eee eee eee ee nee
+
+oO PotPlayer
+
+Control Panel
+
+b
+
+—ae «=
+
+Video
+
+Subtitle
+
+Playback
+
+‘yf!
+
+It
+
+rT!
+
+TTT
+
+o ee
+
+il
+
+>
+
+a
+
+a)
+
+Lal
+
+2
+
+00:00:00 / 90)00;00
+
+10:17 AM
+
+Ly
+
+=
+
+p
+
+oy
+
+a Bf
+
+A) de p60
+
+ne Menu
+
+@ MENDERITA SAMPE
+
+EB [plaintext2222.txt (BO... @ [Remmina Remote De
+
+© Quick Connect
+
+rz: |
+
+
+===== HALAMAN 041 =====
+Q Applications Places System @ El BX
+
+=>
+
+az,
+
+i
+
+tp
+
+@ © WedDec 16, 03:17
+
+eee eee eee eee eee eee eee ee nee
+
+oO PotPlayer
+
+Control Panel
+
+—ae «=
+
+Video
+
+Subtitle
+
+Playback
+
+ni
+
+‘Il
+
+>
+
+a
+
+a)
+
+Lal
+
+2
+
+00:00:00 / 90)00;00
+
+Wy
+
+rT
+
+ee
+
+10:17 AM
+
+Ly
+
+=
+
+p
+
+oy
+
+a Bf
+
+© Foe sone y2026
+
+a |
+
+ne Menu
+
+@ MENDERITA SAMPE
+
+EB [plaintext2222. txt (BO... @ [Remmina Remote De... @ Quick Connect
+
+rz: |
+
+
+===== HALAMAN 042 =====
+ST
+
+Q Applications Places System @ El BX
+
+tp
+
+@ © WedDec 16, 03:17
+
+eee eee eee eee eee eee eee ee nee
+
+oO PotPlayer
+
+Control Panel
+
+b —ae «=
+
+Video
+
+Subtitle
+
+Playback
+
+MILI
+
+‘ll
+
+>
+
+a
+
+a)
+
+Lal
+
+2
+
+00:00:00 / 90)00;00
+
+ITT
+
+TTI 1 Mm
+
+ee
+
+10:17 AM
+
+Ly
+
+=
+
+p
+
+oy
+
+a Bf
+
+© Foe sone y2026
+
+a |
+
+ne Menu
+
+@ MENDERITA SAMPE
+
+EB [plaintext2222. txt (BO... @ [Remmina Remote De... @ Quick Connect
+
+rz: |
+
+
+===== HALAMAN 043 =====
+21.2] — ee
+
+Q Applications Places System @ El BX
+
+Pll
+
+@ © WedDec 16, 03:17
+
+bot
+
+tp
+
+eee eee eee eee eee eee eee ee nee
+
+oO PotPlayer
+
+Control Panel
+
+bS —ae «=
+
+Video
+
+Subtitle
+
+Playback
+
+TLL
+
+aT
+
+I
+
+>
+
+a
+
+a)
+
+Lal
+
+2
+
+00:00:00 / 90)00;00
+
+[ 1 1 ttt
+
+ee
+
+10:17 AM
+
+Ly
+
+=
+
+p
+
+oy
+
+a Bf
+
+© Foe sone y2026
+
+a |
+
+ne Menu
+
+@ MENDERITA SAMPE
+
+EB [plaintext2222. txt (BO... @ [Remmina Remote De... @ Quick Connect
+
+rz: |
+
+
+===== HALAMAN 044 =====
+ST
+
+=
+
+@ © WedDec 16, 03:17
+
+Q Applications Places System @ El BX
+
+|
+
+tp
+
+eee eee eee eee eee eee eee ee nee
+
+oO PotPlayer
+
+Control Panel
+
+db —ae «=
+
+Video
+
+Subtitle
+
+Playback
+
+LI
+
+1 ll
+
+LiL
+
+|
+
+>
+
+a
+
+a)
+
+Lal
+
+2
+
+00:00:00 / 90)00;00
+
+IT
+
+TT |
+
+P|
+
+ee
+
+Ly
+
+=
+
+p
+
+oy
+
+a Bf
+
+10:17 AM
+
+© Foe sone y2026
+
+a |
+
+ne Menu
+
+@ MENDERITA SAMPE
+
+EB [plaintext2222. txt (BO... @ [Remmina Remote De... @ Quick Connect
+
+rz: |
+
+
+===== HALAMAN 045 =====
+WF |
+
+vol
+
+tp
+
+v Wed Dec 16, 03:17
+
+SURREEE Places System @ El B as
+
+e
+
+=
+
+eee eee eee eee eee eee eee ee nee
+
+oO PotPlayer
+
+Control Panel
+
+bd —ae «=
+
+Audio
+
+Subtitle
+
+Playback
+
+>
+
+a
+
+a)
+
+Lal
+
+00:00:00 / 90;00;00
+
+La a
+
+——=
+
+=
+
+10:17 AM
+
+Ly
+
+p
+
+Bi
+
+a Bf
+
+A) de p60
+
+ne Menu @ MENDERITASAMPE... B {plaintext2222.txt (BO... © [Remmina Remote De... @ Quick Connect
+
+rz: |
+
+
+===== HALAMAN 046 =====
+Oe lee
+
+v Wed Dec 16, 03:18
+
+SHB”
+
+eee eee eee eee eee eee eee ee nee
+
+oO PotPlayer
+
+Control Panel
+
+Audio
+
+Video
+
+Playback
+
+>
+
+a
+
+La)
+
+Lae
+
+2
+
+00:00:00 / 90;00;00
+
+10:18 AM
+
+Ly
+
+=
+
+p
+
+Bi
+
+a Bf
+
+© Foe son6/2026
+
+a |
+
+.
+
+an
+
+Menu @ MENDERITASAMPE E [pia
+
+zy |
+
+
+===== HALAMAN 047 =====
+& Applications Places System 1 a Bo
+
+sass |
+
+1) @ >
+
+Wed Dec 16, 03:18
+
+eee
+
+Quick Connect
+
+°
+
+.
+
+® Quick Connect x
+
+f
+
+ra
+
+LJ
+
+ra
+
+L J
+
+—_—
+
+—
+
+—
+
+Fa
+
+LYJ
+
+Fa
+
+|
+
+Font
+
+Cs
+
+Font:
+
+Id
+
+=
+
+OK
+
+Semibotd Italic 6
+
+Cancel
+
+%,
+
+Segoe Ul Emoji
+
+ce
+
+9
+
+24
+
+Segoe UI Historic
+
+Bold ftatic
+
+Segoe Ul Symbol
+
+Black
+
+SimSun
+
+Black italic
+
+v
+
+3b
+
+ao
+
+Effects
+
+Sample
+
+[_] Strikeout
+
+[_] Underline
+
+00:00
+
+Color:
+
+e
+
+r
+
+(C4
+
+—
+
+e
+
+Script
+
+ern
+
+co
+
+>
+
+a
+
+|
+
+>
+
+—
+
+00:00:00
+
+10:18 AM
+
+=!
+
+Cy
+
+r=
+
+p
+
+“ El ds 12/16/2026 =
+
+|
+
+AMPE .
+
+ARADE
+
+7999 +
+
++
+
+— Menu
+
+@ MENDERITAS
+
+plaintext2222. txt |
+
+(BO... @ [Remmina Remote De... @ Quick Connect
+
+ia
+
+
+===== HALAMAN 048 =====
+We —_)
+
+v Wed Dec 16, 03:18
+
+SHB”
+
+eee eee eee eee eee eee eee ee nee
+
+oO PotPlayer
+
+Control Panel
+
+Audio
+
+Video | Subtitle
+
+>
+
+a
+
+La)
+
+Lae
+
+2
+
+00:00:00 / 90;00;00
+
+10:18 AM
+
+Ly
+
+=
+
+p
+
+Bi
+
+a Bf
+
+~ Fl Ie 16/2026
+
+a |
+
+.
+
+an
+
+Menu @ MENDERITASAMPE E [pia
+
+zy |
+
+
+===== HALAMAN 049 =====
+( Applications Places System i je EB J
+
+on — ra
+
+CD) a {Wed Dec 16, 03:18
+
+eee
+
+Quick Connect
+
+e
+
+.
+
+® Quick Connect x
+
+fi
+
+nn
+
+LJ
+
+Pr.
+
+Ld
+
+—
+
+—
+
+—
+
+ee |
+
+LYJ
+
+ra
+
+gu
+
+—
+
+—
+
+—
+
+CS
+
+2,
+
+ao
+
+00:00
+
+kbps
+
+khz
+
+pa
+
+=
+
++
+
+00:00
+
+en _)
+
+>
+
+a
+
+i
+
+>
+
+2
+
+00:00:00 / 90;00;00
+
+=Q
+
+10:18 AM
+
+cs
+
+p
+
+Bi
+
+a fe
+
+|
+
+“Fe de son6/2026
+
+c. Menu
+
+@ MENDERITASAMPE ...
+
+EB ([plaintext2222.txt (BO... @ [Remmina Remote De... @ Quick Connect
+
+ia
+
+
+===== HALAMAN 050 =====
+SS
+
+€9 Applications Places System @ El B a
+
+a
+
+ae
+
+) G Wed Dec 16, 03:19
+
+ene eee eee eee eee eee eee eee eee ee eee ee ee
+
+—s x
+
+eS
+
+——
+
+—
+
+—
+
+—
+
+—
+
+—
+
+—
+
+——
+
+——
+
+—
+
+—
+
+—
+
+—
+
+——
+
+5 oo08
+
+Lal
+
+2
+
+00:00:00 / 9:00:00
+
+m8 +
+
+an. enn ee ee ee ee ee ee ee ee ee oe
+
+eS eee eee ee
+
+——EEEEES
+
+Pee ST See OPS OIE) See ee
+
+—
+
+un Menu @ MENDERITASAMPE... EB [plaintext2222.txt (BO... @ [Remmina Remote De... @ Quick Connect
+
+=):
+
+
+===== HALAMAN 051 =====
+i ese
+
+Sa
+
+<<
+
+D Applications Places System @ El B as
+
+a i
+
+La
+
+) G Wed Dec 16, 03:19
+
+e
+
+_
+
+=
+
+eee eee eee eee eee eee eee ee nee
+
+_—_—e om xX
+
+=
+
+eee
+
+eee
+
+0 Ges
+
+«~ce—@@
+
+2
+
+00:00:00 | 99:00:00
+
+a &
+
+=
+
+=
+
+ee =—_—
+
+=
+
+——— EES SSS
+
+——ee eee eee eee
+
+=
+
+=
+
+=
+
+=
+
+=
+
+110 AM
+
+os |
+
+—Sa_ ee
+
+Te
+
+MS Menu @ MENDERITASAMPE...  [plaintext2222.trt (BO... @ [Remmina Remote De... @ Quick Connect
+
+2):
+
+
+===== HALAMAN 052 =====
+<<
+
+D Applications Places System @ El B as
+
+i e
+
+=
+
+J
+
+) G Wed Dec 16, 03:19
+
+e
+
+_
+
+=
+
+eee eee eee eee eee eee eee ee nee
+
+_—_—e om xX
+
+=
+
+eee
+
+eee
+
+0 Ges
+
+«~ce—@@
+
+2
+
+00:00:00 | 99:00:00
+
+a &
+
+=
+
+=
+
+ee =—_—
+
+=
+
+——— EES SSS
+
+——ee eee eee eee
+
+=
+
+=
+
+=
+
+=
+
+=
+
+110 AM
+
+os |
+
+—Sa_ ee
+
+Te
+
+MS Menu @ MENDERITASAMPE...  [plaintext2222.trt (BO... @ [Remmina Remote De... @ Quick Connect
+
+2):
+
+
+===== HALAMAN 053 =====
+Wed Dec 16, 03:19
+
+& Applications Places System 1 $- Bo
+
+thi |
+
+L
+
+1)@-
+
+eee
+
+Quick Connect
+
+°
+
+.
+
+® Quick Connect x
+
+f
+
+Add/Edit Album
+
+ry,
+
+Ld
+
+ra
+
+Alburn Settings
+
+LJ
+
+Name: [I
+
+oe
+
+—
+
+—_—
+
+Fa
+
+Internal Playlist
+
+LY.J
+
+(_] Remember playback positions within playlist
+
+ra
+
+|
+
+O Local File Navigator
+
+View mode:
+
+Default (
+
+) the path tree)
+
+Cs
+
+© Remote File Navigator
+
+Connect using: FTP
+
+Auto
+
+Be
+
+4
+
+Host/Root path:
+
+Port:
+
+Username:
+
+oO
+
+Password:
+
+© External Playlist (read-only)
+
+e
+
+00:00
+
+Cancel
+
+——__—e
+
+a
+
+&
+
+a
+
+|
+
+a
+
+=
+
+00;00;00
+
+= a = |
+
+a
+
+1% 10 AMA
+
+aoe
+
+BE Menu
+
+b
+
+ntextz22
+
+2222
+
+> eve /
+
+XT (BU
+
+Remmina Remote
+
+e
+
+an
+
+@ MENDERITASAMPE
+
+4
+
+)
+
+© Quick Connect
+
+ia
+
+
+===== HALAMAN 054 =====
+Wed Dec 16, 03:20
+
+& Applications Places System 1 $- Bo
+
+ae
+
+o>
+
+eee
+
+Quick Connect
+
+°
+
+.
+
+® Quick Connect x
+
+f
+
+Add/Edit Album
+
+ry,
+
+Ld
+
+ra
+
+Alburn Settings
+
+L J
+
+Name:
+
+—
+
+—
+
+—_—
+
+Fa
+
+© Internal Playlist
+
+c
+
+LY.J
+
+Re
+
+ember playback positions within play
+
+list
+
+Fa
+
+|
+
+@ Local File Navigator
+
+View mode
+
+Cs
+
+O Remote File Navig) List only supported formats in the path
+
+3
+
+-
+
+Connect using:
+
+t only supported formats in the path tree
+
+Be
+
+4
+
+Host/Root path:
+
+Port:
+
+Username:
+
+oO
+
+Password:
+
+© External Playlist (read-only)
+
+e
+
+00:00
+
+Cancel
+
+oy
+
+a
+
+&
+
+a
+
+|
+
+a
+
+=
+
+00;00;00
+
+= a = |
+
+a
+
+170 AKA
+
+BE Menu
+
+ME
+
+Cc
+
+c
+
+R
+
+‘
+
+}
+
+TA SAMPE
+
+ie
+
+Dia INTEXT
+
+2222
+
+92
+
+> eve /
+
+xt (BU)
+
+Remmina Remote
+
+e
+
+an
+
+9
+
+4
+
+© Quick Connect
+
+ia
+
+
+===== HALAMAN 055 =====
+Wed Dec 16, 03:20
+
+& Applications Places System 1 $- Bo
+
+la
+
+1) -
+
+eee
+
+Quick Connect
+
+°
+
+.
+
+® Quick Connect x
+
+f
+
+Add/Edit Album
+
+ry,
+
+Ld
+
+ra
+
+Alburn Settings
+
+L J
+
+Name:
+
+—
+
+—
+
+—_—
+
+Fa
+
+© Internal Playlist
+
+c
+
+LY.J
+
+Re
+
+ember playback positions within play
+
+list
+
+Fa
+
+|
+
+O Local File Navigator
+
+View mode:
+
+Default (
+
+) the path tree)
+
+Cs
+
+@ Remote File Navi
+
+tor
+
+Connect using
+
+Pp
+
+Auto
+
+iV
+
+Be
+
+~
+
+Host/Root path
+
+WebDAV
+
+21
+
+Port: |
+
+[HTTP
+
+L
+
+Username
+
+UTF-8
+
+oO
+
+Password: |
+
+L] Passive
+
+© External Playlist (read-only)
+
+e
+
+00:00
+
+Cancel
+
+———e
+
+a
+
+&
+
+a
+
+|
+
+a
+
+=
+
+00;00;00
+
+= a = |
+
+a
+
+170 AKA
+
+=
+
+BE Menu
+
+ME
+
+Cc
+
+c
+
+R
+
+‘
+
+}
+
+TA SAMPE
+
+ie
+
+Dia INTEXT
+
+2222
+
+92
+
+> eve /
+
+xt (BU)
+
+Remmina Remote
+
+e
+
+an
+
+9
+
+4
+
+© Quick Connect
+
+ia
+
+
+===== HALAMAN 056 =====
+Wed Dec 16, 03:20
+
+& Applications Places System 1 $- Bo
+
+!
+
+o>
+
+eee
+
+Quick Connect
+
+°
+
+.
+
+® Quick Connect x
+
+f
+
+Add/Edit Album
+
+ry,
+
+Ld
+
+ri
+
+Alburn Settings
+
+L J
+
+Name:
+
+—
+
+—
+
+—_—
+
+Fa
+
+© Internal Playlist
+
+c
+
+LY.J
+
+Re
+
+ember playback position
+
+within playlist
+
+hi
+
+Fa
+
+|
+
+O Local File Navigator
+
+View mode:
+
+Default (
+
+) the path tree)
+
+Cs
+
+@ Remote File Navigator
+
+Connect using: | FTP
+
+v
+
+Be
+
+Host/Root path: |
+
+via Winin
+
+API
+
+via FFmpeg ¢
+
+MP
+
+Username:
+
+UTF-8
+
+oO
+
+Password: |
+
+[_] Passive
+
+© External Playlist (read-only)
+
+e
+
+00:00
+
+Cancel
+
+-——_——-
+
+a
+
+&
+
+a
+
+|
+
+a
+
+=
+
+00;00;00
+
+= a = |
+
+a
+
+170 AKA
+
+aaa
+
+BE Menu
+
+ME
+
+Cc
+
+c
+
+R
+
+‘
+
+}
+
+TASAMPE
+
+ie
+
+plaintext
+
+2222
+
+92
+
+> eve /
+
+xT (BU
+
+Remmina Remote
+
+e
+
+an
+
+9
+
+4
+
+© Quick Connect
+
+ia
+
+
+===== HALAMAN 057 =====
+Wed Dec 16, 03:20
+
+& Applications Places System 1 $- Bo
+
+ides
+
+o>
+
+eee
+
+Quick Connect
+
+°
+
+.
+
+® Quick Connect x
+
+f
+
+Add/Edit Album
+
+ry,
+
+Ld
+
+ra
+
+Alburn Settings
+
+L J
+
+Name:
+
+—
+
+—
+
+—_—
+
+Fa
+
+© Internal Playlist
+
+c
+
+LY.J
+
+Re
+
+ember playback positions within play
+
+list
+
+Fa
+
+|
+
+O Local File Navigator
+
+View mode:
+
+Default
+
+) the path tree)
+
+Cs
+
+© Remote File Navigator
+
+Connect using: FTP
+
+Auto
+
+Be
+
+Host/Root path:
+
+Port:
+
+Username:
+
+oO
+
+Password:
+
+© External Playlist (read-only)
+
+|
+
+A
+
+File selection
+
+e
+
+Address input
+
+00:00
+
+Played iterns
+
+Bookmarked iterns
+
+Cancel
+
+——__—e
+
+a
+
+&
+
+a
+
+|
+
+a
+
+=
+
+00;00;00
+
+= a = |
+
+a
+
+170 AKA
+
+aoe
+
+BE Menu
+
+ME
+
+Cc
+
+c
+
+R
+
+‘
+
+}
+
+TA SAMPE
+
+ie
+
+Dia INTEXT
+
+2222
+
+92
+
+> eve /
+
+xt (BU)
+
+Remmina Remote
+
+e
+
+an
+
+9
+
+4
+
+© Quick Connect
+
+ia
+
+
+===== HALAMAN 058 =====
+Wed Dec 16, 03:20
+
+& Applications Places System 1 $- Bo
+
+il |
+
+o>
+
+eee
+
+Quick Connect
+
+°
+
+.
+
+® Quick Connect x
+
+f
+
+Add/Edit Album
+
+ry,
+
+Ld
+
+ra
+
+Alburn Settings
+
+LJ
+
+Name
+
+oe
+
+—
+
+—_—
+
+Fa
+
+© Internal Playlist
+
+c
+
+LY.J
+
+Re
+
+ember playback positions within play
+
+list
+
+ra
+
+|
+
+O Local File Navigator
+
+View mode:
+
+Default
+
+) the path tree)
+
+Cs
+
+© Remote File Navigator
+
+Connect using: FTP
+
+Auto
+
+Be
+
+4
+
+*
+
+Host/Root path:
+
+Port:
+
+Username:
+
+be
+
+oO
+
+Password:
+
+© External Playlist (read-only)
+
+|
+
+V
+
+e
+
+00:00
+
+Cancel
+
+——__—e
+
+a
+
+&
+
+a
+
+|
+
+a
+
+=
+
+00;00;00
+
+= a = |
+
+a
+
+170 AKA
+
+aoe
+
+BE Menu
+
+b
+
+ntextz22
+
+2222
+
+> eve /
+
+XT (BU
+
+Remmina Remote
+
+e
+
+an
+
+@ MENDERITASAMPE
+
+4
+
+© Quick Connect
+
+ia
+
+
+===== HALAMAN 059 =====
+i VIo—_——— &¢
+
+<<
+
+D Applications Places System @ El B as
+
+.  @
+
+tp
+
+v Wed Dec 16, 03:21
+
+e
+
+_
+
+=
+
+eee eee eee eee eee eee eee ee nee
+
+_—_—e x
+
+=
+
+eee
+
+eee
+
+0 Ges
+
+2
+
+00:00:00 | 99:00:00
+
+m8 +
+
+=
+
+=
+
+ee =—_—
+
+=
+
+——— EES SSS
+
+——ee eee eee eee
+
+=
+
+=
+
+=
+
+=
+
+=
+
+171 AM
+
+os |
+
+—Sa_ ee
+
+Te
+
+MS Menu @ MENDERITASAMPE...  [plaintext2222.trt (BO... @ [Remmina Remote De... @ Quick Connect
+
+2):
+
+
+===== HALAMAN 060 =====
+Ce hid) in ae
+
+==
+
+< ) Applications Places System @ El B a
+
+a
+
+tp
+
+@ © WedDec 16, 03:21
+
+Tai
+
+er
+
+EE eeeeeeeeeeeEeeeeeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeeee—e——e——eeeeeeeeeee
+
+_—_—e om xX
+
+“4
+
+ge
+
+® Asc
+
+jer (Ato Z)
+
++1
+
+.
+
+NN eee
+
+eee
+
+0 Ges
+
+«OO
+
+>
+
+a
+
+La)
+
+Lal
+
+2
+
+00:00:00 / 99:00:00
+
+ B
+
+—_—
+
+——— eee
+
+= =—=
+
+Se Se
+
+SSS
+
+¥
+
+=
+
+=
+
+A717 AR,
+
+sal
+
+Se
+
+MS Menu @ MENDERITASAMPE...  [plaintext2222.trt (BO... @ [Remmina Remote De... @ Quick Connect
+
+iz): an
+
+
+===== HALAMAN 061 =====
+Ee — ee LLll—“i
+
+—a
+
+< ) Applications Places System @ El B a
+
+}
+
+tp
+
+@ © WedDec 16, 03:21
+
+Tai
+
+er
+
+EE eeeeeeeeeeeEeeeeeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeEeeee—e——e——eeeeeeeeeee
+
+_—_—e om xX
+
+“4
+
+ge
+
+.
+
+SE —————————————————
+
+ee
+
+5 oOo
+
+«OO
+
+>
+
+a
+
+La)
+
+Lal
+
+2
+
+00:00:00 / 99:00:00
+
+ B
+
+—_—
+
+——— eee
+
+= =—=
+
+Se Se
+
+SSS
+
+¥
+
+=
+
+=
+
+A717 AR,
+
+sal
+
+Se
+
+MS Menu @ MENDERITASAMPE...  [plaintext2222.trt (BO... @ [Remmina Remote De... @ Quick Connect
+
+iz): an
+
+
+===== HALAMAN 062 =====
+|
+
+< ) Applications Places System @ El B a
+
+Se
+
+tp
+
+@ © WedDec 16, 03:21
+
+Tai
+
+er
+
+ee
+
+a ee
+
+Playlist
+
+:_ |
+
+Ww
+
+i
+
+—
+
+——
+
+—
+
+—
+
+=
+
+fI- Wied
+
+[SSS SSS SSS SD SS SD DS SD DS SS SS Se DE DS DS DS DSS ES DS DS SSS
+
+a
+
+ee
+
+—— =
+
+—
+
+ee
+
+——
+
+——
+
+a
+
+——
+
+——
+
+SSeS
+
+==
+
+Se
+
+mM Menu @ MENDERITASAMPE... IB [plaintext2222.txt(8O... @ [Remmina Remote De... @ Quick Connect
+
+iz): an
+
+
+===== HALAMAN 063 =====
+<<
+
+D Applications Places System @ El B as
+
+ihe
+
+tp
+
+v Wed Dec 16, 03:21
+
+e
+
+_
+
+=
+
+ee
+
+Neen eee eee nnn —————
+
+Playlist
+
+—~—a ©
+
+LJ
+
+i
+
+@}
+
+on
+
+fI- Wied
+
+=
+
+SS SS SSS SS SSS SSS SD DS DS DS SSS SS eS DS DS DS DSSS DSSS SS SSS
+
+a
+
+SS = SS =
+
+See ee eee eee eee eee eee
+
+SSS SSS
+
+Te
+
+BS Menu @ MENDERITASAMPE... IB [plaintext2222.txt (BO... @ [Remmina Remote De... @ Guick Connect
+
+
+===== HALAMAN 064 =====
+i. =
+
+—
+
+<<
+
+D Applications Places System @ El B as
+
+etaliadl,
+
+Ee
+
+tp
+
+v Wed Dec 16, 03:21
+
+e
+
+_
+
+=
+
+ee
+
+Neen eee eee nnn —————
+
+Playlist
+
+—~—a ©
+
+LJ
+
+i
+
+@}
+
+on
+
+fI- Wied
+
+=
+
+SS SS SSS SS SSS SSS SD DS DS DS SSS SS eS DS DS DS DSSS DSSS SS SSS
+
+a
+
+SS = SS =
+
+See ee eee eee eee eee eee
+
+SSS SSS
+
+Te
+
+BS Menu @ MENDERITASAMPE... IB [plaintext2222.txt (BO... @ [Remmina Remote De... @ Guick Connect
+
+
+===== HALAMAN 065 =====
+<<
+
+D Applications Places System @ El B as
+
+Th —#
+
+tp
+
+v Wed Dec 16, 03:21
+
+e
+
+_
+
+=
+
+ee
+
+Neen eee eee nnn —————
+
+Playlist
+
+—~—a ©
+
+LJ
+
+i
+
+@}
+
+on
+
+fI- Wied
+
+=
+
+SS SS SSS SS SSS SSS SD DS DS DS SSS SS eS DS DS DS DSSS DSSS SS SSS
+
+a
+
+SS = SS =
+
+See ee eee eee eee eee eee
+
+SSS SSS
+
+Te
+
+BS Menu @ MENDERITASAMPE... IB [plaintext2222.txt (BO... @ [Remmina Remote De... @ Guick Connect
+
+
+===== HALAMAN 066 =====
+eee Fr
+
+=
+
+<<
+
+D Applications Places System @ El B as
+
+<=
+
+tp
+
+v Wed Dec 16, 03:21
+
+e
+
+_
+
+=
+
+ee
+
+Neen eee eee nnn —————
+
+Playlist
+
+—~—a ©
+
+LJ
+
+i
+
+@}
+
+on
+
+fI- Wied
+
+=
+
+SS SS SSS SS SSS SSS SD DS DS DS SSS SS eS DS DS DS DSSS DSSS SS SSS
+
+a
+
+SS = SS =
+
+See ee eee eee eee eee eee
+
+SSS SSS
+
+Te
+
+BS Menu @ MENDERITASAMPE... IB [plaintext2222.txt (BO... @ [Remmina Remote De... @ Guick Connect
+
+
+===== HALAMAN 067 =====
+Lisi
+
+tn
+
+)e GY Wed Dec 16, 03:22
+
+QS Aopiications Places System @ e oj a
+
+e
+
+=
+
+ee
+
+Nn eee eee ee
+
+Playlist
+
+Pe
+
+Q
+
+fI- Wied
+
+_— ES SS SS See eee eee eee eee ee eee
+
+=~ =~ =~ a A ee ee ee
+
+—
+
+un Menu @ MENDERITASAMPE... p [plaintext2222.txt (BO... @ [Remmina Remote De... r Quick Connect
+
+a) ie
+
+
+===== HALAMAN 068 =====
+SD) Jad GQ FriDec 18, 17:26
+
+C9 Aopiications Places Systen @ Sl el i |
+
+‘
+
+Quick Connect
+
+e
+
+.
+
+ioe arec?
+
+———EEE
+
+fi
+
+nn
+
+LJ
+
+—
+
+|
+
+Ld
+
+—
+
+—
+
+—
+
+ee |
+
+LYJ
+
+ra
+
+gu
+
+Cs
+
+%,
+
+ao
+
+G]
+
+me:
+
+¥
+
+U)
+
+nnoy
+
+9
+
+.
+
+2
+
+—
+
+-—
+
+Ld
+
+00:06:40
+
+4
+
+ve
+
+—
+
+=
+
+a.
+
+12:26 AM
+
+38
+
+p
+
+=
+
+|
+
+e
+
+“A F) de
+
+_
+
+12/19/2026 eB )
+
+Sp Menu ©@ Hanya Pria yang eel F [newmail.txt (BOOT /... @ Remmina Remote De... M& [Pictures]
+
+© Quick Connect
+
+ia
+
+
+===== HALAMAN 069 =====
+af yy ve Fri Dec 18, 17:27
+
+C9 Aopiications Places Systen @ Sl el i |
+
+‘
+
+Quick Connect
+
+e
+
+.
+
+ioe arec?
+
+———EEE
+
+fi
+
+nn
+
+LJ
+
+—
+
+|
+
+Ld
+
+—
+
+—
+
+—
+
+ee |
+
+LYJ
+
+ra
+
+gu
+
+Cs
+
+%,
+
+ao
+
+G]
+
+me:
+
+¥
+
+U)
+
+nnoy
+
+9
+
+.
+
+2
+
+—
+
+-—
+
+Ld
+
+00:06:40
+
+4
+
+ve
+
+—
+
+=
+
+»
+
+12:26 AM
+
+38
+
+p
+
+=
+
+|
+
+e
+
+“A F) de
+
+_
+
+12/19/2026 eB )
+
+Sp Menu ©@ Hanya Pria yang eel F [newmail.txt (BOOT /... @ Remmina Remote De... M& [Pictures]
+
+© Quick Connect
+
+ia
+
+
+===== HALAMAN 070 =====
+=
+
+DL)
+
+’
+
+Fri Dec 18, 17:27
+
+C9 Aopiications Places Systen @ BE i |
+
+‘
+
+Quick Connect
+
+e
+
+.
+
+© Quick Connect x
+
+=
+
+fi
+
+na
+
+LJ
+
+>
+
+|
+
+Ld
+
+—
+
+—
+
+—
+
+ee |
+
+LYJ
+
+ra
+
+gu
+
+CS
+
+&,
+
+ao
+
+Gl
+
+me:
+
+M
+
+U)
+
+nnoy
+
+*
+
+5
+
+9
+
+- @
+
+2
+
+—
+
+7
+
+—
+
+=
+
+=a
+
+=
+
+12:27 AM
+
+“=
+
+p
+
+=
+
+|
+
+e
+
+A © de
+
+-
+
+12/19/2026 a )
+
+Sp Menu ©@ Hanya Pria yang eel F [newmail.txt (BOOT /... @ Remmina Remote De... M& [Pictures]
+
+@ Quick Connect
+
+ia
+
+
+===== HALAMAN 071 =====
+=
+
+DL)
+
+’
+
+Fri Dec 18, 17:27
+
+C9 Aopiications Places Systen @ BE i |
+
+‘
+
+Quick Connect
+
+e
+
+.
+
+© Quick Connect x
+
+=
+
+fi
+
+na
+
+LJ
+
+>
+
+|
+
+Ld
+
+—
+
+—
+
+—
+
+ee |
+
+LYJ
+
+ra
+
+gu
+
+CS
+
+&,
+
+ao
+
+Gl
+
+me:
+
+M
+
+U)
+
+nnoy
+
+*
+
+5
+
+9
+
+- @
+
+2
+
+—
+
+7
+
+—
+
+=
+
+=a
+
+=
+
+6 TTT.
+
+12:27 AM
+
+“=
+
+p
+
+=
+
+|
+
+e
+
+A © de
+
+-
+
+12/19/2026 a )
+
+Sp Menu ©@ Hanya Pria yang eel F [newmail.txt (BOOT /... @ Remmina Remote De... M& [Pictures]
+
+@ Quick Connect
+
+ia
+
+
+===== HALAMAN 072 =====
+af yy ve Fri Dec 18, 17:27
+
+C9 Aopiications Places Systen @ Sl el i |
+
+‘
+
+Quick Connect
+
+e
+
+.
+
+ioe arec?
+
+———EEE
+
+fi
+
+nn
+
+LJ
+
+—
+
+|
+
+Ld
+
+—
+
+—
+
+—
+
+ee |
+
+LYJ
+
+ra
+
+gu
+
+Cs
+
+%,
+
+ao
+
+G]
+
+me:
+
+¥
+
+U)
+
+nnoy
+
+*
+
+*
+
+9
+
+.
+
+2
+
+—
+
+4
+
+ve
+
+—
+
+=
+
+> a i » “pcos
+
+12:27 AM
+
+38
+
+p
+
+=
+
+|
+
+e
+
+“A F) de
+
+_
+
+12/19/2026 eB )
+
+Sp Menu ©@ Hanya Pria yang eel F [newmail.txt (BOOT /... @ Remmina Remote De... M& [Pictures]
+
+© Quick Connect
+
+ia
+
+
+===== HALAMAN 073 =====
+af yy v Fri Dec 18, 17:27
+
+C9 Aopiications Places Systen @ Sl el i |
+
+‘
+
+Quick Connect
+
+e
+
+.
+
+ioe arec?
+
+=
+
+=
+
+fi
+
+nn
+
+LJ
+
+—
+
+|
+
+Ld
+
+—
+
+—
+
+—
+
+ee |
+
+LYJ
+
+ra
+
+gu
+
+CS
+
+%,
+
+ao
+
+G]
+
+me:
+
+¥
+
+U)
+
+nnoy
+
+9
+
+- @
+
+2
+
+—
+
+>
+
+a
+
+i
+
+>
+
+-—
+
+Ld
+
+ve
+
+—
+
+=
+
+00:06:40 4 _ HICH
+
+12:27 AM
+
+“=
+
+p
+
+=
+
+|
+
+e
+
+“A F) de
+
+_
+
+12/19/2026 eB )
+
+Sp Menu ©@ Hanya Pria yang eel F [newmail.txt (BOOT /... @ Remmina Remote De... M& [Pictures]
+
+© Quick Connect
+
+ia
+
+
+===== HALAMAN 074 =====
+C9 Aopiications Places Systen @ Sl el i |
+
+af yy ve Fri Dec 18, 17:27
+
+‘
+
+Quick Connect
+
+e
+
+.
+
+ioe arec?
+
+———EEE
+
+fi
+
+nn
+
+LJ
+
+—
+
+|
+
+Ld
+
+—
+
+—
+
+—
+
+ee |
+
+LYJ
+
+ra
+
+gu
+
+Cs
+
+%,
+
+ao
+
+¥
+
+U}
+
+G]
+
+nnoy
+
+me:
+
+9
+
+2
+
+.
+
+2
+
+ms
+
+—
+
+—
+
+>
+
+a
+
+i
+
+>
+
+-—
+
+Ld
+
+00:06:40
+
+4
+
+}
+
+ve
+
+=
+
+b
+
+12:27 AM
+
+38
+
+p
+
+=
+
+|
+
+e
+
+“A F) de
+
+_
+
+12/19/2026 eB )
+
+Sp Menu ©@ Hanya Pria yang eel F [newmail.txt (BOOT /... @ Remmina Remote De... M& [Pictures]
+
+© Quick Connect
+
+ia
+
+
+===== HALAMAN 075 =====
+SD) Jad GQ FriDec 18, 17:28
+
+C9 Aopiications Places Systen @ Sl el i |
+
+‘
+
+Quick Connect
+
+e
+
+.
+
+ioe arec?
+
+———EEE
+
+fi
+
+nn
+
+LJ
+
+—
+
+|
+
+Ld
+
+—
+
+—
+
+—
+
+ee |
+
+LYJ
+
+ra
+
+gu
+
+Cs
+
+%,
+
+ao
+
+G]
+
+me:
+
+¥
+
+U)
+
+nnoy
+
+>
+
+a
+
+i
+
+>
+
+-—
+
+Ld
+
+00:06:40
+
+—~
+
+B
+
+12:28 AM
+
+38
+
+p
+
+=
+
+|
+
+e
+
+“A F) de
+
+_
+
+12/19/2026 eB )
+
+Sp Menu ©@ Hanya Pria yang eel F [newmail.txt (BOOT /... @ Remmina Remote De... M& [Pictures]
+
+© Quick Connect
+
+ia
+
+
+===== HALAMAN 076 =====
+q
+
+fi
+
+—
+
+( Applications Places System = F ns |
+
+4)
+
+&
+
+7
+
+0
+
+Fri Dec 18, 17:28
+
+Quick Connect
+
+e
+
+.
+
+® Quick Connect x
+
+—-
+
+—
+
+—
+
+fi
+
+na
+
+LJ
+
+&.
+
+=
+
+Pr.
+
+Ld
+
+Fat
+
+Load Subtitle,,,
+
+Alt+O
+
+LYJ
+
+Add Subtitle...
+
+ra
+
+Combine Subtitle...
+
+gu
+
+Cycle Subtitle
+
+Alt+L
+
+Off
+
+a4
+
+CS
+
+—
+
+English, C
+
+nglish <Default>
+
+“ASS - Portuguese, CR_Portuguese(Brazil)
+
+*ASS - Spanish, CR_Spanish{Latin_America)
+
+&,
+
+*ASS - Spanish, CR_Spanish
+
+“ASS - Arabic, CR_Arabic
+
+“ASS - French, CR_French
+
+oO
+
+*ASS - German, CR_German
+
+*ASS - Italian, CR_Italian
+
+YY OUFannoysme:
+
+*ASS - Russian, CR_Russian
+
+“ASS - Polish, CR_Polish
+
+"
+
+Cc
+
+°
+
+2nd Subtitle
+
+Swap primary and secondary subtitles
+
+Ld
+
+Subtitle Translation
+
+>
+
+a
+
+i
+
+>
+
+-—
+
+00:06:40
+
+Charset
+
+b
+
+12:28 AM
+
+=
+
+re
+
+“=
+
+p
+
+|
+
+A 2) 8 sono006 A
+
+=
+
+c. Menu @ Hanya Pria yang Bisa ... EB [newmail.txt (BOOT/... @ Remmina Remote De... & [Pictures]
+
+© Quick Connect
+
+ia
+
+
+===== HALAMAN 077 =====
+SD) Jad GQ FriDec 18, 17:30
+
+C9 Aopiications Places Systen @ Sl el i |
+
+‘
+
+Quick Connect
+
+e
+
+.
+
+ioe arec?
+
+———EEE
+
+fi
+
+nn
+
+LJ
+
+—
+
+|
+
+Ld
+
+—
+
+—
+
+—
+
+ee |
+
+LYJ
+
+ra
+
+gu
+
+Cs
+
+%,
+
+ao
+
+G]
+
+me:
+
+¥
+
+U)
+
+nnoy
+
+9
+
+2
+
+>
+
+a
+
+i
+
+>
+
+-—
+
+Ld
+
+00:06:40
+
+ve) ae x
+
+12:30 AM
+
+38
+
+p
+
+=
+
+|
+
+e
+
+“A F) de
+
+_
+
+12/19/2026 eB )
+
+Sp Menu ©@ Hanya Pria yang eel F [newmail.txt (BOOT /... @ Remmina Remote De... M& [Pictures]
+
+© Quick Connect
+
+ia
+
+
+===== HALAMAN 078 =====
+SD) Jad GQ FriDec 18, 17:30
+
+C9 Aopiications Places Systen @ Sl el i |
+
+‘
+
+Quick Connect
+
+e
+
+.
+
+ioe arec?
+
+———EEE
+
+fi
+
+nn
+
+LJ
+
+—
+
+|
+
+Ld
+
+—
+
+—
+
+—
+
+ee |
+
+LYJ
+
+ra
+
+gu
+
+Cs
+
+%,
+
+ao
+
+G]
+
+me:
+
+¥
+
+U)
+
+nnoy
+
+9
+
+2
+
+>
+
+a
+
+i
+
+>
+
+-—
+
+Ld
+
+00:06:40
+
+ve
+
+x
+
+12:30 AM
+
+38
+
+p
+
+=
+
+|
+
+e
+
+“A F) de
+
+_
+
+12/19/2026 eB )
+
+Sp Menu ©@ Hanya Pria yang eel F [newmail.txt (BOOT /... @ Remmina Remote De... M& [Pictures]
+
+© Quick Connect
+
+ia
+
+
+===== HALAMAN 079 =====
+=
+
+DL)
+
+’
+
+Fri Dec 18, 17:32
+
+C9 Aopiications Places Systen @ BE i |
+
+‘
+
+Quick Connect
+
+e
+
+.
+
+© Quick Connect x
+
+=
+
+fi
+
+na
+
+LJ
+
+>
+
+|
+
+Ld
+
+—
+
+—
+
+—
+
+ee |
+
+LYJ
+
+ra
+
+gu
+
+CS
+
+&,
+
+ao
+
+Gl
+
+me:
+
+M
+
+U)
+
+nnoy
+
+ECESSal
+
+>
+
+a
+
+i
+
+>
+
+-—
+
+Ld
+
+00:06:40
+
+> EB
+
+12:32 AM
+
+“=
+
+p
+
+=
+
+|
+
+e
+
+A © de
+
+-
+
+12/19/2026 a )
+
+Sp Menu ©@ Hanya Pria yang eel F [newmail.txt (BOOT /... @ Remmina Remote De... M& [Pictures]
+
+@ Quick Connect
+
+ia
+
+
+===== HALAMAN 080 =====
+qo. Fri Dec 18, 17:32
+
+C9 Aopiications Places Systen @ Sl el i |
+
+‘
+
+Quick Connect
+
+e
+
+.
+
+ioe arec?
+
+———EEE
+
+fi
+
+nn
+
+LJ
+
+—
+
+|
+
+Ld
+
+—
+
+—
+
+—
+
+ee |
+
+LYJ
+
+ra
+
+gu
+
+Cs
+
+%,
+
+ao
+
+G]
+
+me:
+
+¥
+
+U)
+
+nnoy
+
+9
+
+>
+
+a
+
+i
+
+>
+
+-—
+
+Ld
+
+00:06:40
+
+ve
+
+—
+
+12:32 AM
+
+38
+
+p
+
+=
+
+|
+
+e
+
+“A F) de
+
+_
+
+12/19/2026 eB )
+
+Sp Menu ©@ Hanya Pria yang eel F [newmail.txt (BOOT /... @ Remmina Remote De... M& [Pictures]
+
+© Quick Connect
+
+ia
+
+
+===== HALAMAN 081 =====
+=
+
+DL)
+
+’
+
+Fri Dec 18, 17:32
+
+C9 Aopiications Places Systen @ BE i |
+
+‘
+
+Quick Connect
+
+e
+
+.
+
+© Quick Connect x
+
+=
+
+fi
+
+na
+
+LJ
+
+>
+
+|
+
+Ld
+
+—
+
+—
+
+—
+
+ee |
+
+LYJ
+
+ra
+
+gu
+
+CS
+
+&,
+
+ao
+
+Gl
+
+me:
+
+M
+
+U)
+
+nnoy
+
+9
+
+>
+
+a
+
+i
+
+>
+
+-—
+
+Ld
+
+00:06:40
+
+7
+
+—
+
+12:32 AM
+
+“=
+
+p
+
+=
+
+|
+
+e
+
+A © de
+
+-
+
+12/19/2026 a )
+
+Sp Menu ©@ Hanya Pria yang eel F [newmail.txt (BOOT /... @ Remmina Remote De... M& [Pictures]
+
+@ Quick Connect
+
+ia
+
+

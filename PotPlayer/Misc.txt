@@ -1,0 +1,2832 @@
+===== HALAMAN 001 =====
+PotPlayer v
+
+~~ mB xX
+
+Misc
+
+>
+
+© “Default preset
+
+ne
+
+Ooo O88
+
+“@
+
+>
+
+a
+
+Lo)
+
+=
+
+2
+
+00:00:00 / 00:00:00
+
+=
+
+=Q
+
+=
+
+6:19 PM
+
+a
+
+2
+
+a
+
+gs
+
+“ F) Ie 12/16/2026
+
+C
+
+
+===== HALAMAN 002 =====
+PotPlayer v
+
+~~ mB xX
+
+Misc
+
+> [0 “Defoultpreset
+
+Manage Presets...
+
+a
+
+Ooo O88
+
+“@
+
+>
+
+a
+
+Lo)
+
+=
+
+2
+
+=
+
+00:00:00 / 00:00:00
+
+=Q
+
+=
+
+6:19 PM
+
+a
+
+2
+
+a
+
+gs
+
+“ F) Ie 12/16/2026
+
+C
+
+
+===== HALAMAN 003 =====
+PotPlayer ~
+
+Configuration
+
+Configuration Management
+
+“Default preset
+
+Add
+
+=
+
+Du p lic
+
+qa
+
+te
+
+i
+
+ct
+
+ate
+
+U p
+
+Down
+
+Rename
+
+Delete
+
+Reopen current itern when preset is
+
+manually activated
+
+Lo
+
+~O
+
+rese
+
+alues into default preset when preset is manually activated
+
+Return to previous preset at playback end when preset is auto activated
+
+_] Activate default preset at program start
+
+Auto-Preset (You can automate the related preset using the following conditions)
+
+File name
+
+Album name
+
+Power source state
+
+Playback starting may take a little longer while applying the following conditions.
+
+0
+
+File duration (sec)
+
+Video size
+
+0
+
+0
+
+a
+
+a
+
+Video FourCC
+
+Video FPS
+
+0
+
+0
+
+Video aspect ratio
+
+"
+
+'
+
+«
+
+Cancel
+
+00:00
+
+a
+
+>
+
+o
+
+i
+
+»
+
+00:00:00
+
+=n
+
+6:19 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+3)
+
+°
+
+“A ©) de
+
+0]
+
+12/16/2026
+
+
+===== HALAMAN 004 =====
+PotPlayer ~
+
+Configuration
+
+Configuration Management
+
+ault preset
+
+Add
+
+Duplicate
+
+Activate
+
+U p
+
+Down
+
+Rename
+
+Delete
+
+[_] Reopen current itern when preset is manually activated
+
+_] Copy preset values into default preset when preset is manually activated
+
+Return to previous preset at playback end when preset is auto activated
+
+_] Activate default preset at program start
+
+Auto-Preset (You can automate the related preset using the following conditions)
+
+[_]File name
+
+[_] Album name
+
+'
+
+vl
+
+[_]Power source state
+
+Wer
+
+Playback starting may take a little longer while applying the following conditions.
+
+-
+
+Ty
+
+[_]File duration (sec)
+
+10
+
++
+
+Uyer
+
+800
+
+-
+
+Over
+
+[_]¥ideo size
+
+aa
+
+| 600 =/|OR wv
+
+[_]¥ideo FourCC
+
+~
+
+|Video FPS
+
+40
+
+*
+
+Over
+
+vl
+
+Vl
+
+[_]¥ideo aspect ratio
+
++
+
+Over
+
+"
+
+.
+
+.
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+6:19 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+“A Fl de 6/2026
+
+
+===== HALAMAN 005 =====
+PotPlayer ~
+
+Configuration
+
+Configuration Management
+
+“Default preset
+
+Add
+
+Option 1
+
+Duplicate
+
+Activate
+
+U p
+
+Down
+
+Rename
+
+Delete
+
+[_] Reopen current itern when preset is manually activated
+
+_] Copy preset values into default preset when preset is manually activated
+
+Return to previous preset at playback end when preset is auto activated
+
+_] Activate default preset at program start
+
+Auto-Preset (You can automate the related preset using the following conditions)
+
+[_]File name
+
+[_] Album name
+
+'
+
+[_]Power source state
+
+cP
+
+wer
+
+Playback starting may take a li
+
+Ty
+
+[_]File duration (sec)
+
+10
+
+Uyer
+
+800
+
+-
+
+Over
+
+[_]¥ideo size
+
+aa
+
+| 600 =/|OR wv
+
+[_]¥ideo FourCC
+
+~
+
+|Video FPS
+
+40
+
+*
+
+Over
+
+vl
+
+Vl
+
+[_]¥ideo aspect ratio
+
+Over
+
+"
+
+.
+
+.
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+6:19 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+“A Fl de 6/2026
+
+
+===== HALAMAN 006 =====
+PotPlayer ~
+
+Configuration
+
+Configuration Management
+
+“Default preset
+
+Add
+
+Option 1
+
+Duplicate
+
+Activate
+
+U p
+
+Down
+
+Rename
+
+Delete
+
+[_] Reopen current itern when preset is manually activated
+
+_] Copy preset values into default preset when preset is manually activated
+
+Return to previous preset at playback end when preset is auto activated
+
+_] Activate default preset at program start
+
+Auto-Preset (You can automate the related preset using the following conditions)
+
+[_]File name
+
+[_] Album name
+
+|
+
+Def
+
+[_]Power source state
+
+This
+
+Playback starting may take a little longer while applying the following conditions.
+
+-
+
+Ty
+
+[_]File duration (sec)
+
+10
+
++
+
+Uyer
+
+800
+
+-
+
+Over
+
+[_]¥ideo size
+
+aa
+
+| 600 =/|OR wv
+
+[_]¥ideo FourCC
+
+~
+
+|Video FPS
+
+40
+
+*
+
+Over
+
+vl
+
+Vl
+
+[_]¥ideo aspect ratio
+
++
+
+Over
+
+"
+
+.
+
+.
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+6:20 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fl de jo16/2026
+
+
+===== HALAMAN 007 =====
+PotPlayer ~
+
+Configuration
+
+Configuration Management
+
+“Default preset
+
+Add
+
+Option 1
+
+Duplicate
+
+Activate
+
+U p
+
+Down
+
+Rename
+
+Delete
+
+[_] Reopen current itern when preset is manually activated
+
+_] Copy preset values into default preset when preset is manually activated
+
+Return to previous preset at playback end when preset is auto activated
+
+_] Activate default preset at program start
+
+Auto-Preset (You can automate the related preset using the following conditions)
+
+[_]File name
+
+[_] Album name
+
+'
+
+vl
+
+[_]Power source state
+
+Wer
+
+Playback starting may take a little longer while applying the following conditions.
+
+-
+
+[_]File duration (sec)
+
+10
+
++
+
+er
+
+800
+
+OR
+
+v
+
+Over
+
+[_]¥ideo size
+
+Under
+
+Equal
+
+[_]¥ideo FourCC
+
+|Video FPS
+
+40
+
+O
+
+er
+
+vl
+
+ie)
+
+Vl
+
+[_]¥ideo aspect ratio
+
+er
+
+"
+
+.
+
+.
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+6:20 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fl de jo16/2026
+
+
+===== HALAMAN 008 =====
+PotPlayer ~
+
+Configuration
+
+Configuration Management
+
+“Default preset
+
+Add
+
+Option 1
+
+Duplicate
+
+Activate
+
+U p
+
+Down
+
+Rename
+
+Delete
+
+[_] Reopen current itern when preset is manually activated
+
+_] Copy preset values into default preset when preset is manually activated
+
+Return to previous preset at playback end when preset is auto activated
+
+_] Activate default preset at program start
+
+Auto-Preset (You can automate the related preset using the following conditions)
+
+[_]File name
+
+[_] Album name
+
+'
+
+vl
+
+[_]Power source state
+
+Wer
+
+Playback starting may take a little longer while applying the following conditions.
+
+-
+
+Ty
+
+[_]File duration (sec)
+
+10
+
++
+
+Uyer
+
+800
+
+-
+
+2)
+
+[_]¥ideo size
+
+aa
+
+[_]¥ideo FourCC
+
+~
+
+|Video FPS
+
+40
+
+Over
+
+vl
+
+Vl
+
+[_]¥ideo aspect ratio
+
++
+
+Uyer
+
+"
+
+.
+
+.
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+6:20 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fl de jo16/2026
+
+
+===== HALAMAN 009 =====
+PotPlayer ~
+
+Configuration
+
+Configuration Management
+
+“Default preset
+
+Add
+
+Option 1
+
+Duplicate
+
+Activate
+
+U p
+
+Down
+
+Rename
+
+Delete
+
+[_] Reopen current itern when preset is manually activated
+
+_] Copy preset values into default preset when preset is manually activated
+
+Return to previous preset at playback end when preset is auto activated
+
+_] Activate default preset at program start
+
+Auto-Preset (You can automate the related preset using the following conditions)
+
+[_]File name
+
+[_] Album name
+
+'
+
+vl
+
+[_]Power source state
+
+Wer
+
+Playback starting may take a little longer while applying the following conditions.
+
+-
+
+Ty
+
+[_]File duration (sec)
+
+10
+
++
+
+Uyer
+
+800
+
+-
+
+OR
+
+V
+
+[_]¥ideo size
+
+aa
+
+Uy
+
+[_]¥ideo FourCC
+
+~
+
+|Video FPS
+
+40
+
+*
+
+Over
+
+vl
+
+Vl
+
+[_]¥ideo aspect ratio
+
++
+
+Over
+
+"
+
+.
+
+.
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+6:20 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fl de jo16/2026
+
+
+===== HALAMAN 010 =====
+PotPlayer ~
+
+Configuration
+
+Configuration Management
+
+“Default preset
+
+Add
+
+Option 1
+
+Duplicate
+
+Activate
+
+U p
+
+Down
+
+Rename
+
+Delete
+
+[_] Reopen current itern when preset is manually activated
+
+_] Copy preset values into default preset when preset is manually activated
+
+Return to previous preset at playback end when preset is auto activated
+
+_] Activate default preset at program start
+
+Auto-Preset (You can automate the related preset using the following conditions)
+
+[_]File name
+
+[_] Album name
+
+'
+
+vl
+
+[_]Power source state
+
+Wer
+
+Playback starting may take a little longer while applying the following conditions.
+
+Ty
+
+[_]File duration (sec)
+
+10
+
+Over
+
+800
+
+-
+
+Over
+
+[_]¥ideo size
+
+aa
+
+| 600 + OR v
+
+[_]¥ideo FourCC
+
+|Video FPS
+
+40
+
+fy
+
+Over
+
+[_]¥ideo aspect ratio
+
+"
+
+.
+
+.
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+6:20 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fl de jo16/2026
+
+
+===== HALAMAN 011 =====
+PotPlayer ~
+
+Configuration
+
+Configuration Management
+
+“Default preset
+
+Add
+
+Option 1
+
+Duplicate
+
+Activate
+
+U p
+
+Down
+
+Rename
+
+Delete
+
+[_] Reopen current itern when preset is manually activated
+
+_] Copy preset values into default preset when preset is manually activated
+
+Return to previous preset at playback end when preset is auto activated
+
+_] Activate default preset at program start
+
+Auto-Preset (You can automate the related preset using the following conditions)
+
+[_]File name
+
+[_] Album name
+
+'
+
+vl
+
+[_]Power source state
+
+Wer
+
+Playback starting may take a little longer while applying the following conditions.
+
+-
+
+Ty
+
+[_]File duration (sec)
+
+10
+
++
+
+Uyer
+
+800
+
+-
+
+OR
+
+v
+
+Over
+
+[_]¥ideo size
+
+aa
+
+[_]¥ideo FourCC
+
+|Video FPS
+
+40
+
+O
+
+vl
+
+fy
+
+[_]¥ideo aspect ratio
+
+ver
+
+"
+
+.
+
+.
+
+=
+
+c=
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+6:20 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fl de jo16/2026
+
+
+===== HALAMAN 012 =====
+PotPlayer ~
+
+Configuration
+
+Down
+
+Rename
+
+Delete
+
+[_] Reopen current itern when preset is manually activated
+
+_] Copy preset values into default preset when preset is manually activated
+
+Return to previous preset at playback end when preset is auto activated
+
+__] Activate default preset at program start
+
+Auto-Preset (You can automate the related preset using the following conditions)
+
+[_]File name
+
+[_]Album name
+
+Vv
+
+[_]Power source state
+
+Al
+
+Vv
+
+Playback starting may take a little longer while applying the following conditions,
+
+[_]File duration (sec)
+
+10
+
+Over
+
+vi
+
+-
+
+_]¥ideo size
+
+800
+
+| 600 OR v
+
+Over
+
+vl
+
+[_]¥ideo FourCC
+
+[_]¥ideo FPS
+
+40
+
+Over
+
+_]¥ideo aspect ratio
+
+Ty
+
+[_] Audio format tag
+
+48000
+
+~
+
+fy,
+
+[_] Audio sample rate
+
+~
+
+[_] Audio channels
+
+¥
+
+[_] If audio playback
+
+[_]If subtitles exist
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+6:20 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fl de jo16/2026
+
+
+===== HALAMAN 013 =====
+PotPlayer ~
+
+Configuration
+
+Down
+
+Rename
+
+Delete
+
+[_] Reopen current itern when preset is manually activated
+
+_] Copy preset values into default preset when preset is manually activated
+
+Return to previous preset at playback end when preset is auto activated
+
+__] Activate default preset at program start
+
+Auto-Preset (You can automate the related preset using the following conditions)
+
+[_]File name
+
+[_]Album name
+
+Vv
+
+[_]Power source state
+
+Al
+
+Vv
+
+Playback starting may take a little longer while applying the following conditions,
+
+[_]File duration (sec)
+
+10
+
+Over
+
+vi
+
+-
+
+_]¥ideo size
+
+800
+
+| 600 OR v
+
+Over
+
+vl
+
+[_]¥ideo FourCC
+
+[_]¥ideo FPS
+
+40
+
+¥
+
+a
+
+Over
+
+_]¥ideo aspect ratio
+
+*
+
+Ty
+
+[_] Audio format tag
+
+48000
+
+~
+
+Over
+
+vl
+
+[_] Audio sample rate
+
+~
+
+[_] Audio channels
+
+¥
+
+[_] If audio playback
+
+Under
+
+[_]If subtitles exist
+
+Equal
+
+Cancel
+
+00:00
+
+“«e@
+
+>
+
+o
+
+i
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+6:20 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+|
+
+0]
+
+A Fl de jo16/2026
+
+
+===== HALAMAN 014 =====
+PotPlayer v
+
+~~ mB xX
+
+Misc
+
+> [e SDefoultpreset
+
+Option 1
+
+Ooo O88
+
+“@
+
+>
+
+a
+
+Lo)
+
+=
+
+2
+
+=
+
+00:00:00 / 00:00:00
+
+=Q
+
+=
+
+6:21PM
+
+a
+
+2
+
+a
+
+gs
+
+“ F) Ie 12/16/2026
+
+C
+
+
+===== HALAMAN 015 =====
+do
+
+do
+
+Ooo O88
+
+00:00:00
+
+UU UU UU
+
+=
+
+pC
+
+b/ 2026
+
+
+===== HALAMAN 016 =====
+PotPlayer v
+
+~~ mB xX
+
+Sia =
+
+Ooo O88
+
+>
+
+a
+
+Lo)
+
+=
+
+-
+
+00:00:00 / 00:00:00
+
+a *
+
+Pty
+
+6:22 PM
+
+_m
+
+2
+
+a
+
+Bs
+
+“ F) Ie 12/16/2026
+
+C
+
+
+===== HALAMAN 017 =====
+PotPlayer v
+
+~~ mB xX
+
+raf
+
+Ooo O88
+
+>
+
+a
+
+Lo)
+
+=
+
+-
+
+00:00:00 / 00:00:00
+
+a *
+
+Pty
+
+6:22 PM
+
+_m
+
+2
+
+a
+
+Bs
+
+“ F) Ie 12/16/2026
+
+C
+
+
+===== HALAMAN 018 =====
+PotPlayer v
+
+~~ mB xX
+
+Plaver
+
+Add only selected files to playist
+
+ padtgebera ope
+
+a
+
+Ooo O88
+
+=
+
+-
+
+00:00:00 / 00:00:00
+
+a *
+
+Pty
+
+6:22 PM
+
+_m
+
+(ss
+
+A 2 sope2026
+
+
+===== HALAMAN 019 =====
+PotPlayer v
+
+~~ mB xX
+
+_—
+
+Ooo O88
+
+=
+
+-
+
+00:00:00 / 00:00:00
+
+a *
+
+Pty
+
+6:22 PM
+
+_m
+
+(ss
+
+A 2 sope2026
+
+
+===== HALAMAN 020 =====
+PotPlayer v
+
+~~ mB xX
+
+Misc
+
+oO
+
+Other
+
+Format
+
+Hour:Minute:Second
+
+co
+
+Ooo O88
+
+“@
+
+>
+
+a
+
+Lo)
+
+=
+
+2
+
+=
+
+00:00:00 / 00:00:00
+
+=Q
+
+=
+
+6:22 PM
+
+a
+
+2
+
+a
+
+gs
+
+“ F) Ie 12/16/2026
+
+C
+
+
+===== HALAMAN 021 =====
+PotPlayer v
+
+~~ mB xX
+
+Misc
+
+oO
+
+Player
+
+General Settings
+
+Ooo O88
+
+“@
+
+>
+
+a
+
+Lo)
+
+=
+
+2
+
+=
+
+00:00:00 / 00:00:00
+
+=Q
+
+=
+
+6:23 PM
+
+a
+
+2
+
+a
+
+gs
+
+“ F) Ie 12/16/2026
+
+C
+
+
+===== HALAMAN 022 =====
+PotPlayer ~
+
+General
+
+General Settings
+
+Interface lanquage
+
+Auto select (recommended)
+
+vl
+
+Stay on top
+
+Never
+
+vl
+
+When files opened
+
+Add together similar files to playlist
+
+vl
+
+Taskbar/Tray ico
+
+ricon only
+
+Vv
+
+Multiple instances
+
+Enable
+
+i
+
+0
+
+wv more than one PotP
+
+r instance
+
+ce
+
+vl
+
+Auto check for updates
+
+wa
+
+commended)
+
+Vv
+
+] Auto download files if an update is available
+
+_] Fixed window position when minimized
+
+[_] Store settings into .ini file
+
+Hide all windows when minimized
+
+[_] Save settings instantly when paused
+
+[_]Pause playback when minimized
+
+Show tooltips
+
+_] Pause playback when focus lost
+
+Snap to edge/window
+
+Enable enhanced taskbar features
+
+[m] Pause playback when screen locked
+
+[_] Resize window based on the center
+
+Use system media transport control
+
+[_] Store and show recent items in fay menu
+
+_] Default window: size on closing file
+
+[_] Don't get focus when started with a file
+
+Use non-overlapping multi instances
+
+Use advanced drag and drop interaction
+
+(_] Automatically run at system startup
+
+LJ Ignore error messages if playback starts
+
+Place browsers into inactive chat area
+
+la
+
+ce
+
+ce
+
+00:00
+
+“«e@
+
+a
+
+>
+
+a
+
+K
+
+»
+
+00:00:00
+
+=Q
+
+=n
+
+6:23 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fle so6/2026
+
+
+===== HALAMAN 023 =====
+PotPlayer ~
+
+General
+
+General Settings
+
+Interface lanquage
+
+Auto select (reco
+
+mended)
+
+Stay on top
+
+Built-in (Korean)
+
+When files opened
+
+( fle op ppstilsus pp obiee } wu jst) dujell - Arabic.ini
+
+Zuajbn&l - Armenian.ini
+
+Azarbaycan-tirkcasi - Azerbaijan.ini
+
+Taskbar/Tray icon
+
+Benapyckaa - Belarusian.ini
+
+BWIFASPCKH - Bulgarian.ini
+
+Multiple instances
+
+Catala (Espanya) - Catalan.ini
+
+chr (AF) - Chinese(Simplified).ini
+
+Auto check for updates
+
+GE Ri
+
+- Chinese(Traditional).ini
+
+we
+
+ina -
+
+ch.ini
+
+Nederlands
+
+Dutch.ini
+
+C] Fixed window position v English - English.ini
+
+Hide all windows when |Frangais - French.ini
+
+o~
+
+rman - German.ini
+
+[_]Pause playback when n Greek - Greek.ini
+
+_] Pause playback when fa nay - Hebrew.ini
+
+[B] Pause playback when s\@eiEa#F - Hongkonglocale.ini
+
+[_] Resize window based on
+
+Magyar - Hungarian.ini
+
+[_] Store and show recent it
+
+Italian - Italian.ini
+
+[_] Don't get focus when st| A 4x38 - Japanese.ini
+
+Use advanced drag and eta OF - Korean. ini
+
+1$3995 - Kurdish.ini
+
+LJ Ignore error messages if
+
+ueujld - Persian.ini
+
+Polski - Polish.ini
+
+Port
+
+és - Portuquese.ini
+
+PYCCK
+
+VA - Russia
+
+nl
+
+Cpnckn -
+
+.
+
+bian.ini
+
+Espafiol (Espatia) - Spanish.ini
+
+00:00
+
+“«e@
+
+>
+
+a
+
+K
+
+»
+
+a
+
+00:00:00
+
+=Q
+
+—
+
+6:23 PM
+
+a
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a fe
+
+“A Fle so6/2026
+
+
+===== HALAMAN 024 =====
+PotPlayer ~
+
+General
+
+General Settings
+
+Interface lanquage
+
+Auto select (recommended)
+
+vl
+
+Stay on to
+
+fy
+
+—
+
+When files opened
+
+Aluvays
+
+While playing
+
+Taskbar/Tray icon
+
+While playing in fullscreen mode
+
+Multiple instances
+
+Enable
+
+i
+
+0
+
+wv more than one PotP
+
+r instance
+
+ce
+
+vl
+
+Auto check for updates
+
+wa
+
+commended)
+
+Vv
+
+] Auto download files if an update is available
+
+_] Fixed window position when minimized
+
+[_] Store settings into .ini file
+
+Hide all windows when minimized
+
+[_] Save settings instantly when paused
+
+[_]Pause playback when minimized
+
+Show tooltips
+
+_] Pause playback when focus lost
+
+Snap to edge/window
+
+Enable enhanced taskbar features
+
+[m] Pause playback when screen locked
+
+[_] Resize window based on the center
+
+Use system media transport control
+
+[_] Store and show recent items in fay menu
+
+_] Default window: size on closing file
+
+[_] Don't get focus when started with a file
+
+Use non-overlapping multi instances
+
+Use advanced drag and drop interaction
+
+(_] Automatically run at system startup
+
+LJ Ignore error messages if playback starts
+
+Place browsers into inactive chat area
+
+la
+
+ce
+
+ce
+
+00:00
+
+“«e@
+
+a
+
+>
+
+a
+
+K
+
+»
+
+00:00:00
+
+=Q
+
+=n
+
+6:23 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fle so6/2026
+
+
+===== HALAMAN 025 =====
+PotPlayer ~
+
+General
+
+General Settings
+
+Interface lanquage
+
+Auto select (recommended)
+
+vl
+
+Stay on top
+
+Never
+
+vl
+
+When files opened
+
+fy,
+
+Add only selected files to playlist
+
+Taskbar/Tray icon
+
+Add t
+
+her all files to playlist
+
+Multiple instances
+
+Enable
+
+eth
+
+ow Priore thar Ole POUPTayer Iristarice
+
+v
+
+Auto check for updates
+
+wa
+
+commended)
+
+Vv
+
+] Auto download files if an update is available
+
+_] Fixed window position when minimized
+
+[_] Store settings into .ini file
+
+Hide all windows when minimized
+
+[_] Save settings instantly when paused
+
+[_]Pause playback when minimized
+
+Show tooltips
+
+_] Pause playback when focus lost
+
+Snap to edge/window
+
+Enable enhanced taskbar features
+
+[m] Pause playback when screen locked
+
+[_] Resize window based on the center
+
+Use system media transport control
+
+[_] Store and show recent items in fay menu
+
+_] Default window: size on closing file
+
+[_] Don't get focus when started with a file
+
+Use non-overlapping multi instances
+
+Use advanced drag and drop interaction
+
+(_] Automatically run at system startup
+
+LJ Ignore error messages if playback starts
+
+Place browsers into inactive chat area
+
+la
+
+ce
+
+ce
+
+00:00
+
+“«e@
+
+a
+
+>
+
+a
+
+K
+
+»
+
+00:00:00
+
+=Q
+
+=n
+
+6:24 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 026 =====
+PotPlayer ~
+
+General
+
+General Settings
+
+Interface lanquage
+
+Auto select (recommended)
+
+vl
+
+Stay on top
+
+Never
+
+vl
+
+When files opened
+
+Add together similar files to playlist
+
+vl
+
+Taskbar/Tray ico
+
+fy,
+
+Multiple instance
+
+ow both taskbar and tray icon
+
+how tray icon only
+
+Auto check for updates
+
+ow taskbar icon in normal and tray in minimized state onl
+
+] Auto download files if an update is available
+
+_] Fixed window position when minimized
+
+[_] Store settings into .ini file
+
+Hide all windows when minimized
+
+[_] Save settings instantly when paused
+
+[_]Pause playback when minimized
+
+Show tooltips
+
+_] Pause playback when focus lost
+
+Snap to edge/window
+
+Enable enhanced taskbar features
+
+[m] Pause playback when screen locked
+
+[_] Resize window based on the center
+
+Use system media transport control
+
+[_] Store and show recent items in fay menu
+
+_] Default window: size on closing file
+
+[_] Don't get focus when started with a file
+
+Use non-overlapping multi instances
+
+Use advanced drag and drop interaction
+
+(_] Automatically run at system startup
+
+LJ Ignore error messages if playback starts
+
+Place browsers into inactive chat area
+
+la
+
+ce
+
+ce
+
+00:00
+
+“«e@
+
+a
+
+>
+
+a
+
+K
+
+»
+
+00:00:00
+
+=Q
+
+=n
+
+6:24 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 027 =====
+PotPlayer ~
+
+General
+
+General Settings
+
+Interface lanquage
+
+Auto select (recommended)
+
+vl
+
+Stay on top
+
+Never
+
+vl
+
+When files opened
+
+Add together similar files to playlist
+
+vl
+
+Taskbar/Tray ico
+
+ricon only
+
+Vv
+
+Multiple instance
+
+Disable: Play files in existing PotPlayer instance
+
+Auto check for updates
+
+|Disable: Add files to playlist of existing PotPlayer instance
+
+_] Fixed window position when minimized
+
+[_] Store settings into .ini file
+
+Hide all windows when minimized
+
+[_] Save settings instantly when paused
+
+[_]Pause playback when minimized
+
+Show tooltips
+
+_] Pause playback when focus lost
+
+Snap to edge/window
+
+Enable enhanced taskbar features
+
+[m] Pause playback when screen locked
+
+[_] Resize window based on the center
+
+Use system media transport control
+
+[_] Store and show recent items in fay menu
+
+_] Default window: size on closing file
+
+[_] Don't get focus when started with a file
+
+Use non-overlapping multi instances
+
+Use advanced drag and drop interaction
+
+(_] Automatically run at system startup
+
+LJ Ignore error messages if playback starts
+
+Place browsers into inactive chat area
+
+la
+
+ce
+
+ce
+
+00:00
+
+“«e@
+
+a
+
+>
+
+a
+
+K
+
+»
+
+00:00:00
+
+=Q
+
+=n
+
+6:24 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
+===== HALAMAN 028 =====
+PotPlayer ~
+
+General
+
+General Settings
+
+Interface lanquage
+
+Auto select (recommended)
+
+vl
+
+Stay on top
+
+Never
+
+vl
+
+When files opened
+
+Add together similar files to playlist
+
+vl
+
+Taskbar/Tray ico
+
+ricon only
+
+Vv
+
+Multiple instances
+
+Enable
+
+i
+
+0
+
+wv more than one PotP
+
+r instance
+
+ce
+
+vl
+
+Auto check for updates
+
+fy,
+
+Never
+
+] Fixed window position yOnce a week
+
+=
+
+Hide all windows when minimized
+
+[_] Save settings instantly when paused
+
+[_]Pause playback when minimized
+
+Show tooltips
+
+_] Pause playback when focus lost
+
+Snap to edge/window
+
+Enable enhanced taskbar features
+
+[m] Pause playback when screen locked
+
+[_] Resize window based on the center
+
+Use system media transport control
+
+[_] Store and show recent items in fay menu
+
+_] Default window: size on closing file
+
+[_] Don't get focus when started with a file
+
+Use non-overlapping multi instances
+
+Use advanced drag and drop interaction
+
+(_] Automatically run at system startup
+
+LJ Ignore error messages if playback starts
+
+Place browsers into inactive chat area
+
+la
+
+ce
+
+ce
+
+00:00
+
+“«e@
+
+a
+
+>
+
+a
+
+K
+
+»
+
+00:00:00
+
+=Q
+
+=n
+
+6:24 PM
+
+cs
+
+Q
+
+=!
+
+Cy
+
+0]
+
+a.
+
+“A Fl de so16/2026
+
+
