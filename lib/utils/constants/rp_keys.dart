@@ -123,6 +123,8 @@ class RpKeysConstants {
   static const String audioVoiceEmphasisEnabledKey =
       "audioVoiceEmphasisEnabledKey";
   static const String audioPitchPercentKey = "audioPitchPercentKey";
+  static const String mpvCustomVideoFilterKey = "mpvCustomVideoFilterKey";
+  static const String mpvCustomAudioFilterKey = "mpvCustomAudioFilterKey";
   static const String gstreamerVideoSinkKey = "gstreamerVideoSinkKey";
   static const String gstreamerVideoShaderKey = "gstreamerVideoShaderKey";
   static const String gstreamerVideoShaderPathKey =

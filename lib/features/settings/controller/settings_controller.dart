@@ -334,6 +334,37 @@ class SettingsController extends GetxController {
     await _saveSettings();
   }
 
+  Future<void> updateMpvCustomFilters({
+    String? videoFilter,
+    String? audioFilter,
+  }) async {
+    if (videoFilter != null) {
+      if (videoFilter.length > Settings.maxMpvCustomFilterLength ||
+          videoFilter.contains('\n') ||
+          videoFilter.contains('\r')) {
+        throw ArgumentError.value(
+          videoFilter,
+          'videoFilter',
+          'Filter must be one line and at most 4096 characters.',
+        );
+      }
+      settings.mpvCustomVideoFilter = videoFilter.trim();
+    }
+    if (audioFilter != null) {
+      if (audioFilter.length > Settings.maxMpvCustomFilterLength ||
+          audioFilter.contains('\n') ||
+          audioFilter.contains('\r')) {
+        throw ArgumentError.value(
+          audioFilter,
+          'audioFilter',
+          'Filter must be one line and at most 4096 characters.',
+        );
+      }
+      settings.mpvCustomAudioFilter = audioFilter.trim();
+    }
+    await _saveSettings();
+  }
+
   Future<void> updateMpvHardwareDecodingEnabled(bool enabled) async {
     settings.mpvHardwareDecodingEnabled = enabled;
     await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());

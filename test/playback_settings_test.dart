@@ -8,6 +8,48 @@ import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
 
 void main() {
+  test('custom mpv filter settings persist and reject unsafe values', () {
+    final defaults = Settings.fromJson({});
+    expect(defaults.mpvCustomVideoFilter, isEmpty);
+    expect(defaults.mpvCustomAudioFilter, isEmpty);
+
+    final restored = Settings.fromJson(
+      Settings(
+        mpvCustomVideoFilter: 'bwdif=mode=send_field',
+        mpvCustomAudioFilter: 'aformat=sample_rates=48000',
+      ).toJson(),
+    );
+    expect(restored.mpvCustomVideoFilter, 'bwdif=mode=send_field');
+    expect(restored.mpvCustomAudioFilter, 'aformat=sample_rates=48000');
+
+    expect(
+      Settings.fromJson({
+        RpKeysConstants.mpvCustomVideoFilterKey: 'two\nlines',
+      }).mpvCustomVideoFilter,
+      isEmpty,
+    );
+    expect(
+      Settings.fromJson({
+        RpKeysConstants.mpvCustomAudioFilterKey:
+            'x' * (Settings.maxMpvCustomFilterLength + 1),
+      }).mpvCustomAudioFilter,
+      isEmpty,
+    );
+  });
+
+  test('custom mpv filter graphs use lavfi and preserve explicit graphs', () {
+    expect(
+      VideoProcessingController.mpvCustomFilterGraph('bwdif=mode=send_field'),
+      'lavfi=[bwdif=mode=send_field]',
+    );
+    expect(
+      VideoProcessingController.mpvCustomFilterGraph(
+        'lavfi=[aformat=sample_rates=48000]',
+      ),
+      'lavfi=[aformat=sample_rates=48000]',
+    );
+    expect(VideoProcessingController.mpvCustomFilterGraph(''), isEmpty);
+  });
   test('audio processing settings default and persist safely', () {
     final defaults = Settings.fromJson({});
     expect(defaults.audioChannelMode, AudioChannelMode.both);

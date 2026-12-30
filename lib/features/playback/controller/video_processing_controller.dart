@@ -1261,6 +1261,27 @@ class VideoProcessingController extends GetxController {
     _appliedMpvFilters[name] = graph;
   }
 
+  static String mpvCustomFilterGraph(String filter) {
+    final trimmed = filter.trim();
+    if (trimmed.isEmpty) return '';
+    if (trimmed.startsWith('lavfi=[')) return trimmed;
+    return 'lavfi=[$trimmed]';
+  }
+
+  Future<void> applyMpvCustomVideoFilter(String filter) => _applyMpvFilter(
+        name: 'reinplayer-custom-video',
+        graph: mpvCustomFilterGraph(filter),
+        enabled: filter.trim().isNotEmpty,
+        filterType: 'vf',
+      );
+
+  Future<void> applyMpvCustomAudioFilter(String filter) => _applyMpvFilter(
+        name: 'reinplayer-custom-audio',
+        graph: mpvCustomFilterGraph(filter),
+        enabled: filter.trim().isNotEmpty,
+        filterType: 'af',
+      );
+
   Future<void> applyMpvAudioFilter({
     required String graph,
     required bool enabled,
@@ -1757,6 +1778,12 @@ class VideoProcessingController extends GetxController {
         await applyMpvAudioProcessingFilter(
           graph: audioProcessingGraph ?? '',
           enabled: audioProcessingGraph != null,
+        );
+        await applyMpvCustomVideoFilter(
+          audioSettings.mpvCustomVideoFilter,
+        );
+        await applyMpvCustomAudioFilter(
+          audioSettings.mpvCustomAudioFilter,
         );
         if (mpvIccProfilePath.value.isNotEmpty) {
           if (await File(mpvIccProfilePath.value).exists()) {

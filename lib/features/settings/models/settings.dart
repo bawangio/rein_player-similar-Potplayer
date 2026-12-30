@@ -51,6 +51,7 @@ class Settings {
   static const minAudioPitchPercent = 50;
   static const maxAudioPitchPercent = 200;
   static const defaultAudioPitchPercent = 100;
+  static const maxMpvCustomFilterLength = 4096;
   static const minVideoPanScanZoom = 0.0;
   static const maxVideoPanScanZoom = 1.0;
   static const defaultVideoPanScanZoom = 0.0;
@@ -153,6 +154,8 @@ class Settings {
   bool audioVoiceRemovalEnabled;
   bool audioVoiceEmphasisEnabled;
   int audioPitchPercent;
+  String mpvCustomVideoFilter;
+  String mpvCustomAudioFilter;
   bool mpvHardwareDecodingEnabled;
   GStreamerVideoSink gstreamerVideoSink;
   GStreamerVideoShader gstreamerVideoShader;
@@ -349,6 +352,8 @@ class Settings {
     this.audioVoiceRemovalEnabled = false,
     this.audioVoiceEmphasisEnabled = false,
     this.audioPitchPercent = defaultAudioPitchPercent,
+    this.mpvCustomVideoFilter = '',
+    this.mpvCustomAudioFilter = '',
     this.mpvHardwareDecodingEnabled = false,
     this.gstreamerVideoSink = GStreamerVideoSink.flutterTexture,
     this.gstreamerVideoShader = GStreamerVideoShader.off,
@@ -721,6 +726,12 @@ class Settings {
         min: minAudioPitchPercent,
         max: maxAudioPitchPercent,
         fallback: defaultAudioPitchPercent,
+      ),
+      mpvCustomVideoFilter: _customFilterSetting(
+        json[RpKeysConstants.mpvCustomVideoFilterKey],
+      ),
+      mpvCustomAudioFilter: _customFilterSetting(
+        json[RpKeysConstants.mpvCustomAudioFilterKey],
       ),
       mpvHardwareDecodingEnabled:
           json[RpKeysConstants.mpvHardwareDecodingEnabledKey] as bool? ?? false,
@@ -1220,6 +1231,8 @@ class Settings {
       RpKeysConstants.audioVoiceRemovalEnabledKey: audioVoiceRemovalEnabled,
       RpKeysConstants.audioVoiceEmphasisEnabledKey: audioVoiceEmphasisEnabled,
       RpKeysConstants.audioPitchPercentKey: audioPitchPercent,
+      RpKeysConstants.mpvCustomVideoFilterKey: mpvCustomVideoFilter,
+      RpKeysConstants.mpvCustomAudioFilterKey: mpvCustomAudioFilter,
       RpKeysConstants.mpvHardwareDecodingEnabledKey: mpvHardwareDecodingEnabled,
       RpKeysConstants.gstreamerVideoSinkKey: gstreamerVideoSink.name,
       RpKeysConstants.gstreamerVideoShaderKey: gstreamerVideoShader.name,
@@ -1513,6 +1526,16 @@ int _videoBottomMarginPercent(dynamic value) {
   return value == percent && percent >= 0 && percent <= 30 && percent % 5 == 0
       ? percent
       : 0;
+}
+
+String _customFilterSetting(dynamic value) {
+  if (value is! String) return '';
+  final trimmed = value.trim();
+  if (trimmed.isEmpty || trimmed.length > Settings.maxMpvCustomFilterLength) {
+    return '';
+  }
+  if (trimmed.contains('\n') || trimmed.contains('\r')) return '';
+  return trimmed;
 }
 
 int _boundedIntegerSetting(

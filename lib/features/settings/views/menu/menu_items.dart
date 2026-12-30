@@ -36,6 +36,7 @@ import 'package:rein_player/features/settings/views/subtitle_browser_dialog.dart
 import 'package:rein_player/features/settings/views/open_subtitles_dialog.dart';
 import 'package:rein_player/features/settings/views/subtitle_translation_dialog.dart';
 import 'package:rein_player/features/settings/views/subtitle_transcription_dialog.dart';
+import 'package:rein_player/features/settings/views/mpv_custom_filter_dialog.dart';
 import 'package:rein_player/features/settings/views/playback_settings_modal.dart';
 import 'package:rein_player/features/settings/views/playback_jump_time_dialog.dart';
 import 'package:rein_player/features/settings/views/seek_settings_modal.dart';
@@ -2136,6 +2137,43 @@ List<RpMenuItem> get defaultMenuData {
       icon: Icons.audiotrack,
       subMenuItems:
           _buildAudioTrackMenu(availableAudioTracks, currentAudioTrack),
+    ),
+
+    /// Filters
+    RpMenuItem(
+      text: 'Filters',
+      icon: Icons.tune,
+      subMenuItems: [
+        RpMenuItem(
+          icon: Icons.movie_filter,
+          text: 'Custom mpv video filter',
+          onTap: () => MpvCustomFilterDialog.show(isAudio: false),
+        ),
+        RpMenuItem(
+          icon: Icons.graphic_eq,
+          text: 'Custom mpv audio filter',
+          onTap: () => MpvCustomFilterDialog.show(isAudio: true),
+        ),
+        RpMenuItem(
+          icon: Icons.clear,
+          text: 'Clear custom mpv filters',
+          onTap: () async {
+            if (SettingsController.to.settings.playbackBackend !=
+                PlaybackBackendKind.mpv) {
+              RpSnackbar.error(
+                message: 'Custom mpv filters require the mpv playback backend.',
+              );
+              return;
+            }
+            await SettingsController.to.updateMpvCustomFilters(
+              videoFilter: '',
+              audioFilter: '',
+            );
+            await VideoProcessingController.to.applyMpvCustomVideoFilter('');
+            await VideoProcessingController.to.applyMpvCustomAudioFilter('');
+          },
+        ),
+      ],
     ),
 
     /// Window Size
